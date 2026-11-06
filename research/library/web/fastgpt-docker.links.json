@@ -1,0 +1,514 @@
+[
+  {
+    "label": "FastGPT",
+    "url": "https://doc.fastgpt.cn/"
+  },
+  {
+    "label": "FastGPT",
+    "url": "https://doc.fastgpt.cn/"
+  },
+  {
+    "label": "",
+    "url": "https://fastgpt.cn/zh/contact/embed?source=docs&utm_source=docs&utm_medium=referral&utm_campaign=docs_navigation&utm_content=business_consultation"
+  },
+  {
+    "label": "Docker Compose 部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker"
+  },
+  {
+    "label": "Sealos 部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/sealos"
+  },
+  {
+    "label": "本地开发",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/dev"
+  },
+  {
+    "label": "对象存储配置",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/object-storage"
+  },
+  {
+    "label": "环境变量说明",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/env"
+  },
+  {
+    "label": "修改与重置 root 密码",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/root-password"
+  },
+  {
+    "label": "Signoz 监控服务",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/signoz"
+  },
+  {
+    "label": "系统插件的远程调试功能套件配置",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/remote-debug-suite"
+  },
+  {
+    "label": "排查注意",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/troubleshooting/attention"
+  },
+  {
+    "label": "通用问题排查",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/troubleshooting/faq"
+  },
+  {
+    "label": "错误排查方式",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/troubleshooting/methods"
+  },
+  {
+    "label": "模型问题排查",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/troubleshooting/model-errors"
+  },
+  {
+    "label": "存储桶问题排查",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/troubleshooting/s3-issues"
+  },
+  {
+    "label": "版本时间轴",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/upgrading/version-timeline"
+  },
+  {
+    "label": "版本&升级说明",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/upgrading/upgrade-instruction"
+  },
+  {
+    "label": "MinIO 迁移到 RustFS",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/docker_minio_to_rustfs"
+  },
+  {
+    "label": "Milvus BM25 全文检索配置与迁移",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/milvus-bm25"
+  },
+  {
+    "label": "前置知识",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#前置知识"
+  },
+  {
+    "label": "部署架构图",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#部署架构图"
+  },
+  {
+    "label": "推荐配置",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#推荐配置"
+  },
+  {
+    "label": "PgVector 版本",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#pgvector-版本"
+  },
+  {
+    "label": "Milvus 版本",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#milvus-版本"
+  },
+  {
+    "label": "点击查看 Milvus 官方推荐配置",
+    "url": "https://milvus.io/docs/prerequisite-docker.md"
+  },
+  {
+    "label": "zilliz cloud 版本",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#zilliz-cloud-版本"
+  },
+  {
+    "label": "Zilliz Cloud",
+    "url": "https://zilliz.com.cn/"
+  },
+  {
+    "label": "SeekDB 版本",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#seekdb-版本"
+  },
+  {
+    "label": "前置工作",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#前置工作"
+  },
+  {
+    "label": "准备 Docker-compose 环境",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#准备-docker-compose-环境"
+  },
+  {
+    "label": "Orbstack",
+    "url": "https://orbstack.dev/"
+  },
+  {
+    "label": "下载安装包",
+    "url": "https://orbstack.dev/download"
+  },
+  {
+    "label": "使用 WSL 2 后端在 Windows 中安装 Docker Desktop",
+    "url": "https://docs.docker.com/desktop/wsl/"
+  },
+  {
+    "label": "在 WSL 2 中安装命令行版本的 Docker",
+    "url": "https://nickjanetakis.com/blog/install-docker-in-wsl-2-without-docker-desktop"
+  },
+  {
+    "label": "开始部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#开始部署"
+  },
+  {
+    "label": "1. 获取配置文件",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#1-获取配置文件"
+  },
+  {
+    "label": "方法一：使用 AI Agent 代部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#方法一使用-ai-agent-代部署"
+  },
+  {
+    "label": "方法二：使用交互式脚本部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#方法二使用交互式脚本部署"
+  },
+  {
+    "label": "方法三：手动下载部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#方法三手动下载部署"
+  },
+  {
+    "label": "docker-compose.pg.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/cn/docker-compose.pg.yml"
+  },
+  {
+    "label": "docker-compose.pg.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/global/docker-compose.pg.yml"
+  },
+  {
+    "label": "docker-compose.oceanbase.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/cn/docker-compose.oceanbase.yml"
+  },
+  {
+    "label": "docker-compose.oceanbase.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/global/docker-compose.oceanbase.yml"
+  },
+  {
+    "label": "docker-compose.milvus.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/cn/docker-compose.milvus.yml"
+  },
+  {
+    "label": "docker-compose.milvus.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/global/docker-compose.milvus.yml"
+  },
+  {
+    "label": "docker-compose.zilliz.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/cn/docker-compose.zilliz.yml"
+  },
+  {
+    "label": "docker-compose.zilliz.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/global/docker-compose.zilliz.yml"
+  },
+  {
+    "label": "docker-compose.seekdb.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/cn/docker-compose.seekdb.yml"
+  },
+  {
+    "label": "docker-compose.seekdb.yml",
+    "url": "https://doc.fastgpt.cn/deploy/docker/main/global/docker-compose.seekdb.yml"
+  },
+  {
+    "label": "自定义镜像源部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#自定义镜像源部署"
+  },
+  {
+    "label": "OpenSandbox 配置",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/sandbox/opensandbox"
+  },
+  {
+    "label": "2. 修改环境变量",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#2-修改环境变量"
+  },
+  {
+    "label": "部署 Zilliz 版本获取账号和密钥",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#%E9%83%A8%E7%BD%B2-zilliz-%E7%89%88%E6%9C%AC%E8%8E%B7%E5%8F%96%E8%B4%A6%E5%8F%B7%E5%92%8C%E5%AF%86%E9%92%A5"
+  },
+  {
+    "label": "3. 开放外网端口/配置域名",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#3-开放外网端口配置域名"
+  },
+  {
+    "label": "4. 启动容器",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#4-启动容器"
+  },
+  {
+    "label": "5. 访问 FastGPT",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#5-访问-fastgpt"
+  },
+  {
+    "label": "修改与重置 root 密码",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/root-password"
+  },
+  {
+    "label": "6. 配置模型",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#6-配置模型"
+  },
+  {
+    "label": "点击查看相关教程",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/model/intro"
+  },
+  {
+    "label": "7. 按需安装系统插件",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#7-按需安装系统插件"
+  },
+  {
+    "label": "FastGPT 插件市场",
+    "url": "https://marketplace.fastgpt.cn/"
+  },
+  {
+    "label": "FAQ",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#faq"
+  },
+  {
+    "label": "FastGPT 和 FastGPT-plugin 版本对应",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#fastgpt-和-fastgpt-plugin-版本对应"
+  },
+  {
+    "label": "S3 无法正常连接",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#s3-无法正常连接"
+  },
+  {
+    "label": "对象存储配置及常见问题",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/object-storage"
+  },
+  {
+    "label": "登录系统后，浏览器无法响应",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#登录系统后浏览器无法响应"
+  },
+  {
+    "label": "Mongo 副本集自动初始化失败",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#mongo-副本集自动初始化失败"
+  },
+  {
+    "label": "如何修改 API 地址和密钥",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何修改-api-地址和密钥"
+  },
+  {
+    "label": "如何更新版本？",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何更新版本"
+  },
+  {
+    "label": "更新文档",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/upgrading/upgrade-instruction"
+  },
+  {
+    "label": "如何自定义环境变量？",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何自定义环境变量"
+  },
+  {
+    "label": "环境变量说明",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/env"
+  },
+  {
+    "label": "如何检查环境变量是否正常加载",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何检查环境变量是否正常加载"
+  },
+  {
+    "label": "为什么无法连接 本地模型 镜像",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#为什么无法连接-本地模型-镜像"
+  },
+  {
+    "label": "端口冲突怎么解决？",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#端口冲突怎么解决"
+  },
+  {
+    "label": "relation \"modeldata\" does not exist",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#relation-modeldata-does-not-exist"
+  },
+  {
+    "label": "Illegal instruction",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#illegal-instruction"
+  },
+  {
+    "label": "Operation auth_codes.findOne() buffering timed out after 10000ms",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#operation-auth_codesfindone-buffering-timed-out-after-10000ms"
+  },
+  {
+    "label": "首次部署，root 用户提示未注册",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#首次部署root-用户提示未注册"
+  },
+  {
+    "label": "无法导出知识库、无法使用语音输入/播报",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#无法导出知识库无法使用语音输入播报"
+  },
+  {
+    "label": "登录提示 Network Error",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#登录提示-network-error"
+  },
+  {
+    "label": "如何修改密码",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何修改密码"
+  },
+  {
+    "label": "修改与重置 root 密码",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/config/root-password"
+  },
+  {
+    "label": "部署 Zilliz 版本，获取账号和密钥",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#部署-zilliz-版本获取账号和密钥"
+  },
+  {
+    "label": "Zilliz Cloud",
+    "url": "https://zilliz.com.cn/"
+  },
+  {
+    "label": "在 GitHub 上编辑",
+    "url": "https://github.com/labring/FastGPT/blob/main/document/content/self-host/deploy/docker.mdx"
+  },
+  {
+    "label": "Sealos 部署 使用 Sealos 一键部署 FastGPT",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/sealos"
+  },
+  {
+    "label": "前置知识",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#前置知识"
+  },
+  {
+    "label": "部署架构图",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#部署架构图"
+  },
+  {
+    "label": "推荐配置",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#推荐配置"
+  },
+  {
+    "label": "PgVector 版本",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#pgvector-版本"
+  },
+  {
+    "label": "Milvus 版本",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#milvus-版本"
+  },
+  {
+    "label": "zilliz cloud 版本",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#zilliz-cloud-版本"
+  },
+  {
+    "label": "SeekDB 版本",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#seekdb-版本"
+  },
+  {
+    "label": "前置工作",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#前置工作"
+  },
+  {
+    "label": "准备 Docker-compose 环境",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#准备-docker-compose-环境"
+  },
+  {
+    "label": "开始部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#开始部署"
+  },
+  {
+    "label": "1. 获取配置文件",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#1-获取配置文件"
+  },
+  {
+    "label": "方法一：使用 AI Agent 代部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#方法一使用-ai-agent-代部署"
+  },
+  {
+    "label": "方法二：使用交互式脚本部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#方法二使用交互式脚本部署"
+  },
+  {
+    "label": "方法三：手动下载部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#方法三手动下载部署"
+  },
+  {
+    "label": "自定义镜像源部署",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#自定义镜像源部署"
+  },
+  {
+    "label": "2. 修改环境变量",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#2-修改环境变量"
+  },
+  {
+    "label": "3. 开放外网端口/配置域名",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#3-开放外网端口配置域名"
+  },
+  {
+    "label": "4. 启动容器",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#4-启动容器"
+  },
+  {
+    "label": "5. 访问 FastGPT",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#5-访问-fastgpt"
+  },
+  {
+    "label": "6. 配置模型",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#6-配置模型"
+  },
+  {
+    "label": "7. 按需安装系统插件",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#7-按需安装系统插件"
+  },
+  {
+    "label": "FAQ",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#faq"
+  },
+  {
+    "label": "FastGPT 和 FastGPT-plugin 版本对应",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#fastgpt-和-fastgpt-plugin-版本对应"
+  },
+  {
+    "label": "S3 无法正常连接",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#s3-无法正常连接"
+  },
+  {
+    "label": "登录系统后，浏览器无法响应",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#登录系统后浏览器无法响应"
+  },
+  {
+    "label": "Mongo 副本集自动初始化失败",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#mongo-副本集自动初始化失败"
+  },
+  {
+    "label": "如何修改 API 地址和密钥",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何修改-api-地址和密钥"
+  },
+  {
+    "label": "如何更新版本？",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何更新版本"
+  },
+  {
+    "label": "如何自定义环境变量？",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何自定义环境变量"
+  },
+  {
+    "label": "如何检查环境变量是否正常加载",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何检查环境变量是否正常加载"
+  },
+  {
+    "label": "为什么无法连接 本地模型 镜像",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#为什么无法连接-本地模型-镜像"
+  },
+  {
+    "label": "端口冲突怎么解决？",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#端口冲突怎么解决"
+  },
+  {
+    "label": "relation \"modeldata\" does not exist",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#relation-modeldata-does-not-exist"
+  },
+  {
+    "label": "Illegal instruction",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#illegal-instruction"
+  },
+  {
+    "label": "Operation auth_codes.findOne() buffering timed out after 10000ms",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#operation-auth_codesfindone-buffering-timed-out-after-10000ms"
+  },
+  {
+    "label": "首次部署，root 用户提示未注册",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#首次部署root-用户提示未注册"
+  },
+  {
+    "label": "无法导出知识库、无法使用语音输入/播报",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#无法导出知识库无法使用语音输入播报"
+  },
+  {
+    "label": "登录提示 Network Error",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#登录提示-network-error"
+  },
+  {
+    "label": "如何修改密码",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#如何修改密码"
+  },
+  {
+    "label": "部署 Zilliz 版本，获取账号和密钥",
+    "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker#部署-zilliz-版本获取账号和密钥"
+  }
+]

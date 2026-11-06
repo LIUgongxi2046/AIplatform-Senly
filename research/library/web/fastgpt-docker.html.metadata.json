@@ -1,0 +1,12 @@
+{
+  "title": "FastGPT Docker Compose 部署",
+  "url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker",
+  "file": "web/fastgpt-docker.html",
+  "source_type": "官方部署文档",
+  "final_url": "https://doc.fastgpt.cn/zh-CN/self-host/deploy/docker",
+  "bytes": 428991,
+  "sha256": "7dbfcd8e869580ed9ac98dfc14fddb73b02d19c8631c77957c47287b4504afef",
+  "downloaded_at": "2026-11-06T15:48:35.377877+08:00",
+  "content_type": "text/html; charset=utf-8",
+  "text_characters": 10898
+}

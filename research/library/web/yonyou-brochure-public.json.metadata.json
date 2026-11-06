@@ -1,0 +1,12 @@
+{
+  "title": "用友 YonWork 公开下载元数据",
+  "url": "https://mk-api.yybip.com/content-service/doc_article/netapi/fe29203a-6bb3-4987-8a53-665258a491ce",
+  "file": "web/yonyou-brochure-public.json",
+  "source_type": "官方公开接口",
+  "final_url": "https://mk-api.yybip.com/content-service/doc_article/netapi/fe29203a-6bb3-4987-8a53-665258a491ce",
+  "bytes": 3090,
+  "sha256": "eaf070386296afa5130f8096a8ef34e2de617e4162c74d23b38d7cb06b1f1036",
+  "downloaded_at": "2026-11-06T15:49:43.249217+08:00",
+  "content_type": "application/json;charset=UTF-8",
+  "text_characters": 2958
+}

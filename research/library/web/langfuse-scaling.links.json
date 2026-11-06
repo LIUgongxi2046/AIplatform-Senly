@@ -1,0 +1,710 @@
+[
+  {
+    "label": "Docs",
+    "url": "https://langfuse.com/"
+  },
+  {
+    "label": "🐐 Hiring remotely",
+    "url": "https://langfuse.com/careers"
+  },
+  {
+    "label": "Launch App L",
+    "url": "https://langfuse.com/cloud"
+  },
+  {
+    "label": "Get Demo G",
+    "url": "https://langfuse.com/talk-to-us"
+  },
+  {
+    "label": "Docs",
+    "url": "https://langfuse.com/docs"
+  },
+  {
+    "label": "Integrations",
+    "url": "https://langfuse.com/integrations"
+  },
+  {
+    "label": "Self Hosting",
+    "url": "https://langfuse.com/self-hosting"
+  },
+  {
+    "label": "Academy",
+    "url": "https://langfuse.com/academy"
+  },
+  {
+    "label": "Workshop",
+    "url": "https://langfuse.com/workshop"
+  },
+  {
+    "label": "Guides",
+    "url": "https://langfuse.com/guides"
+  },
+  {
+    "label": "",
+    "url": "https://langfuse.com/"
+  },
+  {
+    "label": "Overview",
+    "url": "https://langfuse.com/self-hosting"
+  },
+  {
+    "label": "License Key (EE)",
+    "url": "https://langfuse.com/self-hosting/license-key"
+  },
+  {
+    "label": "Troubleshooting & FAQ",
+    "url": "https://langfuse.com/self-hosting/troubleshooting-and-faq"
+  },
+  {
+    "label": "Environment Variables",
+    "url": "https://langfuse.com/self-hosting/configuration"
+  },
+  {
+    "label": "Sizing & Scaling",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling"
+  },
+  {
+    "label": "Hardening",
+    "url": "https://langfuse.com/self-hosting/configuration/hardening"
+  },
+  {
+    "label": "FIPS mode",
+    "url": "https://langfuse.com/self-hosting/configuration/fips-mode"
+  },
+  {
+    "label": "Backups",
+    "url": "https://langfuse.com/self-hosting/configuration/backups"
+  },
+  {
+    "label": "AI Gateway",
+    "url": "https://langfuse.com/self-hosting/configuration/ai-gateway"
+  },
+  {
+    "label": "Caching",
+    "url": "https://langfuse.com/self-hosting/configuration/caching"
+  },
+  {
+    "label": "Code evaluators",
+    "url": "https://langfuse.com/self-hosting/configuration/code-evaluators"
+  },
+  {
+    "label": "Custom Base Path",
+    "url": "https://langfuse.com/self-hosting/configuration/custom-base-path"
+  },
+  {
+    "label": "Encryption",
+    "url": "https://langfuse.com/self-hosting/configuration/encryption"
+  },
+  {
+    "label": "Health and Readiness Check",
+    "url": "https://langfuse.com/self-hosting/configuration/health-readiness-endpoints"
+  },
+  {
+    "label": "Halo",
+    "url": "https://langfuse.com/self-hosting/configuration/halo"
+  },
+  {
+    "label": "Observability",
+    "url": "https://langfuse.com/self-hosting/configuration/observability"
+  },
+  {
+    "label": "Transactional Emails",
+    "url": "https://langfuse.com/self-hosting/configuration/transactional-emails"
+  },
+  {
+    "label": "",
+    "url": "https://github.com/langfuse/langfuse-docs"
+  },
+  {
+    "label": "Self Hosting",
+    "url": "https://langfuse.com/self-hosting"
+  },
+  {
+    "label": "Configuration",
+    "url": "https://langfuse.com/self-hosting/configuration"
+  },
+  {
+    "label": "Sizing & Scaling",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling"
+  },
+  {
+    "label": "Scaling",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#scaling"
+  },
+  {
+    "label": "Minimum Infrastructure Requirements",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#minimum-infrastructure-requirements"
+  },
+  {
+    "label": "Langfuse Web Container",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/containers"
+  },
+  {
+    "label": "Langfuse Worker Container",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/containers"
+  },
+  {
+    "label": "PostgreSQL Database",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/postgres"
+  },
+  {
+    "label": "Redis/Valkey Instance",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/cache"
+  },
+  {
+    "label": "ClickHouse",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/clickhouse"
+  },
+  {
+    "label": "Blob Storage",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/blobstorage"
+  },
+  {
+    "label": "Ingestion Throughput",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#ingestion-throughput"
+  },
+  {
+    "label": "Scaling the worker containers",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#scaling-the-worker-containers"
+  },
+  {
+    "label": "3.170.0",
+    "url": "https://github.com/langfuse/langfuse/releases/tag/v3.170.0"
+  },
+  {
+    "label": "3.169.0",
+    "url": "https://github.com/langfuse/langfuse/releases/tag/v3.169.0"
+  },
+  {
+    "label": "Reducing ClickHouse reads within the ingestion processing",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#reducing-clickhouse-reads-within-the-ingestion-processing"
+  },
+  {
+    "label": "Separating ingestion and user interface",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#separating-ingestion-and-user-interface"
+  },
+  {
+    "label": "Increasing S3 (Blobstorage) Write Concurrency",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#increasing-s3-blobstorage-write-concurrency"
+  },
+  {
+    "label": "Slow UI queries or API calls",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#slow-ui-queries-or-api-calls"
+  },
+  {
+    "label": "ClickHouse Docs",
+    "url": "https://clickhouse.com/docs/operations/tips#using-less-than-16gb-of-ram"
+  },
+  {
+    "label": "Routing reads to a separate ClickHouse compute group",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-read-only-url"
+  },
+  {
+    "label": "compute-compute separation",
+    "url": "https://clickhouse.com/docs/cloud/reference/warehouses"
+  },
+  {
+    "label": "ClickHouse Cloud",
+    "url": "https://clickhouse.com/cloud"
+  },
+  {
+    "label": "BYOC",
+    "url": "https://clickhouse.com/cloud/bring-your-own-cloud"
+  },
+  {
+    "label": "Skipping the FINAL modifier for OTel projects",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#skip-final-otel-projects"
+  },
+  {
+    "label": "Increasing Disk Usage",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#increasing-disk-usage"
+  },
+  {
+    "label": "data retention",
+    "url": "https://langfuse.com/docs/data-retention"
+  },
+  {
+    "label": "ClickHouse Cloud or BYOC",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/clickhouse#cloudbyoc"
+  },
+  {
+    "label": "S3 / Blob Storage Disk Usage",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#s3--blob-storage-disk-usage"
+  },
+  {
+    "label": "Langfuse data-retention feature",
+    "url": "https://langfuse.com/docs/data-retention"
+  },
+  {
+    "label": "ClickHouse Disk Usage",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-disk-usage"
+  },
+  {
+    "label": "TTL",
+    "url": "https://clickhouse.com/docs/guides/developer/ttl"
+  },
+  {
+    "label": "Slow or timing-out deletions",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-deletion-timeouts"
+  },
+  {
+    "label": "user permissions",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/clickhouse#user-permissions"
+  },
+  {
+    "label": "ClickHouse system log tables",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-system-log-tables"
+  },
+  {
+    "label": "Langfuse Terraform AWS module",
+    "url": "https://github.com/langfuse/langfuse-terraform-aws/pull/26"
+  },
+  {
+    "label": "Langfuse Helm chart",
+    "url": "https://langfuse.com/self-hosting/deployment/kubernetes-helm"
+  },
+  {
+    "label": "langfuse/langfuse#13123",
+    "url": "https://github.com/langfuse/langfuse/issues/13123"
+  },
+  {
+    "label": "High Redis CPU Load",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#high-redis-cpu-load"
+  },
+  {
+    "label": "Redis Cluster mode",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/cache#redis-cluster-mode"
+  },
+  {
+    "label": "Redis Cluster",
+    "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/"
+  },
+  {
+    "label": "FAQ",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#faq"
+  },
+  {
+    "label": "Are older versions of the SDK compatible with newer versions of Langfuse?",
+    "url": "https://langfuse.com/faq/all/compatibility-langfuse-ui-and-python-sdk"
+  },
+  {
+    "label": "Are prebuilt ARM images available?",
+    "url": "https://langfuse.com/faq/all/arm-images"
+  },
+  {
+    "label": "Can I deploy multiple instances of Langfuse behind a load balancer?",
+    "url": "https://langfuse.com/faq/all/self-host-with-load-balancer"
+  },
+  {
+    "label": "Can I self-host the gateway?",
+    "url": "https://langfuse.com/faq/all/ai-gateway-self-hosting"
+  },
+  {
+    "label": "Clickhouse handling failed migrations in self-hosted Langfuse",
+    "url": "https://langfuse.com/faq/all/self-hosting-clickhouse-handling-failed-migrations"
+  },
+  {
+    "label": "How can I migrate data between Langfuse instances?",
+    "url": "https://langfuse.com/faq/all/migrate-data-between-langfuse-instances"
+  },
+  {
+    "label": "How can I restrict access on my self-hosted instance to internal users?",
+    "url": "https://langfuse.com/faq/all/limit-access-to-internal-users"
+  },
+  {
+    "label": "How do I migrate Langfuse from ClickHouse OSS to Cloud or BYOC?",
+    "url": "https://langfuse.com/faq/all/self-hosting-migrate-clickhouse-oss-to-cloud"
+  },
+  {
+    "label": "How do I reduce ClickHouse disk size on self-hosted Langfuse?",
+    "url": "https://langfuse.com/faq/all/reduce-clickhouse-disk-size"
+  },
+  {
+    "label": "How do I troubleshoot the self-hosted Halo?",
+    "url": "https://langfuse.com/faq/all/troubleshoot-self-hosted-halo"
+  },
+  {
+    "label": "How to manage different environments in Langfuse?",
+    "url": "https://langfuse.com/faq/all/managing-different-environments"
+  },
+  {
+    "label": "I cannot connect to my docker deployment, what should I do?",
+    "url": "https://langfuse.com/faq/all/debug-docker-deployment"
+  },
+  {
+    "label": "I cannot sign in to Langfuse",
+    "url": "https://langfuse.com/faq/all/troubleshoot-sign-in-issues"
+  },
+  {
+    "label": "I have forgotten my password",
+    "url": "https://langfuse.com/faq/all/forgot-password"
+  },
+  {
+    "label": "Intermittent 502 and 504 network errors in self-hosted Langfuse",
+    "url": "https://langfuse.com/faq/all/self-hosting-502-504-network-errors"
+  },
+  {
+    "label": "JavaScript heap out of memory error in self-hosted Langfuse",
+    "url": "https://langfuse.com/faq/all/self-hosting-javascript-heap-out-of-memory"
+  },
+  {
+    "label": "Missing events after POST /api/public/ingestion in self-hosted Langfuse",
+    "url": "https://langfuse.com/faq/all/self-hosting-missing-events-after-ingestion"
+  },
+  {
+    "label": "PostgreSQL table ownership and migration failures in self-hosted Langfuse",
+    "url": "https://langfuse.com/faq/all/self-hosting-postgresql-table-ownership-migration-failures"
+  },
+  {
+    "label": "Queue management with BullMQ Admin API in self-hosted Langfuse",
+    "url": "https://langfuse.com/faq/all/self-hosting-queue-management-bullmq-admin-api"
+  },
+  {
+    "label": "Socket usage at capacity error in self-hosted Langfuse",
+    "url": "https://langfuse.com/faq/all/self-hosting-socket-usage-at-capacity"
+  },
+  {
+    "label": "Timezone errors in self-hosted Langfuse",
+    "url": "https://langfuse.com/faq/all/self-hosting-timezone-errors"
+  },
+  {
+    "label": "Where can I find the API reference for self-hosted Langfuse?",
+    "url": "https://langfuse.com/faq/all/self-hosting-api-reference"
+  },
+  {
+    "label": "Why is my data retention job running into timeouts?",
+    "url": "https://langfuse.com/faq/all/data-retention-timeouts-and-errors"
+  },
+  {
+    "label": "GitHub Discussions",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#github-discussions"
+  },
+  {
+    "label": "Troubleshooting & FAQ",
+    "url": "https://langfuse.com/self-hosting/troubleshooting-and-faq"
+  },
+  {
+    "label": "Ask AI",
+    "url": "https://langfuse.com/docs/ask-ai"
+  },
+  {
+    "label": "GitHub Discussions",
+    "url": "https://langfuse.com/gh-support"
+  },
+  {
+    "label": "GitHub",
+    "url": "https://langfuse.com/issues"
+  },
+  {
+    "label": "pricing page",
+    "url": "https://langfuse.com/pricing-self-host"
+  },
+  {
+    "label": "Support",
+    "url": "https://langfuse.com/support"
+  },
+  {
+    "label": "Previous Environment Variables",
+    "url": "https://langfuse.com/self-hosting/configuration"
+  },
+  {
+    "label": "Next Hardening",
+    "url": "https://langfuse.com/self-hosting/configuration/hardening"
+  },
+  {
+    "label": "GitHub",
+    "url": "https://github.com/langfuse/langfuse"
+  },
+  {
+    "label": "Discord",
+    "url": "https://langfuse.com/discord"
+  },
+  {
+    "label": "X",
+    "url": "https://x.com/langfuse"
+  },
+  {
+    "label": "YouTube",
+    "url": "https://www.youtube.com/@langfuse"
+  },
+  {
+    "label": "LinkedIn",
+    "url": "https://www.linkedin.com/company/langfuse/"
+  },
+  {
+    "label": "AI Observability",
+    "url": "https://langfuse.com/docs/observability/overview"
+  },
+  {
+    "label": "Prompt & Skill Management",
+    "url": "https://langfuse.com/docs/prompt-and-skill-management/overview"
+  },
+  {
+    "label": "Evaluation",
+    "url": "https://langfuse.com/docs/evaluation/overview"
+  },
+  {
+    "label": "Metrics",
+    "url": "https://langfuse.com/docs/metrics/overview"
+  },
+  {
+    "label": "AI Gateway",
+    "url": "https://langfuse.com/docs/gateway/overview"
+  },
+  {
+    "label": "Pricing",
+    "url": "https://langfuse.com/pricing"
+  },
+  {
+    "label": "Enterprise",
+    "url": "https://langfuse.com/enterprise"
+  },
+  {
+    "label": "Langfuse for Agents",
+    "url": "https://langfuse.com/agents"
+  },
+  {
+    "label": "Chat agents",
+    "url": "https://langfuse.com/chat-agents"
+  },
+  {
+    "label": "Coding agents",
+    "url": "https://langfuse.com/coding-agents"
+  },
+  {
+    "label": "Workflow automation",
+    "url": "https://langfuse.com/workflow-automation"
+  },
+  {
+    "label": "Financial Services",
+    "url": "https://langfuse.com/financial-services"
+  },
+  {
+    "label": "Healthcare and life sciences",
+    "url": "https://langfuse.com/healthcare"
+  },
+  {
+    "label": "Documentation",
+    "url": "https://langfuse.com/docs"
+  },
+  {
+    "label": "Self-Hosting",
+    "url": "https://langfuse.com/self-hosting"
+  },
+  {
+    "label": "SDKs",
+    "url": "https://langfuse.com/docs/observability/sdk/overview"
+  },
+  {
+    "label": "Integrations",
+    "url": "https://langfuse.com/integrations"
+  },
+  {
+    "label": "API Reference",
+    "url": "https://langfuse.com/docs/api-and-data-platform/overview"
+  },
+  {
+    "label": "Status",
+    "url": "https://status.langfuse.com"
+  },
+  {
+    "label": "Talk to Us",
+    "url": "https://langfuse.com/talk-to-us"
+  },
+  {
+    "label": "Academy",
+    "url": "https://langfuse.com/academy"
+  },
+  {
+    "label": "Blog",
+    "url": "https://langfuse.com/blog"
+  },
+  {
+    "label": "Changelog",
+    "url": "https://langfuse.com/changelog"
+  },
+  {
+    "label": "Events",
+    "url": "https://langfuse.com/events"
+  },
+  {
+    "label": "Roadmap",
+    "url": "https://langfuse.com/docs/roadmap"
+  },
+  {
+    "label": "Example Project",
+    "url": "https://langfuse.com/docs/demo"
+  },
+  {
+    "label": "Customers",
+    "url": "https://langfuse.com/users"
+  },
+  {
+    "label": "Compare",
+    "url": "https://langfuse.com/compare"
+  },
+  {
+    "label": "AI Engineering Library",
+    "url": "https://langfuse.com/academy/library"
+  },
+  {
+    "label": "Workshop",
+    "url": "https://langfuse.com/workshop"
+  },
+  {
+    "label": "Walkthroughs",
+    "url": "https://langfuse.com/guides"
+  },
+  {
+    "label": "About Us",
+    "url": "https://langfuse.com/about"
+  },
+  {
+    "label": "Partners",
+    "url": "https://langfuse.com/partners"
+  },
+  {
+    "label": "Careers",
+    "url": "https://langfuse.com/careers"
+  },
+  {
+    "label": "Handbook",
+    "url": "https://langfuse.com/handbook"
+  },
+  {
+    "label": "Press",
+    "url": "https://langfuse.com/press"
+  },
+  {
+    "label": "Security",
+    "url": "https://langfuse.com/security"
+  },
+  {
+    "label": "Support",
+    "url": "https://langfuse.com/support"
+  },
+  {
+    "label": "Open source",
+    "url": "https://langfuse.com/handbook/chapters/open-source"
+  },
+  {
+    "label": "Terms",
+    "url": "https://langfuse.com/terms"
+  },
+  {
+    "label": "Privacy",
+    "url": "https://langfuse.com/privacy"
+  },
+  {
+    "label": "Imprint",
+    "url": "https://clickhouse.com/legal/agreements/imprint-Impressum"
+  },
+  {
+    "label": "Cookie Policy",
+    "url": "https://langfuse.com/cookie-policy"
+  },
+  {
+    "label": "Altalogy",
+    "url": "https://altalogy.com/?ref=langfuse"
+  },
+  {
+    "label": "Scaling",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#scaling"
+  },
+  {
+    "label": "Minimum Infrastructure Requirements",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#minimum-infrastructure-requirements"
+  },
+  {
+    "label": "Ingestion Throughput",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#ingestion-throughput"
+  },
+  {
+    "label": "Scaling the worker containers",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#scaling-the-worker-containers"
+  },
+  {
+    "label": "Reducing ClickHouse reads within the ingestion processing",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#reducing-clickhouse-reads-within-the-ingestion-processing"
+  },
+  {
+    "label": "Separating ingestion and user interface",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#separating-ingestion-and-user-interface"
+  },
+  {
+    "label": "Increasing S3 (Blobstorage) Write Concurrency",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#increasing-s3-blobstorage-write-concurrency"
+  },
+  {
+    "label": "Slow UI queries or API calls",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#slow-ui-queries-or-api-calls"
+  },
+  {
+    "label": "Routing reads to a separate ClickHouse compute group",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-read-only-url"
+  },
+  {
+    "label": "Skipping the FINAL modifier for OTel projects",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#skip-final-otel-projects"
+  },
+  {
+    "label": "Increasing Disk Usage",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#increasing-disk-usage"
+  },
+  {
+    "label": "S3 / Blob Storage Disk Usage",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#s3--blob-storage-disk-usage"
+  },
+  {
+    "label": "ClickHouse Disk Usage",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-disk-usage"
+  },
+  {
+    "label": "Slow or timing-out deletions",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-deletion-timeouts"
+  },
+  {
+    "label": "ClickHouse system log tables",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-system-log-tables"
+  },
+  {
+    "label": "High Redis CPU Load",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#high-redis-cpu-load"
+  },
+  {
+    "label": "FAQ",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#faq"
+  },
+  {
+    "label": "GitHub Discussions",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#github-discussions"
+  },
+  {
+    "label": "Give us feedback",
+    "url": "https://github.com/langfuse/langfuse-docs/issues/new?title=Feedback+for+https%3A%2F%2Flangfuse.com%2Fself-hosting%2Fconfiguration%2Fscaling&labels=feedback"
+  },
+  {
+    "label": "Edit this page on GitHub",
+    "url": "https://github.com/langfuse/langfuse-docs/edit/main/content/self-hosting/configuration/scaling.mdx"
+  },
+  {
+    "label": "Steffen Reuther",
+    "url": "https://github.com/Steffen911"
+  },
+  {
+    "label": "Valeriy Meleshkin",
+    "url": "https://github.com/sumerman"
+  },
+  {
+    "label": "Marc Klingen",
+    "url": "https://github.com/marcklingen"
+  },
+  {
+    "label": "GitHub",
+    "url": "https://github.com/langfuse/langfuse"
+  },
+  {
+    "label": "X",
+    "url": "https://x.com/langfuse"
+  }
+]

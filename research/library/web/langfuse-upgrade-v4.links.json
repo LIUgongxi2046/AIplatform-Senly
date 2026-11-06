@@ -1,0 +1,1006 @@
+[
+  {
+    "label": "Docs",
+    "url": "https://langfuse.com/"
+  },
+  {
+    "label": "🐐 Hiring remotely",
+    "url": "https://langfuse.com/careers"
+  },
+  {
+    "label": "Launch App L",
+    "url": "https://langfuse.com/cloud"
+  },
+  {
+    "label": "Get Demo G",
+    "url": "https://langfuse.com/talk-to-us"
+  },
+  {
+    "label": "Docs",
+    "url": "https://langfuse.com/docs"
+  },
+  {
+    "label": "Integrations",
+    "url": "https://langfuse.com/integrations"
+  },
+  {
+    "label": "Self Hosting",
+    "url": "https://langfuse.com/self-hosting"
+  },
+  {
+    "label": "Academy",
+    "url": "https://langfuse.com/academy"
+  },
+  {
+    "label": "Workshop",
+    "url": "https://langfuse.com/workshop"
+  },
+  {
+    "label": "Guides",
+    "url": "https://langfuse.com/guides"
+  },
+  {
+    "label": "",
+    "url": "https://langfuse.com/"
+  },
+  {
+    "label": "Overview",
+    "url": "https://langfuse.com/self-hosting"
+  },
+  {
+    "label": "License Key (EE)",
+    "url": "https://langfuse.com/self-hosting/license-key"
+  },
+  {
+    "label": "Troubleshooting & FAQ",
+    "url": "https://langfuse.com/self-hosting/troubleshooting-and-faq"
+  },
+  {
+    "label": "How to Upgrade",
+    "url": "https://langfuse.com/self-hosting/upgrade"
+  },
+  {
+    "label": "Versions & Compatibility",
+    "url": "https://langfuse.com/self-hosting/upgrade/versioning"
+  },
+  {
+    "label": "Background Migrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/background-migrations"
+  },
+  {
+    "label": "Migrate Langfuse v3 to v4 (self-hosted)",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4"
+  },
+  {
+    "label": "Migrate Langfuse v2 to v3 (self-hosted)",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v2-to-v3"
+  },
+  {
+    "label": "Migrate Langfuse v1 to v2 (self-hosted)",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v1-to-v2"
+  },
+  {
+    "label": "",
+    "url": "https://github.com/langfuse/langfuse-docs"
+  },
+  {
+    "label": "Self Hosting",
+    "url": "https://langfuse.com/self-hosting"
+  },
+  {
+    "label": "Upgrade",
+    "url": "https://langfuse.com/self-hosting/upgrade"
+  },
+  {
+    "label": "Upgrade Guides",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4"
+  },
+  {
+    "label": "Migrate Langfuse v3 to v4 (self-hosted)",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4"
+  },
+  {
+    "label": "Migrate Langfuse v3 to v4",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#migrate-langfuse-v3-to-v4"
+  },
+  {
+    "label": "v4 GitHub Discussion",
+    "url": "https://github.com/orgs/langfuse/discussions/12518"
+  },
+  {
+    "label": "support",
+    "url": "https://langfuse.com/support"
+  },
+  {
+    "label": "full-text search",
+    "url": "https://langfuse.com/docs/observability/features/full-text-search"
+  },
+  {
+    "label": "filter search bar",
+    "url": "https://langfuse.com/docs/observability/features/filter-search-bar"
+  },
+  {
+    "label": "alerts",
+    "url": "https://langfuse.com/docs/observability/features/alerts"
+  },
+  {
+    "label": "Observations API v2",
+    "url": "https://langfuse.com/docs/api-and-data-platform/features/public-api#v2"
+  },
+  {
+    "label": "Metrics API v2",
+    "url": "https://langfuse.com/docs/metrics/features/metrics-api#v2"
+  },
+  {
+    "label": "technical deep dive",
+    "url": "https://langfuse.com/blog/2026-03-10-simplify-langfuse-for-scale"
+  },
+  {
+    "label": "overview of the new experience",
+    "url": "https://langfuse.com/docs/v4"
+  },
+  {
+    "label": "support",
+    "url": "https://langfuse.com/support"
+  },
+  {
+    "label": "Migration overview",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#overview"
+  },
+  {
+    "label": "Upgrade your infrastructure",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-1"
+  },
+  {
+    "label": "Upgrade the server to Langfuse v4",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-2"
+  },
+  {
+    "label": "Move to the new data model",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-3"
+  },
+  {
+    "label": "two options",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-data"
+  },
+  {
+    "label": "data retention",
+    "url": "https://langfuse.com/docs/administration/data-retention"
+  },
+  {
+    "label": "new deployments",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#new-deployments"
+  },
+  {
+    "label": "What changes",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#what-changes"
+  },
+  {
+    "label": "Breaking changes at a glance",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#breaking-changes"
+  },
+  {
+    "label": "feature availability matrix",
+    "url": "https://langfuse.com/self-hosting/upgrade/versioning#sdk-server"
+  },
+  {
+    "label": "SDK upgrade",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#sdk-upgrade"
+  },
+  {
+    "label": "API changes",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#api-changes"
+  },
+  {
+    "label": "API changes",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#api-changes"
+  },
+  {
+    "label": "evaluations",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations"
+  },
+  {
+    "label": "batch exports and integrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#exports"
+  },
+  {
+    "label": "The new data model",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#data-model"
+  },
+  {
+    "label": "What does not change",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#what-does-not-change"
+  },
+  {
+    "label": "UI changes",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#ui-changes"
+  },
+  {
+    "label": "working with observations",
+    "url": "https://langfuse.com/faq/all/explore-observations-in-v4"
+  },
+  {
+    "label": "dashboard changes",
+    "url": "https://langfuse.com/faq/all/dashboard-changes-in-v4"
+  },
+  {
+    "label": "API changes",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#api-changes"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "OpenTelemetry-based ingestion",
+    "url": "https://langfuse.com/integrations/native/opentelemetry"
+  },
+  {
+    "label": "Observations API v2",
+    "url": "https://langfuse.com/docs/api-and-data-platform/features/public-api#v2"
+  },
+  {
+    "label": "Scores API v3",
+    "url": "https://api.reference.langfuse.com/#tag/scores"
+  },
+  {
+    "label": "Metrics API v2",
+    "url": "https://langfuse.com/docs/metrics/features/metrics-api#v2"
+  },
+  {
+    "label": "experiments API",
+    "url": "https://api.reference.langfuse.com/#tag/experiments"
+  },
+  {
+    "label": "Experiment runner SDK",
+    "url": "https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk"
+  },
+  {
+    "label": "Experiment instrumentation",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#experiment-instrumentation"
+  },
+  {
+    "label": "Experiment runner SDK",
+    "url": "https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk"
+  },
+  {
+    "label": "POST /api/public/otel/v1/traces",
+    "url": "https://api.reference.langfuse.com/#tag/opentelemetry/POST/api/public/otel/v1/traces"
+  },
+  {
+    "label": "experiment attribute propagation guide",
+    "url": "https://langfuse.com/integrations/native/opentelemetry#experiments-ingesting-experiment-spans"
+  },
+  {
+    "label": "Evaluations",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "evaluator upgrade guide",
+    "url": "https://langfuse.com/faq/all/llm-as-a-judge-migration"
+  },
+  {
+    "label": "Batch exports and integrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#exports"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "export upgrade path",
+    "url": "https://langfuse.com/docs/api-and-data-platform/features/export-to-blob-storage#upgrade-path"
+  },
+  {
+    "label": "changelog",
+    "url": "https://langfuse.com/changelog/2026-05-20-blob-storage-enriched-default"
+  },
+  {
+    "label": "Step 1: Upgrade your infrastructure",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-1"
+  },
+  {
+    "label": "security patches",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/clickhouse#supported-versions"
+  },
+  {
+    "label": "supported ClickHouse versions",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/clickhouse#supported-versions"
+  },
+  {
+    "label": "Langfuse Helm chart",
+    "url": "https://github.com/langfuse/langfuse-k8s"
+  },
+  {
+    "label": "v1 to v2 chart upgrade guide",
+    "url": "https://github.com/langfuse/langfuse-k8s/tree/main/examples/upgrade-v1-to-v2"
+  },
+  {
+    "label": "chart v1 to v2",
+    "url": "https://langfuse.com/self-hosting/deployment/kubernetes-helm#chart-v1-to-v2"
+  },
+  {
+    "label": "automated backfill",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-data"
+  },
+  {
+    "label": "ClickHouse user permissions",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#clickhouse-permissions"
+  },
+  {
+    "label": "historic backfill scratch table",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/clickhouse#user-permissions-backfill"
+  },
+  {
+    "label": "lightweight updates",
+    "url": "https://langfuse.com/self-hosting/configuration/scaling#clickhouse-deletion-timeouts"
+  },
+  {
+    "label": "user permissions",
+    "url": "https://langfuse.com/self-hosting/deployment/infrastructure/clickhouse#user-permissions"
+  },
+  {
+    "label": "Step 2: Upgrade the server to Langfuse v4",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-2"
+  },
+  {
+    "label": "Prerequisites",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-2-prerequisites"
+  },
+  {
+    "label": "rollback and safety",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#rollback"
+  },
+  {
+    "label": "background migrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/background-migrations"
+  },
+  {
+    "label": "manual schema rewind",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#rollback-without-restore"
+  },
+  {
+    "label": "rollback and safety",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#rollback"
+  },
+  {
+    "label": "Perform the upgrade",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#perform-the-upgrade"
+  },
+  {
+    "label": "server upgrade",
+    "url": "https://langfuse.com/self-hosting/upgrade"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "see below",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#sdk-upgrade"
+  },
+  {
+    "label": "deprecated endpoints",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#api-changes"
+  },
+  {
+    "label": "trace-level evaluators",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations"
+  },
+  {
+    "label": "historic backfill",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-backfill"
+  },
+  {
+    "label": "dual-write pipeline",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#dual-write"
+  },
+  {
+    "label": "v2 APIs",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#api-changes"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "propagation job",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#dual-write"
+  },
+  {
+    "label": "health and readiness endpoints",
+    "url": "https://langfuse.com/self-hosting/configuration/health-readiness-endpoints"
+  },
+  {
+    "label": "Step 3: Move to the new data model",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-3"
+  },
+  {
+    "label": "Migrate SDKs, API consumers, evaluators, and exports",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#sdk-upgrade"
+  },
+  {
+    "label": "Python SDK v4",
+    "url": "https://langfuse.com/docs/observability/sdk/upgrade-path/python-v3-to-v4"
+  },
+  {
+    "label": "JS/TS SDK v5",
+    "url": "https://langfuse.com/docs/observability/sdk/upgrade-path/js-v4-to-v5"
+  },
+  {
+    "label": "OpenTelemetry integration",
+    "url": "https://langfuse.com/integrations/native/opentelemetry"
+  },
+  {
+    "label": "Python v4 → v5",
+    "url": "https://langfuse.com/docs/observability/sdk/upgrade-path/python-v4-to-v5"
+  },
+  {
+    "label": "JS/TS v5 → v6",
+    "url": "https://langfuse.com/docs/observability/sdk/upgrade-path/js-v5-to-v6"
+  },
+  {
+    "label": "deprecated endpoints",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#api-changes"
+  },
+  {
+    "label": "API migration guide",
+    "url": "https://langfuse.com/faq/all/deprecated-api-migration"
+  },
+  {
+    "label": "Trace-level evaluators",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations"
+  },
+  {
+    "label": "evaluator upgrade guide",
+    "url": "https://langfuse.com/faq/all/llm-as-a-judge-migration"
+  },
+  {
+    "label": "Export configurations",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#exports"
+  },
+  {
+    "label": "general v4 upgrade guide",
+    "url": "https://langfuse.com/faq/all/upgrade-to-langfuse-v4"
+  },
+  {
+    "label": "Switch to the dual write mode",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#switch-to-the-dual-write-mode"
+  },
+  {
+    "label": "health endpoint",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#dual-write"
+  },
+  {
+    "label": "Migrate historic data",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-data"
+  },
+  {
+    "label": "background migrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-backfill"
+  },
+  {
+    "label": "step 1",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-1"
+  },
+  {
+    "label": "data retention",
+    "url": "https://langfuse.com/docs/administration/data-retention"
+  },
+  {
+    "label": "Cut over to the v4 defaults",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "deprecated endpoints",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#api-changes"
+  },
+  {
+    "label": "trace-level evaluators",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations"
+  },
+  {
+    "label": "Clean up storage (optional)",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cleanup"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "historic backfill",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-backfill"
+  },
+  {
+    "label": "New deployments",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#new-deployments"
+  },
+  {
+    "label": "Docker Compose",
+    "url": "https://langfuse.com/self-hosting/deployment/docker-compose"
+  },
+  {
+    "label": "Kubernetes (Helm)",
+    "url": "https://langfuse.com/self-hosting/deployment/kubernetes-helm"
+  },
+  {
+    "label": "required infrastructure versions",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-1"
+  },
+  {
+    "label": "compatible SDKs",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#sdk-upgrade"
+  },
+  {
+    "label": "Configuration reference",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#configuration"
+  },
+  {
+    "label": "How the dual write works",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#dual-write"
+  },
+  {
+    "label": "health and readiness endpoints",
+    "url": "https://langfuse.com/self-hosting/configuration/health-readiness-endpoints"
+  },
+  {
+    "label": "How the historic backfill works",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-backfill"
+  },
+  {
+    "label": "background migrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/background-migrations"
+  },
+  {
+    "label": "What runs, and in what order",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#what-runs-and-in-what-order"
+  },
+  {
+    "label": "What you will observe",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#what-you-will-observe"
+  },
+  {
+    "label": "background migrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/background-migrations"
+  },
+  {
+    "label": "Rollback and safety",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#rollback"
+  },
+  {
+    "label": "prerequisites",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-2-prerequisites"
+  },
+  {
+    "label": "backup taken before the upgrade",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-2-prerequisites"
+  },
+  {
+    "label": "Rolling back without a restore",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#rollback-without-restore"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "FAQ",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#faq"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "cutover",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#cutover"
+  },
+  {
+    "label": "step 1",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-1"
+  },
+  {
+    "label": "Observations API v2",
+    "url": "https://langfuse.com/docs/api-and-data-platform/features/public-api#v2"
+  },
+  {
+    "label": "historic backfill",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-backfill"
+  },
+  {
+    "label": "historic backfill",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-backfill"
+  },
+  {
+    "label": "dual-write pipeline",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#dual-write"
+  },
+  {
+    "label": "Support",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#support"
+  },
+  {
+    "label": "v4 GitHub Discussion",
+    "url": "https://github.com/orgs/langfuse/discussions/12518"
+  },
+  {
+    "label": "GitHub Issue",
+    "url": "https://langfuse.com/issues"
+  },
+  {
+    "label": "support",
+    "url": "https://langfuse.com/support"
+  },
+  {
+    "label": "Troubleshooting & FAQ",
+    "url": "https://langfuse.com/self-hosting/troubleshooting-and-faq"
+  },
+  {
+    "label": "Ask AI",
+    "url": "https://langfuse.com/docs/ask-ai"
+  },
+  {
+    "label": "GitHub Discussions",
+    "url": "https://langfuse.com/gh-support"
+  },
+  {
+    "label": "GitHub",
+    "url": "https://langfuse.com/issues"
+  },
+  {
+    "label": "pricing page",
+    "url": "https://langfuse.com/pricing-self-host"
+  },
+  {
+    "label": "Support",
+    "url": "https://langfuse.com/support"
+  },
+  {
+    "label": "Previous Background Migrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/background-migrations"
+  },
+  {
+    "label": "Next Migrate Langfuse v2 to v3 (self-hosted)",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v2-to-v3"
+  },
+  {
+    "label": "GitHub",
+    "url": "https://github.com/langfuse/langfuse"
+  },
+  {
+    "label": "Discord",
+    "url": "https://langfuse.com/discord"
+  },
+  {
+    "label": "X",
+    "url": "https://x.com/langfuse"
+  },
+  {
+    "label": "YouTube",
+    "url": "https://www.youtube.com/@langfuse"
+  },
+  {
+    "label": "LinkedIn",
+    "url": "https://www.linkedin.com/company/langfuse/"
+  },
+  {
+    "label": "AI Observability",
+    "url": "https://langfuse.com/docs/observability/overview"
+  },
+  {
+    "label": "Prompt & Skill Management",
+    "url": "https://langfuse.com/docs/prompt-and-skill-management/overview"
+  },
+  {
+    "label": "Evaluation",
+    "url": "https://langfuse.com/docs/evaluation/overview"
+  },
+  {
+    "label": "Metrics",
+    "url": "https://langfuse.com/docs/metrics/overview"
+  },
+  {
+    "label": "AI Gateway",
+    "url": "https://langfuse.com/docs/gateway/overview"
+  },
+  {
+    "label": "Pricing",
+    "url": "https://langfuse.com/pricing"
+  },
+  {
+    "label": "Enterprise",
+    "url": "https://langfuse.com/enterprise"
+  },
+  {
+    "label": "Langfuse for Agents",
+    "url": "https://langfuse.com/agents"
+  },
+  {
+    "label": "Chat agents",
+    "url": "https://langfuse.com/chat-agents"
+  },
+  {
+    "label": "Coding agents",
+    "url": "https://langfuse.com/coding-agents"
+  },
+  {
+    "label": "Workflow automation",
+    "url": "https://langfuse.com/workflow-automation"
+  },
+  {
+    "label": "Financial Services",
+    "url": "https://langfuse.com/financial-services"
+  },
+  {
+    "label": "Healthcare and life sciences",
+    "url": "https://langfuse.com/healthcare"
+  },
+  {
+    "label": "Documentation",
+    "url": "https://langfuse.com/docs"
+  },
+  {
+    "label": "Self-Hosting",
+    "url": "https://langfuse.com/self-hosting"
+  },
+  {
+    "label": "SDKs",
+    "url": "https://langfuse.com/docs/observability/sdk/overview"
+  },
+  {
+    "label": "Integrations",
+    "url": "https://langfuse.com/integrations"
+  },
+  {
+    "label": "API Reference",
+    "url": "https://langfuse.com/docs/api-and-data-platform/overview"
+  },
+  {
+    "label": "Status",
+    "url": "https://status.langfuse.com"
+  },
+  {
+    "label": "Talk to Us",
+    "url": "https://langfuse.com/talk-to-us"
+  },
+  {
+    "label": "Academy",
+    "url": "https://langfuse.com/academy"
+  },
+  {
+    "label": "Blog",
+    "url": "https://langfuse.com/blog"
+  },
+  {
+    "label": "Changelog",
+    "url": "https://langfuse.com/changelog"
+  },
+  {
+    "label": "Events",
+    "url": "https://langfuse.com/events"
+  },
+  {
+    "label": "Roadmap",
+    "url": "https://langfuse.com/docs/roadmap"
+  },
+  {
+    "label": "Example Project",
+    "url": "https://langfuse.com/docs/demo"
+  },
+  {
+    "label": "Customers",
+    "url": "https://langfuse.com/users"
+  },
+  {
+    "label": "Compare",
+    "url": "https://langfuse.com/compare"
+  },
+  {
+    "label": "AI Engineering Library",
+    "url": "https://langfuse.com/academy/library"
+  },
+  {
+    "label": "Workshop",
+    "url": "https://langfuse.com/workshop"
+  },
+  {
+    "label": "Walkthroughs",
+    "url": "https://langfuse.com/guides"
+  },
+  {
+    "label": "About Us",
+    "url": "https://langfuse.com/about"
+  },
+  {
+    "label": "Partners",
+    "url": "https://langfuse.com/partners"
+  },
+  {
+    "label": "Careers",
+    "url": "https://langfuse.com/careers"
+  },
+  {
+    "label": "Handbook",
+    "url": "https://langfuse.com/handbook"
+  },
+  {
+    "label": "Press",
+    "url": "https://langfuse.com/press"
+  },
+  {
+    "label": "Security",
+    "url": "https://langfuse.com/security"
+  },
+  {
+    "label": "Support",
+    "url": "https://langfuse.com/support"
+  },
+  {
+    "label": "Open source",
+    "url": "https://langfuse.com/handbook/chapters/open-source"
+  },
+  {
+    "label": "Terms",
+    "url": "https://langfuse.com/terms"
+  },
+  {
+    "label": "Privacy",
+    "url": "https://langfuse.com/privacy"
+  },
+  {
+    "label": "Imprint",
+    "url": "https://clickhouse.com/legal/agreements/imprint-Impressum"
+  },
+  {
+    "label": "Cookie Policy",
+    "url": "https://langfuse.com/cookie-policy"
+  },
+  {
+    "label": "Altalogy",
+    "url": "https://altalogy.com/?ref=langfuse"
+  },
+  {
+    "label": "Migrate Langfuse v3 to v4",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#migrate-langfuse-v3-to-v4"
+  },
+  {
+    "label": "Migration overview",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#overview"
+  },
+  {
+    "label": "What changes",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#what-changes"
+  },
+  {
+    "label": "Breaking changes at a glance",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#breaking-changes"
+  },
+  {
+    "label": "The new data model",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#data-model"
+  },
+  {
+    "label": "What does not change",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#what-does-not-change"
+  },
+  {
+    "label": "UI changes",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#ui-changes"
+  },
+  {
+    "label": "API changes",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#api-changes"
+  },
+  {
+    "label": "Experiment instrumentation",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#experiment-instrumentation"
+  },
+  {
+    "label": "Evaluations",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#evaluations"
+  },
+  {
+    "label": "Batch exports and integrations",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#exports"
+  },
+  {
+    "label": "Step 1: Upgrade your infrastructure",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-1"
+  },
+  {
+    "label": "ClickHouse user permissions",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#clickhouse-permissions"
+  },
+  {
+    "label": "Step 2: Upgrade the server to Langfuse v4",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-2"
+  },
+  {
+    "label": "Prerequisites",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-2-prerequisites"
+  },
+  {
+    "label": "Perform the upgrade",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#perform-the-upgrade"
+  },
+  {
+    "label": "Step 3: Move to the new data model",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#step-3"
+  },
+  {
+    "label": "New deployments",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#new-deployments"
+  },
+  {
+    "label": "Configuration reference",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#configuration"
+  },
+  {
+    "label": "How the dual write works",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#dual-write"
+  },
+  {
+    "label": "How the historic backfill works",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#historic-backfill"
+  },
+  {
+    "label": "What runs, and in what order",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#what-runs-and-in-what-order"
+  },
+  {
+    "label": "What you will observe",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#what-you-will-observe"
+  },
+  {
+    "label": "Rollback and safety",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#rollback"
+  },
+  {
+    "label": "Rolling back without a restore",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#rollback-without-restore"
+  },
+  {
+    "label": "FAQ",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#faq"
+  },
+  {
+    "label": "Support",
+    "url": "https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4#support"
+  },
+  {
+    "label": "Give us feedback",
+    "url": "https://github.com/langfuse/langfuse-docs/issues/new?title=Feedback+for+https%3A%2F%2Flangfuse.com%2Fself-hosting%2Fupgrade%2Fupgrade-guides%2Fupgrade-v3-to-v4&labels=feedback"
+  },
+  {
+    "label": "Edit this page on GitHub",
+    "url": "https://github.com/langfuse/langfuse-docs/edit/main/content/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4.mdx"
+  },
+  {
+    "label": "Steffen Reuther",
+    "url": "https://github.com/Steffen911"
+  },
+  {
+    "label": "Jannik Maierhöfer",
+    "url": "https://github.com/jannikmaierhoefer"
+  },
+  {
+    "label": "Hassieb Pakzad",
+    "url": "https://github.com/hassiebp"
+  },
+  {
+    "label": "GitHub",
+    "url": "https://github.com/langfuse/langfuse"
+  },
+  {
+    "label": "X",
+    "url": "https://x.com/langfuse"
+  }
+]

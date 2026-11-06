@@ -1,0 +1,74 @@
+[
+  {
+    "label": "",
+    "url": "https://www.xfyun.cn/"
+  },
+  {
+    "label": "English",
+    "url": "https://global.xfyun.cn/"
+  },
+  {
+    "label": "控制台",
+    "url": "https://console.xfyun.cn/app/myapp"
+  },
+  {
+    "label": "平台介绍",
+    "url": "https://www.xfyun.cn/doc/spark/Agent01-平台介绍.html"
+  },
+  {
+    "label": "快速开始",
+    "url": "https://www.xfyun.cn/doc/spark/Agent02-快速开始.html"
+  },
+  {
+    "label": "开发指南",
+    "url": "https://www.xfyun.cn/doc/spark/Agent03-开发指南.html"
+  },
+  {
+    "label": "技术实践案例",
+    "url": "https://www.xfyun.cn/doc/spark/AgentNew-技术实践案例.html"
+  },
+  {
+    "label": "API接入",
+    "url": "https://www.xfyun.cn/doc/spark/Agent04-API接入.html"
+  },
+  {
+    "label": "发布说明",
+    "url": "https://www.xfyun.cn/doc/spark/AgentNew02-releaseNotes.html"
+  },
+  {
+    "label": "应用案例",
+    "url": "https://www.xfyun.cn/doc/spark/Agent05-应用案例.html"
+  },
+  {
+    "label": "FAQ",
+    "url": "https://www.xfyun.cn/doc/spark/Agent06-FAQ.html"
+  },
+  {
+    "label": "学习资源与社群交流",
+    "url": "https://www.xfyun.cn/doc/spark/Agent07-学习资源与社群交流.html"
+  },
+  {
+    "label": "AstronClaw订阅版专用协议",
+    "url": "https://www.xfyun.cn/doc/spark/Agent-AstronClaw订阅版专用协议.html"
+  },
+  {
+    "label": "文档中心",
+    "url": "https://www.xfyun.cn/doc/"
+  },
+  {
+    "label": "#",
+    "url": "https://www.xfyun.cn/doc/spark/Agent01-%E5%B9%B3%E5%8F%B0%E4%BB%8B%E7%BB%8D.html#平台介绍"
+  },
+  {
+    "label": "讯飞星辰 Agent 开发平台 (opens new window)",
+    "url": "https://agent.xfyun.cn/agentbuilder"
+  },
+  {
+    "label": "",
+    "url": "https://www.xfyun.cn/botIm?quote=1"
+  },
+  {
+    "label": "点击此处",
+    "url": "https://xfyun.sobot.com/chat/pc/v2/index.html?sysnum=1f851a5acb6e4f408a3e3e5487750951&channelid=31"
+  }
+]
