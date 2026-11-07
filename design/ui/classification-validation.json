@@ -1,0 +1,315 @@
+{
+  "pages_classified": 206,
+  "core_pages": 12,
+  "categories": {
+    "01 员工使用与全局入口": 19,
+    "05 场景规划与项目交付": 24,
+    "02 业务运营与专业服务": 53,
+    "03 AI开发与能力管理": 49,
+    "04 任务运行与管理": 38,
+    "07 账户与系统设置": 8,
+    "06 独立助手与移动入口": 15
+  },
+  "priorities": {
+    "核心主页面": 12,
+    "详情与操作页面": 180,
+    "其他模块主页面": 14
+  },
+  "missing_pages": 0,
+  "core_prompt_sections": 12,
+  "missing_references": 0,
+  "detail_pages": 180,
+  "detail_categories": {
+    "子列表与搜索": 22,
+    "对象详情与关联关系": 14,
+    "创建编辑与参数配置": 22,
+    "内容阅读与编辑": 5,
+    "业务核查与专业复核": 17,
+    "审批发布与验收决定": 12,
+    "申请提交与岗位交接": 15,
+    "分析报告与业务结果": 10,
+    "运行调试与技术验证": 15,
+    "历史记录与证据追溯": 14,
+    "启停退出与恢复清理": 9,
+    "身份权限与范围授权": 13,
+    "桌面指导与操作控制": 6,
+    "通知支持与系统反馈": 6
+  },
+  "detail_missing_pages": 0,
+  "detail_duplicate_pages": 0,
+  "generation_priorities": {
+    "P0": 12,
+    "P1": 57,
+    "P3": 50,
+    "P2": 87
+  },
+  "batches": [
+    {
+      "batch": "01",
+      "priority": "P0",
+      "name": "工作入口与视觉母版",
+      "pages": 6,
+      "S1_states": 22,
+      "S2_states": 48,
+      "dependencies": []
+    },
+    {
+      "batch": "02",
+      "priority": "P0",
+      "name": "业务与平台核心首页",
+      "pages": 6,
+      "S1_states": 17,
+      "S2_states": 49,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "03",
+      "priority": "P1",
+      "name": "员工知识任务与个人计划",
+      "pages": 12,
+      "S1_states": 44,
+      "S2_states": 110,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "04",
+      "priority": "P1",
+      "name": "任务处理与经营调查",
+      "pages": 9,
+      "S1_states": 35,
+      "S2_states": 73,
+      "dependencies": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "batch": "05",
+      "priority": "P1",
+      "name": "库存异常至审批单据",
+      "pages": 8,
+      "S1_states": 39,
+      "S2_states": 70,
+      "dependencies": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "batch": "06",
+      "priority": "P1",
+      "name": "履约采购与质量召回",
+      "pages": 10,
+      "S1_states": 50,
+      "S2_states": 94,
+      "dependencies": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "batch": "07",
+      "priority": "P1",
+      "name": "预测服务与补货方案",
+      "pages": 6,
+      "S1_states": 24,
+      "S2_states": 54,
+      "dependencies": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "batch": "08",
+      "priority": "P1",
+      "name": "桌面授权指导与执行",
+      "pages": 12,
+      "S1_states": 61,
+      "S2_states": 112,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "09",
+      "priority": "P2",
+      "name": "门店培训与药事核查",
+      "pages": 11,
+      "S1_states": 45,
+      "S2_states": 95,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "10",
+      "priority": "P2",
+      "name": "随访与客服答复",
+      "pages": 9,
+      "S1_states": 31,
+      "S2_states": 79,
+      "dependencies": [
+        "01",
+        "09"
+      ]
+    },
+    {
+      "batch": "11",
+      "priority": "P2",
+      "name": "会员活动与岗位协作",
+      "pages": 8,
+      "S1_states": 41,
+      "S2_states": 79,
+      "dependencies": [
+        "01",
+        "10"
+      ]
+    },
+    {
+      "batch": "12",
+      "priority": "P2",
+      "name": "应用配置与Workflow",
+      "pages": 9,
+      "S1_states": 42,
+      "S2_states": 85,
+      "dependencies": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "batch": "13",
+      "priority": "P2",
+      "name": "模型生命周期",
+      "pages": 7,
+      "S1_states": 42,
+      "S2_states": 65,
+      "dependencies": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "batch": "14",
+      "priority": "P2",
+      "name": "费用核对与运行观测",
+      "pages": 12,
+      "S1_states": 45,
+      "S2_states": 113,
+      "dependencies": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "batch": "15",
+      "priority": "P2",
+      "name": "知识生命周期与Skills",
+      "pages": 12,
+      "S1_states": 51,
+      "S2_states": 116,
+      "dependencies": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "batch": "16",
+      "priority": "P2",
+      "name": "数据连接与业务定义",
+      "pages": 11,
+      "S1_states": 46,
+      "S2_states": 99,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "17",
+      "priority": "P2",
+      "name": "工具接入与质量评估",
+      "pages": 8,
+      "S1_states": 29,
+      "S2_states": 73,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "18",
+      "priority": "P3",
+      "name": "身份组织与账户权限",
+      "pages": 11,
+      "S1_states": 42,
+      "S2_states": 99,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "19",
+      "priority": "P3",
+      "name": "终端认证与运维",
+      "pages": 7,
+      "S1_states": 38,
+      "S2_states": 68,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "20",
+      "priority": "P3",
+      "name": "系统支持与移动入口",
+      "pages": 8,
+      "S1_states": 22,
+      "S2_states": 65,
+      "dependencies": [
+        "01",
+        "18"
+      ]
+    },
+    {
+      "batch": "21",
+      "priority": "P3",
+      "name": "场景发现与项目评审",
+      "pages": 9,
+      "S1_states": 29,
+      "S2_states": 90,
+      "dependencies": [
+        "01"
+      ]
+    },
+    {
+      "batch": "22",
+      "priority": "P3",
+      "name": "验收移交与价值核验",
+      "pages": 9,
+      "S1_states": 49,
+      "S2_states": 90,
+      "dependencies": [
+        "01",
+        "21"
+      ]
+    },
+    {
+      "batch": "23",
+      "priority": "P3",
+      "name": "财务人事与法务协作",
+      "pages": 6,
+      "S1_states": 36,
+      "S2_states": 59,
+      "dependencies": [
+        "01",
+        "21"
+      ]
+    }
+  ],
+  "batch_pages": 206,
+  "scheduled_states": 2765,
+  "parent_order_valid": true
+}

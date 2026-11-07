@@ -1,0 +1,24 @@
+{
+  "pages": 206,
+  "levels": {
+    "1": 25,
+    "2": 76,
+    "3": 69,
+    "4": 20,
+    "5": 12,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+  },
+  "requirements": 39,
+  "missing_requirements": [],
+  "state_prompts": 2765,
+  "invalid_parents": 0,
+  "duplicate_ids": 0,
+  "generated_images": 0,
+  "visual_verified": false,
+  "runtime_verified": false,
+  "workflows": 20,
+  "pdf_pages": 4
+}

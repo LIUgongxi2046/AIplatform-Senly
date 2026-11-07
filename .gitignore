@@ -1,4 +1,5 @@
 .research_work/
 __pycache__/
 .DS_Store
+.ui-work/
 /research/library/pdf/美的AIGC 实践.pdf
