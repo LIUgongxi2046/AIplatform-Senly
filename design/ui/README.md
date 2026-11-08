@@ -1,5 +1,7 @@
 # 大参林 AI 界面规范与生图提示词
 
+- [Senly HTML 页面](p0-html/index.html) / [使用说明](p0-html/README.md)：269 个页面、模拟业务数据、IP 头部与用户提供的 logo、桌面目标标注、知识工作空间、Workflow、接口文档和 MCP；通过本地 HTTP 服务浏览。
+- [PRD 功能核查](p0-html/功能覆盖核查.md) / [竞品功能比较](p0-html/竞品功能比较.md) / [Workflow 功能映射](p0-html/Workflow功能映射.md)：当前页面、交互范围及企业系统验收条件。
 - [首页参考图](assets/reference/overview-reference.png)：用户提供的原始参考图片，用于界面风格与IP形象参考。
 - [分批生成清单](分批生成清单.md)：206个页面按优先级安排为23批，每批6—12页，附独立批次提示词与状态生成次序。
 - [第01批完整提示词](batches/batch-01.md)：工作台、员工工作空间、对话、独立助手、应用中心、任务中心。
@@ -16,7 +18,7 @@
 
 使用生图提示词时，附上用户提供的同一参考图片。页面提示词与状态提示词均已包含共同视觉规则，直接复制完整条目即可；每次生成单个页面的单个状态。业务资料缺失时使用明确空态，不补写经营数值或专业结论。
 
-文档以page-specs.csv、state-specs.json和design-system.md为维护来源；build_delivery.py导出页面与状态文档、覆盖表和PDF，运行证据见validation.json和structure-audit.json。图片、切图与前端均未生成。
+提示词文档以page-specs.csv、state-specs.json和design-system.md为维护来源；build_delivery.py导出页面与状态文档、覆盖表和PDF，运行证据见validation.json和structure-audit.json。HTML、独立图片、切图及当前实现规范位于p0-html目录，其检查结果与提示词资料分别记录。
 
 核心页面选择维护于core-selection.csv；classify_prompts.py依据当前页面文件生成分类和核心提示词合集。页面提示词更新后重新运行该脚本，检查记录见classification-validation.json。
 

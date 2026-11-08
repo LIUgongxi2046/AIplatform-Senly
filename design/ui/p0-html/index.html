@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Senly · 工作台</title>
+  <link rel="icon" href="assets/master/ip-welcome.png">
+  <link rel="stylesheet" href="business.css">
+  <link rel="stylesheet" href="assets/vendor/editors.css">
+  <link rel="stylesheet" href="features.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="workspace-refinement.css">
+  <script src="assets/vendor/chart.umd.js" defer></script>
+  <script src="assets/vendor/editors.js" defer></script>
+  <script src="fixtures.js" defer></script>
+  <script src="ui-data.js" defer></script>
+  <script src="features.js" defer></script>
+  <script src="studio-data.js" defer></script>
+  <script src="knowledge-library.js" defer></script>
+  <script src="knowledge-studio.js" defer></script>
+  <script src="workflow-studio.js" defer></script>
+  <script src="tools-studio.js" defer></script>
+  <script src="studio.js" defer></script>
+  <script src="workspace-refinement.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳转到内容</a>
+  <aside id="sidebar" aria-label="主导航"></aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-button" id="menu" aria-label="展开或收起导航"><img src="assets/icons/panel-left.svg" alt=""></button>
+      <span class="organization">大参林集团</span>
+      <button class="global-search" id="search-open"><img src="assets/icons/search.svg" alt=""><span>搜索页面、应用与任务</span><kbd>⌘ K</kbd></button>
+      <div class="top-actions"><button class="icon-button" id="notifications" aria-label="通知"><img src="assets/icons/bell.svg" alt=""><i class="notification-dot"></i></button><button class="icon-button" id="help" aria-label="帮助"><img src="assets/icons/circle-help.svg" alt=""></button><button class="avatar" id="account" aria-label="李晓晴的账户">李</button></div>
+    </header>
+    <main id="content" tabindex="-1"></main>
+  </div>
+  <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

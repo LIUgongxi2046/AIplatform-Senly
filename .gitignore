@@ -2,4 +2,6 @@
 __pycache__/
 .DS_Store
 .ui-work/
+.s/
+.playwright-cli/
 /research/library/pdf/美的AIGC 实践.pdf
