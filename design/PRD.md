@@ -4,6 +4,7 @@
 
 | 日期 | 版本 | 说明 | 编制责任 |
 |---|---|---|---|
+| 2026-11-08 | V1.3.4 | 细化 HeySenly 参考架构中的用户设备侧技术路线；区分语音采集与播放、屏幕覆盖层和桌面执行，补充本地接口说明；移除图底说明并更新为 5K PNG | 文档维护 |
 | 2026-11-08 | V1.3.3 | 在第 3.3.1 节嵌入 HeySenly 技术架构参考图，补充 FR34—FR39 对应关系及资料来源；图文件纳入项目文档资源 | 文档维护 |
 | 2026-11-06 | V1.3.2 | T02 需求文档；39项功能按统一描述标准定义，明确共享记录、责任交接、状态恢复、历史证据访问及能力交付依赖；包含独立全局桌面指导助手、业务流程、厂商比较和验收追溯 | S002；企业产品负责人 UNKNOWN |
 
@@ -138,7 +139,7 @@ HeySenly 为本节“全局桌面指导助手”的产品名称。下图作为�
 
 ![HeyClicky 系统技术架构：HeySenly 功能模块参考](assets/architecture/heyclicky-prd-architecture.png)
 
-*图 3-1：HeyClicky 系统技术架构（HeySenly 设计参考），2026-11-08，3840 × 2160 PNG。*
+*图 3-1：HeyClicky 系统技术架构（HeySenly 设计参考），2026-11-08，5120 × 2880 PNG，用户设备侧详解版。*
 
 | HeySenly 功能需求 | 图中对应组件与关系 |
 |---|---|
@@ -148,6 +149,24 @@ HeySenly 为本节“全局桌面指导助手”的产品名称。下图作为�
 | FR37 受控桌面与浏览器动作 | 工具注册与路由、浏览器桥与 Chrome 扩展、桌面执行器、授权与结果校验 |
 | FR38 个人工作空间、持续任务与计划 | 任务运行时、执行状态、会话与任务记录、用户偏好及当前项目上下文 |
 | FR39 终端部署、兼容与运行维护 | 本地客户端与执行环境边界、云端服务接口及终端侧工具适配 |
+
+**用户设备侧技术路线**
+
+设备侧按“输入与授权 → 感知与预处理 → 上下文与传输 → 回显或执行 → 状态回传”组织。图中的 macOS 框架和 API 来自早期公开源码；文件输入、浏览器扩展及 Drive 来自后续官方功能披露。各模块的处理过程如下。
+
+| 端侧模块 | 技术路线与处理过程 | 接口与实现要点 |
+|---|---|---|
+| 原生入口与权限 | SwiftUI / AppKit 构建界面；NSStatusItem 提供菜单栏入口，NSPanel 承载控制面板，LSUIElement 配置常驻形态；CGEvent tap 以 listen-only 方式接收 Ctrl + Option 快捷键；SMAppService 注册登录启动。 | 麦克风使用 AVCaptureDevice，录屏使用 CGPreflightScreenCaptureAccess / CGRequestScreenCaptureAccess，辅助功能通过 AXIsProcessTrusted 检查。对应 FR34、FR35、FR39。 |
+| 语音采集与转写 | AVAudioEngine 的 inputNode tap 获取音频缓冲，AVAudioConverter 转为 16 kHz、PCM16、单声道；URLSessionWebSocketTask 发送音频并接收转写。释放快捷键后发送 ForceEndpoint 获取最终转写。 | 早期实现先向后端 `/transcribe-token` 获取临时令牌，再通过 WebSocket 直连 AssemblyAI；图中配对接口 A 表示音频与转写通道，令牌请求和音频传输分开。对应 FR35、FR36。 |
+| 屏幕感知与多屏处理 | SCShareableContent 枚举显示器与窗口，SCContentFilter 在早期实现中排除本应用窗口，SCScreenshotManager 取图并编码 JPEG。 | 同时保留 displayID、屏幕全局 frame、图像像素尺寸及屏号。早期源码采用长边 1280 像素、JPEG 质量 0.8；这属于当时的配置参数。语音主链在最终转写后获取截图。对应 FR35、FR36。 |
+| 会话状态与上下文组装 | CompanionManager 使用 @MainActor、ObservableObject / @Published 和 Combine 管理 idle、listening、processing、responding 四态；组装转写文本、带屏号的 JPEG 和会话历史。 | 早期最近 10 轮记录存于内存；后续持续任务与长期偏好由图中的任务运行时和状态记忆域承接。文件与截图输入关联当前会话及任务。对应 FR34、FR35、FR38。 |
+| 传输与响应分发 | 早期对话使用 URLSession / HTTPS / SSE；客户端解析文本和 POINT 标记，接收 TTS 音频，并交给对应的显示与播放组件。 | 客户端负责采集、编码、协议处理和响应呈现；推理调用连接模型服务。ASR 临时令牌由代理签发，旧版 ASR 音频直连供应商。对应 FR35、FR36。 |
+| 坐标映射与悬浮标注 | 解析 `[POINT:x,y:label:screenN]`，选择目标显示器并裁剪越界坐标；依次换算截图像素、屏幕逻辑点、AppKit 全局坐标与 SwiftUI 视图坐标。 | 每个显示器创建透明、置顶、鼠标穿透的 NSWindow，内嵌 NSHostingView 绘制指针、标注和文字。NSPanel 用于控制面板，NSWindow 用于屏幕覆盖层。对应 FR36。 |
+| 语音播放与会话打断 | ElevenLabs 返回的 TTS 音频由 AVAudioPlayer 播放；SwiftUI 呈现文字、波形与会话状态。 | 早期代码收取音频响应后建立播放器。再次触发快捷键时取消旧响应 Task、停止播放并清除旧标注，进入新一轮输入。对应 FR34、FR36。 |
+| 浏览器扩展与本地桥 | Chrome 扩展通过 Native Messaging 与本机桌面端通信；协议采用独立 Host 进程，通过 stdin/stdout 交换带长度前缀的 UTF-8 JSON，Host manifest 的 allowed_origins 指定允许连接的扩展。 | 扩展读取任务页面的地址、标题、文字、结构及截图，执行点击与输入，将上下文和结果交回桌面端。具体页面提取方案及 Host 与主进程间的内部 IPC 留在实现设计中确定。对应 FR35、FR37。 |
+| 原生桌面执行与用户接管 | 历史 Cua 路线按 pid / window_id 绑定目标窗口，结合窗口截图与 Accessibility Tree，优先使用 AX 元素动作，必要时回退到坐标动作，并回读窗口状态核查效果。 | 后续官方披露了窗口定向后台动作和前台 Drive 两种方式。Drive 经用户同意后操作鼠标、键盘；移动鼠标、说话或按 Escape 可接管。任务另有 Stop、暂停及续接入口。对应 FR37、FR38、FR39。 |
+
+端侧源码定位：[应用入口](https://github.com/farzaa/clicky/blob/e71105ce091d71dff4d89cf5d8d37ea1df460961/leanring-buddy/leanring_buddyApp.swift)、[快捷键](https://github.com/farzaa/clicky/blob/e71105ce091d71dff4d89cf5d8d37ea1df460961/leanring-buddy/GlobalPushToTalkShortcutMonitor.swift)、[音频转换](https://github.com/farzaa/clicky/blob/e71105ce091d71dff4d89cf5d8d37ea1df460961/leanring-buddy/BuddyAudioConversionSupport.swift)、[ASR 客户端](https://github.com/farzaa/clicky/blob/e71105ce091d71dff4d89cf5d8d37ea1df460961/leanring-buddy/AssemblyAIStreamingTranscriptionProvider.swift)、[屏幕采集](https://github.com/farzaa/clicky/blob/e71105ce091d71dff4d89cf5d8d37ea1df460961/leanring-buddy/CompanionScreenCaptureUtility.swift)、[会话控制](https://github.com/farzaa/clicky/blob/e71105ce091d71dff4d89cf5d8d37ea1df460961/leanring-buddy/CompanionManager.swift)、[悬浮覆盖层](https://github.com/farzaa/clicky/blob/e71105ce091d71dff4d89cf5d8d37ea1df460961/leanring-buddy/OverlayWindow.swift)、[TTS 播放](https://github.com/farzaa/clicky/blob/e71105ce091d71dff4d89cf5d8d37ea1df460961/leanring-buddy/ElevenLabsTTSClient.swift)。浏览器协议依据：[Chrome Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)；扩展及执行能力依据下列官方资料。
 
 图中保留 HeyClicky 的历史技术实现、模型披露时间及逻辑部署边界，供 HeySenly 架构设计和技术选型时对照。HeySenly 的具体组件、模型与部署方案在 HLD 中确定，功能范围和验收要求沿用 FR34—FR39。
 
