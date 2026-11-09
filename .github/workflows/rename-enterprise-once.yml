@@ -1,64 +1,48 @@
-name: One-time enterprise name migration
+name: One-time raster brand inspection
 on:
   push:
     branches: [main]
     paths: [.github/workflows/rename-enterprise-once.yml]
 permissions:
-  contents: write
-concurrency:
-  group: enterprise-name-rename-main
-  cancel-in-progress: false
+  contents: read
 jobs:
-  rename:
+  inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
-      - name: Install document validation dependencies
-        run: python -m pip install pymupdf==1.26.7 pypdf==5.9.0 Pillow==11.3.0
-      - name: Apply tested migration and resolve renamed document links
-        shell: bash
+      - run: python -m pip install Pillow==11.3.0
+      - name: Export original assets for precise text-only review
         run: |
-          python - <<'BOOTSTRAP'
-          import subprocess, textwrap
-          source = subprocess.check_output(['git','show','035b6f94bb91f734e08994300a0407919966a286:.github/workflows/rename-enterprise-once.yml']).decode()
-          code = textwrap.dedent(source.split("          python - <<'PY'\n",1)[1].split('          PY\n',1)[0])
-          old = "        assert resolved.is_file(), 'Missing renamed link: '+str(resolved)"
-          new = '''        if not resolved.is_file():
-                      candidates = [ROOT/replace_name(p)[0] for p in paths if Path(replace_name(p)[0]).name == Path(replace_name(target)[0]).name]
-                      assert len(candidates) == 1 and candidates[0].is_file(), 'Unresolved renamed link: '+str(resolved)
-                      relative = os.path.relpath(candidates[0], new_doc.parent)
-                      fragment = urlsplit(ref).fragment
-                      if fragment: relative += '#'+fragment
-                      body = new_doc.read_text(encoding='utf-8')
-                      previous = replace_name(ref)[0]
-                      assert previous in body, 'Renamed link not found in document'
-                      new_doc.write_text(body.replace(previous, relative), encoding='utf-8')
-                      resolved = candidates[0]'''
-          assert old in code
-          code = code.replace(old, new)
-          exec(compile(code, '<verified-enterprise-rename>', 'exec'))
-          BOOTSTRAP
-      - name: Preserve private verification evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+          python - <<'PY'
+          import hashlib,json,os,shutil,subprocess,zipfile
+          from pathlib import Path
+          from PIL import Image
+          out=Path(os.environ['RUNNER_TEMP'])/'brand-originals';out.mkdir()
+          targets=['design/ui/assets/reference/overview-reference.png','design/ui/p0-html/assets/master/ip-head.source.png','design/assets/architecture/heyclicky-prd-architecture.png']
+          hashes={}
+          for path in targets:
+              shutil.copyfile(path,out/Path(path).name)
+              hashes[hashlib.sha256(Path(path).read_bytes()).hexdigest()]=path
+          manifest=[]; copies=[]
+          files=[p for p in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if p]
+          for path in files:
+              if Path(path).suffix.lower() in {'.png','.jpg','.jpeg','.webp'}:
+                  im=Image.open(path)
+                  manifest.append({'path':path,'dimensions':im.size,'mode':im.mode,'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest()})
+              elif path.endswith('.zip'):
+                  with zipfile.ZipFile(path) as z:
+                      for item in z.infolist():
+                          if Path(item.filename).suffix.lower() not in {'.png','.jpg','.jpeg','.webp'}:continue
+                          digest=hashlib.sha256(z.read(item)).hexdigest()
+                          if digest in hashes:copies.append({'archive':path,'member':item.filename,'matches':hashes[digest]})
+          (out/'manifest.json').write_text(json.dumps({'images':manifest,'archive_copies':copies},ensure_ascii=False,indent=2))
+          print(json.dumps({'images':manifest,'archive_copies':copies},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: enterprise-name-verification
-          path: ${{ runner.temp }}/enterprise-name-evidence/
+          name: brand-original-assets
+          path: ${{ runner.temp }}/brand-originals/
           retention-days: 7
-          if-no-files-found: ignore
-      - name: Commit and push verified name-only changes
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch origin main
-          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- . ':!.github/workflows/rename-enterprise-once.yml'
-          git commit -m 'docs: rename enterprise throughout documents and prototypes'
-          git push origin HEAD:main
-          git rev-parse HEAD
