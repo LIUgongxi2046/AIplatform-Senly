@@ -8,7 +8,7 @@
     26519
   ],
   "tracked_files_scanned": 800,
-  "repository_files_changed": 450,
+  "repository_files_changed": 453,
   "content_occurrences_replaced": 3433,
   "remaining_matches": 0,
   "renamed_paths": [
@@ -47,12 +47,13 @@
     }
   ],
   "renamed_local_links_checked": 3,
-  "raster_assets": "pixel data unchanged; contact sheets prepared separately for visual review",
+  "raster_assets": "Two visually inspected label designs updated across three repository PNG files and two archive copies; pixels outside text rectangles unchanged.",
   "changed_paths": [
     "design/PRD.md",
     "design/prd-prototype-map.csv",
     "design/ui/README.md",
     "design/ui/asset-prompts.md",
+    "design/ui/assets/reference/overview-reference.png",
     "design/ui/batches/batch-01.md",
     "design/ui/batches/batch-02.md",
     "design/ui/batches/batch-03.md",
@@ -79,6 +80,8 @@
     "design/ui/build_delivery.py",
     "design/ui/design-system.md",
     "design/ui/html-designs.zip",
+    "design/ui/p0-html/assets/master/ip-head-source.png",
+    "design/ui/p0-html/assets/reference.png",
     "design/ui/p0-html/assumptions-and-open-questions.md",
     "design/ui/p0-html/fixtures.js",
     "design/ui/screens/A01.md",
@@ -2776,5 +2779,53 @@
       "occurrences": 8,
       "kind": "text"
     }
-  ]
+  ],
+  "raster_checks": [
+    {
+      "source_path": "design/ui/assets/reference/overview-reference.png",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "replacement_rectangle": [
+        79,
+        19,
+        158,
+        49
+      ],
+      "outside_rectangle": "identical",
+      "new_sha256": "7ff7dc72ef91854fb2612bd82a606bc6f93eed3061d7f8c6c2b6aebe704f0713"
+    },
+    {
+      "source_path": "design/ui/p0-html/assets/master/ip-head-source.png",
+      "dimensions": [
+        2172,
+        724
+      ],
+      "replacement_rectangle": [
+        765,
+        205,
+        1703,
+        548
+      ],
+      "outside_rectangle": "identical",
+      "new_sha256": "21c9a6c32a6c5e4e15eb24c973ba56468366b667400afa02fdc34c6853d4ebe2"
+    }
+  ],
+  "raster_files_updated": [
+    "design/ui/assets/reference/overview-reference.png",
+    "design/ui/p0-html/assets/master/ip-head-source.png",
+    "design/ui/p0-html/assets/reference.png"
+  ],
+  "raster_archive_entries_updated": [
+    {
+      "archive": "design/ui/html-designs.zip",
+      "member": "senly-html/assets/reference.png"
+    },
+    {
+      "archive": "design/ui/html-designs.zip",
+      "member": "senly-html/assets/master/ip-head-source.png"
+    }
+  ],
+  "raster_visual_check": "PASS: label text, dimensions, alpha and unchanged surrounding pixels"
 }
