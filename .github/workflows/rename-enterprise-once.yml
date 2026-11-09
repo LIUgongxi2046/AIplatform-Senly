@@ -1,0 +1,304 @@
+name: One-time enterprise name migration
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/rename-enterprise-once.yml]
+permissions:
+  contents: write
+concurrency:
+  group: enterprise-name-rename-main
+  cancel-in-progress: false
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+      - name: Install document validation dependencies
+        run: python -m pip install pymupdf==1.26.7 pypdf==5.9.0 Pillow==11.3.0
+      - name: Replace names and verify all repository documents
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from io import BytesIO
+          import ast, copy, csv, hashlib, json, os, re, subprocess, zipfile
+          from urllib.parse import quote, unquote, urlsplit
+          import fitz
+          from pypdf import PdfWriter
+          from pypdf.generic import ContentStream, TextStringObject, ByteStringObject, ArrayObject
+          from PIL import Image, ImageChops, ImageDraw
+
+          OLD = '\u5927\u53c2\u6797'
+          NEW = '\u5927\u836f\u4e1a'
+          WORKFLOW = '.github/workflows/rename-enterprise-once.yml'
+          ROOT = Path.cwd()
+          EVIDENCE = Path(os.environ['RUNNER_TEMP']) / 'enterprise-name-evidence'
+          EVIDENCE.mkdir(parents=True, exist_ok=True)
+          edits, pdf_checks, unchecked_images = [], [], []
+
+          def replace_name(s):
+              n = s.count(OLD)
+              s = s.replace(OLD, NEW)
+              for pattern, value in [(r'\\u5927\\u53c2\\u6797', r'\u5927\u836f\u4e1a'), (re.escape(quote(OLD)), quote(NEW))]:
+                  s, count = re.subn(pattern, lambda m: value, s, flags=re.I)
+                  n += count
+              for a, b in [(''.join('&#%d;' % ord(c) for c in OLD), ''.join('&#%d;' % ord(c) for c in NEW)), (''.join('&#x%x;' % ord(c) for c in OLD), ''.join('&#x%x;' % ord(c) for c in NEW))]:
+                  s, count = re.subn(re.escape(a), lambda m: b, s, flags=re.I)
+                  n += count
+              return s, n
+
+          def text_decode(data):
+              enc = 'utf-8'
+              if data.startswith(b'\xff\xfe\x00\x00'): enc = 'utf-32-le'
+              elif data.startswith(b'\x00\x00\xfe\xff'): enc = 'utf-32-be'
+              elif data.startswith(b'\xff\xfe'): enc = 'utf-16-le'
+              elif data.startswith(b'\xfe\xff'): enc = 'utf-16-be'
+              elif b'\x00' in data: return None
+              try: return data.decode(enc), enc
+              except UnicodeDecodeError: return None
+
+          def pdf_replace(data, name, record):
+              before = fitz.open(stream=data, filetype='pdf')
+              texts = [p.get_text() for p in before]
+              count = sum(t.count(OLD) for t in texts)
+              meta_count = sum(str(v).count(OLD) for v in before.metadata.values())
+              if not count and not meta_count:
+                  before.close()
+                  return data, 0
+              writer = PdfWriter(clone_from=BytesIO(data))
+              def operand(obj):
+                  if isinstance(obj, (TextStringObject, ByteStringObject)):
+                      raw = obj.get_original_bytes() if isinstance(obj, TextStringObject) else bytes(obj)
+                      patched = raw
+                      for enc in ('utf-16-be', 'utf-16-le', 'utf-8', 'gb18030'):
+                          patched = patched.replace(OLD.encode(enc), NEW.encode(enc))
+                      return ByteStringObject(patched) if patched != raw else obj
+                  if isinstance(obj, ArrayObject): return ArrayObject([operand(x) for x in obj])
+                  return obj
+              for page in writer.pages:
+                  if page.get_contents() is None: continue
+                  stream = ContentStream(page.get_contents(), writer)
+                  stream.operations = [([operand(x) for x in values], op) for values, op in stream.operations]
+                  page.replace_contents(stream)
+              if writer.metadata:
+                  writer.add_metadata({str(k): str(v).replace(OLD, NEW) for k, v in writer.metadata.items() if v is not None})
+              output = BytesIO()
+              writer.write(output)
+              result = output.getvalue()
+              after = fitz.open(stream=result, filetype='pdf')
+              assert len(before) == len(after), f'PDF page count changed: {name}'
+              for i, (left, right) in enumerate(zip(before, after)):
+                  assert right.get_text() == texts[i].replace(OLD, NEW), f'PDF text mismatch: {name} page {i+1}'
+                  assert left.rect == right.rect, f'PDF page size changed: {name}'
+                  a, b = left.get_pixmap(matrix=fitz.Matrix(1.5,1.5), alpha=False), right.get_pixmap(matrix=fitz.Matrix(1.5,1.5), alpha=False)
+                  im_a, im_b = Image.frombytes('RGB', (a.width,a.height), a.samples), Image.frombytes('RGB', (b.width,b.height), b.samples)
+                  delta = ImageChops.difference(im_a, im_b)
+                  draw = ImageDraw.Draw(delta)
+                  for box in left.search_for(OLD): draw.rectangle((box.x0*1.5-4,box.y0*1.5-4,box.x1*1.5+4,box.y1*1.5+4), fill=(0,0,0))
+                  assert delta.getbbox() is None, f'PDF visual changes outside renamed text: {name} page {i+1}'
+                  if record and OLD in texts[i]:
+                      key = hashlib.sha256(name.encode()).hexdigest()[:12] + f'-p{i+1}'
+                      im_a.save(EVIDENCE / (key+'-before.png'))
+                      im_b.save(EVIDENCE / (key+'-after.png'))
+              if record: pdf_checks.append({'path': name.replace(OLD,NEW), 'pages':len(before), 'replacements':count+meta_count, 'text_check':'PASS', 'visual_diff_outside_name':'NONE'})
+              before.close(); after.close()
+              return result, count+meta_count
+
+          def transform(name, data, record=True, depth=0):
+              assert depth < 7, 'Archive nesting exceeds safety bound'
+              count = 0
+              if data.startswith(b'%PDF-'):
+                  result, count = pdf_replace(data, name, record)
+              elif data.startswith(b'PK\x03\x04') and zipfile.is_zipfile(BytesIO(data)):
+                  with zipfile.ZipFile(BytesIO(data)) as src:
+                      assert sum(i.file_size for i in src.infolist()) < 1024**3, 'Archive exceeds safety bound'
+                      items = []; seen = set(); changed = False
+                      for info in src.infolist():
+                          target, names = replace_name(info.filename)
+                          assert target not in seen, 'Archive rename collision: '+target
+                          seen.add(target)
+                          raw = src.read(info)
+                          updated, n = (raw,0) if info.is_dir() else transform(name+'!/'+target, raw, record, depth+1)
+                          count += n + names
+                          new_info = copy.copy(info); new_info.filename = target
+                          items.append([new_info, updated]); changed |= target != info.filename or updated != raw
+                      by_name = {i.filename: b for i,b in items}
+                      for item in items:
+                          info, raw = item
+                          if info.filename.endswith('.sha256'):
+                              try: s = raw.decode('utf-8')
+                              except UnicodeDecodeError: continue
+                              for match in list(re.finditer(r'^([0-9a-fA-F]{64})(\s+\*?)(.+)$', s, re.M)):
+                                  target = str(PurePosixPath(info.filename).parent / match.group(3).strip())
+                                  if target in by_name:
+                                      s = s.replace(match.group(0), hashlib.sha256(by_name[target]).hexdigest()+match.group(2)+match.group(3))
+                              item[1] = s.encode('utf-8'); changed |= item[1] != raw
+                      if not changed: return data, 0
+                      buffer = BytesIO()
+                      with zipfile.ZipFile(buffer,'w') as dst:
+                          dst.comment = src.comment
+                          for info, body in items: dst.writestr(info, body)
+                      result = buffer.getvalue()
+                  assert zipfile.ZipFile(BytesIO(result)).testzip() is None, 'Archive CRC check failed'
+              else:
+                  decoded = text_decode(data)
+                  if decoded is None:
+                      if record and Path(name).suffix.lower() in {'.png','.jpg','.jpeg','.webp','.gif'}:
+                          unchecked_images.append(name.replace(OLD,NEW))
+                      return data, 0
+                  text, enc = decoded
+                  updated, count = replace_name(text)
+                  result = updated.encode(enc) if count else data
+                  if count and name.endswith('.json'):
+                      try: json.loads(text)
+                      except json.JSONDecodeError: pass
+                      else: json.loads(updated)
+              if record and result != data:
+                  edits.append({'path':name.replace(OLD,NEW), 'occurrences':count, 'kind':'pdf' if data.startswith(b'%PDF-') else 'archive' if data.startswith(b'PK\x03\x04') else 'text'})
+              return result, count
+
+          paths = [p for p in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if p and p != WORKFLOW]
+          originals = {p: (ROOT/p).read_bytes() for p in paths}
+          renames = []; changed = []; total = 0
+          for name, data in originals.items():
+              target, name_count = replace_name(name)
+              if target != name:
+                  assert target not in originals and not (ROOT/target).exists(), 'Path rename collision: '+target
+                  renames.append({'new_path':target, 'original_path_codepoints':[ord(c) for c in name]})
+              result, count = transform(name, data)
+              total += count
+              file = ROOT/name
+              if result != data: file.write_bytes(result)
+              if target != name:
+                  (ROOT/target).parent.mkdir(parents=True,exist_ok=True)
+                  file.rename(ROOT/target)
+              if result != data or target != name: changed.append(target)
+
+          checksum_updates = []
+          for name in paths:
+              path = ROOT/replace_name(name)[0]
+              if path.suffix != '.sha256': continue
+              text = path.read_text(encoding='utf-8')
+              updated = text
+              for match in list(re.finditer(r'^([0-9a-fA-F]{64})(\s+\*?)(.+)$', text, re.M)):
+                  target = (path.parent/match.group(3).strip()).resolve()
+                  if target.is_relative_to(ROOT) and target.is_file():
+                      updated = updated.replace(match.group(0), hashlib.sha256(target.read_bytes()).hexdigest()+match.group(2)+match.group(3))
+              if updated != text:
+                  path.write_text(updated,encoding='utf-8')
+                  checksum_updates.append(path.relative_to(ROOT).as_posix())
+                  if path.relative_to(ROOT).as_posix() not in changed: changed.append(path.relative_to(ROOT).as_posix())
+
+          for old_path in paths:
+              name = replace_name(old_path)[0]
+              assert OLD not in name
+              data = (ROOT/name).read_bytes()
+              checked, count = transform(name,data,False)
+              assert checked == data and count == 0, 'Residual name: '+name
+
+          for old_path, before in originals.items():
+              name = replace_name(old_path)[0]
+              after = (ROOT/name).read_bytes()
+              decoded = text_decode(before)
+              if decoded is not None and not old_path.endswith('.sha256') and not before.startswith((b'%PDF-', b'PK\x03\x04')):
+                  text, enc = decoded
+                  assert after == replace_name(text)[0].encode(enc), 'Unrelated text modification: '+name
+              if before == after: continue
+              if name.endswith('.py'): ast.parse(after.decode('utf-8-sig'))
+              if name.startswith('design/ui/p0-html/') and name.endswith('.js'):
+                  subprocess.run(['node','--check',name],check=True)
+
+          prd = (ROOT/'design/PRD.md').read_text()
+          assert prd.splitlines()[0] == '# '+NEW+' AI 中台产品需求规格说明书'
+          catalog = json.loads((ROOT/'design/ui/p0-html/catalog.json').read_text())
+          with (ROOT/'design/prd-prototype-map.csv').open(encoding='utf-8-sig',newline='') as f: mappings=list(csv.DictReader(f))
+          pids={p['screen_id'] for p in catalog}
+          assert len(catalog)==269 and {r['screen_id'] for r in mappings}==pids
+          assert set(re.findall(r'^### 8\.\d+ (FR\d{2}) ',prd,re.M))=={f'FR{i:02}' for i in range(1,40)}
+          assert set(re.findall(r'ui/p0-html/index\.html#([A-Z]\d{2})',prd))==pids
+          assert sum(len(p['requirement_refs'].split(';')) for p in catalog)==378
+          assert len(set(re.findall(r'\*\*(BDD-FR\d{2}-[A-Z])(?!\w)',prd)))==128
+          assert len(set(re.findall(r'\*\*(BDD-FR\d{2}-UI\d*)\b',prd)))==47
+          renamed_links = []
+          for name, raw in originals.items():
+              if not name.endswith('.md'): continue
+              decoded=text_decode(raw)
+              if decoded is None: continue
+              for ref in re.findall(r'!?\[[^\]]*\]\(([^)]+)\)',decoded[0]):
+                  if ref.startswith(('http:','https:','#','mailto:','data:')): continue
+                  target=unquote(urlsplit(ref.strip('<>')).path)
+                  if OLD not in target: continue
+                  new_doc=ROOT/replace_name(name)[0]
+                  resolved=(new_doc.parent/replace_name(target)[0]).resolve()
+                  assert resolved.is_file(), 'Missing renamed link: '+str(resolved)
+                  renamed_links.append({'document':replace_name(name)[0],'target':replace_name(target)[0]})
+
+          images=[]; hashes=set()
+          for name, data in originals.items():
+              if not name.startswith('design/') or Path(name).suffix.lower() not in {'.png','.jpg','.jpeg','.webp'}: continue
+              h=hashlib.sha256(data).hexdigest()
+              if h in hashes: continue
+              hashes.add(h)
+              try:
+                  image=Image.open(BytesIO(data)).convert('RGB'); image.thumbnail((760,480))
+                  images.append((name.replace(OLD,NEW),image))
+              except Exception: pass
+          for offset in range(0,len(images),8):
+              part=images[offset:offset+8]
+              sheet=Image.new('RGB',(1600,520*((len(part)+1)//2)),'white'); draw=ImageDraw.Draw(sheet)
+              for index,(name,image) in enumerate(part):
+                  x=(index%2)*800+12; y=(index//2)*520+30
+                  sheet.paste(image,(x,y));draw.text((x,y-22),name.encode('ascii','replace').decode(),fill='black')
+              sheet.save(EVIDENCE/f'images-{offset//8+1}.jpg',quality=90)
+
+          report = {
+              'status':'PASS',
+              'source_commit':subprocess.check_output(['git','rev-parse','HEAD']).decode().strip(),
+              'target_name':NEW,
+              'source_name_codepoints':[ord(c) for c in OLD],
+              'tracked_files_scanned':len(paths),
+              'repository_files_changed':len(changed),
+              'content_occurrences_replaced':total,
+              'remaining_matches':0,
+              'renamed_paths':renames,
+              'checksums_updated':checksum_updates,
+              'prototype_pages':269,
+              'functional_requirements':39,
+              'page_fr_associations':378,
+              'production_bdds':128,
+              'ui_bdds':47,
+              'prototype_logic_and_layout':'unchanged_except_brand_text',
+              'pdf_checks':pdf_checks,
+              'renamed_local_links_checked':len(renamed_links),
+              'raster_assets':'pixel data unchanged; contact sheets prepared separately for visual review',
+              'changed_paths':sorted(changed),
+              'edits':edits
+          }
+          (ROOT/'design/brand-name-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+          (EVIDENCE/'audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in report.items() if k not in {'edits','changed_paths','renamed_paths'}},ensure_ascii=False,indent=2))
+          PY
+      - name: Preserve private verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: enterprise-name-verification
+          path: ${{ runner.temp }}/enterprise-name-evidence/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Commit and push verified name-only changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- . ':!.github/workflows/rename-enterprise-once.yml'
+          git commit -m 'docs: rename enterprise throughout documents and prototypes'
+          git push origin HEAD:main
+          git rev-parse HEAD
