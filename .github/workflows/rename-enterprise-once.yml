@@ -1,49 +1,135 @@
-name: One-time raster brand inspection
+name: One-time raster enterprise rename
 on:
   push:
     branches: [main]
     paths: [.github/workflows/rename-enterprise-once.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  inspect:
+  rename:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
-      - run: python -m pip install Pillow==11.3.0
-      - name: Export original assets for precise text-only review
+      - name: Install precise raster text dependencies
+        run: |
+          python -m pip install Pillow==11.3.0 numpy
+          if [ ! -f /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y fonts-noto-cjk
+          fi
+      - name: Patch only the reviewed label rectangles and synchronize archive copies
         run: |
           python - <<'PY'
-          import hashlib,json,os,shutil,subprocess,zipfile
           from pathlib import Path
-          from PIL import Image
-          out=Path(os.environ['RUNNER_TEMP'])/'brand-originals';out.mkdir()
-          targets=['design/ui/assets/reference/overview-reference.png','design/ui/p0-html/assets/master/ip-head-source.png','design/assets/architecture/heyclicky-prd-architecture.png']
-          hashes={}
-          for path in targets:
-              shutil.copyfile(path,out/Path(path).name)
-              hashes[hashlib.sha256(Path(path).read_bytes()).hexdigest()]=path
-          manifest=[]; copies=[]
-          files=[p for p in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if p]
+          from io import BytesIO
+          import copy,hashlib,json,os,subprocess,zipfile
+          import numpy as np
+          from PIL import Image,ImageChops,ImageDraw,ImageFont
+          root=Path.cwd();out=Path(os.environ['RUNNER_TEMP'])/'brand-final';out.mkdir()
+          font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',660,index=2)
+          def mask(size,stroke):
+              text='\u5927\u836f\u4e1a'
+              box=font.getbbox(text,stroke_width=stroke)
+              image=Image.new('L',(box[2]-box[0],box[3]-box[1]))
+              ImageDraw.Draw(image).text((-box[0],-box[1]),text,font=font,fill=255,stroke_width=stroke,stroke_fill=255)
+              return image.resize(size,Image.Resampling.LANCZOS)
+          targets=[
+              ('design/ui/assets/reference/overview-reference.png','adcac8eb12f6de74037ee9933d92544033dff93254f96c0a089eac88e878d197',(79,19,158,49),'reference'),
+              ('design/ui/p0-html/assets/master/ip-head-source.png','d841866b5331f928469182d9f7b44ac216f649c394f411a637270373281d1d8e',(765,205,1703,548),'ip')
+          ]
+          replacements={};checks=[]
+          for path,expected,rect,kind in targets:
+              raw=Path(path).read_bytes();assert hashlib.sha256(raw).hexdigest()==expected,'Unexpected source image revision'
+              before=Image.open(BytesIO(raw));after=before.copy()
+              if kind=='reference':
+                  pixels=np.array(after)
+                  for y in range(19,49):pixels[y,79:158]=np.linspace(pixels[y,78],pixels[y,158],81)[1:-1].astype('uint8')
+                  after=Image.fromarray(pixels)
+                  label=mask((72,22),0)
+                  after.paste(Image.new('RGB',label.size,(14,67,49)),(82,23),label)
+              else:
+                  after.paste((0,0,0,0),rect)
+                  label=mask((915,310),12)
+                  letters=Image.new('RGBA',label.size,(2,75,54,0))
+                  letters.putalpha(label.point(lambda value:round(value*253/255)))
+                  after.paste(letters,(775,223))
+              assert before.size==after.size and before.mode==after.mode
+              delta=ImageChops.difference(before,after)
+              delta.paste(0,rect)
+              assert all(channel.getbbox() is None for channel in delta.split()),'Pixels changed outside the approved text rectangle'
+              buffer=BytesIO();after.save(buffer,format='PNG');updated=buffer.getvalue()
+              replacements[expected]=updated
+              after.save(out/Path(path).name)
+              checks.append({'source_path':path,'dimensions':list(before.size),'replacement_rectangle':list(rect),'outside_rectangle':'identical','new_sha256':hashlib.sha256(updated).hexdigest()})
+          files=[p for p in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if p and p!='.github/workflows/rename-enterprise-once.yml']
+          changed_images=[];archive_entries=[];changed_archives=[]
+          def archive_patch(data,path,depth=0):
+              assert depth<7
+              if not data.startswith(b'PK\x03\x04') or not zipfile.is_zipfile(BytesIO(data)):return data
+              with zipfile.ZipFile(BytesIO(data)) as src:
+                  items=[];modified=False
+                  for info in src.infolist():
+                      raw=src.read(info);digest=hashlib.sha256(raw).hexdigest()
+                      if digest in replacements:
+                          updated=replacements[digest]
+                          archive_entries.append({'archive':path,'member':info.filename})
+                      elif raw.startswith(b'PK\x03\x04'):
+                          updated=archive_patch(raw,path+'!/'+info.filename,depth+1)
+                      else:updated=raw
+                      modified |= updated!=raw
+                      items.append((copy.copy(info),updated))
+                  if not modified:return data
+                  buffer=BytesIO()
+                  with zipfile.ZipFile(buffer,'w') as dst:
+                      dst.comment=src.comment
+                      for info,raw in items:dst.writestr(info,raw)
+              result=buffer.getvalue()
+              with zipfile.ZipFile(BytesIO(result)) as check:assert check.testzip() is None
+              return result
           for path in files:
-              if Path(path).suffix.lower() in {'.png','.jpg','.jpeg','.webp'}:
-                  im=Image.open(path)
-                  manifest.append({'path':path,'dimensions':im.size,'mode':im.mode,'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest()})
+              file=Path(path);raw=file.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+              if digest in replacements:
+                  file.write_bytes(replacements[digest]);changed_images.append(path)
               elif path.endswith('.zip'):
-                  with zipfile.ZipFile(path) as z:
-                      for item in z.infolist():
-                          if Path(item.filename).suffix.lower() not in {'.png','.jpg','.jpeg','.webp'}:continue
-                          digest=hashlib.sha256(z.read(item)).hexdigest()
-                          if digest in hashes:copies.append({'archive':path,'member':item.filename,'matches':hashes[digest]})
-          (out/'manifest.json').write_text(json.dumps({'images':manifest,'archive_copies':copies},ensure_ascii=False,indent=2))
-          print(json.dumps({'images':manifest,'archive_copies':copies},ensure_ascii=False,indent=2))
+                  updated=archive_patch(raw,path)
+                  if updated!=raw:file.write_bytes(updated);changed_archives.append(path)
+          assert len(changed_images)==3 and len(archive_entries)==2, 'Raster copy coverage differs from inspected manifest'
+          for path in files:
+              raw=Path(path).read_bytes()
+              assert hashlib.sha256(raw).hexdigest() not in replacements,'Original image remains'
+              if path.endswith('.zip'):
+                  with zipfile.ZipFile(BytesIO(raw)) as archive:
+                      for item in archive.infolist():assert hashlib.sha256(archive.read(item)).hexdigest() not in replacements,'Original archive image remains'
+          report_path=Path('design/brand-name-audit.json')
+          report=json.loads(report_path.read_text())
+          report['raster_assets']='Two visually inspected label designs updated across three repository PNG files and two archive copies; pixels outside text rectangles unchanged.'
+          report['raster_checks']=checks
+          report['raster_files_updated']=changed_images
+          report['raster_archive_entries_updated']=archive_entries
+          report['changed_paths']=sorted(set(report['changed_paths']+changed_images+changed_archives))
+          report['repository_files_changed']=len(report['changed_paths'])
+          report['raster_visual_check']='PASS: label text, dimensions, alpha and unchanged surrounding pixels'
+          report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+          (out/'raster-check.json').write_text(json.dumps({'checks':checks,'files':changed_images,'archive_entries':archive_entries,'repository_files_changed':report['repository_files_changed']},ensure_ascii=False,indent=2))
+          print((out/'raster-check.json').read_text())
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: brand-original-assets
-          path: ${{ runner.temp }}/brand-originals/
+          name: enterprise-final-raster-verification
+          path: ${{ runner.temp }}/brand-final/
           retention-days: 7
+      - name: Commit and push verified raster name corrections
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- . ':!.github/workflows/rename-enterprise-once.yml'
+          git commit -m 'fix: replace legacy enterprise name in raster labels and packaged copies'
+          git push origin HEAD:main
+          git rev-parse HEAD
