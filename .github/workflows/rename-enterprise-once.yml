@@ -21,7 +21,7 @@ jobs:
           from pathlib import Path
           from PIL import Image
           out=Path(os.environ['RUNNER_TEMP'])/'brand-originals';out.mkdir()
-          targets=['design/ui/assets/reference/overview-reference.png','design/ui/p0-html/assets/master/ip-head.source.png','design/assets/architecture/heyclicky-prd-architecture.png']
+          targets=['design/ui/assets/reference/overview-reference.png','design/ui/p0-html/assets/master/ip-head-source.png','design/assets/architecture/heyclicky-prd-architecture.png']
           hashes={}
           for path in targets:
               shutil.copyfile(path,out/Path(path).name)
@@ -42,6 +42,7 @@ jobs:
           print(json.dumps({'images':manifest,'archive_copies':copies},ensure_ascii=False,indent=2))
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
           name: brand-original-assets
           path: ${{ runner.temp }}/brand-originals/
