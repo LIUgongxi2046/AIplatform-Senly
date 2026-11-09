@@ -33,7 +33,7 @@ tokens = json.loads((root / "tokens.json").read_text())
 (root / "screens").mkdir(exist_ok=True)
 (root / "states").mkdir(exist_ok=True)
 
-base = """生成一张大参林 AI 企业工作界面的高保真 UI 设计图。使用中文，1440×1000，正视平面界面，文字清晰。遵循 Codex 类简约工作界面：白色主区域，#F7F8F8侧栏，#08704F主操作，#18211E主要文字，#5D6963次要文字，#DDE3DF分隔线；侧栏232px、顶栏56px、页面边距32px、区块间距24px。中文PingFang SC，标题24/32、正文14/22、辅助12/18；按钮和输入高36px，表格行48px；圆角8px，卡片12px；仅浮层使用轻量阴影。按当前角色显示获准导航。顶栏显示组织选择、全局搜索、通知和账户。详情显示返回按钮与对象名称，不使用连续面包屑。应用与请求编号置于可展开记录信息区。只显示必要字段、状态、操作、单位及业务依据；不显示欢迎口号、介绍性副标题、重复标题、装饰性说明、渐变背景、玻璃卡片、立体图表、Emoji。用户参考图中的IP固定白色卷发、绿色眼睛、叶片红果和白绿服装，仅欢迎或首次指导按规定尺寸出现；其他页面仅保留28px品牌头像。需要角色时必须附上同一参考图片，不自行改造角色。真实业务内容仅来自随任务提供的授权资料；没有资料时使用明确的空记录、未配置或待核对状态，不编造员工、金额、药品、图表曲线、完成率及审批结果。单次输出一个页面，禁止拼接多个页面。"""
+base = """生成一张大药业 AI 企业工作界面的高保真 UI 设计图。使用中文，1440×1000，正视平面界面，文字清晰。遵循 Codex 类简约工作界面：白色主区域，#F7F8F8侧栏，#08704F主操作，#18211E主要文字，#5D6963次要文字，#DDE3DF分隔线；侧栏232px、顶栏56px、页面边距32px、区块间距24px。中文PingFang SC，标题24/32、正文14/22、辅助12/18；按钮和输入高36px，表格行48px；圆角8px，卡片12px；仅浮层使用轻量阴影。按当前角色显示获准导航。顶栏显示组织选择、全局搜索、通知和账户。详情显示返回按钮与对象名称，不使用连续面包屑。应用与请求编号置于可展开记录信息区。只显示必要字段、状态、操作、单位及业务依据；不显示欢迎口号、介绍性副标题、重复标题、装饰性说明、渐变背景、玻璃卡片、立体图表、Emoji。用户参考图中的IP固定白色卷发、绿色眼睛、叶片红果和白绿服装，仅欢迎或首次指导按规定尺寸出现；其他页面仅保留28px品牌头像。需要角色时必须附上同一参考图片，不自行改造角色。真实业务内容仅来自随任务提供的授权资料；没有资料时使用明确的空记录、未配置或待核对状态，不编造员工、金额、药品、图表曲线、完成率及审批结果。单次输出一个页面，禁止拼接多个页面。"""
 
 layouts = {
     "overview": "采用工作总览布局，指标为紧凑文字组，下方待办列表与运行状态；图表仅在有真实输入时展示。",
@@ -146,11 +146,11 @@ for token in parsed:
         else:
             flow.append(paragraph)
 pdf_path = root / "设计规范.pdf"
-SimpleDocTemplate(str(pdf_path), pagesize=(595.28, 841.89), leftMargin=48, rightMargin=48, topMargin=42, bottomMargin=42, title="大参林 AI 设计规范", author="大参林 AI").build(flow)
+SimpleDocTemplate(str(pdf_path), pagesize=(595.28, 841.89), leftMargin=48, rightMargin=48, topMargin=42, bottomMargin=42, title="大药业 AI 设计规范", author="大药业 AI").build(flow)
 pdf = PdfReader(pdf_path)
 assert len(pdf.pages) > 0
 pdf_text = "\n".join(page.extract_text() for page in pdf.pages)
-assert "大参林" in pdf_text and "资产与导出" in pdf_text
+assert "大药业" in pdf_text and "资产与导出" in pdf_text
 result["pdf_pages"] = len(pdf.pages)
 (root / "validation.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
 print(json.dumps(result, ensure_ascii=False, indent=2))

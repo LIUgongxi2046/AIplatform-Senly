@@ -1,4 +1,4 @@
-# 大参林 AI 界面规范与生图提示词
+# 大药业 AI 界面规范与生图提示词
 
 - [Senly HTML 页面](p0-html/index.html) / [使用说明](p0-html/README.md)：269 个页面、模拟业务数据、IP 头部与用户提供的 logo、桌面目标标注、知识工作空间、Workflow、接口文档和 MCP；通过本地 HTTP 服务浏览。
 - [PRD 功能核查](p0-html/功能覆盖核查.md) / [竞品功能比较](p0-html/竞品功能比较.md) / [Workflow 功能映射](p0-html/Workflow功能映射.md)：当前页面、交互范围及企业系统验收条件。

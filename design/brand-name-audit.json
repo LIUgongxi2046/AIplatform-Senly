@@ -1,0 +1,2780 @@
+{
+  "status": "PASS",
+  "source_commit": "900d11506c328135792cb8744fefb57b79086c7a",
+  "target_name": "大药业",
+  "source_name_codepoints": [
+    22823,
+    21442,
+    26519
+  ],
+  "tracked_files_scanned": 800,
+  "repository_files_changed": 450,
+  "content_occurrences_replaced": 3433,
+  "remaining_matches": 0,
+  "renamed_paths": [
+    {
+      "new_path": "大药业AI中台规划.md",
+      "original_path_codepoints": [
+        22823,
+        21442,
+        26519,
+        65,
+        73,
+        20013,
+        21488,
+        35268,
+        21010,
+        46,
+        109,
+        100
+      ]
+    }
+  ],
+  "checksums_updated": [],
+  "prototype_pages": 269,
+  "functional_requirements": 39,
+  "page_fr_associations": 378,
+  "production_bdds": 128,
+  "ui_bdds": 47,
+  "prototype_logic_and_layout": "unchanged_except_brand_text",
+  "pdf_checks": [
+    {
+      "path": "design/ui/设计规范.pdf",
+      "pages": 4,
+      "replacements": 4,
+      "text_check": "PASS",
+      "visual_diff_outside_name": "NONE"
+    }
+  ],
+  "renamed_local_links_checked": 3,
+  "raster_assets": "pixel data unchanged; contact sheets prepared separately for visual review",
+  "changed_paths": [
+    "design/PRD.md",
+    "design/prd-prototype-map.csv",
+    "design/ui/README.md",
+    "design/ui/asset-prompts.md",
+    "design/ui/batches/batch-01.md",
+    "design/ui/batches/batch-02.md",
+    "design/ui/batches/batch-03.md",
+    "design/ui/batches/batch-04.md",
+    "design/ui/batches/batch-05.md",
+    "design/ui/batches/batch-06.md",
+    "design/ui/batches/batch-07.md",
+    "design/ui/batches/batch-08.md",
+    "design/ui/batches/batch-09.md",
+    "design/ui/batches/batch-10.md",
+    "design/ui/batches/batch-11.md",
+    "design/ui/batches/batch-12.md",
+    "design/ui/batches/batch-13.md",
+    "design/ui/batches/batch-14.md",
+    "design/ui/batches/batch-15.md",
+    "design/ui/batches/batch-16.md",
+    "design/ui/batches/batch-17.md",
+    "design/ui/batches/batch-18.md",
+    "design/ui/batches/batch-19.md",
+    "design/ui/batches/batch-20.md",
+    "design/ui/batches/batch-21.md",
+    "design/ui/batches/batch-22.md",
+    "design/ui/batches/batch-23.md",
+    "design/ui/build_delivery.py",
+    "design/ui/design-system.md",
+    "design/ui/html-designs.zip",
+    "design/ui/p0-html/assumptions-and-open-questions.md",
+    "design/ui/p0-html/fixtures.js",
+    "design/ui/screens/A01.md",
+    "design/ui/screens/A02.md",
+    "design/ui/screens/B01.md",
+    "design/ui/screens/B02.md",
+    "design/ui/screens/B03.md",
+    "design/ui/screens/B04.md",
+    "design/ui/screens/B05.md",
+    "design/ui/screens/B06.md",
+    "design/ui/screens/B07.md",
+    "design/ui/screens/B08.md",
+    "design/ui/screens/B09.md",
+    "design/ui/screens/B10.md",
+    "design/ui/screens/B11.md",
+    "design/ui/screens/B12.md",
+    "design/ui/screens/B13.md",
+    "design/ui/screens/B14.md",
+    "design/ui/screens/B15.md",
+    "design/ui/screens/B16.md",
+    "design/ui/screens/B17.md",
+    "design/ui/screens/B18.md",
+    "design/ui/screens/B19.md",
+    "design/ui/screens/B20.md",
+    "design/ui/screens/B21.md",
+    "design/ui/screens/B22.md",
+    "design/ui/screens/B23.md",
+    "design/ui/screens/B24.md",
+    "design/ui/screens/C01.md",
+    "design/ui/screens/C02.md",
+    "design/ui/screens/C03.md",
+    "design/ui/screens/C04.md",
+    "design/ui/screens/C05.md",
+    "design/ui/screens/C06.md",
+    "design/ui/screens/C07.md",
+    "design/ui/screens/C08.md",
+    "design/ui/screens/C09.md",
+    "design/ui/screens/C10.md",
+    "design/ui/screens/C11.md",
+    "design/ui/screens/C12.md",
+    "design/ui/screens/C13.md",
+    "design/ui/screens/D01.md",
+    "design/ui/screens/D02.md",
+    "design/ui/screens/D03.md",
+    "design/ui/screens/D04.md",
+    "design/ui/screens/D05.md",
+    "design/ui/screens/D06.md",
+    "design/ui/screens/E01.md",
+    "design/ui/screens/E02.md",
+    "design/ui/screens/E03.md",
+    "design/ui/screens/F01.md",
+    "design/ui/screens/F02.md",
+    "design/ui/screens/F03.md",
+    "design/ui/screens/F04.md",
+    "design/ui/screens/G01.md",
+    "design/ui/screens/G02.md",
+    "design/ui/screens/G03.md",
+    "design/ui/screens/G04.md",
+    "design/ui/screens/G05.md",
+    "design/ui/screens/G06.md",
+    "design/ui/screens/G07.md",
+    "design/ui/screens/H01.md",
+    "design/ui/screens/I01.md",
+    "design/ui/screens/I02.md",
+    "design/ui/screens/I03.md",
+    "design/ui/screens/I04.md",
+    "design/ui/screens/I05.md",
+    "design/ui/screens/I06.md",
+    "design/ui/screens/I07.md",
+    "design/ui/screens/I08.md",
+    "design/ui/screens/I09.md",
+    "design/ui/screens/I10.md",
+    "design/ui/screens/I11.md",
+    "design/ui/screens/I12.md",
+    "design/ui/screens/I13.md",
+    "design/ui/screens/I14.md",
+    "design/ui/screens/I15.md",
+    "design/ui/screens/I16.md",
+    "design/ui/screens/I17.md",
+    "design/ui/screens/I18.md",
+    "design/ui/screens/J01.md",
+    "design/ui/screens/J02.md",
+    "design/ui/screens/J03.md",
+    "design/ui/screens/J04.md",
+    "design/ui/screens/K01.md",
+    "design/ui/screens/K02.md",
+    "design/ui/screens/K03.md",
+    "design/ui/screens/K04.md",
+    "design/ui/screens/K05.md",
+    "design/ui/screens/K06.md",
+    "design/ui/screens/K07.md",
+    "design/ui/screens/K08.md",
+    "design/ui/screens/L01.md",
+    "design/ui/screens/L02.md",
+    "design/ui/screens/L03.md",
+    "design/ui/screens/L04.md",
+    "design/ui/screens/L05.md",
+    "design/ui/screens/L06.md",
+    "design/ui/screens/M01.md",
+    "design/ui/screens/M02.md",
+    "design/ui/screens/M03.md",
+    "design/ui/screens/M04.md",
+    "design/ui/screens/M05.md",
+    "design/ui/screens/M06.md",
+    "design/ui/screens/M07.md",
+    "design/ui/screens/M08.md",
+    "design/ui/screens/M09.md",
+    "design/ui/screens/M10.md",
+    "design/ui/screens/M11.md",
+    "design/ui/screens/N01.md",
+    "design/ui/screens/N02.md",
+    "design/ui/screens/N03.md",
+    "design/ui/screens/N04.md",
+    "design/ui/screens/N05.md",
+    "design/ui/screens/N06.md",
+    "design/ui/screens/N07.md",
+    "design/ui/screens/N08.md",
+    "design/ui/screens/N09.md",
+    "design/ui/screens/N10.md",
+    "design/ui/screens/N11.md",
+    "design/ui/screens/O01.md",
+    "design/ui/screens/O02.md",
+    "design/ui/screens/O03.md",
+    "design/ui/screens/O04.md",
+    "design/ui/screens/O05.md",
+    "design/ui/screens/P01.md",
+    "design/ui/screens/P02.md",
+    "design/ui/screens/P03.md",
+    "design/ui/screens/P04.md",
+    "design/ui/screens/P05.md",
+    "design/ui/screens/P06.md",
+    "design/ui/screens/P07.md",
+    "design/ui/screens/P08.md",
+    "design/ui/screens/P09.md",
+    "design/ui/screens/P10.md",
+    "design/ui/screens/Q01.md",
+    "design/ui/screens/Q02.md",
+    "design/ui/screens/Q03.md",
+    "design/ui/screens/Q04.md",
+    "design/ui/screens/R01.md",
+    "design/ui/screens/R02.md",
+    "design/ui/screens/R03.md",
+    "design/ui/screens/R04.md",
+    "design/ui/screens/R05.md",
+    "design/ui/screens/R06.md",
+    "design/ui/screens/R07.md",
+    "design/ui/screens/S01.md",
+    "design/ui/screens/S02.md",
+    "design/ui/screens/S03.md",
+    "design/ui/screens/S04.md",
+    "design/ui/screens/S05.md",
+    "design/ui/screens/T01.md",
+    "design/ui/screens/T02.md",
+    "design/ui/screens/T03.md",
+    "design/ui/screens/T04.md",
+    "design/ui/screens/U01.md",
+    "design/ui/screens/U02.md",
+    "design/ui/screens/U03.md",
+    "design/ui/screens/U04.md",
+    "design/ui/screens/U05.md",
+    "design/ui/screens/U06.md",
+    "design/ui/screens/U07.md",
+    "design/ui/screens/V01.md",
+    "design/ui/screens/V02.md",
+    "design/ui/screens/V03.md",
+    "design/ui/screens/V04.md",
+    "design/ui/screens/V05.md",
+    "design/ui/screens/V06.md",
+    "design/ui/screens/W01.md",
+    "design/ui/screens/W02.md",
+    "design/ui/screens/W03.md",
+    "design/ui/screens/W04.md",
+    "design/ui/screens/W05.md",
+    "design/ui/screens/W06.md",
+    "design/ui/screens/W07.md",
+    "design/ui/screens/W08.md",
+    "design/ui/screens/W09.md",
+    "design/ui/screens/W10.md",
+    "design/ui/screens/W11.md",
+    "design/ui/screens/W12.md",
+    "design/ui/screens/W13.md",
+    "design/ui/screens/W14.md",
+    "design/ui/screens/X01.md",
+    "design/ui/screens/X02.md",
+    "design/ui/screens/X03.md",
+    "design/ui/screens/X04.md",
+    "design/ui/screens/Y01.md",
+    "design/ui/screens/Y02.md",
+    "design/ui/screens/Y03.md",
+    "design/ui/screens/Y04.md",
+    "design/ui/screens/Y05.md",
+    "design/ui/screens/Y06.md",
+    "design/ui/screens/Y07.md",
+    "design/ui/screens/Y08.md",
+    "design/ui/screens/Y09.md",
+    "design/ui/screens/Y10.md",
+    "design/ui/screens/Y11.md",
+    "design/ui/screens/Y12.md",
+    "design/ui/screens/Y13.md",
+    "design/ui/screens/Y14.md",
+    "design/ui/screens/Y15.md",
+    "design/ui/screens/Z01.md",
+    "design/ui/screens/Z02.md",
+    "design/ui/screens/Z03.md",
+    "design/ui/screens/Z04.md",
+    "design/ui/screens/Z05.md",
+    "design/ui/screens/Z06.md",
+    "design/ui/screens/Z07.md",
+    "design/ui/states/A01.md",
+    "design/ui/states/A02.md",
+    "design/ui/states/B01.md",
+    "design/ui/states/B02.md",
+    "design/ui/states/B03.md",
+    "design/ui/states/B04.md",
+    "design/ui/states/B05.md",
+    "design/ui/states/B06.md",
+    "design/ui/states/B07.md",
+    "design/ui/states/B08.md",
+    "design/ui/states/B09.md",
+    "design/ui/states/B10.md",
+    "design/ui/states/B11.md",
+    "design/ui/states/B12.md",
+    "design/ui/states/B13.md",
+    "design/ui/states/B14.md",
+    "design/ui/states/B15.md",
+    "design/ui/states/B16.md",
+    "design/ui/states/B17.md",
+    "design/ui/states/B18.md",
+    "design/ui/states/B19.md",
+    "design/ui/states/B20.md",
+    "design/ui/states/B21.md",
+    "design/ui/states/B22.md",
+    "design/ui/states/B23.md",
+    "design/ui/states/B24.md",
+    "design/ui/states/C01.md",
+    "design/ui/states/C02.md",
+    "design/ui/states/C03.md",
+    "design/ui/states/C04.md",
+    "design/ui/states/C05.md",
+    "design/ui/states/C06.md",
+    "design/ui/states/C07.md",
+    "design/ui/states/C08.md",
+    "design/ui/states/C09.md",
+    "design/ui/states/C10.md",
+    "design/ui/states/C11.md",
+    "design/ui/states/C12.md",
+    "design/ui/states/C13.md",
+    "design/ui/states/D01.md",
+    "design/ui/states/D02.md",
+    "design/ui/states/D03.md",
+    "design/ui/states/D04.md",
+    "design/ui/states/D05.md",
+    "design/ui/states/D06.md",
+    "design/ui/states/E01.md",
+    "design/ui/states/E02.md",
+    "design/ui/states/E03.md",
+    "design/ui/states/F01.md",
+    "design/ui/states/F02.md",
+    "design/ui/states/F03.md",
+    "design/ui/states/F04.md",
+    "design/ui/states/G01.md",
+    "design/ui/states/G02.md",
+    "design/ui/states/G03.md",
+    "design/ui/states/G04.md",
+    "design/ui/states/G05.md",
+    "design/ui/states/G06.md",
+    "design/ui/states/G07.md",
+    "design/ui/states/H01.md",
+    "design/ui/states/I01.md",
+    "design/ui/states/I02.md",
+    "design/ui/states/I03.md",
+    "design/ui/states/I04.md",
+    "design/ui/states/I05.md",
+    "design/ui/states/I06.md",
+    "design/ui/states/I07.md",
+    "design/ui/states/I08.md",
+    "design/ui/states/I09.md",
+    "design/ui/states/I10.md",
+    "design/ui/states/I11.md",
+    "design/ui/states/I12.md",
+    "design/ui/states/I13.md",
+    "design/ui/states/I14.md",
+    "design/ui/states/I15.md",
+    "design/ui/states/I16.md",
+    "design/ui/states/I17.md",
+    "design/ui/states/I18.md",
+    "design/ui/states/J01.md",
+    "design/ui/states/J02.md",
+    "design/ui/states/J03.md",
+    "design/ui/states/J04.md",
+    "design/ui/states/K01.md",
+    "design/ui/states/K02.md",
+    "design/ui/states/K03.md",
+    "design/ui/states/K04.md",
+    "design/ui/states/K05.md",
+    "design/ui/states/K06.md",
+    "design/ui/states/K07.md",
+    "design/ui/states/K08.md",
+    "design/ui/states/L01.md",
+    "design/ui/states/L02.md",
+    "design/ui/states/L03.md",
+    "design/ui/states/L04.md",
+    "design/ui/states/L05.md",
+    "design/ui/states/L06.md",
+    "design/ui/states/M01.md",
+    "design/ui/states/M02.md",
+    "design/ui/states/M03.md",
+    "design/ui/states/M04.md",
+    "design/ui/states/M05.md",
+    "design/ui/states/M06.md",
+    "design/ui/states/M07.md",
+    "design/ui/states/M08.md",
+    "design/ui/states/M09.md",
+    "design/ui/states/M10.md",
+    "design/ui/states/M11.md",
+    "design/ui/states/N01.md",
+    "design/ui/states/N02.md",
+    "design/ui/states/N03.md",
+    "design/ui/states/N04.md",
+    "design/ui/states/N05.md",
+    "design/ui/states/N06.md",
+    "design/ui/states/N07.md",
+    "design/ui/states/N08.md",
+    "design/ui/states/N09.md",
+    "design/ui/states/N10.md",
+    "design/ui/states/N11.md",
+    "design/ui/states/O01.md",
+    "design/ui/states/O02.md",
+    "design/ui/states/O03.md",
+    "design/ui/states/O04.md",
+    "design/ui/states/O05.md",
+    "design/ui/states/P01.md",
+    "design/ui/states/P02.md",
+    "design/ui/states/P03.md",
+    "design/ui/states/P04.md",
+    "design/ui/states/P05.md",
+    "design/ui/states/P06.md",
+    "design/ui/states/P07.md",
+    "design/ui/states/P08.md",
+    "design/ui/states/P09.md",
+    "design/ui/states/P10.md",
+    "design/ui/states/Q01.md",
+    "design/ui/states/Q02.md",
+    "design/ui/states/Q03.md",
+    "design/ui/states/Q04.md",
+    "design/ui/states/R01.md",
+    "design/ui/states/R02.md",
+    "design/ui/states/R03.md",
+    "design/ui/states/R04.md",
+    "design/ui/states/R05.md",
+    "design/ui/states/R06.md",
+    "design/ui/states/R07.md",
+    "design/ui/states/S01.md",
+    "design/ui/states/S02.md",
+    "design/ui/states/S03.md",
+    "design/ui/states/S04.md",
+    "design/ui/states/S05.md",
+    "design/ui/states/T01.md",
+    "design/ui/states/T02.md",
+    "design/ui/states/T03.md",
+    "design/ui/states/T04.md",
+    "design/ui/states/U01.md",
+    "design/ui/states/U02.md",
+    "design/ui/states/U03.md",
+    "design/ui/states/U04.md",
+    "design/ui/states/U05.md",
+    "design/ui/states/U06.md",
+    "design/ui/states/U07.md",
+    "design/ui/states/V01.md",
+    "design/ui/states/V02.md",
+    "design/ui/states/V03.md",
+    "design/ui/states/V04.md",
+    "design/ui/states/V05.md",
+    "design/ui/states/V06.md",
+    "design/ui/states/W01.md",
+    "design/ui/states/W02.md",
+    "design/ui/states/W03.md",
+    "design/ui/states/W04.md",
+    "design/ui/states/W05.md",
+    "design/ui/states/W06.md",
+    "design/ui/states/W07.md",
+    "design/ui/states/W08.md",
+    "design/ui/states/W09.md",
+    "design/ui/states/W10.md",
+    "design/ui/states/W11.md",
+    "design/ui/states/W12.md",
+    "design/ui/states/W13.md",
+    "design/ui/states/W14.md",
+    "design/ui/states/X01.md",
+    "design/ui/states/X02.md",
+    "design/ui/states/X03.md",
+    "design/ui/states/X04.md",
+    "design/ui/states/Y01.md",
+    "design/ui/states/Y02.md",
+    "design/ui/states/Y03.md",
+    "design/ui/states/Y04.md",
+    "design/ui/states/Y05.md",
+    "design/ui/states/Y06.md",
+    "design/ui/states/Y07.md",
+    "design/ui/states/Y08.md",
+    "design/ui/states/Y09.md",
+    "design/ui/states/Y10.md",
+    "design/ui/states/Y11.md",
+    "design/ui/states/Y12.md",
+    "design/ui/states/Y13.md",
+    "design/ui/states/Y14.md",
+    "design/ui/states/Y15.md",
+    "design/ui/states/Z01.md",
+    "design/ui/states/Z02.md",
+    "design/ui/states/Z03.md",
+    "design/ui/states/Z04.md",
+    "design/ui/states/Z05.md",
+    "design/ui/states/Z06.md",
+    "design/ui/states/Z07.md",
+    "design/ui/全部页面独立提示词.md",
+    "design/ui/核心主页面提示词.md",
+    "design/ui/设计规范.pdf",
+    "planning/业务目标与价值测算.md",
+    "research/README.md",
+    "大药业AI中台规划.md"
+  ],
+  "edits": [
+    {
+      "path": "design/PRD.md",
+      "occurrences": 3,
+      "kind": "text"
+    },
+    {
+      "path": "design/prd-prototype-map.csv",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/README.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/asset-prompts.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-01.md",
+      "occurrences": 6,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-02.md",
+      "occurrences": 6,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-03.md",
+      "occurrences": 12,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-04.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-05.md",
+      "occurrences": 8,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-06.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-07.md",
+      "occurrences": 6,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-08.md",
+      "occurrences": 12,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-09.md",
+      "occurrences": 11,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-10.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-11.md",
+      "occurrences": 8,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-12.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-13.md",
+      "occurrences": 7,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-14.md",
+      "occurrences": 12,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-15.md",
+      "occurrences": 12,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-16.md",
+      "occurrences": 11,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-17.md",
+      "occurrences": 8,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-18.md",
+      "occurrences": 11,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-19.md",
+      "occurrences": 7,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-20.md",
+      "occurrences": 8,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-21.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-22.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/batches/batch-23.md",
+      "occurrences": 6,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/build_delivery.py",
+      "occurrences": 4,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/design-system.md",
+      "occurrences": 2,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/html-designs.zip!/senly-html/index.html",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/html-designs.zip!/senly-html/fixtures.js",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/html-designs.zip!/senly-html/assumptions-and-open-questions.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/html-designs.zip!/senly-html/功能覆盖核查.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/html-designs.zip!/senly-html/app.js",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/html-designs.zip",
+      "occurrences": 5,
+      "kind": "archive"
+    },
+    {
+      "path": "design/ui/p0-html/assumptions-and-open-questions.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/p0-html/fixtures.js",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/A01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/A02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B09.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B10.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B11.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B12.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B13.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B14.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B15.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B16.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B17.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B18.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B19.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B20.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B21.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B22.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B23.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/B24.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C09.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C10.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C11.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C12.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/C13.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/D01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/D02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/D03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/D04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/D05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/D06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/E01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/E02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/E03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/F01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/F02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/F03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/F04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/G01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/G02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/G03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/G04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/G05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/G06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/G07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/H01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I09.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I10.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I11.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I12.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I13.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I14.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I15.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I16.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I17.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/I18.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/J01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/J02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/J03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/J04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/K01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/K02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/K03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/K04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/K05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/K06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/K07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/K08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/L01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/L02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/L03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/L04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/L05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/L06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M09.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M10.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/M11.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N09.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N10.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/N11.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/O01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/O02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/O03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/O04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/O05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P09.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/P10.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Q01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Q02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Q03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Q04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/R01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/R02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/R03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/R04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/R05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/R06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/R07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/S01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/S02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/S03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/S04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/S05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/T01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/T02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/T03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/T04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/U01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/U02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/U03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/U04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/U05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/U06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/U07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/V01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/V02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/V03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/V04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/V05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/V06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W09.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W10.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W11.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W12.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W13.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/W14.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/X01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/X02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/X03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/X04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y08.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y09.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y10.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y11.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y12.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y13.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y14.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Y15.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Z01.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Z02.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Z03.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Z04.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Z05.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Z06.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/screens/Z07.md",
+      "occurrences": 1,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/A01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/A02.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B03.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B04.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B05.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B06.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B07.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B08.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B09.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B10.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B11.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B12.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B13.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B14.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B15.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B16.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B17.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B18.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B19.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B20.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B21.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B22.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B23.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/B24.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C02.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C03.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C04.md",
+      "occurrences": 16,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C05.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C06.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C07.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C08.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C09.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C10.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C11.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C12.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/C13.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/D01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/D02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/D03.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/D04.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/D05.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/D06.md",
+      "occurrences": 16,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/E01.md",
+      "occurrences": 16,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/E02.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/E03.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/F01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/F02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/F03.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/F04.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/G01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/G02.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/G03.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/G04.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/G05.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/G06.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/G07.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/H01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I02.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I03.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I04.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I05.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I06.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I07.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I08.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I09.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I10.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I11.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I12.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I13.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I14.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I15.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I16.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I17.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/I18.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/J01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/J02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/J03.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/J04.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/K01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/K02.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/K03.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/K04.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/K05.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/K06.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/K07.md",
+      "occurrences": 16,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/K08.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/L01.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/L02.md",
+      "occurrences": 12,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/L03.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/L04.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/L05.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/L06.md",
+      "occurrences": 6,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M03.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M04.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M05.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M06.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M07.md",
+      "occurrences": 16,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M08.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M09.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M10.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/M11.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N02.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N03.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N04.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N05.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N06.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N07.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N08.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N09.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N10.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/N11.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/O01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/O02.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/O03.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/O04.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/O05.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P02.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P03.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P04.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P05.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P06.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P07.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P08.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P09.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/P10.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Q01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Q02.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Q03.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Q04.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/R01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/R02.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/R03.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/R04.md",
+      "occurrences": 16,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/R05.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/R06.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/R07.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/S01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/S02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/S03.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/S04.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/S05.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/T01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/T02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/T03.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/T04.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/U01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/U02.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/U03.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/U04.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/U05.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/U06.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/U07.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/V01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/V02.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/V03.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/V04.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/V05.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/V06.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W02.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W03.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W04.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W05.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W06.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W07.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W08.md",
+      "occurrences": 16,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W09.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W10.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W11.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W12.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W13.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/W14.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/X01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/X02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/X03.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/X04.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y01.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y03.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y04.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y05.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y06.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y07.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y08.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y09.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y10.md",
+      "occurrences": 15,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y11.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y12.md",
+      "occurrences": 12,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y13.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y14.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Y15.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Z01.md",
+      "occurrences": 10,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Z02.md",
+      "occurrences": 14,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Z03.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Z04.md",
+      "occurrences": 9,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Z05.md",
+      "occurrences": 16,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Z06.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/states/Z07.md",
+      "occurrences": 19,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/全部页面独立提示词.md",
+      "occurrences": 206,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/核心主页面提示词.md",
+      "occurrences": 12,
+      "kind": "text"
+    },
+    {
+      "path": "design/ui/设计规范.pdf",
+      "occurrences": 4,
+      "kind": "pdf"
+    },
+    {
+      "path": "planning/业务目标与价值测算.md",
+      "occurrences": 5,
+      "kind": "text"
+    },
+    {
+      "path": "research/README.md",
+      "occurrences": 2,
+      "kind": "text"
+    },
+    {
+      "path": "大药业AI中台规划.md",
+      "occurrences": 8,
+      "kind": "text"
+    }
+  ]
+}
