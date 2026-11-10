@@ -1,0 +1,133 @@
+{
+  "status": "passed",
+  "passed": 26,
+  "failed": 0,
+  "projectRouteChecks": 455,
+  "initialData": {
+    "projects": 12,
+    "developmentTodos": 11,
+    "developmentRuns": 36,
+    "serviceRuns": 57,
+    "technicalProjects": 3,
+    "technicalAPIs": 6
+  },
+  "preservedProjectHashes": {
+    "daily-report": "5843944b8f1373fd14e4dc033b26827f6f6389681e60dc55222a3d5eb8741dc5",
+    "inventory": "71d87635b14539b40d797bbaa5cc7d69faf1c8f99421e1028197a840cc64c8d4",
+    "knowledge": "0abb2e3fb70becc243a3947aa682c3812ab3af43c7b6eae0a38b4b4b1acb6745",
+    "pharmacy": "141f4fe0f78e593a3a4e25b72a72fd54e15ab86c20327ab375889cbe51897822",
+    "member-service": "db3b6860e50a55328fc5c257c669ef05f27dd6b5c9ba1df714b6d0c850b6bbba",
+    "supplier-check": "24e32007e19fb33f21bec16cac4380c1bc77758cee9fb7a7ecf58f4f208f65c5",
+    "replenishment": "ed7a7ae97b4af0f496e7dc9415db4676b87a5cd014edf86b0cc702996d19c4d9",
+    "staff-training": "6d29e63b68a7407e22981b84c7bcbab53b915bb3219f5eda887f7eb28ef3544a",
+    "reconciliation": "628495c1daba368e4adc2ce800ec286ef5b5d3974a0b94758236ac6133f5c252"
+  },
+  "scope": "Node/jsdom project/task/directory/route/state/asset/authorization checks; CSS structure only, no browser layout, network model/tool execution or production deployment",
+  "results": [
+    {
+      "name": "原9项目完整JSON与v7冻结基线逐字节一致，3个技术项目独立追加",
+      "status": "PASS"
+    },
+    {
+      "name": "首页移除当前项目选择区，保留品牌IP与完整6列开发待办",
+      "status": "PASS"
+    },
+    {
+      "name": "待办来自实际项目证据且行动入口带准确项目/节点/环境",
+      "status": "PASS"
+    },
+    {
+      "name": "首页待办范围使用真实处理人和阻断优先级",
+      "status": "PASS"
+    },
+    {
+      "name": "D01分类、类型、负责人、阶段、搜索组合后只呈现匹配项目",
+      "status": "PASS"
+    },
+    {
+      "name": "D01卡片/列表切换和对象返回保留原筛选范围",
+      "status": "PASS"
+    },
+    {
+      "name": "D01零匹配状态可清除并恢复全部12项目",
+      "status": "PASS"
+    },
+    {
+      "name": "12个种子项目的35个开发子页面均保持对象、可用内容与合法项目入口",
+      "status": "PASS"
+    },
+    {
+      "name": "项目构建标签包含文件产物、Chatflow、人工任务与观测配置",
+      "status": "PASS"
+    },
+    {
+      "name": "技术项目保留复杂场景与对应固定知识版本",
+      "status": "PASS"
+    },
+    {
+      "name": "研发项目Prompt、代码、模型与接口授权均使用研发范围",
+      "status": "PASS"
+    },
+    {
+      "name": "从技术项目或工具接口申请授权时默认绑定对应研发项目",
+      "status": "PASS"
+    },
+    {
+      "name": "D08环境切换同时更新URL、请求版本、路径和文档环境",
+      "status": "PASS"
+    },
+    {
+      "name": "接口中心技术分类包含独立工具接口，指标下钻保持分类与方法路径",
+      "status": "PASS"
+    },
+    {
+      "name": "工具GET证据文档展示200响应和固定证据而非异步任务事件",
+      "status": "PASS"
+    },
+    {
+      "name": "流程/Skill/工具指标证据与技术分类当前范围一致",
+      "status": "PASS"
+    },
+    {
+      "name": "无效模板、类型或项目名在创建前原子拒绝",
+      "status": "PASS"
+    },
+    {
+      "name": "创建弹窗切换技术模板后生成独立项目并直接进入自身配置",
+      "status": "PASS"
+    },
+    {
+      "name": "新建项目空版本、空比较、未发布渠道与停用页面均有明确下一步",
+      "status": "PASS"
+    },
+    {
+      "name": "新建项目保存首个草稿快照后渠道可绑定该版本并保留对象",
+      "status": "PASS"
+    },
+    {
+      "name": "新项目两次调试后比较页使用本项目固定运行，错误跨项目编号被拒绝",
+      "status": "PASS"
+    },
+    {
+      "name": "新项目完整35页无模板对象回退或遗漏入口",
+      "status": "PASS"
+    },
+    {
+      "name": "D01超过12项目后的分页与排序正确，边界页号会收敛",
+      "status": "PASS"
+    },
+    {
+      "name": "新建项目自动登记草稿接口且开发页面导航不改原运行/版本/用量",
+      "status": "PASS"
+    },
+    {
+      "name": "开发页面文案无展示标识/本地限制提示且不再含时序预测入口",
+      "status": "PASS"
+    },
+    {
+      "name": "所有开发专项交互无脚本错误",
+      "status": "PASS"
+    }
+  ],
+  "errors": []
+}

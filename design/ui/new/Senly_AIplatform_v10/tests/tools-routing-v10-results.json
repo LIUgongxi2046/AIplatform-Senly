@@ -1,0 +1,275 @@
+{
+  "mode": "v10-verification",
+  "status": "passed",
+  "target": "/workspace/scratch/344facbcd44e/senly-v10",
+  "passed": 47,
+  "failed": 0,
+  "counts": {
+    "actualClicks": 311,
+    "toolTabs": 50,
+    "documentEntries": 44,
+    "apiTabs": 64,
+    "invalidRoutes": 46,
+    "contractChecks": 16,
+    "permissionChecks": 8
+  },
+  "fixedContractSha256": "5ac5e6b74a6e6705015ae585b839d1af5d1dfcd02c5d871a2e6d89ba75cc1637",
+  "runtimeSnapshotBeforeSha256": "790b90af96e470d6dcbbdbdb29959fe43b1589e1ee64f1881bb990844f2d0562",
+  "evidence": [
+    {
+      "scenario": "direct metrics document",
+      "hash": "#T13?api=API-TOOL-TOOL-METRICS&return=%23T02%3Ftool%3DTOOL-METRICS",
+      "page": "T13",
+      "domPage": "T13",
+      "title": "接口文档",
+      "tool": "TOOL-METRICS",
+      "documentApi": "API-TOOL-TOOL-METRICS",
+      "back": "#T02?tool=TOOL-METRICS",
+      "error": false
+    },
+    {
+      "scenario": "REST header document",
+      "toolId": "TOOL-METRICS",
+      "clicked": "#T13?api=API-TOOL-TOOL-METRICS&return=%23T06%3Ftool%3DTOOL-METRICS",
+      "hash": "#T13?api=API-TOOL-TOOL-METRICS&return=%23T06%3Ftool%3DTOOL-METRICS",
+      "page": "T13",
+      "domPage": "T13",
+      "title": "接口文档",
+      "tool": "TOOL-METRICS",
+      "documentApi": "API-TOOL-TOOL-METRICS",
+      "back": "#T06?tool=TOOL-METRICS",
+      "error": false
+    },
+    {
+      "scenario": "REST header document",
+      "toolId": "TOOL-INVENTORY",
+      "clicked": "#T13?api=API-TOOL-TOOL-INVENTORY&return=%23T06%3Ftool%3DTOOL-INVENTORY",
+      "hash": "#T13?api=API-TOOL-TOOL-INVENTORY&return=%23T06%3Ftool%3DTOOL-INVENTORY",
+      "page": "T13",
+      "domPage": "T13",
+      "title": "接口文档",
+      "tool": "TOOL-INVENTORY",
+      "documentApi": "API-TOOL-TOOL-INVENTORY",
+      "back": "#T06?tool=TOOL-INVENTORY",
+      "error": false
+    },
+    {
+      "scenario": "grant environment",
+      "url": "#T14?project=all&environment=%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83&status=all&api=API-TOOL-TOOL-METRICS",
+      "expected": "生产环境",
+      "actual": "生产环境"
+    },
+    {
+      "scenario": "literal repository request identity",
+      "expected": {
+        "repository_id": "senly/retail-inventory-service",
+        "merge_request": "PR-2841",
+        "base_commit": "6acb98f",
+        "head_commit": "8fe4c2d"
+      },
+      "actual": {
+        "repository_id": "senly/retail-inventory-service",
+        "merge_request": "PR-2841",
+        "base_commit": "6acb98f",
+        "head_commit": "8fe4c2d"
+      }
+    },
+    {
+      "scenario": "literal API scope",
+      "expected": "contract:read / test:read",
+      "actual": "鉴权与配额Scopecontract:read / test:read请求身份服务账户 + 所属项目版本v1.3.1环境企业系统当前授权0 项查看或申请访问授权"
+    }
+  ],
+  "results": [
+    {
+      "name": "控制路径：目录到查询经营指标的直接接口文档绑定正确工具",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-METRICS REST调试页头文档必须打开同一接口",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-INVENTORY REST调试页头文档必须打开同一接口",
+      "status": "passed"
+    },
+    {
+      "name": "显式空tool不会继承上次工具并开放编辑",
+      "status": "passed"
+    },
+    {
+      "name": "T05未知tool别名不能降为全接口目录",
+      "status": "passed"
+    },
+    {
+      "name": "T10未知tool别名不能降为全接口目录",
+      "status": "passed"
+    },
+    {
+      "name": "显式空与未知API均显示不可用",
+      "status": "passed"
+    },
+    {
+      "name": "tool和api的绑定冲突被拒绝",
+      "status": "passed"
+    },
+    {
+      "name": "授权申请沿用当前明确选择的生产环境",
+      "status": "passed"
+    },
+    {
+      "name": "技术接口请求体的仓库ID大小写不会被品牌文字替换",
+      "status": "passed"
+    },
+    {
+      "name": "技术接口Scope中的test:read完整保留",
+      "status": "passed"
+    },
+    {
+      "name": "15工具与8工具接口沿用v9原数据和已发布契约",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-METRICS目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-INVENTORY目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-REPLENISH目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-FULFILLMENT目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-TICKET目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-NOTIFY目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-RETRIEVE目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-DESKTOP目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-SQL目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-OCR目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-A2A目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-REFUND目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-GIT-DIFF目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-API-CONTRACT目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-RELEASE-TRACE目录筛选、全部工具栏目与每个文档入口保持对象并可返回",
+      "status": "passed"
+    },
+    {
+      "name": "API-TOOL-TOOL-METRICS文档、环境、授权与版本切换保留原工具并导出同一契约",
+      "status": "passed"
+    },
+    {
+      "name": "API-TOOL-TOOL-INVENTORY文档、环境、授权与版本切换保留原工具并导出同一契约",
+      "status": "passed"
+    },
+    {
+      "name": "API-TOOL-TOOL-FULFILLMENT文档、环境、授权与版本切换保留原工具并导出同一契约",
+      "status": "passed"
+    },
+    {
+      "name": "API-TOOL-TOOL-NOTIFY文档、环境、授权与版本切换保留原工具并导出同一契约",
+      "status": "passed"
+    },
+    {
+      "name": "API-TOOL-TOOL-REFUND文档、环境、授权与版本切换保留原工具并导出同一契约",
+      "status": "passed"
+    },
+    {
+      "name": "API-TOOL-TOOL-GIT-DIFF文档、环境、授权与版本切换保留原工具并导出同一契约",
+      "status": "passed"
+    },
+    {
+      "name": "API-TOOL-TOOL-API-CONTRACT文档、环境、授权与版本切换保留原工具并导出同一契约",
+      "status": "passed"
+    },
+    {
+      "name": "API-TOOL-TOOL-RELEASE-TRACE文档、环境、授权与版本切换保留原工具并导出同一契约",
+      "status": "passed"
+    },
+    {
+      "name": "REST工具的旧文档和版本深链解析为唯一绑定API",
+      "status": "passed"
+    },
+    {
+      "name": "7个非REST工具不借用其他工具接口",
+      "status": "passed"
+    },
+    {
+      "name": "全部工具对象页拒绝空和未知tool且不修改上次选择",
+      "status": "passed"
+    },
+    {
+      "name": "全部接口对象页拒绝空和未知api",
+      "status": "passed"
+    },
+    {
+      "name": "旧文档和版本别名拒绝空tool",
+      "status": "passed"
+    },
+    {
+      "name": "未登记REST或MCP能力不可执行错工具",
+      "status": "passed"
+    },
+    {
+      "name": "REST查询保持工具绑定且未授权身份返回403",
+      "status": "passed"
+    },
+    {
+      "name": "开发申请只产生当前工具API的待审批记录并禁止自批",
+      "status": "passed"
+    },
+    {
+      "name": "角色切换退出工具工作区且业务岗位不能申请工具接口授权",
+      "status": "passed"
+    },
+    {
+      "name": "外部和开发岗位无权限的return不成为可点击返回目标",
+      "status": "passed"
+    },
+    {
+      "name": "契约检查、返回与授权申请不改写原工具/API/已发布Schema和业务Run",
+      "status": "passed"
+    },
+    {
+      "name": "专项全部DOM交互没有脚本错误",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "limitations": "Node/VM/jsdom actual DOM interactions and state assertions only; no browser, screenshots, live service calls or visual validation."
+}

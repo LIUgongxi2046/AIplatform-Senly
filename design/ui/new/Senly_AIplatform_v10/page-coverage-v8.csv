@@ -1,0 +1,289 @@
+﻿screen_id,name,module,checked_role,heading,status,text_characters,table_rows,populated_controls,interactive_controls,role_page_states,visual_verification,notes
+H01,工作台,工作台,employee,业务工作台,PASS,676,4,0,29,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,三角色首页保持原IP；开发首页删除当前项目，待办表定位项目问题；统计下钻口径继续保持。
+W01,我的任务,工作空间,employee,我的任务,PASS,491,7,0,28,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W02,对话,工作空间,employee,对话,PASS,1180,0,1,30,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,保留原16组业务会话，新增3组研发四轮会话；新任务展示8节点过程，不虚增已确认费用。
+W03,知识回答,工作空间,employee,知识回答,PASS,772,0,1,21,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W04,引用原文,工作空间,employee,门店经营手册,PASS,225,0,0,3,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W05,服务转交,工作空间,employee,转交当前任务,PASS,564,3,1,10,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W06,个人计划,工作空间,employee,个人计划,PASS,533,8,2,39,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W07,计划配置,工作空间,employee,计划配置,PASS,367,4,9,19,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W08,计划启用确认,工作空间,employee,计划启用确认,PASS,298,5,0,10,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W09,计划执行记录,工作空间,employee,计划执行记录,PASS,620,8,2,36,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W10,个人记忆,工作空间,employee,个人记忆,PASS,479,8,2,37,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W11,记忆编辑与删除,工作空间,employee,记忆编辑与删除,PASS,292,3,5,14,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W12,成果文件,工作空间,employee,成果文件,PASS,978,18,0,42,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W13,成果复核与交付,工作空间,employee,门店经营日报生成 · 工作成果,PASS,340,0,0,11,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+W14,提醒设置,工作空间,employee,提醒设置,PASS,328,4,6,19,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B01,需求管理,需求与价值,employee,我的需求,PASS,570,8,0,29,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B02,提交需求,需求与价值,employee,提交需求,PASS,244,0,2,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B03,场景详情,场景建设,governance,选择建设场景,PASS,207,5,0,14,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B04,场景证据,场景建设,governance,场景证据,PASS,838,12,0,37,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B05,场景评分,场景建设,governance,选择建设场景,PASS,207,5,0,14,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B06,建设计划,场景建设,governance,建设计划,PASS,680,5,0,24,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B07,用例诊断,场景建设,governance,选择建设场景,PASS,207,5,0,14,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B08,责任与资源,场景建设,governance,选择建设场景,PASS,213,5,0,14,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B09,就绪评审,场景建设,governance,选择建设场景,PASS,207,5,0,14,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B10,复审与退出,场景建设,governance,选择建设场景,PASS,213,5,0,14,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B11,独立验收,场景建设,governance,独立验收,PASS,956,12,0,37,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B12,登记验收任务集,场景建设,governance,选择建设场景,PASS,232,5,0,15,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B13,验收记录,场景建设,governance,选择独立验收记录,PASS,970,12,0,39,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B14,运营移交,场景建设,governance,选择独立验收记录,PASS,970,12,0,39,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B15,业务价值,场景建设,governance,业务价值,PASS,361,5,0,19,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B16,业务结果与证据,场景建设,governance,适用业务任务 · 明细,PASS,1193,12,0,29,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B17,价值核验,场景建设,governance,价值核验,PASS,369,0,1,18,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B18,跨域扩展评审,场景建设,governance,选择建设场景,PASS,219,5,0,14,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+A01,智能体中心,智能体中心,employee,智能体中心,PASS,1832,0,1,47,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,智能体中心增加技术研发分类，3个研发智能体及关联项目/资产/服务；原9个智能体保留。
+A02,智能体详情,智能体中心,employee,门店经营日报,PASS,995,6,1,21,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,智能体详情保持真实agent；技术研发关联项目、Skill、流程、工具、接口与授权知识，使用入口恢复对应会话。
+O01,门店运营,门店运营,employee,门店运营,PASS,365,8,2,35,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+O02,岗位课程,门店运营,employee,岗位课程,PASS,372,8,2,36,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+O03,课程学习,门店运营,employee,门店开闭店操作,PASS,549,0,0,9,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+O04,岗位考核,门店运营,employee,岗位考核,PASS,206,0,1,12,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+O05,考核结果,门店运营,employee,考核结果,PASS,281,0,0,11,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+E01,经营分析,经营分析,employee,经营分析,PASS,461,4,3,17,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+E02,指标详情,经营分析,employee,广东运营中心 · 净销售额,PASS,1137,28,0,5,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+E03,经营问题处理,经营分析,employee,经营问题处理,PASS,361,4,9,14,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I01,库存供应链,库存供应链,employee,库存供应链,PASS,1148,14,2,49,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I02,库存异常,库存供应链,employee,库存异常,PASS,1117,14,2,51,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I03,异常详情,库存供应链,employee,异常详情,PASS,325,0,0,17,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I04,处置建议,库存供应链,employee,处置建议,PASS,456,0,2,22,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I05,审批申请,库存供应链,employee,审批申请,PASS,433,0,0,19,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I06,审批详情,库存供应链,employee,审批详情,PASS,415,0,0,20,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I07,业务单据提交,库存供应链,employee,业务单据提交,PASS,395,0,0,21,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I08,单据执行记录,库存供应链,employee,单据执行记录,PASS,336,0,0,22,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I09,单据回执证据,库存供应链,employee,单据回执证据,PASS,345,0,0,23,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I10,履约记录,库存供应链,employee,履约记录,PASS,513,9,0,19,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I11,履约详情,库存供应链,employee,履约详情,PASS,733,9,0,16,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I12,差异与撤销申请,库存供应链,employee,履约差异处理,PASS,745,9,0,17,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I13,供应商资料,库存供应链,employee,供应商资料,PASS,576,7,0,20,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I14,供应商资料核查,库存供应链,employee,华南医药供应有限公司,PASS,382,3,3,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I15,采购资料提交,库存供应链,employee,供应商资料提交,PASS,298,0,1,12,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I16,预测补货,库存供应链,employee,预测补货,PASS,328,0,2,17,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I17,补货方案,库存供应链,employee,补货方案,PASS,469,0,2,21,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+I18,补货履约与效果,库存供应链,employee,补货履约与效果,PASS,321,0,0,18,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P01,药事服务,药事服务,employee,药事服务,PASS,470,8,2,40,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P02,药师资料查询,药事服务,employee,药师资料查询,PASS,329,0,3,14,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P03,药师资料复核,药事服务,employee,药师资料复核,PASS,484,5,2,14,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P04,处方材料,药事服务,employee,处方材料,PASS,477,8,2,41,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P05,处方材料核查,药事服务,employee,处方材料核查,PASS,515,5,1,13,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P06,处方审核结果,药事服务,employee,处方审核结果,PASS,396,5,0,10,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P07,随访任务,药事服务,employee,随访任务,PASS,474,8,2,41,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P08,随访事实整理,药事服务,employee,随访事实整理,PASS,539,5,2,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P09,随访专业复核,药事服务,employee,随访专业复核,PASS,530,5,3,16,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+P10,随访服务结果,药事服务,employee,随访服务结果,PASS,403,5,0,11,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C01,客户服务,客户服务,employee,客户服务,PASS,419,7,2,37,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C02,客服工单,客户服务,employee,订单配送进度查询,PASS,603,8,0,11,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C03,答复编辑,客户服务,employee,编辑回复,PASS,492,5,3,14,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C04,答复发送确认,客户服务,employee,回复复核与外发确认,PASS,427,0,3,13,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C05,发送与工单结果,客户服务,employee,渠道回执与服务结果,PASS,371,3,0,11,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C06,会员活动,客户服务,employee,会员活动,PASS,466,8,2,41,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C07,分群配置,客户服务,employee,分群配置,PASS,364,5,9,19,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C08,内容与审核,客户服务,employee,内容与审核,PASS,423,5,9,25,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C09,触达申请与结果,客户服务,employee,触达申请与结果,PASS,516,5,1,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C10,运营事项,客户服务,employee,运营事项,PASS,762,11,2,42,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C11,事项调查,客户服务,employee,事项调查,PASS,721,3,2,17,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C12,跨岗交接,客户服务,employee,跨岗交接,PASS,495,3,7,21,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+C13,交接回执,客户服务,employee,事项处理记录,PASS,291,0,0,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Q01,质量召回,库存供应链,employee,质量与批次处置,PASS,445,5,0,12,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Q02,召回范围核查,库存供应链,employee,质量通知影响范围,PASS,1234,19,0,8,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Q03,召回分配,库存供应链,employee,分配批次处置任务,PASS,1142,16,4,13,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Q04,召回处置结果,库存供应链,employee,批次处置回执,PASS,1249,19,0,10,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D01,开发项目,智能体开发,developer,开发项目,PASS,2422,0,6,77,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,完整项目目录：分类、类型、阶段、负责人、搜索、排序、卡片/列表、分页与创建；URL统一管理范围。
+D02,项目配置,智能体开发,developer,配置与依赖,PASS,1134,5,7,29,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D03,项目调试,智能体开发,developer,调试工作台,PASS,1789,3,6,34,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D04,发布检查,智能体开发,developer,应用发布核查,PASS,14071,0,9,34,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D05,版本管理,智能体开发,developer,版本管理,PASS,795,7,3,27,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D06,智能体停用,智能体开发,developer,智能体停用检查,PASS,406,1,1,17,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+M01,模型服务,模型服务,developer,模型服务,PASS,1282,12,1,30,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,模型服务与数据接入同组；时序预测三个页面已移除；模型目录与调用授权保留。
+M02,模型登记,模型服务,developer,模型登记,PASS,431,5,10,21,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+M03,模型验证,模型服务,developer,模型验证,PASS,625,5,1,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+M04,模型详情,模型服务,developer,企业通用语言模型,PASS,962,6,0,15,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+M05,启用与版本更新,模型服务,developer,启用与版本更新,PASS,640,5,1,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+M06,模型退出,模型服务,developer,模型退出,PASS,438,5,7,21,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+M07,紧急停用,模型服务,developer,紧急停用,PASS,414,5,0,14,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+M08,凭证轮换与恢复,模型服务,developer,凭证轮换与恢复,PASS,441,5,6,19,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K01,我的知识,知识空间,developer,我的知识,PASS,872,8,1,46,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K02,资料导入,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K03,解析与提取,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K04,资料详情,知识管理,developer,门店运营手册,PASS,1137,0,0,12,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K05,资料权限与生效,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K06,审核发布,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K07,停用与删除,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K08,历史版本与引用,知识管理,developer,门店运营手册,PASS,1132,0,0,11,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N01,数据接入,数据接入,developer,数据接入,PASS,1732,14,1,42,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,数据接入与模型服务同在数据与模型分组；数据对象、批次与依赖路径继续保持。
+N02,连接配置,数据接入,developer,连接配置,PASS,457,2,8,19,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N03,更新与质量规则,数据接入,developer,更新与质量规则,PASS,451,2,8,19,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N04,同步记录,数据接入,developer,同步记录,PASS,1043,12,1,37,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N05,同步批次详情,数据接入,developer,同步批次详情,PASS,1191,9,0,12,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N06,来源与依赖,数据接入,developer,来源与依赖,PASS,600,2,0,11,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N07,指标与对象目录,数据接入,developer,指标与对象目录,PASS,1198,16,0,29,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N08,指标定义,数据接入,developer,指标定义,PASS,420,4,11,23,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N09,对象与关系定义,数据接入,developer,对象与关系定义,PASS,475,4,8,22,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N10,规则与业务动作,数据接入,developer,业务规则,PASS,327,1,4,15,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N11,影响与兼容检查,数据接入,developer,影响与兼容检查,PASS,779,4,2,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T01,工具与MCP,工具与MCP,developer,工具与 MCP,PASS,1863,15,2,48,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,工具分类、状态与查询共同筛选；新增3个技术研发工具，含输入输出和协议检查。
+T02,工具定义,工具与MCP,developer,工具定义,PASS,696,8,1,11,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T03,权限与写入约束,工具与MCP,developer,权限与写入约束,PASS,702,4,5,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T04,调用验证,工具与MCP,developer,调用验证,PASS,1166,11,0,11,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F01,工作流资产,Workflow,developer,工作流资产,PASS,3243,47,2,105,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,工作流按业务分类、项目/公共范围筛选；新增3个项目流程及3个公共技术流程。
+F02,流程编排,Workflow,developer,门店经营日报,PASS,1321,0,19,97,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F03,节点配置,Workflow,developer,门店经营日报,PASS,1317,0,19,96,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F04,流程验证与发布,Workflow,developer,流程发布,PASS,14112,0,9,42,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+S01,Skills 资产,Skills 资产,developer,Skills 资产,PASS,1800,0,0,35,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,新增3个技术研发Skill；分类和计数同源。
+S02,Skill 详情,Skills 资产,developer,门店经营日报,PASS,1248,0,1,19,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+S03,上下文配置,Skills 资产,developer,门店经营日报,PASS,1036,9,6,33,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+S04,Skill依赖校验,Skills 资产,developer,Skill 依赖校验,PASS,559,8,0,15,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+S05,交付模板,Skills 资产,developer,门店经营日报,PASS,695,0,2,14,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+R01,运行记录,任务中心,governance,运行记录,PASS,9751,93,3,201,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+R02,任务详情,任务中心,governance,库存异常识别与处置建议,PASS,453,0,0,9,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+R03,人工处理,任务中心,governance,库存异常识别与处置建议,PASS,323,0,1,10,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+R04,取消与恢复,任务中心,governance,库存异常识别与处置建议,PASS,324,0,1,10,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+R05,执行链路,任务中心,governance,任务执行过程,PASS,969,0,0,25,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+R06,节点详情,任务中心,governance,节点详情,PASS,619,0,0,12,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+R07,受控执行证据,任务中心,governance,库存异常识别与处置建议,PASS,319,0,0,7,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+V01,运行观测,运行观测,governance,运行观测,PASS,1331,13,4,45,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+V02,链路查询,运行观测,governance,运行记录,PASS,984,8,4,40,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+V03,告警中心,运行观测,governance,告警中心,PASS,918,8,4,35,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+V04,告警处置,运行观测,governance,告警处置,PASS,388,0,3,18,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+V05,完整性核对,运行观测,governance,完整性核对,PASS,540,6,3,15,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+V06,恢复验证,运行观测,governance,恢复验证,PASS,672,3,3,12,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+J01,测试与评估,质量评估,governance,质量评估,PASS,540,12,0,26,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+J02,评估样本集,质量评估,governance,评估样本集,PASS,890,8,6,39,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+J03,运行评估,质量评估,governance,运行评估,PASS,584,0,1,26,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+J04,评估报告,质量评估,governance,评估报告,PASS,1390,12,2,48,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U01,Token与成本,Token与成本,governance,Token 与成本,PASS,380,6,0,21,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U02,个人用量,Token与成本,governance,应用费用汇总,PASS,384,6,0,22,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U03,组织员工用量,Token与成本,governance,员工费用归属,PASS,1090,20,0,46,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U04,调用计量详情,Token与成本,governance,调用列表,PASS,3919,57,0,67,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U05,预算配置,Token与成本,governance,预算与费用归属,PASS,836,5,3,12,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U06,账单核对,Token与成本,governance,调用计量与对账,PASS,2645,18,0,27,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U07,计量更正与复核,Token与成本,governance,费用更正与分摊,PASS,481,0,5,16,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+G01,组织与权限,组织权限,governance,组织与权限,PASS,434,8,2,38,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+G02,员工与组织,组织权限,governance,员工与组织,PASS,442,8,2,39,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+G03,身份映射详情,组织权限,governance,员工身份与组织映射,PASS,535,2,0,13,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+G04,角色授权,组织权限,governance,角色授权,PASS,309,3,8,16,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+G05,服务身份,组织权限,governance,服务身份,PASS,307,4,7,16,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+G06,凭证引用,组织权限,governance,凭证引用,PASS,595,8,2,40,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+G07,授权变更记录,组织权限,governance,授权变更与生效记录,PASS,973,6,0,10,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Z01,终端管理,终端管理,governance,终端与设备管理,PASS,678,13,0,27,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Z02,兼容认证,终端管理,governance,兼容认证,PASS,556,4,1,11,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Z03,安装与更新,终端管理,governance,安装与更新,PASS,320,4,8,14,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Z04,终端详情,终端管理,governance,终端详情,PASS,630,7,0,10,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Z05,权限撤销,终端管理,governance,撤销设备授权,PASS,340,0,3,12,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Z06,诊断与支持,终端管理,governance,诊断与支持,PASS,559,4,2,13,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Z07,卸载与清理,终端管理,governance,设备退役与清理,PASS,344,0,3,12,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+X01,系统设置,系统设置,governance,系统设置,PASS,152,0,0,10,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+X02,数据处理与保留策略,系统设置,governance,数据处理与保留策略,PASS,344,4,10,16,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+X03,帮助与支持,系统设置,governance,帮助与支持,PASS,360,4,5,12,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+X04,账户与会话,系统设置,governance,账户与当前身份,PASS,412,2,0,10,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y01,HeySenly,独立桌面助手,employee,HeySenly,PASS,285,0,1,14,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y02,助手设置,独立桌面助手,employee,HeySenly,PASS,147,0,2,17,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y03,上下文选择,独立桌面助手,employee,上下文选择,PASS,359,0,3,10,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y04,上下文授权预览,独立桌面助手,employee,上下文授权预览,PASS,331,0,0,7,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y05,连续指导,独立桌面助手,employee,连续指导,PASS,345,0,0,13,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y06,跨窗口范围确认,独立桌面助手,employee,确认新增窗口范围,PASS,386,0,3,13,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y07,口述草稿确认,独立桌面助手,employee,口述内容与录入目标确认,PASS,433,0,1,24,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y08,动作计划,独立桌面助手,employee,动作计划,PASS,360,0,0,8,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y09,执行授权,独立桌面助手,employee,执行授权,PASS,461,0,0,12,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y10,执行与接管,独立桌面助手,employee,执行与接管,PASS,325,0,0,11,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y11,停止后的结果核查,独立桌面助手,employee,停止后的结果核查,PASS,338,0,0,11,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y12,锁屏与换班,独立桌面助手,employee,锁屏与换班,PASS,275,0,0,6,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y13,等待设备,独立桌面助手,employee,设备与撤权状态,PASS,273,0,0,6,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y14,个人任务移动入口,独立桌面助手,employee,个人任务移动入口,PASS,448,8,2,38,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y15,移动任务与成果,独立桌面助手,employee,移动任务与成果,PASS,197,0,0,5,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L01,员工登录,系统入口,employee,登录 Senly,PASS,54,0,0,4,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L02,组织与岗位选择,系统入口,employee,组织与岗位选择,PASS,140,0,4,7,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L03,全局搜索,全局入口,employee,全局搜索,PASS,76,0,0,7,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L04,通知中心,全局入口,employee,通知中心,PASS,443,8,2,32,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L05,服务条款与隐私说明,系统入口,employee,服务条款与隐私说明,PASS,102,0,0,2,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L06,页面不可用,系统入口,employee,页面未找到,PASS,58,0,0,4,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B19,财务差异核查,需求与价值,governance,财务差异核查,PASS,490,3,1,8,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B20,财务差异处置,需求与价值,employee,财务差异处置,PASS,456,3,1,9,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B21,人事服务申请,需求与价值,employee,人事服务申请,PASS,301,3,7,12,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B22,人事服务进度,需求与价值,employee,人事服务进度,PASS,348,4,0,5,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B23,法务行政材料,需求与价值,employee,法务行政材料,PASS,513,4,2,11,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B24,会签与材料接收,需求与价值,employee,会签与材料接收,PASS,393,4,0,5,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y16,WPS 工作指导,独立桌面助手,employee,HeySenly,PASS,296,0,1,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y17,ERP 工作指导,独立桌面助手,employee,HeySenly,PASS,296,0,1,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y18,剪映工作指导,独立桌面助手,employee,HeySenly,PASS,294,0,1,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y19,税务工作指导,独立桌面助手,employee,HeySenly,PASS,294,0,1,15,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D07,Prompt,智能体开发,developer,Prompt 版本与调试,PASS,1398,3,5,33,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D08,发布与接入,智能体开发,developer,发布与 API 接入,PASS,2476,4,3,28,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K09,知识分段与索引,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K10,检索测试,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+J05,实验比较,质量评估,governance,实验比较,PASS,550,1,3,23,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F05,节点运行记录,Workflow,developer,流程节点运行记录,PASS,2412,0,0,25,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+S06,资产导入与导出,Skills 资产,developer,门店经营日报,PASS,554,0,1,16,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+G08,工作空间协作,组织权限,governance,工作空间协作,PASS,522,11,2,36,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K11,知识工作空间,知识管理,developer,门店运营手册,PASS,1142,0,0,13,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K12,知识编译产物,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K13,多轮检索轨迹,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K14,知识处理流水线,知识管理,developer,企业知识管理权限,PASS,131,0,0,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N12,依赖关系,数据接入,developer,依赖关系,PASS,587,5,0,13,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N13,对象关系,数据接入,developer,对象关系,PASS,464,3,0,14,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N14,依赖影响分析,数据接入,developer,依赖影响,PASS,466,3,0,14,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N15,应用数据库,数据接入,developer,应用数据库,PASS,246,3,0,13,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+N16,数据表与记录,数据接入,developer,数据表与记录,PASS,2110,40,4,54,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B25,逐项验收,场景建设,governance,选择独立验收记录,PASS,970,12,0,39,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Z08,终端兼容矩阵,终端管理,governance,终端能力与兼容认证,PASS,828,5,3,15,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+J06,评分规则,质量评估,governance,评分规则,PASS,1225,0,5,29,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+J07,人工复核,质量评估,governance,人工复核,PASS,901,2,7,37,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+J08,线上反馈,质量评估,governance,线上反馈与采样规则,PASS,1065,6,4,19,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D09,运行环境,智能体开发,developer,运行环境,PASS,795,8,8,28,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D10,代码 Agent,智能体开发,developer,代码 Agent,PASS,571,0,2,38,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D11,文件与产物,智能体开发,developer,文件与产物,PASS,813,10,1,38,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D12,外部 Agent 与 A2A,智能体开发,developer,外部 Agent 接入,PASS,507,0,11,29,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D13,渠道与会话,智能体开发,developer,渠道与会话,PASS,655,1,6,28,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D14,Chat SDK 嵌入,智能体开发,developer,Chat SDK 嵌入,PASS,824,4,8,27,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+D15,Prompt与运行比较,智能体开发,developer,Prompt与运行比较,PASS,2301,0,3,32,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T05,接口文档,工具与MCP,developer,接口中心,PASS,2786,20,4,98,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T06,接口调试,工具与MCP,developer,接口调试,PASS,570,0,6,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T07,MCP 服务配置,工具与MCP,developer,MCP 服务配置,PASS,827,9,9,18,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T08,MCP 能力发现,工具与MCP,developer,MCP 能力发现,PASS,1863,0,0,14,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,保留Tools/Resources/Prompts真实功能切换，恢复原标签样式。
+T09,MCP 调试控制台,工具与MCP,developer,MCP 调试控制台,PASS,787,0,3,16,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T10,接口版本与变更,工具与MCP,developer,接口中心,PASS,2789,20,4,98,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F06,流程版本,Workflow,developer,流程版本,PASS,457,0,1,36,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F07,发布渠道,Workflow,developer,流程发布,PASS,14079,0,9,36,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F08,流程触发器,Workflow,developer,流程触发器,PASS,840,9,10,37,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F09,变量管理,Workflow,developer,变量与作用域,PASS,1081,13,4,48,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F10,流程运行记录,Workflow,developer,运行历史与日志,PASS,2669,3,1,30,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F11,流程模板与 DSL,Workflow,developer,流程模板与 DSL,PASS,396,0,2,31,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F12,Chatflow 功能,Workflow,developer,Chatflow 功能,PASS,839,6,16,43,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F13,人工输入任务,Workflow,developer,人工输入任务,PASS,850,0,6,36,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+F14,观测与追踪配置,Workflow,developer,观测与追踪配置,PASS,874,8,8,35,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y20,语音与目标确认,独立桌面助手,employee,语音与工作目标,PASS,405,0,1,21,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y21,跨应用工作,独立桌面助手,employee,跨应用工作,PASS,231,0,0,8,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+R08,任务状态核查,任务中心,governance,库存异常识别与处置建议,PASS,464,0,0,10,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L07,连接中断,系统设置,employee,连接已中断,PASS,182,0,1,9,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L08,资源访问申请,组织权限,employee,资源访问申请,PASS,656,8,1,22,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L09,版本冲突处理,知识管理,employee,资料版本核对,PASS,692,9,1,21,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L10,业务结果核对,任务中心,employee,业务结果核对,PASS,300,0,1,11,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L11,审批时效核查,库存供应链,employee,审批时效核查,PASS,667,8,1,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L12,部分完成处理,任务中心,employee,履约与部分完成核查,PASS,659,6,1,14,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L13,预算额度处理,Token与成本,employee,预算额度与后续执行,PASS,596,6,1,22,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L14,审计完整性核查,任务中心,employee,审计完整性核查,PASS,291,0,1,11,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L15,依赖服务恢复,数据接入,employee,依赖服务恢复,PASS,567,6,1,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L16,资料索引任务,知识管理,employee,资料索引状态,PASS,689,9,1,21,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L17,待处理事项,工作空间,employee,未知提交结果核查,PASS,670,8,1,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+L18,重复请求核查,任务中心,employee,重复请求核查,PASS,668,8,1,17,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U08,员工使用排名,员工使用分析,governance,员工使用排名,PASS,1382,10,6,41,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+U09,员工使用详情,员工使用分析,governance,李晓晴 · 使用详情,PASS,5455,71,0,30,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B28,场景建设,场景建设,governance,场景建设,PASS,625,5,0,25,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K15,我的上报,知识空间,developer,我的上报,PASS,620,5,0,29,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K16,企业知识,知识空间,developer,企业知识,PASS,885,8,1,43,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,企业知识增加技术研发分类与3份固定发布资料；研发资料限开发与管理角色。
+K17,个人知识编辑,知识空间,developer,Agent 发布变更清单,PASS,621,0,7,18,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K18,知识上报详情,知识空间,developer,MCP 工具幂等响应排查记录,PASS,663,0,0,9,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K19,企业知识详情,知识空间,developer,门店运营手册,PASS,1132,0,0,11,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,企业只读正文按文档及版本定位；研发PR/接口/发布例子与Skill输入一致。
+K20,企业知识审核,企业知识审核,governance,企业知识审核,PASS,850,8,1,35,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+K21,知识审核详情,企业知识审核,governance,冷链到货异常记录模板,PASS,640,0,1,9,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T11,接口中心,接口管理,developer,接口中心,PASS,2776,20,4,96,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,接口中心支持技术研发分类，包含3个项目API与3个工具证据API；列表/详情/文档使用同一方法和路径。
+T12,接口详情,接口管理,developer,接口中心,PASS,2786,20,4,98,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T13,接口文档,接口管理,developer,接口中心,PASS,2786,20,4,98,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+T14,接口访问授权,接口管理,developer,接口访问授权,PASS,1751,12,3,26,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+M12,模型调用授权,模型服务,developer,模型调用授权,PASS,1643,12,3,26,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,技术项目授权使用研发团队、项目/仓库范围；原业务模型授权保留。
+R09,技术运行详情,运行记录,governance,技术运行详情,PASS,80,0,0,6,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+H02,统计明细,工作台,employee,这项统计不可用,PASS,59,0,0,3,2,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+H03,业务成效记录,工作台,governance,业务成效记录不存在,PASS,72,0,0,4,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B26,待我验收,需求管理,employee,待我验收,PASS,236,2,0,18,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+B27,需求进度,需求管理,employee,需求记录不可用,PASS,81,0,0,7,3,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y22,HeySenly 记录,HeySenly 记录,governance,HeySenly 记录,PASS,1365,12,3,38,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。
+Y23,HeySenly 记录详情,HeySenly 记录,governance,HeySenly 会话记录不存在,PASS,82,0,0,4,1,VISUAL_VERIFICATION_BLOCKED / NOT_RUN,默认对象或合法边界状态的DOM核查；业务分支不以页数代替。

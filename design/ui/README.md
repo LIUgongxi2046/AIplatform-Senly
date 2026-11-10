@@ -1,7 +1,7 @@
 # 大药业 AI 界面规范与生图提示词
 
-- [Senly HTML 页面](p0-html/index.html) / [使用说明](p0-html/README.md)：269 个页面、模拟业务数据、IP 头部与用户提供的 logo、桌面目标标注、知识工作空间、Workflow、接口文档和 MCP；通过本地 HTTP 服务浏览。
-- [PRD 功能核查](p0-html/功能覆盖核查.md) / [竞品功能比较](p0-html/竞品功能比较.md) / [Workflow 功能映射](p0-html/Workflow功能映射.md)：当前页面、交互范围及企业系统验收条件。
+- [Senly v10 页面](new/Senly_AIplatform_v10/index.html) / [使用说明](new/Senly_AIplatform_v10/README.md) / [单文件稿](new/Senly_AIplatform_v10_2026-11-08.html)：288个页面，业务、开发、管理三个工作台，企业名称为大药业集团。
+- [PRD V1.7.0](../PRD.md) / [页面与功能](../prd-prototype-map.csv) / [截图记录](../ui-v10-capture.json) / [产品功能说明书](../../docs/Senly_产品功能说明书.html)：当前页面、角色、对象地址、295张截图及企业系统验收条件。
 - [首页参考图](assets/reference/overview-reference.png)：用户提供的原始参考图片，用于界面风格与IP形象参考。
 - [分批生成清单](分批生成清单.md)：206个页面按优先级安排为23批，每批6—12页，附独立批次提示词与状态生成次序。
 - [第01批完整提示词](batches/batch-01.md)：工作台、员工工作空间、对话、独立助手、应用中心、任务中心。
@@ -18,7 +18,7 @@
 
 使用生图提示词时，附上用户提供的同一参考图片。页面提示词与状态提示词均已包含共同视觉规则，直接复制完整条目即可；每次生成单个页面的单个状态。业务资料缺失时使用明确空态，不补写经营数值或专业结论。
 
-提示词文档以page-specs.csv、state-specs.json和design-system.md为维护来源；build_delivery.py导出页面与状态文档、覆盖表和PDF，运行证据见validation.json和structure-audit.json。HTML、独立图片、切图及当前实现规范位于p0-html目录，其检查结果与提示词资料分别记录。
+提示词文档以page-specs.csv、state-specs.json和design-system.md为维护来源，build_delivery.py导出页面与状态文档、覆盖表和PDF，运行证据见validation.json和structure-audit.json。当前HTML位于new/Senly_AIplatform_v10目录，页面截图位于../assets/ui-v10，当前需求与界面关系由PRD及逐页对应清单维护。
 
 核心页面选择维护于core-selection.csv；classify_prompts.py依据当前页面文件生成分类和核心提示词合集。页面提示词更新后重新运行该脚本，检查记录见classification-validation.json。
 

@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "testMode": "Node / jsdom state and DOM; no browser or visual verification",
+  "checks": 14,
+  "results": [
+    "experiment records the project identity and exact package",
+    "an unrelated newer experiment cannot hide current project evidence",
+    "current project history rejects a selected experiment from another project",
+    "report selector contains only this project and renders its result",
+    "overview and recent result stay within this project",
+    "export uses the displayed project rather than global selected id",
+    "editing the graph expires release evidence while retaining project history",
+    "historical results remain immutable after project and graph changes",
+    "the latest failed experiment cannot fall back to an older passed run",
+    "comparison options keep both versions of this project and exclude other projects",
+    "revoked sources still invalidate a matching project experiment",
+    "a project without an experiment shows its own empty state",
+    "legacy experiments without a project id require an exact signature",
+    "no runtime errors occur in project scoped quality pages"
+  ],
+  "errors": []
+}

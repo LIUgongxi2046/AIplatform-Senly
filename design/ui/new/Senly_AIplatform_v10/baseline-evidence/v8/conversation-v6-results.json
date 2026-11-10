@@ -1,0 +1,239 @@
+{
+  "suite": "conversation-v6",
+  "type": "Node/jsdom DOM and local rule integration; no browser or external service validation",
+  "testedAt": "2026-11-08T14:42:47.050Z",
+  "passed": 55,
+  "failed": 0,
+  "initialHistory": 19,
+  "historyTurns": 76,
+  "agents": 12,
+  "baselineHashes": {
+    "calls": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11",
+    "ledger": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888",
+    "cases": "218b2bb82b1389c1591e82466415786b2b5eeb3ec87958ab5a3e441d9868ec19",
+    "terminal": "475446892524ece11bd86c14155eacb77cae9dbea734f4893756fd4e10a6a1c8"
+  },
+  "uncaught": [],
+  "results": [
+    {
+      "name": "首次迁移形成 19 组四轮记录，覆盖原9个与新增3个 Agent，并保留一次性版本标记",
+      "status": "PASS"
+    },
+    {
+      "name": "初始化及重复 seed 不增加业务 Run、原调用或周期用量",
+      "status": "PASS"
+    },
+    {
+      "name": "会话搜索按任务标题、摘要和 Agent 名匹配，分页与空结果可恢复",
+      "status": "PASS"
+    },
+    {
+      "name": "中文组合输入过程中不重绘，完成后保留焦点并筛选正确对象",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：十月结算差异 · 四项待核对",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：六店经营复核 · 两店暂不纳入",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：批次冻结 · 44盒账面与实盘差异",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：日报制度查询 · 版本与岗位范围",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：拆单配送咨询 · 保留原消息请求",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：供应商续期 · 缺签章页",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：补货计划 · 库存与在途抵扣",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：药事资料包 · 三项来源缺口",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：开闭店复训 · 保留两次答卷",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：补货回执延迟 · 原请求继续查询",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：短少到货 · 30支发运与28支实收",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：预算不足 · 1080元申请待补依据",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：包装变更 · 80包批准与96包新申请",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：分批履约 · 首批48盒与余量8盒",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：签收完成 · 原单与费用归属核对",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：审批过期 · 参数相同仍需新批准",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：PR-2841 合并前审查",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：库存接口兼容核查",
+      "status": "PASS"
+    },
+    {
+      "name": "历史进入完整内容与节点详情：灰度发布异常排查",
+      "status": "PASS"
+    },
+    {
+      "name": "财务差异由实际八对八输入计算，缺单和独立调整不互相抵消",
+      "status": "PASS"
+    },
+    {
+      "name": "日报包含八店来源并仅汇总六店，排除项与下降门店有独立后续",
+      "status": "PASS"
+    },
+    {
+      "name": "复训保留两次答案与评分，恢复会话沿用第二次输入而非错误答案",
+      "status": "PASS"
+    },
+    {
+      "name": "历史继续提问保持原对象和写入边界：inventory-freeze",
+      "status": "PASS"
+    },
+    {
+      "name": "历史继续提问保持原对象和写入边界：inventory-unknown",
+      "status": "PASS"
+    },
+    {
+      "name": "历史继续提问保持原对象和写入边界：inventory-completed",
+      "status": "PASS"
+    },
+    {
+      "name": "历史继续提问保持原对象和写入边界：inventory-expired",
+      "status": "PASS"
+    },
+    {
+      "name": "历史继续提问保持原对象和写入边界：inventory-partial",
+      "status": "PASS"
+    },
+    {
+      "name": "库存场景保留预算、版本、履约与审批的不同分支和数值",
+      "status": "PASS"
+    },
+    {
+      "name": "拆单工单的草稿 r3 与原发送 r2 分开，继续查询不改渠道请求或新建运行",
+      "status": "PASS"
+    },
+    {
+      "name": "知识任务继续沿用原问题与引用范围，不将“继续”当成新的未知问题",
+      "status": "PASS"
+    },
+    {
+      "name": "历史库存链接实际进入该 Case 及 Run；返回对话仍是原会话",
+      "status": "PASS"
+    },
+    {
+      "name": "客服、供应商与知识引用携带实际对象标识，未伪造 Run 或 Span",
+      "status": "PASS"
+    },
+    {
+      "name": "初始会话、搜索与节点详情按三类身份隔离；显式使用模板才建立本人的会话",
+      "status": "PASS"
+    },
+    {
+      "name": "十二个任务入口点击后分别恢复对应 Agent 与四轮内容，不新增共享业务运行",
+      "status": "PASS"
+    },
+    {
+      "name": "新 门店经营日报 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 库存异常助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 门店知识助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 药师资料助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 会员服务助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 采购资料核查 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 补货预测 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 岗位培训助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 财务核对助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 代码审查助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 接口联调助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "新 发布排障助手 结果含匹配 Skill 的详细数据、八步记录与同一 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "资料校验失败展示被阻断的输入和未执行节点，不创建 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "保存后的过程为输入和版本快照，后续 Skill 草稿不会改写原消息或 Run",
+      "status": "PASS"
+    },
+    {
+      "name": "显式无效 Agent、Skill 和版本显示不可用态，无另一资产或可编辑表单",
+      "status": "PASS"
+    },
+    {
+      "name": "会话浏览、继续和新计算不改原 57 Call、周期账、审批请求、终态客服与业务记录",
+      "status": "PASS"
+    },
+    {
+      "name": "新增内容没有提示性设计标签或未捕获 DOM 错误",
+      "status": "PASS"
+    }
+  ]
+}

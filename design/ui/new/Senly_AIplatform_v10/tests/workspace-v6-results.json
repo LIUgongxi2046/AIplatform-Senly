@@ -1,0 +1,18 @@
+{
+  "suite": "v6-workspace-navigation-and-launcher",
+  "testMode": "Node/jsdom DOM events; no browser visual verification",
+  "testedAt": "2026-11-08T12:03:11.748Z",
+  "passed": 8,
+  "failed": 0,
+  "checks": [
+    "initial business home contains no floating HeySenly entry",
+    "all three role homes preserve the original full IP and omit the launcher",
+    "conversation, ranking, application and editor pages have no launcher or tab stop",
+    "HeySenly home creates one labelled entry and returns focus to voice input",
+    "leaving HeySenly removes its entry and closes the voice dialog",
+    "HeySenly settings retains one usable entry and returning home does not duplicate it",
+    "scene deep links keep the correct dialog and remove it on unrelated navigation",
+    "workspace navigation produces no uncaught DOM errors"
+  ],
+  "uncaught": []
+}

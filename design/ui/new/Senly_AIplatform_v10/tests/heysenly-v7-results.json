@@ -1,0 +1,115 @@
+{
+  "suite": "HeySenly v7 software fidelity, in-frame guidance and activity history",
+  "testedAt": "2026-11-08T16:16:50.074Z",
+  "passed": 25,
+  "failed": 0,
+  "guidedSceneSteps": 19,
+  "method": "Node/jsdom events, controlled geometry, immutable snapshot and scoped CSS/source checks; not rendered-browser verification",
+  "browserVisual": "NOT_RUN",
+  "realAudio": "NOT_RUN",
+  "externalSystemWrites": "NOT_RUN",
+  "originalIpHeadSha256": "418cea91eaa70b7aee1b2acf2bab41e56ddb2dda70a9542e99c933c51811e958",
+  "errors": [],
+  "results": [
+    {
+      "name": "语音首页保持四个入口，不提前打开软件窗口或启动录音朗读",
+      "status": "PASS"
+    },
+    {
+      "name": "Y16 具有独立软件主题、原文件标题和右侧完整用户问题",
+      "status": "PASS"
+    },
+    {
+      "name": "Y16 全部讲解步骤均置于被框选区域，原IP头部随目标移动且保留控件",
+      "status": "PASS"
+    },
+    {
+      "name": "Y17 具有独立软件主题、原文件标题和右侧完整用户问题",
+      "status": "PASS"
+    },
+    {
+      "name": "Y17 全部讲解步骤均置于被框选区域，原IP头部随目标移动且保留控件",
+      "status": "PASS"
+    },
+    {
+      "name": "Y18 具有独立软件主题、原文件标题和右侧完整用户问题",
+      "status": "PASS"
+    },
+    {
+      "name": "Y18 全部讲解步骤均置于被框选区域，原IP头部随目标移动且保留控件",
+      "status": "PASS"
+    },
+    {
+      "name": "Y19 具有独立软件主题、原文件标题和右侧完整用户问题",
+      "status": "PASS"
+    },
+    {
+      "name": "Y19 全部讲解步骤均置于被框选区域，原IP头部随目标移动且保留控件",
+      "status": "PASS"
+    },
+    {
+      "name": "软件颜色仅限弹窗，鼠标标识等比显示且不截获操作，窄屏才将右侧区下移",
+      "status": "PASS"
+    },
+    {
+      "name": "切到其他工作表时框选与解释同步隐藏，返回讲解会恢复正确表与文字",
+      "status": "PASS"
+    },
+    {
+      "name": "同页重绘保持原场景会话、步骤和表格选择，不增加打开或步骤日志",
+      "status": "PASS"
+    },
+    {
+      "name": "框选中的计算与保存按钮仍工作，已保存结果留在同一会话",
+      "status": "PASS"
+    },
+    {
+      "name": "关闭窗口只结束本次会话，保留其草稿、结果和时间线",
+      "status": "PASS"
+    },
+    {
+      "name": "从主页面输入的真实问题进入右侧问题区及相同会话记录",
+      "status": "PASS"
+    },
+    {
+      "name": "原请求追问在右侧成对展示，并定位到当前业务的审批与回执依据",
+      "status": "PASS"
+    },
+    {
+      "name": "两次确认保存形成独立草稿版本，修改新草稿不回写旧版本",
+      "status": "PASS"
+    },
+    {
+      "name": "取消保存与重新确认记录各自保留，不将未确认修改当作保存结果",
+      "status": "PASS"
+    },
+    {
+      "name": "离开 HeySenly 路由结束原记录，不把业务任务与调用记录改为已完成",
+      "status": "PASS"
+    },
+    {
+      "name": "账期变化后，框内讲解、右侧范围与财务金额同步",
+      "status": "PASS"
+    },
+    {
+      "name": "受控几何下框选包围正文和独立讲解行，IP指针落在同一框内",
+      "status": "PASS"
+    },
+    {
+      "name": "只读活动接口返回深拷贝，调用方无法修改会话或草稿",
+      "status": "PASS"
+    },
+    {
+      "name": "切换角色结束原窗口，个人记录隔离，管理角色可以汇总已保存记录",
+      "status": "PASS"
+    },
+    {
+      "name": "新增软件交互与管理记录不改写原库存业务、Call或员工用量账",
+      "status": "PASS"
+    },
+    {
+      "name": "专项未捕获DOM错误为零",
+      "status": "PASS"
+    }
+  ]
+}

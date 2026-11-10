@@ -1,0 +1,132 @@
+{
+  "suite": "portable-v10-smoke",
+  "type": "Standalone inline HTML DOM/JavaScript smoke; local editor/chart/dialog/geometry adapters; styles removed by harness",
+  "testedAt": "2026-11-08T16:13:53.602Z",
+  "source": "Senly_AIplatform_v10_2026-11-08.html",
+  "passed": 29,
+  "failed": 0,
+  "browserVisual": "NOT_RUN",
+  "applicationStyles": "NOT_RUN",
+  "realMicrophone": "NOT_RUN",
+  "realSpeechOutput": "NOT_RUN",
+  "externalSystemWrites": "NOT_RUN",
+  "results": [
+    {
+      "name": "正式单文件内嵌 v10 模块，冷启动业务首页与原 IP 正常",
+      "status": "PASS"
+    },
+    {
+      "name": "业务统计从首页下钻本人任务并返回原明细",
+      "status": "PASS"
+    },
+    {
+      "name": "知识三层入口、个人编辑、固定上报与企业只读正文保留",
+      "status": "PASS"
+    },
+    {
+      "name": "单文件恢复多轮会话、执行过程与节点详情",
+      "status": "PASS"
+    },
+    {
+      "name": "开发调试工作区保持明确项目与七个项目栏目",
+      "status": "PASS"
+    },
+    {
+      "name": "接口目录进入同一接口文档和环境契约",
+      "status": "PASS"
+    },
+    {
+      "name": "模型调用授权保留当前资源且开发不能审批",
+      "status": "PASS"
+    },
+    {
+      "name": "R01 是技术运行列表，调试详情与返回保持原项目",
+      "status": "PASS"
+    },
+    {
+      "name": "原知识检索、流程、业务、观测和语音路由仍可加载",
+      "status": "PASS"
+    },
+    {
+      "name": "HeySenly 视频保留六段素材、框内讲解、右侧问题与原 IP 头像",
+      "status": "PASS"
+    },
+    {
+      "name": "员工排名、详情和周期账在单文件中保持对账",
+      "status": "PASS"
+    },
+    {
+      "name": "管理统计继续下钻同周期费用，员工编号搜索口径一致",
+      "status": "PASS"
+    },
+    {
+      "name": "管理 HeySenly 列表可打开刚结束的真实本地会话及答复",
+      "status": "PASS"
+    },
+    {
+      "name": "场景建设独立于员工需求，库存证据入口不会打开需求表单",
+      "status": "PASS"
+    },
+    {
+      "name": "既有模块与菜单分组在单文件中完整，时序预测已移除",
+      "status": "PASS"
+    },
+    {
+      "name": "开发首页待办为完整表格，没有当前项目区块或环境说明条",
+      "status": "PASS"
+    },
+    {
+      "name": "项目目录分类和项目内同级切换保持对象且不出现多余返回",
+      "status": "PASS"
+    },
+    {
+      "name": "技术研发的智能体、Skills、流程、接口与知识分类在单文件中一致",
+      "status": "PASS"
+    },
+    {
+      "name": "三个研发历史分别恢复四轮内容及原研发对象的八步过程",
+      "status": "PASS"
+    },
+    {
+      "name": "工作台二级栏目复用完整标题和IP，三角色首页身份独立",
+      "status": "PASS"
+    },
+    {
+      "name": "编排初始展开全局菜单和节点库，手动收起偏好跨页面保留",
+      "status": "PASS"
+    },
+    {
+      "name": "企业知识组合部门分类搜索，详情标识与返回后的范围一致",
+      "status": "PASS"
+    },
+    {
+      "name": "模型详情同层切换持续保留一个返回，目录栏目不增加返回",
+      "status": "PASS"
+    },
+    {
+      "name": "正式单文件包含统一卡片间距和小屏规则",
+      "status": "PASS"
+    },
+    {
+      "name": "经营指标REST页头进入同一接口文档，技术标识和来源返回不丢失",
+      "status": "PASS"
+    },
+    {
+      "name": "评估的中央与项目入口、运行报告、历史样本和人工复核在单文件中保留身份",
+      "status": "PASS"
+    },
+    {
+      "name": "WPS蓝色主题随单文件交付，Chrome税务底稿、校验、预览与确认形成连贯路径",
+      "status": "PASS"
+    },
+    {
+      "name": "三角色可打开客户端下载，两平台实际导出安装说明且不伪造安装包",
+      "status": "PASS"
+    },
+    {
+      "name": "角色隔离、原始业务账与内嵌资源没有因打包发生变化",
+      "status": "PASS"
+    }
+  ],
+  "uncaught": []
+}

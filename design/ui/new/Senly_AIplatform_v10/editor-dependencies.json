@@ -1,0 +1,22 @@
+{
+  "build": {"esbuild": "0.28.2"},
+  "runtime": {
+    "codemirror": "6.0.2",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-markdown": "6.5.2",
+    "quill": "2.0.3",
+    "@logicflow/core": "2.2.5",
+    "markdown-it": "15.0.3",
+    "markdown-it-wikilinks": "1.4.0",
+    "dompurify": "3.4.17",
+    "yaml": "2.9.1",
+    "swagger-ui-dist": "5.34.1",
+    "ajv": "8.20.0",
+    "util": "0.12.5",
+    "process": "0.11.10"
+  },
+  "modules_directory": ".ui-work/browser/node_modules",
+  "build_command": "node design/ui/p0-html/build_editors.mjs",
+  "runtime_files": ["assets/vendor/editors.js", "assets/vendor/editors.css"]
+}

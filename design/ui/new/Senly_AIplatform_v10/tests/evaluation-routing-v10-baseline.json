@@ -1,0 +1,62 @@
+{
+  "method": "Node/jsdom independent ephemeral reproduction before v10 fixes",
+  "findings": [
+    {
+      "issue": "evaluation_entry_switches_section",
+      "href": "#J01?project=inventory&return=%23J01",
+      "navRoot": "D01",
+      "breadcrumb": "开发工作台/开发项目/库存异常助手/测试与评估",
+      "back": "#J01"
+    },
+    {
+      "issue": "explicit_unknown_object_ignored",
+      "href": "#J02?project=inventory&dataset=OTHER-DATASET&return=%23J01",
+      "title": "评估样本集",
+      "displayed": "知识引用与证据核查"
+    },
+    {
+      "issue": "explicit_unknown_object_ignored",
+      "href": "#J06?project=inventory&evaluator=OTHER-EVALUATOR&return=%23J01",
+      "title": "评分规则",
+      "displayed": "引用证据核查"
+    },
+    {
+      "issue": "dataset_cross_project",
+      "href": "#J02?project=code-review",
+      "displayed": "库存专属验收样本-v10-repro",
+      "datasetId": "DATASET-KNOWLEDGE"
+    },
+    {
+      "issue": "compare_url_ignored",
+      "requested": {
+        "baseline": "EVAL-000018",
+        "candidate": "EVAL-000017"
+      },
+      "displayed": {
+        "baseline": "EVAL-000017",
+        "candidate": "EVAL-000018"
+      }
+    },
+    {
+      "issue": "report_context_lost_in_tabs",
+      "source": "#J04?project=inventory&experiment=EVAL-000017",
+      "reportDataset": "v2.0",
+      "links": [
+        "#J01?project=inventory",
+        "#J02?project=inventory",
+        "#J06?project=inventory",
+        "#J03?project=inventory",
+        "#J04?project=inventory",
+        "#J07?project=inventory",
+        "#J05?project=inventory",
+        "#J08?project=inventory"
+      ]
+    },
+    {
+      "issue": "unscoped_legacy_route_uses_last_project",
+      "href": "#J03?project=inventory",
+      "project": "inventory"
+    }
+  ],
+  "errors": []
+}

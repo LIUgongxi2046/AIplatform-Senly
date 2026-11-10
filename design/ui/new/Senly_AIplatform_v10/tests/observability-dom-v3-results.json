@@ -1,0 +1,41 @@
+{
+  "type": "jsdom DOM event integration with existing chart/editor/geometry adapters; not browser visual or service integration",
+  "testedAt": "2026-11-08T16:11:58.762Z",
+  "passed": 8,
+  "failed": 0,
+  "uncaught": [],
+  "results": [
+    {
+      "name": "Agent and model health are visible in the same observation overview",
+      "status": "PASS"
+    },
+    {
+      "name": "Agent, source and date controls change the displayed record cohort",
+      "status": "PASS"
+    },
+    {
+      "name": "a failed Run opens the correct failing node and retains identity across node details",
+      "status": "PASS"
+    },
+    {
+      "name": "node alerts can be claimed and closed only with a review record, without rewriting the failed Run",
+      "status": "PASS"
+    },
+    {
+      "name": "recovery creates a linked queued Run while the original failure and write state are retained",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown write alert points to the same request query and never offers resubmission",
+      "status": "PASS"
+    },
+    {
+      "name": "missing Run and foreign span deep links show a record error instead of another task",
+      "status": "PASS"
+    },
+    {
+      "name": "all waiting categories drill down from the overview using the same count",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "suite": "knowledge-v7",
+  "type": "Node/jsdom events, ownership, immutable submissions, enterprise read-only permissions and project-scoped retrieval; not a browser or production IAM validation",
+  "testedAt": "2026-11-08T16:11:18.492Z",
+  "passed": 37,
+  "failed": 0,
+  "initialPersonalRecords": 16,
+  "initialSubmissions": 11,
+  "newRegisteredPages": 7,
+  "baselineHashes": {
+    "published": "5d0bfba1bcf04f3869cc66c9ab5c61444911ba3e842423a6d10e388055b7c9ce",
+    "calls": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11",
+    "ledger": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888"
+  },
+  "uncaught": [],
+  "results": [
+    {
+      "name": "七个新增知识页面登记完整，个人、上报和发布记录分别保存",
+      "status": "PASS"
+    },
+    {
+      "name": "业务知识菜单分为我的知识、我的上报、企业知识，标题及权限可见",
+      "status": "PASS"
+    },
+    {
+      "name": "我的知识每张统计卡有明确列表和筛选下钻",
+      "status": "PASS"
+    },
+    {
+      "name": "开发角色只显示本人的8份知识及5次上报",
+      "status": "PASS"
+    },
+    {
+      "name": "业务与开发都不能通过个人ID或上报ID读取另一人的资料",
+      "status": "PASS"
+    },
+    {
+      "name": "显式无效或空对象参数不会回退到第一份资料",
+      "status": "PASS"
+    },
+    {
+      "name": "个人列表实际点击打开同一份编辑稿，保存不改变企业发布正文",
+      "status": "PASS"
+    },
+    {
+      "name": "未保存内容上报先提示保存，避免提交旧正文",
+      "status": "PASS"
+    },
+    {
+      "name": "个人知识实际表单上报保存固定版本、范围和用途",
+      "status": "PASS"
+    },
+    {
+      "name": "提交后继续编辑个人稿，不改审核人看到的正文快照",
+      "status": "PASS"
+    },
+    {
+      "name": "普通业务/开发身份没有审核表单，操作方法也拒绝审核",
+      "status": "PASS"
+    },
+    {
+      "name": "管理角色按指定上报审核，入库正文来自固定提交版本",
+      "status": "PASS"
+    },
+    {
+      "name": "重复处理已完成审核不会再入库或改写原决定",
+      "status": "PASS"
+    },
+    {
+      "name": "入库版本的部门查阅范围生效，开发角色不能读取业务专属正文",
+      "status": "PASS"
+    },
+    {
+      "name": "新修订再次上报另建记录并发布新版本，历史发布快照保留",
+      "status": "PASS"
+    },
+    {
+      "name": "撤回仅影响本次审核状态，提交正文与个人资料保留",
+      "status": "PASS"
+    },
+    {
+      "name": "退回修改保留原意见，修订后重提新记录并关联原上报",
+      "status": "PASS"
+    },
+    {
+      "name": "审核人不能通过方法审核自己的提交",
+      "status": "PASS"
+    },
+    {
+      "name": "企业目录只读取已发布版本，不呈现未审核企业草稿",
+      "status": "PASS"
+    },
+    {
+      "name": "已发布企业资料的正文写入、审核、发布、停用均有角色guard",
+      "status": "PASS"
+    },
+    {
+      "name": "旧企业编辑、审核、权限路由对业务/开发不露出写入表单",
+      "status": "PASS"
+    },
+    {
+      "name": "旧知识正文深链保留原资料并以只读方式呈现",
+      "status": "PASS"
+    },
+    {
+      "name": "工作成果文档不误用企业知识修改guard",
+      "status": "PASS"
+    },
+    {
+      "name": "企业资料存为个人笔记创建独立对象，引用原版本且不回写企业正文",
+      "status": "PASS"
+    },
+    {
+      "name": "个人、上报、企业目录的搜索及返回状态分别保留",
+      "status": "PASS"
+    },
+    {
+      "name": "收藏属于当前身份，列表卡片与收藏明细一致",
+      "status": "PASS"
+    },
+    {
+      "name": "我的贡献统计下钻到同一员工已审核入库资料，收藏筛选互不覆盖",
+      "status": "PASS"
+    },
+    {
+      "name": "上报确认与日期约束在方法层验证",
+      "status": "PASS"
+    },
+    {
+      "name": "企业正文权限基于组织、岗位和有效期，未授权文档不显示内容",
+      "status": "PASS"
+    },
+    {
+      "name": "有效开发项目在知识页保留项目导航与面包屑",
+      "status": "PASS"
+    },
+    {
+      "name": "项目固定版本不匹配或知识未关联时阻断检索，不借用其他资料",
+      "status": "PASS"
+    },
+    {
+      "name": "有效项目检索实际执行本地检索规则，并固定授权岗位和版本",
+      "status": "PASS"
+    },
+    {
+      "name": "项目检索轨迹能定位同一原文版本，不能跨项目或账户查看记录",
+      "status": "PASS"
+    },
+    {
+      "name": "无效开发项目深链不退回其他项目",
+      "status": "PASS"
+    },
+    {
+      "name": "个人正文预览不执行HTML脚本或事件属性",
+      "status": "PASS"
+    },
+    {
+      "name": "审核前后的原企业版本、原Call和员工周期账保持",
+      "status": "PASS"
+    },
+    {
+      "name": "知识新页面及事件未产生未捕获DOM异常",
+      "status": "PASS"
+    }
+  ]
+}

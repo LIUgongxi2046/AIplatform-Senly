@@ -1,0 +1,79 @@
+{
+  "suite": "navigation-v8",
+  "method": "Node/jsdom role-page rendering, real DOM anchor clicks and static CSSOM rules; no browser pixel validation",
+  "testedAt": "2026-11-08T15:20:26.063Z",
+  "registeredPages": 288,
+  "rolePageStates": 626,
+  "anchorRelations": 13726,
+  "parameterizedRelations": 3729,
+  "passed": 16,
+  "failed": 0,
+  "surfaceFailures": [],
+  "uncaught": [],
+  "results": [
+    {
+      "name": "开发与知识合并为一组，数据接入与模型服务同组，菜单没有重复项",
+      "status": "PASS"
+    },
+    {
+      "name": "三种角色的目录发现与搜索均排除时序预测",
+      "status": "PASS"
+    },
+    {
+      "name": "二级导航恢复v6透明底与底线、浅绿选中规则，并统一项目内页签",
+      "status": "PASS"
+    },
+    {
+      "name": "业务工作台、个人知识与需求的同层栏目不显示返回按钮",
+      "status": "PASS"
+    },
+    {
+      "name": "管理侧费用、权限、终端、知识审核的同层栏目不显示返回按钮",
+      "status": "PASS"
+    },
+    {
+      "name": "开发项目七栏目及构建、发布、评估保留单一返回项目目录",
+      "status": "PASS"
+    },
+    {
+      "name": "项目入口保留单一返回目录，页签切换后来源筛选仍可恢复",
+      "status": "PASS"
+    },
+    {
+      "name": "Skill、接口、模型与数据源详情的同级配置栏目持续保留返回",
+      "status": "PASS"
+    },
+    {
+      "name": "公共工作流入口与同级配置、版本、运行的返回层级正确",
+      "status": "PASS"
+    },
+    {
+      "name": "需求详情和有需求对象的补充材料与验收保留返回，空提交栏目不保留",
+      "status": "PASS"
+    },
+    {
+      "name": "首页统计明细与业务任务详情保留一个来源返回",
+      "status": "PASS"
+    },
+    {
+      "name": "管理HeySenly详情与员工详情只有一个返回，目录没有返回",
+      "status": "PASS"
+    },
+    {
+      "name": "同级页即使带来源参数也不增加返回，真实详情拒绝非法或越权来源",
+      "status": "PASS"
+    },
+    {
+      "name": "MCP能力的工具、资源与提示词标签保留完整切换交互",
+      "status": "PASS"
+    },
+    {
+      "name": "三角色全页面导航、面包屑、返回数量与内部目标完整",
+      "status": "PASS"
+    },
+    {
+      "name": "导航交互未产生未捕获DOM异常",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+asset_id,file_path,usage,width,height,format,transparency,source,license_or_restriction
+ip-head,assets/master/ip-head.png,左上角与HeySenly独立头像,1254,1254,PNG,true,image_gen基于用户指定头部组合图编辑,用户授权本项目使用
+ip-welcome-master,assets/master/ip-welcome.png,角色源图,1254,1254,PNG,true,image_gen,用户授权本项目使用
+ip-welcome-1x,assets/1x/ip-welcome.png,网页图像导出,108,108,PNG,true,ip-welcome-master,同一源图按比例导出
+ip-welcome-2x,assets/2x/ip-welcome.png,网页图像导出,216,216,PNG,true,ip-welcome-master,同一源图按比例导出
+ip-welcome,assets/ip-welcome.png,HTML实际引用,216,216,PNG,true,ip-welcome-master,同一源图按比例导出
+brand-logo-master,assets/master/brand-logo.png,Senly 品牌标识,2172,724,PNG,true,用户提供：design/ui/assets/brand/senly/senly-pixel-wordmark.png,用户授权本项目使用
+brand-logo-1x,assets/1x/brand-logo.png,网页图像导出,184,61,PNG,true,brand-logo-master,同一源图按比例导出
+brand-logo-2x,assets/2x/brand-logo.png,网页图像导出,368,123,PNG,true,brand-logo-master,同一源图按比例导出
+brand-logo,assets/brand-logo.png,HTML实际引用,368,123,PNG,true,brand-logo-master,同一源图按比例导出
+icon-panel-left,assets/icons/panel-left.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-search,assets/icons/search.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-bell,assets/icons/bell.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-circle-help,assets/icons/circle-help.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-house,assets/icons/house.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-panels-top-left,assets/icons/panels-top-left.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-messages-square,assets/icons/messages-square.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-monitor,assets/icons/monitor.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-layout-grid,assets/icons/layout-grid.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-list-todo,assets/icons/list-todo.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-chart-no-axes-combined,assets/icons/chart-no-axes-combined.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-package,assets/icons/package.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-code-xml,assets/icons/code-xml.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-box,assets/icons/box.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-book-open,assets/icons/book-open.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-coins,assets/icons/coins.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-users,assets/icons/users.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-zap,assets/icons/zap.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-layers,assets/icons/layers.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-database,assets/icons/database.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-workflow,assets/icons/workflow.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-inbox,assets/icons/inbox.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-file-text,assets/icons/file-text.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-plus,assets/icons/plus.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-arrow-up,assets/icons/arrow-up.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-paperclip,assets/icons/paperclip.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-bookmark,assets/icons/bookmark.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-bookmark-check,assets/icons/bookmark-check.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-scan,assets/icons/scan.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-shield-check,assets/icons/shield-check.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-settings-2,assets/icons/settings-2.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-sliders-horizontal,assets/icons/sliders-horizontal.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-shopping-bag,assets/icons/shopping-bag.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-clock,assets/icons/clock.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-upload,assets/icons/upload.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-lock-keyhole,assets/icons/lock-keyhole.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-x,assets/icons/x.svg,功能图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-mic,assets/icons/mic.svg,语音输入图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附
+icon-volume-2,assets/icons/volume-2.svg,语音输出图标,24,24,SVG,true,lucide-static 1.69.0,ISC；LICENSE随附

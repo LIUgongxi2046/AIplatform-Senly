@@ -1,0 +1,26 @@
+{
+  "status": "VERIFIED",
+  "suite": "desktop-contracts",
+  "passed": 19,
+  "cases": [
+    "pause resumes the same valid grant without extending its lifetime",
+    "revoked grants cannot be resumed; authorization creates a new identity",
+    "expiry and each context boundary require a new authorization",
+    "guidance grants cannot take an input lease and action leases are exclusive",
+    "first test window stays usable while a second window requires confirmation",
+    "pause, revoke and reauthorization preserve confirmed steps but not old grants",
+    "completion ends the grant; moving to another window does not reopen it",
+    "offline stop releases local input immediately without claiming cloud delivery",
+    "pausing expired sessions does not erase the grant record",
+    "voice modes have bounded and distinct listening behavior",
+    "unknown provider usage and charges stay unknown rather than zero",
+    "voice quantities, amounts and business object fields are validated",
+    "a change to any approved action parameter changes the immutable signature",
+    "changing a completed action creates a linked new plan and keeps the old result",
+    "approved local actions bind one request and cannot reuse a released lease",
+    "the ERP guide follows the selected business object and invalidates old parameter context",
+    "spoken quantities and money stay separately confirmable before any action",
+    "switching the demo identity ends prior grants, voice drafts and input ownership",
+    "locked sessions intercept every simulated desktop route before showing its surface"
+  ]
+}

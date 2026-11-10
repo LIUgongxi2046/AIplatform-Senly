@@ -1,0 +1,46 @@
+{
+  "suite": "v3-role-navigation-experience",
+  "type": "jsdom DOM events with editor/chart adapters; no visual browser test",
+  "testedAt": "2026-11-08T12:03:32.505Z",
+  "passed": 9,
+  "failed": 0,
+  "uncaught": [],
+  "results": [
+    {
+      "name": "三类角色显示不同主菜单，业务角色不暴露开发或组织配置入口",
+      "status": "PASS"
+    },
+    {
+      "name": "工作台切换离开不属于新角色的构建页面",
+      "status": "PASS"
+    },
+    {
+      "name": "搜索栏右侧只有一个全局新对话入口，可新建空会话并保留历史",
+      "status": "PASS"
+    },
+    {
+      "name": "全局搜索与当前工作台角色一致",
+      "status": "PASS"
+    },
+    {
+      "name": "AI 能力二级导航收敛为资源入口，详情与操作页不再并列堆放",
+      "status": "PASS"
+    },
+    {
+      "name": "个人工作记录只显示当前岗位人员的任务",
+      "status": "PASS"
+    },
+    {
+      "name": "三类主页引用同一个智能体和 Skill 资产目录",
+      "status": "PASS"
+    },
+    {
+      "name": "审批身份切换保留当前业务上下文和申请页面",
+      "status": "PASS"
+    },
+    {
+      "name": "新页面与动态提示不显示设计说明标识",
+      "status": "PASS"
+    }
+  ]
+}

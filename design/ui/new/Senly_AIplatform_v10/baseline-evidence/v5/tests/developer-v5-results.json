@@ -1,0 +1,74 @@
+{
+  "at": "2026-11-08T10:45:02.635Z",
+  "passed": 15,
+  "failed": 0,
+  "scope": "Node/jsdom project selection, editor ownership, frozen run context and workflow bindings",
+  "notRun": [
+    "real browser layout",
+    "external model/tool execution",
+    "Python runtime",
+    "production deployment"
+  ],
+  "results": [
+    {
+      "name": "Opening the existing daily workflow preserves its graph and historical evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "A fresh inventory workflow uses its project tools, Skill, model and inputs",
+      "status": "PASS"
+    },
+    {
+      "name": "Switching from a project configuration to release/version menus cannot retain the prior project",
+      "status": "PASS"
+    },
+    {
+      "name": "Saving a project strategy updates its bound node without resetting manual graph work",
+      "status": "PASS"
+    },
+    {
+      "name": "F02 submits the edited project JSON and rejects malformed input without creating a run",
+      "status": "PASS"
+    },
+    {
+      "name": "Node continuation uses the credential fixed at run creation after an environment edit",
+      "status": "PASS"
+    },
+    {
+      "name": "Sessions and retry parents from another project are rejected atomically",
+      "status": "PASS"
+    },
+    {
+      "name": "Switching projects saves the editor to its original owner and preserves the other project",
+      "status": "PASS"
+    },
+    {
+      "name": "Debug input and environment selections return with their project instead of leaking across projects",
+      "status": "PASS"
+    },
+    {
+      "name": "Restoring a different Skill also restores usable sample input without rewriting historical versions",
+      "status": "PASS"
+    },
+    {
+      "name": "Created project code manifest, API endpoint and release context use the new project ID",
+      "status": "PASS"
+    },
+    {
+      "name": "The Agent detail development link selects that project and rejects unavailable project IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "All nine seeded project workflows remain structurally valid with independent project identities",
+      "status": "PASS"
+    },
+    {
+      "name": "Unbound manually edited workflow graph is never replaced when entering the matching project",
+      "status": "PASS"
+    },
+    {
+      "name": "No DOM runtime errors occurred",
+      "status": "PASS"
+    }
+  ]
+}

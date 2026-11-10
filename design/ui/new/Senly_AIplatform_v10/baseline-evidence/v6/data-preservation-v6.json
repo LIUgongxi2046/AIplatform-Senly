@@ -1,0 +1,26 @@
+{
+  "method": "Compare persisted v5 serialized initial-state hashes with the fresh v6 conversation test initial-state hashes; v6 scenario tests separately assert these records remain unchanged after interactions",
+  "generatedAt": "2026-11-08T12:09:04.249846+00:00",
+  "baselineEvidence": "baseline-evidence/v5 and tests/data-consistency-v5-immutability.json",
+  "currentEvidence": "tests/conversation-v6-results.json",
+  "results": [
+    {
+      "name": "calls",
+      "equal": true,
+      "v5Sha256": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11",
+      "v6Sha256": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11"
+    },
+    {
+      "name": "usageLedger",
+      "equal": true,
+      "v5Sha256": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888",
+      "v6Sha256": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888"
+    },
+    {
+      "name": "completedTicket",
+      "equal": true,
+      "v5Sha256": "475446892524ece11bd86c14155eacb77cae9dbea734f4893756fd4e10a6a1c8",
+      "v6Sha256": "475446892524ece11bd86c14155eacb77cae9dbea734f4893756fd4e10a6a1c8"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "suite": "navigation-v9",
+  "method": "Node/jsdom DOM clicks, route/source/identity checks and CSSOM rules at explicit widths; no browser pixel, geometry or screenshot verification",
+  "testedAt": "2026-11-08T15:22:39.021Z",
+  "registeredPages": 288,
+  "rolePageStates": 626,
+  "anchorRelations": 13708,
+  "parameterizedRelations": 3713,
+  "targetedStates": 125,
+  "passed": 22,
+  "failed": 0,
+  "surfaceFailures": [],
+  "uncaught": [],
+  "results": [
+    {
+      "name": "编排首次进入时全局导航和节点库均展开",
+      "status": "PASS"
+    },
+    {
+      "name": "全局菜单由用户控制并持久保存，编排和角色切换不覆盖偏好",
+      "status": "PASS"
+    },
+    {
+      "name": "节点库的手动收起独立保存，不收起全局菜单",
+      "status": "PASS"
+    },
+    {
+      "name": "移动菜单展开是临时状态，不改桌面收起偏好",
+      "status": "PASS"
+    },
+    {
+      "name": "1440/1100/760/390宽度下节点库遵循显式开关，窄屏画布可收缩",
+      "status": "PASS"
+    },
+    {
+      "name": "工作台公开范围只包含同层业务栏目，切换岗位回对应首页",
+      "status": "PASS"
+    },
+    {
+      "name": "项目七栏目及构建子栏目始终返回原筛选目录",
+      "status": "PASS"
+    },
+    {
+      "name": "每个模型的验证/版本/授权/凭证页签保留单一来源返回",
+      "status": "PASS"
+    },
+    {
+      "name": "Skill/工具/数据源/数据定义/公共流程的同层页签保留对象与来源",
+      "status": "PASS"
+    },
+    {
+      "name": "接口跨详情/文档/授权/版本保留筛选目录及文档环境",
+      "status": "PASS"
+    },
+    {
+      "name": "从工具下钻接口，返回链先回该工具再回原工具目录",
+      "status": "PASS"
+    },
+    {
+      "name": "项目比较和流程节点等真正下一级详情返回对象内父页",
+      "status": "PASS"
+    },
+    {
+      "name": "服务链路/节点返回保留同一Run和筛选来源",
+      "status": "PASS"
+    },
+    {
+      "name": "业务任务详情的操作和链路维持原工作台筛选",
+      "status": "PASS"
+    },
+    {
+      "name": "智能体本地页签不会丢返回，默认目录链接不增加冗余来源",
+      "status": "PASS"
+    },
+    {
+      "name": "企业知识与个人知识详情分别回各自原权限范围和筛选",
+      "status": "PASS"
+    },
+    {
+      "name": "管理授权全局列表不显示返回，指定对象后显示单一返回",
+      "status": "PASS"
+    },
+    {
+      "name": "普通模块二级栏目即使带return也不显示对象返回",
+      "status": "PASS"
+    },
+    {
+      "name": "同层对象return去循环，拒绝另一个对象及越权/外部来源",
+      "status": "PASS"
+    },
+    {
+      "name": "空/未知对象不修补成上一次对象，返回与面包屑不串对象",
+      "status": "PASS"
+    },
+    {
+      "name": "三角色全部可见页面的导航/对象返回/面包屑和内部目标完整",
+      "status": "PASS"
+    },
+    {
+      "name": "退休时序路径不在导航/搜索中，角色权限未放宽且无DOM异常",
+      "status": "PASS"
+    }
+  ]
+}

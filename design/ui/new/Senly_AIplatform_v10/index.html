@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Senly · 工作台</title>
+  <link rel="icon" href="assets/master/ip-welcome.png">
+  <link rel="stylesheet" href="business.css">
+  <link rel="stylesheet" href="assets/vendor/editors.css">
+  <link rel="stylesheet" href="features.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="workspace-refinement.css">
+  <link rel="stylesheet" href="business-contracts.css">
+  <link rel="stylesheet" href="experience-v3.css">
+  <link rel="stylesheet" href="product-assets-v3.css">
+  <link rel="stylesheet" href="conversation-scenarios-v6.css">
+  <link rel="stylesheet" href="agent-observability-v3.css">
+  <link rel="stylesheet" href="heysenly-v3.css">
+  <link rel="stylesheet" href="business-scenarios-v4.css">
+  <link rel="stylesheet" href="developer-workspace-v4.css">
+  <link rel="stylesheet" href="capability-scenarios-v4.css">
+  <link rel="stylesheet" href="employee-usage-v4.css">
+  <link rel="stylesheet" href="experience-v4.css">
+  <link rel="stylesheet" href="developer-experience-v7.css">
+  <link rel="stylesheet" href="knowledge-workspace-v7.css">
+  <link rel="stylesheet" href="workspace-v7.css">
+  <link rel="stylesheet" href="navigation-v7.css">
+  <link rel="stylesheet" href="workspace-shell-v9.css">
+  <link rel="stylesheet" href="layout-v9.css">
+  <script src="assets/vendor/chart.umd.js" defer></script>
+  <script src="assets/vendor/editors.js" defer></script>
+  <script src="fixtures.js" defer></script>
+  <script src="ui-data.js" defer></script>
+  <script src="catalog-data.js" defer></script>
+  <script src="business-model.js" defer></script>
+  <script src="business-contracts.js" defer></script>
+  <script src="features.js" defer></script>
+  <script src="studio-data.js" defer></script>
+  <script src="knowledge-library.js" defer></script>
+  <script src="knowledge-studio.js" defer></script>
+  <script src="knowledge-contracts.js" defer></script>
+  <script src="workflow-studio.js" defer></script>
+  <script src="tools-studio.js" defer></script>
+  <script src="platform-studio-v2.js" defer></script>
+  <script src="studio.js" defer></script>
+  <script src="workspace-refinement.js" defer></script>
+  <script src="desktop-contracts.js" defer></script>
+  <script src="experience-v3.js" defer></script>
+  <script src="product-assets-v3.js" defer></script>
+  <script src="technical-assets-v8.js" defer></script>
+  <script src="conversation-scenarios-v6.js" defer></script>
+  <script src="agent-observability-v3.js" defer></script>
+  <script src="heysenly-v3.js" defer></script>
+  <script src="business-scenarios-v4.js" defer></script>
+  <script src="developer-workspace-v4.js" defer></script>
+  <script src="capability-scenarios-v4.js" defer></script>
+  <script src="employee-usage-v4.js" defer></script>
+  <script src="experience-v4.js" defer></script>
+  <script src="developer-experience-v7.js" defer></script>
+  <script src="knowledge-workspace-v7.js" defer></script>
+  <script src="workspace-v7.js" defer></script>
+  <script src="scene-governance-v7.js" defer></script>
+  <script src="navigation-v7.js" defer></script>
+  <script src="workspace-shell-v9.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳转到内容</a>
+  <aside id="sidebar" aria-label="主导航"></aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-button" id="menu" aria-label="展开或收起导航"><img src="assets/icons/panel-left.svg" alt=""></button>
+      <span class="organization">大药业集团</span><label class="workspace-view"><span class="sr-only">工作台</span><select id="workbench-view" aria-label="工作台"><option value="employee">业务工作台</option><option value="developer">开发工作台</option><option value="governance">管理工作台</option></select></label>
+      <button class="global-search" id="search-open"><img src="assets/icons/search.svg" alt=""><span>搜索智能体、知识与任务</span><kbd>⌘ K</kbd></button>
+      <button class="button primary" id="top-new-chat" type="button"><img src="assets/icons/plus.svg" alt="">新对话</button>
+      <div class="top-actions"><button class="icon-button" id="notifications" aria-label="通知"><img src="assets/icons/bell.svg" alt=""><i class="notification-dot"></i></button><button class="icon-button" id="help" aria-label="帮助"><img src="assets/icons/circle-help.svg" alt=""></button><button class="avatar" id="account" aria-label="李晓晴的账户">李</button></div>
+    </header>
+    <main id="content" tabindex="-1"></main>
+  </div>
+  <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

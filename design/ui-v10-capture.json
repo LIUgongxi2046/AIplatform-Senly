@@ -1,0 +1,6143 @@
+{
+  "schema_version": 1,
+  "document_version": "V1.7.0",
+  "prototype_version": "Senly v10",
+  "date": "2026-11-10",
+  "timezone": "Asia/Shanghai",
+  "method": "Chromium 真实页面截图与DOM读取",
+  "viewport": {
+    "width": 1600,
+    "height": 1100
+  },
+  "page_count": 288,
+  "screenshot_count": 295,
+  "script_errors": [],
+  "pages": [
+    {
+      "screen_id": "H01",
+      "name": "工作台",
+      "module": "工作台",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#H01",
+      "screenshot": {
+        "id": "H01",
+        "path": "assets/ui-v10/H01.png",
+        "sha256": "a623aee1d93724eb853dd8f64b641d28057d0b853c505ab0fc564ac7c6e1f133",
+        "width": 1600,
+        "height": 1562
+      }
+    },
+    {
+      "screen_id": "W01",
+      "name": "我的任务",
+      "module": "工作空间",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W01?state=all",
+      "screenshot": {
+        "id": "W01",
+        "path": "assets/ui-v10/W01.png",
+        "sha256": "c215724183b976ca0388b7a83adf907930ff8f71f2a7ee90dd8610791a39cce0",
+        "width": 1600,
+        "height": 1160
+      }
+    },
+    {
+      "screen_id": "W02",
+      "name": "对话",
+      "module": "工作空间",
+      "primary_fr": "FR01",
+      "supporting_frs": [
+        "FR34"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W02",
+      "screenshot": {
+        "id": "W02",
+        "path": "assets/ui-v10/W02.png",
+        "sha256": "71d2a57e7151c356c83d0d8e96091760f22aeccb21a3d60a091efb1b4fccd612",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "W03",
+      "name": "知识回答",
+      "module": "工作空间",
+      "primary_fr": "FR01",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W03",
+      "screenshot": {
+        "id": "W03",
+        "path": "assets/ui-v10/W03.png",
+        "sha256": "c1a5e5d898becb2d8485ab5c206e6e982bc0cd55c6d6fc03b1688d46f1b66203",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "W04",
+      "name": "引用原文",
+      "module": "工作空间",
+      "primary_fr": "FR01",
+      "supporting_frs": [
+        "FR08"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W04",
+      "screenshot": {
+        "id": "W04",
+        "path": "assets/ui-v10/W04.png",
+        "sha256": "d601637a68bd28e4f0f836d7cc54315123f63aca6e932ec1db2ba6339c435695",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "W05",
+      "name": "服务转交",
+      "module": "工作空间",
+      "primary_fr": "FR01",
+      "supporting_frs": [
+        "FR30"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W05?run=RUN-1107-0842",
+      "screenshot": {
+        "id": "W05",
+        "path": "assets/ui-v10/W05.png",
+        "sha256": "d62a392b68d1521e6ce06ece7fe5f9be924043b3a6853a63bbd1116b81148bdf",
+        "width": 1600,
+        "height": 1272
+      }
+    },
+    {
+      "screen_id": "W06",
+      "name": "个人计划",
+      "module": "工作空间",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W06",
+      "screenshot": {
+        "id": "W06",
+        "path": "assets/ui-v10/W06.png",
+        "sha256": "a9c25416a05848b3bb5b5ea73467b71fd0a24c20489897e887d9f09050d4f2ce",
+        "width": 1600,
+        "height": 1161
+      }
+    },
+    {
+      "screen_id": "W07",
+      "name": "计划配置",
+      "module": "工作空间",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W07",
+      "screenshot": {
+        "id": "W07",
+        "path": "assets/ui-v10/W07.png",
+        "sha256": "b1662c1014b0df6df8685209dc52c4b191df367c7ff1715cf8f34f4c45f6b6a3",
+        "width": 1600,
+        "height": 1317
+      }
+    },
+    {
+      "screen_id": "W08",
+      "name": "计划启用确认",
+      "module": "工作空间",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W08",
+      "screenshot": {
+        "id": "W08",
+        "path": "assets/ui-v10/W08.png",
+        "sha256": "0e833203b9610c70ed3a46e986f22ce773af3e2c8781487cdfade1fcec5dc57f",
+        "width": 1600,
+        "height": 1298
+      }
+    },
+    {
+      "screen_id": "W09",
+      "name": "计划执行记录",
+      "module": "工作空间",
+      "primary_fr": "FR38",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W09",
+      "screenshot": {
+        "id": "W09",
+        "path": "assets/ui-v10/W09.png",
+        "sha256": "efffa7a713763644624c26ddc7485c8a9b2b39641a27d6b4ab02e6a62bcada06",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "W10",
+      "name": "个人记忆",
+      "module": "工作空间",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W10",
+      "screenshot": {
+        "id": "W10",
+        "path": "assets/ui-v10/W10.png",
+        "sha256": "e0c8915e7919e5b2dc4530ee2cbb65f726495b431889f0dbb1b5820ec3daafea",
+        "width": 1600,
+        "height": 1161
+      }
+    },
+    {
+      "screen_id": "W11",
+      "name": "记忆编辑与删除",
+      "module": "工作空间",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W11",
+      "screenshot": {
+        "id": "W11",
+        "path": "assets/ui-v10/W11.png",
+        "sha256": "d728dcb7bc2a3fc8f4490fb9551b4a6a349a4d9ee21ea80c9a092d9ddda9dfe9",
+        "width": 1600,
+        "height": 1250
+      }
+    },
+    {
+      "screen_id": "W12",
+      "name": "成果文件",
+      "module": "工作空间",
+      "primary_fr": "FR31",
+      "supporting_frs": [
+        "FR38"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W12",
+      "screenshot": {
+        "id": "W12",
+        "path": "assets/ui-v10/W12.png",
+        "sha256": "8ad5bf3634eb6998f8270da248d72ee075bd0b916469df8bb47eb5da8804b780",
+        "width": 1600,
+        "height": 1730
+      }
+    },
+    {
+      "screen_id": "W13",
+      "name": "成果复核与交付",
+      "module": "工作空间",
+      "primary_fr": "FR31",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W13",
+      "screenshot": {
+        "id": "W13",
+        "path": "assets/ui-v10/W13.png",
+        "sha256": "ad884610188839b56081e2fce20bbbfbcee032417985b2e892ffb29332fff52a",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "W14",
+      "name": "提醒设置",
+      "module": "工作空间",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#W14",
+      "screenshot": {
+        "id": "W14",
+        "path": "assets/ui-v10/W14.png",
+        "sha256": "15e4b320ffbeb8690e96b3e64182e8825505aa02432154d0f7378db402dc9c36",
+        "width": 1600,
+        "height": 1299
+      }
+    },
+    {
+      "screen_id": "B01",
+      "name": "需求管理",
+      "module": "需求与价值",
+      "primary_fr": "FR26",
+      "supporting_frs": [
+        "FR27"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B01?state=%E5%85%A8%E9%83%A8",
+      "screenshot": {
+        "id": "B01",
+        "path": "assets/ui-v10/B01.png",
+        "sha256": "150991e13ff91e87618c1693f22140a5b2ae0b9e63cbbfca3c69ec6289462001",
+        "width": 1600,
+        "height": 1109
+      }
+    },
+    {
+      "screen_id": "B02",
+      "name": "提交需求",
+      "module": "需求与价值",
+      "primary_fr": "FR26",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B02?request=REQ-202611-0003",
+      "screenshot": {
+        "id": "B02",
+        "path": "assets/ui-v10/B02.png",
+        "sha256": "eefd97fbdfd008e6e74a6d1f20a41302d50c3299204f812c0ab39a7258cf1cf1",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "B03",
+      "name": "场景详情",
+      "module": "场景建设",
+      "primary_fr": "FR26",
+      "supporting_frs": [
+        "FR27"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B03?scene=SCENE-REPORT",
+      "screenshot": {
+        "id": "B03",
+        "path": "assets/ui-v10/B03.png",
+        "sha256": "eb852cd4c19aea9b60f0def80d7dd8a5380e59ca87711c45d0e9662bd895f598",
+        "width": 1600,
+        "height": 1739
+      }
+    },
+    {
+      "screen_id": "B04",
+      "name": "场景证据",
+      "module": "场景建设",
+      "primary_fr": "FR26",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B04?page=2",
+      "screenshot": {
+        "id": "B04",
+        "path": "assets/ui-v10/B04.png",
+        "sha256": "d2d4b959df81a6b5bbc2c33d4a4cf00ba037c981f1eb11b896eb620b90f5a003",
+        "width": 1600,
+        "height": 1565
+      }
+    },
+    {
+      "screen_id": "B05",
+      "name": "场景评分",
+      "module": "场景建设",
+      "primary_fr": "FR26",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B05?scene=SCENE-REPORT&return=%23B05",
+      "screenshot": {
+        "id": "B05",
+        "path": "assets/ui-v10/B05.png",
+        "sha256": "866fece00b568e8551304784ed945d5d81a8b1c00a0aaba86dc564bb6e9684cc",
+        "width": 1600,
+        "height": 1590
+      }
+    },
+    {
+      "screen_id": "B06",
+      "name": "建设计划",
+      "module": "场景建设",
+      "primary_fr": "FR26",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B06",
+      "screenshot": {
+        "id": "B06",
+        "path": "assets/ui-v10/B06.png",
+        "sha256": "355b8baf96fa61aa6df33adf867ef5ee37432357c1b4f3c42ff34e18874003f9",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "B07",
+      "name": "用例诊断",
+      "module": "场景建设",
+      "primary_fr": "FR27",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B07?scene=SCENE-REPORT&return=%23B07",
+      "screenshot": {
+        "id": "B07",
+        "path": "assets/ui-v10/B07.png",
+        "sha256": "056f8e8874117e397aeed61b813b157a5d4137098649db64094093469faf3f6d",
+        "width": 1600,
+        "height": 1662
+      }
+    },
+    {
+      "screen_id": "B08",
+      "name": "责任与资源",
+      "module": "场景建设",
+      "primary_fr": "FR27",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B08?scene=SCENE-REPORT&return=%23B06",
+      "screenshot": {
+        "id": "B08",
+        "path": "assets/ui-v10/B08.png",
+        "sha256": "7364ae8661f7352988032f5fa8817904f91cbb62161169daf2320c7651d8096c",
+        "width": 1600,
+        "height": 1712
+      }
+    },
+    {
+      "screen_id": "B09",
+      "name": "就绪评审",
+      "module": "场景建设",
+      "primary_fr": "FR27",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B09?scene=SCENE-REPORT&return=%23B06",
+      "screenshot": {
+        "id": "B09",
+        "path": "assets/ui-v10/B09.png",
+        "sha256": "f0d117d6de11ea6f014d3d312d5441220f021f75ee34360d10cff988636cb126",
+        "width": 1600,
+        "height": 1592
+      }
+    },
+    {
+      "screen_id": "B10",
+      "name": "复审与退出",
+      "module": "场景建设",
+      "primary_fr": "FR26",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B10?scene=SCENE-REPORT&return=%23B10",
+      "screenshot": {
+        "id": "B10",
+        "path": "assets/ui-v10/B10.png",
+        "sha256": "3c568aef81a91e0a534d373b02d874f5311fb4ab7b9ac46588e7825dcb83bbd2",
+        "width": 1600,
+        "height": 1628
+      }
+    },
+    {
+      "screen_id": "B11",
+      "name": "独立验收",
+      "module": "场景建设",
+      "primary_fr": "FR32",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B11?page=2",
+      "screenshot": {
+        "id": "B11",
+        "path": "assets/ui-v10/B11.png",
+        "sha256": "bd8d01f06425a3aa2a965f465f31b59d1baf905815ec1c77c4604cf891e812f3",
+        "width": 1600,
+        "height": 1400
+      }
+    },
+    {
+      "screen_id": "B12",
+      "name": "登记验收任务集",
+      "module": "场景建设",
+      "primary_fr": "FR32",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B12?scene=SCENE-REPORT&return=%23B12",
+      "screenshot": {
+        "id": "B12",
+        "path": "assets/ui-v10/B12.png",
+        "sha256": "45f784f755adb64abe658508da88643241b625f51dc16529759b4b4a8c378b99",
+        "width": 1600,
+        "height": 1170
+      }
+    },
+    {
+      "screen_id": "B13",
+      "name": "验收记录",
+      "module": "场景建设",
+      "primary_fr": "FR32",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B13?scene=SCENE-REPORT&acceptance=ACC-SOURCE-C324FDA4&return=%23B11",
+      "screenshot": {
+        "id": "B13",
+        "path": "assets/ui-v10/B13.png",
+        "sha256": "0537e84b22942d058c88f3f35ac6abd451e21960d5907ee2774bbdee3b30ad2c",
+        "width": 1600,
+        "height": 2086
+      }
+    },
+    {
+      "screen_id": "B14",
+      "name": "运营移交",
+      "module": "场景建设",
+      "primary_fr": "FR32",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B14?scene=SCENE-REPORT&acceptance=ACC-SOURCE-C324FDA4&return=%23B13%3Fscene%3DSCENE-REPORT%26acceptance%3DACC-SOURCE-C324FDA4%26return%3D%2523B11",
+      "screenshot": {
+        "id": "B14",
+        "path": "assets/ui-v10/B14.png",
+        "sha256": "0e6e0abcd033a72487aa70f00320976325ccfbfeebc17b28706c88c4abffa525",
+        "width": 1600,
+        "height": 2172
+      }
+    },
+    {
+      "screen_id": "B15",
+      "name": "业务价值",
+      "module": "场景建设",
+      "primary_fr": "FR33",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B15?scope=portfolio",
+      "screenshot": {
+        "id": "B15",
+        "path": "assets/ui-v10/B15.png",
+        "sha256": "2214db7f26d4c8f74510ff9ea5ab5f96e2782cb33df7b246cc3a091e678d1fe7",
+        "width": 1600,
+        "height": 1116
+      }
+    },
+    {
+      "screen_id": "B16",
+      "name": "业务结果与证据",
+      "module": "场景建设",
+      "primary_fr": "FR33",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B16?scope=portfolio&metric=ai",
+      "screenshot": {
+        "id": "B16",
+        "path": "assets/ui-v10/B16.png",
+        "sha256": "68aeae268a7030ca355946c0d2d3b4ea192009e65edec6118be2376c7a445532",
+        "width": 1600,
+        "height": 1800
+      }
+    },
+    {
+      "screen_id": "B17",
+      "name": "价值核验",
+      "module": "场景建设",
+      "primary_fr": "FR33",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B17?scope=portfolio",
+      "screenshot": {
+        "id": "B17",
+        "path": "assets/ui-v10/B17.png",
+        "sha256": "d8fd54c00dca35d70aea6545718e9e250f2a7719ad83698aacd23eb4b5de48f9",
+        "width": 1600,
+        "height": 1708
+      }
+    },
+    {
+      "screen_id": "B18",
+      "name": "跨域扩展评审",
+      "module": "场景建设",
+      "primary_fr": "FR33",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B18?scene=SCENE-REPORT&return=%23B18",
+      "screenshot": {
+        "id": "B18",
+        "path": "assets/ui-v10/B18.png",
+        "sha256": "7fe622143dacda096d752cd336b87e6615213451ec9499f1441eb155f8a3c08d",
+        "width": 1600,
+        "height": 1662
+      }
+    },
+    {
+      "screen_id": "A01",
+      "name": "智能体中心",
+      "module": "智能体中心",
+      "primary_fr": "FR11",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#A01",
+      "screenshot": {
+        "id": "A01",
+        "path": "assets/ui-v10/A01.png",
+        "sha256": "93f5ea94f42ee78d498ef10401abc4239750259aa1e9125e466f6726113fa8d2",
+        "width": 1600,
+        "height": 1982
+      }
+    },
+    {
+      "screen_id": "A02",
+      "name": "智能体详情",
+      "module": "智能体中心",
+      "primary_fr": "FR11",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#A02?agent=daily-report",
+      "screenshot": {
+        "id": "A02",
+        "path": "assets/ui-v10/A02.png",
+        "sha256": "20f55f367e117eaeb517924de5eeed3e9651ebc1389e70587297a882e36058e1",
+        "width": 1600,
+        "height": 1508
+      }
+    },
+    {
+      "screen_id": "O01",
+      "name": "门店运营",
+      "module": "门店运营",
+      "primary_fr": "FR19",
+      "supporting_frs": [
+        "FR01"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#O01",
+      "screenshot": {
+        "id": "O01",
+        "path": "assets/ui-v10/O01.png",
+        "sha256": "212f2c080891b655b180da25a4a4bc10d6e4b418b9f907d9925ba981a7511cd3",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "O02",
+      "name": "岗位课程",
+      "module": "门店运营",
+      "primary_fr": "FR19",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#O02",
+      "screenshot": {
+        "id": "O02",
+        "path": "assets/ui-v10/O02.png",
+        "sha256": "e497a57f9e5ad5a0c389be86f25614346d04ec5b3245e7fe29c24491ecc15719",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "O03",
+      "name": "课程学习",
+      "module": "门店运营",
+      "primary_fr": "FR19",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#O03",
+      "screenshot": {
+        "id": "O03",
+        "path": "assets/ui-v10/O03.png",
+        "sha256": "39f8e9eaf771b1297be2db07308745d1055e9ed02110a89e6c0f0b8cd27ea7da",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "O04",
+      "name": "岗位考核",
+      "module": "门店运营",
+      "primary_fr": "FR19",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#O04",
+      "screenshot": {
+        "id": "O04",
+        "path": "assets/ui-v10/O04.png",
+        "sha256": "5a74f5e6ce9c26a0783fba8293bf322c160f0fdd4162ba8c83f207003d488438",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "O05",
+      "name": "考核结果",
+      "module": "门店运营",
+      "primary_fr": "FR19",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#O05",
+      "screenshot": {
+        "id": "O05",
+        "path": "assets/ui-v10/O05.png",
+        "sha256": "f17227e6e8dc3004b2121f9bfbc33a87877e7734663c887f4f73ca9c651a3e8e",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "E01",
+      "name": "经营分析",
+      "module": "经营分析",
+      "primary_fr": "FR02",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#E01",
+      "screenshot": {
+        "id": "E01",
+        "path": "assets/ui-v10/E01.png",
+        "sha256": "e0a89a17a4cdb2ca4fd6992b82e95690eb0881a27a02590ade46c77ed0d09d4e",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "E02",
+      "name": "指标详情",
+      "module": "经营分析",
+      "primary_fr": "FR02",
+      "supporting_frs": [
+        "FR10"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#E02",
+      "screenshot": {
+        "id": "E02",
+        "path": "assets/ui-v10/E02.png",
+        "sha256": "8873902464a93fe6efeb20004bb8db469840af83ededa35e747a104e8035cce6",
+        "width": 1600,
+        "height": 1912
+      }
+    },
+    {
+      "screen_id": "E03",
+      "name": "经营问题处理",
+      "module": "经营分析",
+      "primary_fr": "FR02",
+      "supporting_frs": [
+        "FR30"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#E03",
+      "screenshot": {
+        "id": "E03",
+        "path": "assets/ui-v10/E03.png",
+        "sha256": "c6105560b838d45ba5700ba9eff06f66e0d645f33d67cf40d2e090ffba39ab09",
+        "width": 1600,
+        "height": 1268
+      }
+    },
+    {
+      "screen_id": "I01",
+      "name": "库存供应链",
+      "module": "库存供应链",
+      "primary_fr": "FR03",
+      "supporting_frs": [
+        "FR18",
+        "FR23"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I01",
+      "screenshot": {
+        "id": "I01",
+        "path": "assets/ui-v10/I01.png",
+        "sha256": "9233e253c041ff33ef374cbf5cbf073cc096b5beba1387c18479876372cb3a46",
+        "width": 1600,
+        "height": 1718
+      }
+    },
+    {
+      "screen_id": "I02",
+      "name": "库存异常",
+      "module": "库存供应链",
+      "primary_fr": "FR03",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I02",
+      "screenshot": {
+        "id": "I02",
+        "path": "assets/ui-v10/I02.png",
+        "sha256": "3a67f3ef06613d231e922972292348c2ca8119bd72c381ecf5a5201d34fe920b",
+        "width": 1600,
+        "height": 1633
+      }
+    },
+    {
+      "screen_id": "I03",
+      "name": "异常详情",
+      "module": "库存供应链",
+      "primary_fr": "FR03",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I03?case=INV-0248",
+      "screenshot": {
+        "id": "I03",
+        "path": "assets/ui-v10/I03.png",
+        "sha256": "4ca4d01c13458394550e0c1fe03e2e214e8c88db7ef300b009ea3b0a848f310a",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I04",
+      "name": "处置建议",
+      "module": "库存供应链",
+      "primary_fr": "FR03",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I04?case=INV-0248",
+      "screenshot": {
+        "id": "I04",
+        "path": "assets/ui-v10/I04.png",
+        "sha256": "fc39cdfa4c7247ec4efebe18d362d2749b4d8bc890934da77423c7a8d9b7a50a",
+        "width": 1600,
+        "height": 1304
+      }
+    },
+    {
+      "screen_id": "I05",
+      "name": "审批申请",
+      "module": "库存供应链",
+      "primary_fr": "FR04",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I05?case=INV-0248",
+      "screenshot": {
+        "id": "I05",
+        "path": "assets/ui-v10/I05.png",
+        "sha256": "7ea833f337780da0cd73415f13fa7531feead479b2a5ad7a9e13ed16293fccd2",
+        "width": 1600,
+        "height": 1360
+      }
+    },
+    {
+      "screen_id": "I06",
+      "name": "审批详情",
+      "module": "库存供应链",
+      "primary_fr": "FR04",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I06?case=INV-0248",
+      "screenshot": {
+        "id": "I06",
+        "path": "assets/ui-v10/I06.png",
+        "sha256": "fc73ecee4f7bea1a974888617d077438feef2dfbc8fedac49022396fa0bbd35f",
+        "width": 1600,
+        "height": 1880
+      }
+    },
+    {
+      "screen_id": "I07",
+      "name": "业务单据提交",
+      "module": "库存供应链",
+      "primary_fr": "FR05",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I07?case=INV-0248",
+      "screenshot": {
+        "id": "I07",
+        "path": "assets/ui-v10/I07.png",
+        "sha256": "221de91870f7d04bcab450b90317d9d10eaee3b0ac1a9866a4dbf25a2ca0eeca",
+        "width": 1600,
+        "height": 1206
+      }
+    },
+    {
+      "screen_id": "I08",
+      "name": "单据执行记录",
+      "module": "库存供应链",
+      "primary_fr": "FR05",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I08?case=INV-0248",
+      "screenshot": {
+        "id": "I08",
+        "path": "assets/ui-v10/I08.png",
+        "sha256": "80a1bc24376fb313568dc0e9e83b192de7a986192dac446ccefc2c777685ca39",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I09",
+      "name": "单据回执证据",
+      "module": "库存供应链",
+      "primary_fr": "FR05",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I09",
+      "screenshot": {
+        "id": "I09",
+        "path": "assets/ui-v10/I09.png",
+        "sha256": "b3e092742380e2104f962ce2c98079bd1e8975bec5e46b789b2db4fae1a1456d",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I10",
+      "name": "履约记录",
+      "module": "库存供应链",
+      "primary_fr": "FR06",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I10",
+      "screenshot": {
+        "id": "I10",
+        "path": "assets/ui-v10/I10.png",
+        "sha256": "34587469dc7c273151b6666d052c0c7c495345631477166824de6fb528671a0b",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I11",
+      "name": "履约详情",
+      "module": "库存供应链",
+      "primary_fr": "FR06",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I11?case=INV-0248&fulfillment=DO-1107-00428",
+      "screenshot": {
+        "id": "I11",
+        "path": "assets/ui-v10/I11.png",
+        "sha256": "c5771ea2915f2683b5abfd6949cc746b24ea786bc3e40866adebaebd76aa4142",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I12",
+      "name": "差异与撤销申请",
+      "module": "库存供应链",
+      "primary_fr": "FR06",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I12?case=INV-0248&fulfillment=DO-1107-00428",
+      "screenshot": {
+        "id": "I12",
+        "path": "assets/ui-v10/I12.png",
+        "sha256": "e756b87652712d1772621911dd009a3044514edfa5d341c11e49b9d66b382337",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I13",
+      "name": "供应商资料",
+      "module": "库存供应链",
+      "primary_fr": "FR18",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I13",
+      "screenshot": {
+        "id": "I13",
+        "path": "assets/ui-v10/I13.png",
+        "sha256": "f70036f0b789a05cf2e71245588db858398ae10ba9dac3c5f19606092fdbe7da",
+        "width": 1600,
+        "height": 1108
+      }
+    },
+    {
+      "screen_id": "I14",
+      "name": "供应商资料核查",
+      "module": "库存供应链",
+      "primary_fr": "FR18",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I14?supplier=SUP-00246",
+      "screenshot": {
+        "id": "I14",
+        "path": "assets/ui-v10/I14.png",
+        "sha256": "d73fbb9f87a6f7d7fcae3dc1e4808c9c906f5f5feaf896f3a89302dbb3f00a01",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I15",
+      "name": "采购资料提交",
+      "module": "库存供应链",
+      "primary_fr": "FR18",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I15?supplier=SUP-00246",
+      "screenshot": {
+        "id": "I15",
+        "path": "assets/ui-v10/I15.png",
+        "sha256": "2d69d442d63e611fa0f5575afd23998c4bc1160025e1db03cd311c5e68cc7457",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I16",
+      "name": "预测补货",
+      "module": "库存供应链",
+      "primary_fr": "FR23",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I16?case=INV-0248",
+      "screenshot": {
+        "id": "I16",
+        "path": "assets/ui-v10/I16.png",
+        "sha256": "330c4787bd39a1da5c3b831e1ffc088c64c3c51b2bf606e8f928e028b3673fba",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "I17",
+      "name": "补货方案",
+      "module": "库存供应链",
+      "primary_fr": "FR23",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I17?case=INV-0248",
+      "screenshot": {
+        "id": "I17",
+        "path": "assets/ui-v10/I17.png",
+        "sha256": "cc1cb04d3e00cd21fc591ae958c31582f368176d38c2e046781de4a0fe1079a2",
+        "width": 1600,
+        "height": 1384
+      }
+    },
+    {
+      "screen_id": "I18",
+      "name": "补货履约与效果",
+      "module": "库存供应链",
+      "primary_fr": "FR23",
+      "supporting_frs": [
+        "FR06",
+        "FR33"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#I18",
+      "screenshot": {
+        "id": "I18",
+        "path": "assets/ui-v10/I18.png",
+        "sha256": "6bae2066aa7c4e6442f9f883a1dc23140f1a81dae5fecd57f822cf6d9338bd66",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "P01",
+      "name": "药事服务",
+      "module": "药事服务",
+      "primary_fr": "FR17",
+      "supporting_frs": [
+        "FR24",
+        "FR25"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P01",
+      "screenshot": {
+        "id": "P01",
+        "path": "assets/ui-v10/P01.png",
+        "sha256": "83cbb9ca2f61c54af30b81d45d1af6e8ca134ceb14c3bb673f41717858d7b4ee",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "P02",
+      "name": "药师资料查询",
+      "module": "药事服务",
+      "primary_fr": "FR17",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P02",
+      "screenshot": {
+        "id": "P02",
+        "path": "assets/ui-v10/P02.png",
+        "sha256": "a10349a2abac41ea73b993a39b3242229c90cd9ad89fde93216088db43994144",
+        "width": 1600,
+        "height": 1228
+      }
+    },
+    {
+      "screen_id": "P03",
+      "name": "药师资料复核",
+      "module": "药事服务",
+      "primary_fr": "FR17",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P03",
+      "screenshot": {
+        "id": "P03",
+        "path": "assets/ui-v10/P03.png",
+        "sha256": "c1595fe2011c06ce9d67da003d708db4907c6a503c692f255e84cfab07268307",
+        "width": 1600,
+        "height": 1936
+      }
+    },
+    {
+      "screen_id": "P04",
+      "name": "处方材料",
+      "module": "药事服务",
+      "primary_fr": "FR25",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P04",
+      "screenshot": {
+        "id": "P04",
+        "path": "assets/ui-v10/P04.png",
+        "sha256": "a67b2552d80e8a6639ba29df39cf81f1a73f9da5a18458d1be64bb7beb0814fb",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "P05",
+      "name": "处方材料核查",
+      "module": "药事服务",
+      "primary_fr": "FR25",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P05",
+      "screenshot": {
+        "id": "P05",
+        "path": "assets/ui-v10/P05.png",
+        "sha256": "f3ec38261d4293374c79070553ec7a759775531752efaa4f3b257a55908e9e13",
+        "width": 1600,
+        "height": 1952
+      }
+    },
+    {
+      "screen_id": "P06",
+      "name": "处方审核结果",
+      "module": "药事服务",
+      "primary_fr": "FR25",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P06",
+      "screenshot": {
+        "id": "P06",
+        "path": "assets/ui-v10/P06.png",
+        "sha256": "ffe4994af662de1d741cb438c54f1531c2b5ebd643cf988afd3b657de3a0ca63",
+        "width": 1600,
+        "height": 1205
+      }
+    },
+    {
+      "screen_id": "P07",
+      "name": "随访任务",
+      "module": "药事服务",
+      "primary_fr": "FR24",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P07",
+      "screenshot": {
+        "id": "P07",
+        "path": "assets/ui-v10/P07.png",
+        "sha256": "43dda486fdf8cb5d24282ecf02037efbcd3c37bc8629858dac306839efd3c0a7",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "P08",
+      "name": "随访事实整理",
+      "module": "药事服务",
+      "primary_fr": "FR24",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P08",
+      "screenshot": {
+        "id": "P08",
+        "path": "assets/ui-v10/P08.png",
+        "sha256": "47813a48ffc04b5dd84d1f2e68c84099dda2b16c86684e7e0474a34fdac1f8a1",
+        "width": 1600,
+        "height": 2444
+      }
+    },
+    {
+      "screen_id": "P09",
+      "name": "随访专业复核",
+      "module": "药事服务",
+      "primary_fr": "FR24",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P09",
+      "screenshot": {
+        "id": "P09",
+        "path": "assets/ui-v10/P09.png",
+        "sha256": "f0ac211df85acce0be19f9170468fcba189423729d952aac80dea9b341d4da63",
+        "width": 1600,
+        "height": 1856
+      }
+    },
+    {
+      "screen_id": "P10",
+      "name": "随访服务结果",
+      "module": "药事服务",
+      "primary_fr": "FR24",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#P10",
+      "screenshot": {
+        "id": "P10",
+        "path": "assets/ui-v10/P10.png",
+        "sha256": "1f7d27f174f06a7a8e0bf842ae1a5377873f4fa49eeefc8383fc77b373c5b60d",
+        "width": 1600,
+        "height": 1205
+      }
+    },
+    {
+      "screen_id": "C01",
+      "name": "客户服务",
+      "module": "客户服务",
+      "primary_fr": "FR20",
+      "supporting_frs": [
+        "FR21"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C01",
+      "screenshot": {
+        "id": "C01",
+        "path": "assets/ui-v10/C01.png",
+        "sha256": "b1df6cdd11aa1a19701a36f91130f512284a27b0d04cc3da4092e5d8170cd315",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "C02",
+      "name": "客服工单",
+      "module": "客户服务",
+      "primary_fr": "FR20",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C02?ticket=CS-1107-0068",
+      "screenshot": {
+        "id": "C02",
+        "path": "assets/ui-v10/C02.png",
+        "sha256": "9b1370a9895fbff576ba9543a2b6539c52a83fe892f4ed1c7b23a80652c90990",
+        "width": 1600,
+        "height": 1536
+      }
+    },
+    {
+      "screen_id": "C03",
+      "name": "答复编辑",
+      "module": "客户服务",
+      "primary_fr": "FR20",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C03?ticket=CS-1107-0068",
+      "screenshot": {
+        "id": "C03",
+        "path": "assets/ui-v10/C03.png",
+        "sha256": "e4d864261a7b2a67cf33d3defe804908a302f3507df5cc133ee5f31a4bdab2e2",
+        "width": 1600,
+        "height": 1216
+      }
+    },
+    {
+      "screen_id": "C04",
+      "name": "答复发送确认",
+      "module": "客户服务",
+      "primary_fr": "FR20",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C04?ticket=CS-1107-0068",
+      "screenshot": {
+        "id": "C04",
+        "path": "assets/ui-v10/C04.png",
+        "sha256": "294501dda647c82ebb7c05408a092b4a70bdac6753512a2c66ddf6b9ee225029",
+        "width": 1600,
+        "height": 1274
+      }
+    },
+    {
+      "screen_id": "C05",
+      "name": "发送与工单结果",
+      "module": "客户服务",
+      "primary_fr": "FR20",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C05?ticket=CS-1107-0068",
+      "screenshot": {
+        "id": "C05",
+        "path": "assets/ui-v10/C05.png",
+        "sha256": "12d72b8aee00694af893050503ea646eb2118ad3b3def25cef351fabce2afb7f",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "C06",
+      "name": "会员活动",
+      "module": "客户服务",
+      "primary_fr": "FR21",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C06",
+      "screenshot": {
+        "id": "C06",
+        "path": "assets/ui-v10/C06.png",
+        "sha256": "37f41bcbf8fe2a783e02674c5c8705568effe3858d68a10d0789618b14c15c9d",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "C07",
+      "name": "分群配置",
+      "module": "客户服务",
+      "primary_fr": "FR21",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C07",
+      "screenshot": {
+        "id": "C07",
+        "path": "assets/ui-v10/C07.png",
+        "sha256": "44bde3a2fa6c965ee1a2ed034a30e4341bf877aa9081ad0b1de1ff3abd0272a4",
+        "width": 1600,
+        "height": 1612
+      }
+    },
+    {
+      "screen_id": "C08",
+      "name": "内容与审核",
+      "module": "客户服务",
+      "primary_fr": "FR21",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C08",
+      "screenshot": {
+        "id": "C08",
+        "path": "assets/ui-v10/C08.png",
+        "sha256": "4fb063ae9b721510a0a0053b2300f67d8478a189d1bcc855bec061a2e4f457b3",
+        "width": 1600,
+        "height": 1979
+      }
+    },
+    {
+      "screen_id": "C09",
+      "name": "触达申请与结果",
+      "module": "客户服务",
+      "primary_fr": "FR21",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C09",
+      "screenshot": {
+        "id": "C09",
+        "path": "assets/ui-v10/C09.png",
+        "sha256": "ab7f815eb13abfae5de3d71bf68e9e0e152b8b6965b15a5134db2468147dcb3d",
+        "width": 1600,
+        "height": 1952
+      }
+    },
+    {
+      "screen_id": "C10",
+      "name": "运营事项",
+      "module": "客户服务",
+      "primary_fr": "FR30",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C10",
+      "screenshot": {
+        "id": "C10",
+        "path": "assets/ui-v10/C10.png",
+        "sha256": "92f95635e7fcefb69ad7eb5f6a454ebda40fda39631039df5939d188f908d320",
+        "width": 1600,
+        "height": 1351
+      }
+    },
+    {
+      "screen_id": "C11",
+      "name": "事项调查",
+      "module": "客户服务",
+      "primary_fr": "FR30",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C11",
+      "screenshot": {
+        "id": "C11",
+        "path": "assets/ui-v10/C11.png",
+        "sha256": "dbc1f2000eb082d9a578a428e9d0a1dba5806c2d1735dff37b2258cd6ece16de",
+        "width": 1600,
+        "height": 1919
+      }
+    },
+    {
+      "screen_id": "C12",
+      "name": "跨岗交接",
+      "module": "客户服务",
+      "primary_fr": "FR30",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C12",
+      "screenshot": {
+        "id": "C12",
+        "path": "assets/ui-v10/C12.png",
+        "sha256": "c77f9ecbdc9a8dd4b7852e9ed7c30bc8ccb85d639ea1a60be4518704659f93eb",
+        "width": 1600,
+        "height": 1300
+      }
+    },
+    {
+      "screen_id": "C13",
+      "name": "交接回执",
+      "module": "客户服务",
+      "primary_fr": "FR30",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#C13?run=RUN-INV-V4-4101&handoff=HANDOFF-V4-5101",
+      "screenshot": {
+        "id": "C13",
+        "path": "assets/ui-v10/C13.png",
+        "sha256": "dbc8305db5801ee2a1de9b8cf3f4f8c7780860f90b55bbbaee0882ef36db7c33",
+        "width": 1600,
+        "height": 1300
+      }
+    },
+    {
+      "screen_id": "Q01",
+      "name": "质量召回",
+      "module": "库存供应链",
+      "primary_fr": "FR22",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Q01",
+      "screenshot": {
+        "id": "Q01",
+        "path": "assets/ui-v10/Q01.png",
+        "sha256": "79fff0107564ffee272d76a8e60f1296b042b0a38e371b816b2f67d9f2083602",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Q02",
+      "name": "召回范围核查",
+      "module": "库存供应链",
+      "primary_fr": "FR22",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Q02?recall=QC-202611-008",
+      "screenshot": {
+        "id": "Q02",
+        "path": "assets/ui-v10/Q02.png",
+        "sha256": "66f6da9f2979cec4a97b64a5966a72bfc097a7ffefa1c132b6c84671649f59a9",
+        "width": 1600,
+        "height": 2263
+      }
+    },
+    {
+      "screen_id": "Q03",
+      "name": "召回分配",
+      "module": "库存供应链",
+      "primary_fr": "FR22",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Q03?recall=QC-202611-008",
+      "screenshot": {
+        "id": "Q03",
+        "path": "assets/ui-v10/Q03.png",
+        "sha256": "b9f9680567e69621386492b762f47e241feba4969f3023ce3d85dff19433f65b",
+        "width": 1600,
+        "height": 1816
+      }
+    },
+    {
+      "screen_id": "Q04",
+      "name": "召回处置结果",
+      "module": "库存供应链",
+      "primary_fr": "FR22",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Q04?recall=QC-202611-008",
+      "screenshot": {
+        "id": "Q04",
+        "path": "assets/ui-v10/Q04.png",
+        "sha256": "58987ae2251ec9155e77ba213fc7b53ac86c2e540bdc7c4030345824cc87e984",
+        "width": 1600,
+        "height": 2263
+      }
+    },
+    {
+      "screen_id": "D01",
+      "name": "开发项目",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D01?stage=all&type=all&domain=all&owner=all&sort=updated&view=grid&page=1",
+      "screenshot": {
+        "id": "D01",
+        "path": "assets/ui-v10/D01.png",
+        "sha256": "0fc2c7baabd9da08a1ee553f2f7a20ba0fb458dfea0098f53898d66d1ef91169",
+        "width": 1600,
+        "height": 2060
+      }
+    },
+    {
+      "screen_id": "D02",
+      "name": "项目配置",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D02?project=inventory",
+      "screenshot": {
+        "id": "D02",
+        "path": "assets/ui-v10/D02.png",
+        "sha256": "19f75dfea1be5fd9579aa1f2486ed4407109ae7a6ddbfa87dc148ca34c9ba79c",
+        "width": 1600,
+        "height": 1730
+      }
+    },
+    {
+      "screen_id": "D03",
+      "name": "项目调试",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D03?project=knowledge&devrun=DEV-20261107-0103&node=human&return=%23H01",
+      "screenshot": {
+        "id": "D03",
+        "path": "assets/ui-v10/D03.png",
+        "sha256": "5e38c11db65079b30008363690c854f6e4c3aa92aaa9044a94ad1b59e2a31bbe",
+        "width": 1600,
+        "height": 1926
+      }
+    },
+    {
+      "screen_id": "D04",
+      "name": "发布检查",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D04?project=inventory",
+      "screenshot": {
+        "id": "D04",
+        "path": "assets/ui-v10/D04.png",
+        "sha256": "4a6c398c0511aac92097c9e9997de461ac96bbf046628f448d47319ef8d7adfd",
+        "width": 1600,
+        "height": 1827
+      }
+    },
+    {
+      "screen_id": "D05",
+      "name": "版本管理",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D05?project=inventory",
+      "screenshot": {
+        "id": "D05",
+        "path": "assets/ui-v10/D05.png",
+        "sha256": "273c54b5e77cbe06c7b3ec9cf0999d2bc3b3d01ec8eb963eaebb6d3aecea396b",
+        "width": 1600,
+        "height": 1261
+      }
+    },
+    {
+      "screen_id": "D06",
+      "name": "智能体停用",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR26"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D06?project=inventory&return=%23D05%3Fproject%3Dinventory",
+      "screenshot": {
+        "id": "D06",
+        "path": "assets/ui-v10/D06.png",
+        "sha256": "b99f02a5302248ebdf8b58b5d69e06a4735265b15d6f1a48deae066f988de6a4",
+        "width": 1600,
+        "height": 1308
+      }
+    },
+    {
+      "screen_id": "M01",
+      "name": "模型服务",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M01",
+      "screenshot": {
+        "id": "M01",
+        "path": "assets/ui-v10/M01.png",
+        "sha256": "98ede8221ee692f983063451b43461a9c08bbf891796fffeeb4111b69606af07",
+        "width": 1600,
+        "height": 1658
+      }
+    },
+    {
+      "screen_id": "M02",
+      "name": "模型登记",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M02?model=MDL-GENERAL-01",
+      "screenshot": {
+        "id": "M02",
+        "path": "assets/ui-v10/M02.png",
+        "sha256": "10682b25bce624ab1440623af3a679537275e8d180343fd6ec8c254a2498a174",
+        "width": 1600,
+        "height": 1499
+      }
+    },
+    {
+      "screen_id": "M03",
+      "name": "模型验证",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M03?model=MDL-GENERAL-01",
+      "screenshot": {
+        "id": "M03",
+        "path": "assets/ui-v10/M03.png",
+        "sha256": "596a836deffd8851cbb2248120a181af7e5dfffc4632dde9c09c879ad8955c64",
+        "width": 1600,
+        "height": 2085
+      }
+    },
+    {
+      "screen_id": "M04",
+      "name": "模型详情",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M04?model=MDL-GENERAL-01",
+      "screenshot": {
+        "id": "M04",
+        "path": "assets/ui-v10/M04.png",
+        "sha256": "755676ca9e7bdda762b6b6e55a924ca277c9c7934a790f90e9dabc89d43da3a6",
+        "width": 1600,
+        "height": 1778
+      }
+    },
+    {
+      "screen_id": "M05",
+      "name": "启用与版本更新",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M05?model=MDL-GENERAL-01",
+      "screenshot": {
+        "id": "M05",
+        "path": "assets/ui-v10/M05.png",
+        "sha256": "852e2f22b9a4a1e43699ae0586f78e07daa42f553706ee700525bca1e0d2077a",
+        "width": 1600,
+        "height": 2005
+      }
+    },
+    {
+      "screen_id": "M06",
+      "name": "模型退出",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M06?model=MDL-GENERAL-01&return=%23M04%3Fmodel%3DMDL-GENERAL-01",
+      "screenshot": {
+        "id": "M06",
+        "path": "assets/ui-v10/M06.png",
+        "sha256": "faf15fc03de32ffe6fbc72c572f5db3886ea8104d7e9e45c929d65d912080ef6",
+        "width": 1600,
+        "height": 1451
+      }
+    },
+    {
+      "screen_id": "M07",
+      "name": "紧急停用",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M07?model=MDL-GENERAL-01&return=%23M04%3Fmodel%3DMDL-GENERAL-01",
+      "screenshot": {
+        "id": "M07",
+        "path": "assets/ui-v10/M07.png",
+        "sha256": "9870d434bdba24782c9cbccc2814e11fd40fd287f3a2d48d51567ad36afce472",
+        "width": 1600,
+        "height": 1433
+      }
+    },
+    {
+      "screen_id": "M08",
+      "name": "凭证轮换与恢复",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M08?model=MDL-GENERAL-01",
+      "screenshot": {
+        "id": "M08",
+        "path": "assets/ui-v10/M08.png",
+        "sha256": "ce9287d97a9f5179192e2c5b7a74909db7a95468f50dd84f420fac47cdc05c77",
+        "width": 1600,
+        "height": 1449
+      }
+    },
+    {
+      "screen_id": "K01",
+      "name": "我的知识",
+      "module": "知识空间",
+      "primary_fr": "FR08",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K01?status=all",
+      "screenshot": {
+        "id": "K01",
+        "path": "assets/ui-v10/K01.png",
+        "sha256": "7f8e5cfec6220c9540f4c22c18e2d339c99b3f64b60e81af527dbed4e5eb2401",
+        "width": 1600,
+        "height": 1761
+      }
+    },
+    {
+      "screen_id": "K02",
+      "name": "资料导入",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K02",
+      "screenshot": {
+        "id": "K02",
+        "path": "assets/ui-v10/K02.png",
+        "sha256": "a55bb302511daa4a565c808747775a494651f711e82e1bbe760a70cf856a9703",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "K03",
+      "name": "解析与提取",
+      "module": "知识管理",
+      "primary_fr": "FR15",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K03?document=operations",
+      "screenshot": {
+        "id": "K03",
+        "path": "assets/ui-v10/K03.png",
+        "sha256": "93d15b8c5956eec7bdb539e9ecb90521f04dbe137565dbf14e75645efbdf674a",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "K04",
+      "name": "资料详情",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K04?document=operations",
+      "screenshot": {
+        "id": "K04",
+        "path": "assets/ui-v10/K04.png",
+        "sha256": "2849f8553dc637a1586f0a46b361132e0cfcc80c1ec9f7c5fc141fbebeef8e9b",
+        "width": 1600,
+        "height": 2364
+      }
+    },
+    {
+      "screen_id": "K05",
+      "name": "资料权限与生效",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K05?document=operations",
+      "screenshot": {
+        "id": "K05",
+        "path": "assets/ui-v10/K05.png",
+        "sha256": "9756b7015477d142bfbfda10cb945ae71c03fe0f2984babf13ca847e9b614643",
+        "width": 1600,
+        "height": 1968
+      }
+    },
+    {
+      "screen_id": "K06",
+      "name": "审核发布",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K06?document=operations",
+      "screenshot": {
+        "id": "K06",
+        "path": "assets/ui-v10/K06.png",
+        "sha256": "51b6469c0c17d57e7a61b5743be4b88ac4fdfdaf85df2d3f214947577b1ce76a",
+        "width": 1600,
+        "height": 2273
+      }
+    },
+    {
+      "screen_id": "K07",
+      "name": "停用与删除",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K07?document=operations",
+      "screenshot": {
+        "id": "K07",
+        "path": "assets/ui-v10/K07.png",
+        "sha256": "df37ba8557e5d8bb7ccd19fa66b0be32704446b3859698f80d439033ff278d43",
+        "width": 1600,
+        "height": 1428
+      }
+    },
+    {
+      "screen_id": "K08",
+      "name": "历史版本与引用",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K08?document=operations",
+      "screenshot": {
+        "id": "K08",
+        "path": "assets/ui-v10/K08.png",
+        "sha256": "32bb8fe6870b88b2e045690d777509b5014fee0842b3a9cdc4c045d61083c1fd",
+        "width": 1600,
+        "height": 1245
+      }
+    },
+    {
+      "screen_id": "N01",
+      "name": "数据接入",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N01",
+      "screenshot": {
+        "id": "N01",
+        "path": "assets/ui-v10/N01.png",
+        "sha256": "ae436b144bdff1fab16d81ac18b17ce525f54950aa1796e81bd823b6ea51a3c2",
+        "width": 1600,
+        "height": 1739
+      }
+    },
+    {
+      "screen_id": "N02",
+      "name": "连接配置",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N02?source=SRC-ERP-INV",
+      "screenshot": {
+        "id": "N02",
+        "path": "assets/ui-v10/N02.png",
+        "sha256": "3d3e7e591e573e1b4cca53ff7d8f657dbde1d0edb9a0eccc25dc9448d6299351",
+        "width": 1600,
+        "height": 1616
+      }
+    },
+    {
+      "screen_id": "N03",
+      "name": "更新与质量规则",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N03?source=SRC-ERP-INV",
+      "screenshot": {
+        "id": "N03",
+        "path": "assets/ui-v10/N03.png",
+        "sha256": "faa523942f6b2a9d8d4587715f58b4264110dc0dc4fb830092c84e478ede5bcd",
+        "width": 1600,
+        "height": 1616
+      }
+    },
+    {
+      "screen_id": "N04",
+      "name": "同步记录",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N04",
+      "screenshot": {
+        "id": "N04",
+        "path": "assets/ui-v10/N04.png",
+        "sha256": "5efbeb483d2f6df8188064e10e28dd13cabca1fd25a68e9033f293aaf32c4b46",
+        "width": 1600,
+        "height": 1565
+      }
+    },
+    {
+      "screen_id": "N05",
+      "name": "同步批次详情",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N05?batch=BATCH-MDM-1108-0900&return=%23N13%3Fdefinition%3DOBJ-STORE",
+      "screenshot": {
+        "id": "N05",
+        "path": "assets/ui-v10/N05.png",
+        "sha256": "0182a28168cb12799f093d0b3aeda36f74ad28ec01205f36ce14578a6ebc0fcf",
+        "width": 1600,
+        "height": 1807
+      }
+    },
+    {
+      "screen_id": "N06",
+      "name": "来源与依赖",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N06?source=SRC-ERP-INV",
+      "screenshot": {
+        "id": "N06",
+        "path": "assets/ui-v10/N06.png",
+        "sha256": "2134938c740353a4eb6c628955ae3aa31dcfbb27b200ef838601d9beba830987",
+        "width": 1600,
+        "height": 1782
+      }
+    },
+    {
+      "screen_id": "N07",
+      "name": "指标与对象目录",
+      "module": "数据接入",
+      "primary_fr": "FR10",
+      "supporting_frs": [
+        "FR29"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N07",
+      "screenshot": {
+        "id": "N07",
+        "path": "assets/ui-v10/N07.png",
+        "sha256": "c32c2b80efe2a8f1a7baae1b32d180f5c6520e8e33cc4b7db78f1b4ea8363a46",
+        "width": 1600,
+        "height": 1785
+      }
+    },
+    {
+      "screen_id": "N08",
+      "name": "指标定义",
+      "module": "数据接入",
+      "primary_fr": "FR10",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N08?definition=METRIC-NET-SALES",
+      "screenshot": {
+        "id": "N08",
+        "path": "assets/ui-v10/N08.png",
+        "sha256": "9258b1f3e5681afdf21d671ac9b7f79d3790bb890a8dcd3f6c19a76af3002fec",
+        "width": 1600,
+        "height": 1436
+      }
+    },
+    {
+      "screen_id": "N09",
+      "name": "对象与关系定义",
+      "module": "数据接入",
+      "primary_fr": "FR29",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N09?definition=OBJ-STORE",
+      "screenshot": {
+        "id": "N09",
+        "path": "assets/ui-v10/N09.png",
+        "sha256": "d3f45402dc9f1b456d5aae5b092c078eaef7704bc635ff34b08482ae02880ac4",
+        "width": 1600,
+        "height": 1386
+      }
+    },
+    {
+      "screen_id": "N10",
+      "name": "规则与业务动作",
+      "module": "数据接入",
+      "primary_fr": "FR29",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N10?definition=OBJ-STORE",
+      "screenshot": {
+        "id": "N10",
+        "path": "assets/ui-v10/N10.png",
+        "sha256": "204f376591b9e1795811c81e2c49215411610122bcc1d9ec8e8f74dec926ab30",
+        "width": 1600,
+        "height": 1363
+      }
+    },
+    {
+      "screen_id": "N11",
+      "name": "影响与兼容检查",
+      "module": "数据接入",
+      "primary_fr": "FR29",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N11?definition=OBJ-STORE",
+      "screenshot": {
+        "id": "N11",
+        "path": "assets/ui-v10/N11.png",
+        "sha256": "4c6df8d038a23e1a23358f9e217d4cf2d9304da7a5a7b99696c9e7dca62a79e8",
+        "width": 1600,
+        "height": 2564
+      }
+    },
+    {
+      "screen_id": "T01",
+      "name": "工具与MCP",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T01",
+      "screenshot": {
+        "id": "T01",
+        "path": "assets/ui-v10/T01.png",
+        "sha256": "e988444e6b30ebfe3e1735d1c6c65abcf1764468c52752fdfa27546a13cdb165",
+        "width": 1600,
+        "height": 2118
+      }
+    },
+    {
+      "screen_id": "T02",
+      "name": "工具定义",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T02?tool=TOOL-METRICS",
+      "screenshot": {
+        "id": "T02",
+        "path": "assets/ui-v10/T02.png",
+        "sha256": "119656e0a50f872903d536d0d5ed3c3f6a0ea61bc7cf0b93c220e10462162e78",
+        "width": 1600,
+        "height": 1485
+      }
+    },
+    {
+      "screen_id": "T03",
+      "name": "权限与写入约束",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T03?tool=TOOL-METRICS",
+      "screenshot": {
+        "id": "T03",
+        "path": "assets/ui-v10/T03.png",
+        "sha256": "a7b0e0ee56b78d393981ec77a4787b05036ab4195d33aee3493fb98b02c92dee",
+        "width": 1600,
+        "height": 1638
+      }
+    },
+    {
+      "screen_id": "T04",
+      "name": "调用验证",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T04?tool=TOOL-METRICS",
+      "screenshot": {
+        "id": "T04",
+        "path": "assets/ui-v10/T04.png",
+        "sha256": "844c5ad1a5e7408f8175d1b6e5fcb8c79a0ffb4c2fb9c3cc531429b3a3270eb4",
+        "width": 1600,
+        "height": 1815
+      }
+    },
+    {
+      "screen_id": "F01",
+      "name": "工作流资产",
+      "module": "Workflow",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F01?category=all&scope=shared",
+      "screenshot": {
+        "id": "F01",
+        "path": "assets/ui-v10/F01.png",
+        "sha256": "cbaf53f04edc56047f18db02397a527e754cdd8c9a78d3aad78b45010e0e9770",
+        "width": 1600,
+        "height": 3074
+      }
+    },
+    {
+      "screen_id": "F02",
+      "name": "流程编排",
+      "module": "Workflow",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F02?project=inventory",
+      "screenshot": {
+        "id": "F02",
+        "path": "assets/ui-v10/F02.png",
+        "sha256": "dae6cf31eed7b61508ec19f541d0ffc39b47776327d40d2e7cb491e8f571667a",
+        "width": 1600,
+        "height": 2018
+      }
+    },
+    {
+      "screen_id": "F03",
+      "name": "节点配置",
+      "module": "Workflow",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR31"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F03?project=inventory",
+      "screenshot": {
+        "id": "F03",
+        "path": "assets/ui-v10/F03.png",
+        "sha256": "c39e83833f6885840185300acb81b1f72886aed76922cfe53b8f5422dcf915e0",
+        "width": 1600,
+        "height": 2018
+      }
+    },
+    {
+      "screen_id": "F04",
+      "name": "流程验证与发布",
+      "module": "Workflow",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F04?project=inventory",
+      "screenshot": {
+        "id": "F04",
+        "path": "assets/ui-v10/F04.png",
+        "sha256": "0d151ecb343e1e2b6e6af2c5b29f19f3e29357ba52fa3cc50f2d73019ff6dd77",
+        "width": 1600,
+        "height": 1827
+      }
+    },
+    {
+      "screen_id": "S01",
+      "name": "Skills 资产",
+      "module": "Skills 资产",
+      "primary_fr": "FR31",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#S01",
+      "screenshot": {
+        "id": "S01",
+        "path": "assets/ui-v10/S01.png",
+        "sha256": "92228327d8ed24c71edd4491fcb4179274d50f6623f3c34aa2259caa2fd914e0",
+        "width": 1600,
+        "height": 2264
+      }
+    },
+    {
+      "screen_id": "S02",
+      "name": "Skill 详情",
+      "module": "Skills 资产",
+      "primary_fr": "FR31",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#S02?skill=code-change-review&version=v1.4.2",
+      "screenshot": {
+        "id": "S02",
+        "path": "assets/ui-v10/S02.png",
+        "sha256": "e5f3ca9b331e394fd605f8ba336d8e7c8736410eb8bc5e6c9f6c984abe9103ea",
+        "width": 1600,
+        "height": 2413
+      }
+    },
+    {
+      "screen_id": "S03",
+      "name": "上下文配置",
+      "module": "Skills 资产",
+      "primary_fr": "FR31",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#S03?skill=code-change-review&version=v1.4.2",
+      "screenshot": {
+        "id": "S03",
+        "path": "assets/ui-v10/S03.png",
+        "sha256": "29d6a2d8deaa7663b4007832d2ef1aeb8d563195addaafa6ce4be2109ec80efb",
+        "width": 1600,
+        "height": 2192
+      }
+    },
+    {
+      "screen_id": "S04",
+      "name": "Skill依赖校验",
+      "module": "Skills 资产",
+      "primary_fr": "FR31",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#S04?skill=code-change-review",
+      "screenshot": {
+        "id": "S04",
+        "path": "assets/ui-v10/S04.png",
+        "sha256": "c450e4fb526c86d5bf2ea849856bab879004f2482040963143169e17b7ab173c",
+        "width": 1600,
+        "height": 1450
+      }
+    },
+    {
+      "screen_id": "S05",
+      "name": "交付模板",
+      "module": "Skills 资产",
+      "primary_fr": "FR31",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#S05?skill=code-change-review",
+      "screenshot": {
+        "id": "S05",
+        "path": "assets/ui-v10/S05.png",
+        "sha256": "86eba1ddc94dc0c71847592e80add47e8fb61e06b37e71f2b61d3e6159e71bb4",
+        "width": 1600,
+        "height": 1919
+      }
+    },
+    {
+      "screen_id": "R01",
+      "name": "运行记录",
+      "module": "任务中心",
+      "primary_fr": "FR12",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R01?kind=debug&project=code-review",
+      "screenshot": {
+        "id": "R01",
+        "path": "assets/ui-v10/R01.png",
+        "sha256": "105de43baff9055cb2564520f4214105e962c9a933713f4533fbc8aaaf1125bd",
+        "width": 1600,
+        "height": 1101
+      }
+    },
+    {
+      "screen_id": "R02",
+      "name": "任务详情",
+      "module": "任务中心",
+      "primary_fr": "FR12",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R02?run=RUN-1107-0841",
+      "screenshot": {
+        "id": "R02",
+        "path": "assets/ui-v10/R02.png",
+        "sha256": "5e8653c5c16ff9edb4c644af2c433d7d1af46f320bfa79df978b708dace8d1af",
+        "width": 1600,
+        "height": 1327
+      }
+    },
+    {
+      "screen_id": "R03",
+      "name": "人工处理",
+      "module": "任务中心",
+      "primary_fr": "FR12",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R03?run=RUN-1107-0841",
+      "screenshot": {
+        "id": "R03",
+        "path": "assets/ui-v10/R03.png",
+        "sha256": "033de6bd64c2bc2bf3ddbef6e7f8e96878a22aba1767c61cfd75d4ee77f272cf",
+        "width": 1600,
+        "height": 1239
+      }
+    },
+    {
+      "screen_id": "R04",
+      "name": "取消与恢复",
+      "module": "任务中心",
+      "primary_fr": "FR12",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R04?run=RUN-1107-0841",
+      "screenshot": {
+        "id": "R04",
+        "path": "assets/ui-v10/R04.png",
+        "sha256": "9e22c1e890c9a83726808a9904857df240a83bbc49cb3f06a3e0a22dc526fe0f",
+        "width": 1600,
+        "height": 1239
+      }
+    },
+    {
+      "screen_id": "R05",
+      "name": "执行链路",
+      "module": "任务中心",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R05?run=RUN-1107-0841&span=SPAN-RUN-1107-0841-review",
+      "screenshot": {
+        "id": "R05",
+        "path": "assets/ui-v10/R05.png",
+        "sha256": "ed4aa7cc62fc5f4b178dae133f848dc9d7722ac1b2d3eba317f3edd463d88d5e",
+        "width": 1600,
+        "height": 1622
+      }
+    },
+    {
+      "screen_id": "R06",
+      "name": "节点详情",
+      "module": "任务中心",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R06?run=RUN-1107-0841&span=SPAN-RUN-1107-0841-review&return=%23R05%3Frun%3DRUN-1107-0841",
+      "screenshot": {
+        "id": "R06",
+        "path": "assets/ui-v10/R06.png",
+        "sha256": "03ab8929904a5bea56e8b9a0676b6804bc33183a429892d29a841f1c759dc76e",
+        "width": 1600,
+        "height": 1490
+      }
+    },
+    {
+      "screen_id": "R07",
+      "name": "受控执行证据",
+      "module": "任务中心",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R07?run=RUN-1107-0841&return=%23R05%3Frun%3DRUN-1107-0841",
+      "screenshot": {
+        "id": "R07",
+        "path": "assets/ui-v10/R07.png",
+        "sha256": "996cf6e1c2d4b2cff6bfa481987fdf9d3aeab66c25645216ba81a9474c0c2784",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "V01",
+      "name": "运行观测",
+      "module": "运行观测",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#V01",
+      "screenshot": {
+        "id": "V01",
+        "path": "assets/ui-v10/V01.png",
+        "sha256": "1e8540532932fdb6711d3906ad4895152b606a2a2fd85de69f7ef1b6dd6dbecf",
+        "width": 1600,
+        "height": 2069
+      }
+    },
+    {
+      "screen_id": "V02",
+      "name": "链路查询",
+      "module": "运行观测",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#V02?agent=%E5%BA%93%E5%AD%98%E5%BC%82%E5%B8%B8%E5%8A%A9%E6%89%8B",
+      "screenshot": {
+        "id": "V02",
+        "path": "assets/ui-v10/V02.png",
+        "sha256": "804b90a2098aa96d2654a08f23d9fa2c2f4dce65c54b5fc4fbacd9a41205ee45",
+        "width": 1600,
+        "height": 1340
+      }
+    },
+    {
+      "screen_id": "V03",
+      "name": "告警中心",
+      "module": "运行观测",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#V03",
+      "screenshot": {
+        "id": "V03",
+        "path": "assets/ui-v10/V03.png",
+        "sha256": "079c29c36aefe0e1881f80fa285565ce513fda4fe6967fcdc1707b88dae586db",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "V04",
+      "name": "告警处置",
+      "module": "运行观测",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#V04?run=RUN-1107-0860&span=SPAN-RUN-1107-0860-read&alert=ALERT-RUN-1107-0860-read-ERP_READ_TIMEOUT",
+      "screenshot": {
+        "id": "V04",
+        "path": "assets/ui-v10/V04.png",
+        "sha256": "b2b555f6090ac177fc1cb74ad7658142169ef264cdef850f5e0abb20044ff76a",
+        "width": 1600,
+        "height": 1242
+      }
+    },
+    {
+      "screen_id": "V05",
+      "name": "完整性核对",
+      "module": "运行观测",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#V05",
+      "screenshot": {
+        "id": "V05",
+        "path": "assets/ui-v10/V05.png",
+        "sha256": "a52882dba475f6c8609a0e18b682cab64447d1af6e58b51f9244ddcca59e03c7",
+        "width": 1600,
+        "height": 1372
+      }
+    },
+    {
+      "screen_id": "V06",
+      "name": "恢复验证",
+      "module": "运行观测",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#V06",
+      "screenshot": {
+        "id": "V06",
+        "path": "assets/ui-v10/V06.png",
+        "sha256": "a7faef43ec59a8768da2287bad09864dc1c80deda5015c60aa3a28c3073550cc",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "J01",
+      "name": "测试与评估",
+      "module": "质量评估",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#J01",
+      "screenshot": {
+        "id": "J01",
+        "path": "assets/ui-v10/J01.png",
+        "sha256": "4130e20bbabd1390d2b3dbd1b4a98537858a0692774844c0f0197813517294d2",
+        "width": 1600,
+        "height": 1418
+      }
+    },
+    {
+      "screen_id": "J02",
+      "name": "评估样本集",
+      "module": "质量评估",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#J02?project=inventory&evalFrom=D01&dataset=DATASET-inventory&datasetVersion=v2.0&evaluator=EVALUATOR-inventory&evaluatorVersion=v2.0",
+      "screenshot": {
+        "id": "J02",
+        "path": "assets/ui-v10/J02.png",
+        "sha256": "3c016e97c044928b1abd8637085829c1c2cb0d12d1021e35496c2e7ad290d6dc",
+        "width": 1600,
+        "height": 2100
+      }
+    },
+    {
+      "screen_id": "J03",
+      "name": "运行评估",
+      "module": "质量评估",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#J03?project=inventory&evalFrom=J01&dataset=DATASET-inventory&datasetVersion=v2.0&evaluator=EVALUATOR-inventory&evaluatorVersion=v2.0",
+      "screenshot": {
+        "id": "J03",
+        "path": "assets/ui-v10/J03.png",
+        "sha256": "a28e0d097afdd6c7364bf45289321a221c490b3fa23e5dabeef90b3bc79514e2",
+        "width": 1600,
+        "height": 1405
+      }
+    },
+    {
+      "screen_id": "J04",
+      "name": "评估报告",
+      "module": "质量评估",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#J04?experiment=EVAL-000002&project=daily-report&evalFrom=J01&dataset=DATASET-KNOWLEDGE&datasetVersion=v2.0&evaluator=citation-evidence&evaluatorVersion=v2.0",
+      "screenshot": {
+        "id": "J04",
+        "path": "assets/ui-v10/J04.png",
+        "sha256": "071cef1b7c12117cfe058ccb7948117fb14d3d6dcbcb2c88cdece28314689c91",
+        "width": 1600,
+        "height": 2419
+      }
+    },
+    {
+      "screen_id": "U01",
+      "name": "Token与成本",
+      "module": "Token与成本",
+      "primary_fr": "FR07",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U01",
+      "screenshot": {
+        "id": "U01",
+        "path": "assets/ui-v10/U01.png",
+        "sha256": "ca68d3753678fde799bbb3c27cd7128e650e1147c5ed6ccc56b4493d17c7c552",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "U02",
+      "name": "个人用量",
+      "module": "Token与成本",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U02",
+      "screenshot": {
+        "id": "U02",
+        "path": "assets/ui-v10/U02.png",
+        "sha256": "982748e29ecaa293c5bb8bd45d579d9d8611077c5d46cb249f29058316b3d94a",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "U03",
+      "name": "组织员工用量",
+      "module": "Token与成本",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U03",
+      "screenshot": {
+        "id": "U03",
+        "path": "assets/ui-v10/U03.png",
+        "sha256": "ec00aaba33c94cd6518aef6958bd082566d8cb0c4d7d27bafcbb5777409007af",
+        "width": 1600,
+        "height": 1704
+      }
+    },
+    {
+      "screen_id": "U04",
+      "name": "调用计量详情",
+      "module": "Token与成本",
+      "primary_fr": "FR07",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U04?call=CALL-RUN-INV-V4-4102-01&return=%23U06",
+      "screenshot": {
+        "id": "U04",
+        "path": "assets/ui-v10/U04.png",
+        "sha256": "66ad7ed237a56b60839fcf2b00cc19fc3f09e0c95ff4e46dcfc6b77c26194273",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "U05",
+      "name": "预算配置",
+      "module": "Token与成本",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U05",
+      "screenshot": {
+        "id": "U05",
+        "path": "assets/ui-v10/U05.png",
+        "sha256": "05281ac06a197d488ecc5ec19c5ca443c52b71a521556c4e44b0867373e8a9a6",
+        "width": 1600,
+        "height": 1395
+      }
+    },
+    {
+      "screen_id": "U06",
+      "name": "账单核对",
+      "module": "Token与成本",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U06",
+      "screenshot": {
+        "id": "U06",
+        "path": "assets/ui-v10/U06.png",
+        "sha256": "9449b2c55533fe3b2e06dd089cae048ad6d06501da33f8d22802b5cba956f840",
+        "width": 1600,
+        "height": 2336
+      }
+    },
+    {
+      "screen_id": "U07",
+      "name": "计量更正与复核",
+      "module": "Token与成本",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U07",
+      "screenshot": {
+        "id": "U07",
+        "path": "assets/ui-v10/U07.png",
+        "sha256": "363cbac7422d045272ba1cfd20c3d84f22b29d8b89c581a5211cb69b5ae82733",
+        "width": 1600,
+        "height": 1225
+      }
+    },
+    {
+      "screen_id": "G01",
+      "name": "组织与权限",
+      "module": "组织权限",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#G01",
+      "screenshot": {
+        "id": "G01",
+        "path": "assets/ui-v10/G01.png",
+        "sha256": "e9afd007f3c8f9326d935a20d6b62fea89bd9f71e11cf924ca0cb345e293b6d9",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "G02",
+      "name": "员工与组织",
+      "module": "组织权限",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#G02",
+      "screenshot": {
+        "id": "G02",
+        "path": "assets/ui-v10/G02.png",
+        "sha256": "c0af9fec010d86dcc8c07b26ea9a15b58bcdfc23350b99b3bdaafba93edd477e",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "G03",
+      "name": "身份映射详情",
+      "module": "组织权限",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#G03?employee=EMP-1001",
+      "screenshot": {
+        "id": "G03",
+        "path": "assets/ui-v10/G03.png",
+        "sha256": "2b436817478f9080bc042ab598e458b5e25677db4878262b14caa6a911997f23",
+        "width": 1600,
+        "height": 1503
+      }
+    },
+    {
+      "screen_id": "G04",
+      "name": "角色授权",
+      "module": "组织权限",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#G04",
+      "screenshot": {
+        "id": "G04",
+        "path": "assets/ui-v10/G04.png",
+        "sha256": "73b81db4e2aca1d2a8ee2b91ffae4beecbe0b875e3784e4da66ec1ba498b2f51",
+        "width": 1600,
+        "height": 1286
+      }
+    },
+    {
+      "screen_id": "G05",
+      "name": "服务身份",
+      "module": "组织权限",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#G05",
+      "screenshot": {
+        "id": "G05",
+        "path": "assets/ui-v10/G05.png",
+        "sha256": "f90336ffb1e8888fa450d6b3c769b239973d1c772ed5f06b46d3738a9afcef45",
+        "width": 1600,
+        "height": 1327
+      }
+    },
+    {
+      "screen_id": "G06",
+      "name": "凭证引用",
+      "module": "组织权限",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#G06",
+      "screenshot": {
+        "id": "G06",
+        "path": "assets/ui-v10/G06.png",
+        "sha256": "c097af96eee87f53c4700a8bbcecd21161929dacf6eb43b5d11617ce9eb90be3",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "G07",
+      "name": "授权变更记录",
+      "module": "组织权限",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#G07",
+      "screenshot": {
+        "id": "G07",
+        "path": "assets/ui-v10/G07.png",
+        "sha256": "7a45240cec2324e2bb93bd4ab766c5f2becf953835e96a4504b08aefa81be880",
+        "width": 1600,
+        "height": 1333
+      }
+    },
+    {
+      "screen_id": "Z01",
+      "name": "终端管理",
+      "module": "终端管理",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Z01",
+      "screenshot": {
+        "id": "Z01",
+        "path": "assets/ui-v10/Z01.png",
+        "sha256": "413fbda33fe1559201d3884d2dc122dd49c3d997ee09cc8e0669b877a8d33551",
+        "width": 1600,
+        "height": 1465
+      }
+    },
+    {
+      "screen_id": "Z02",
+      "name": "兼容认证",
+      "module": "终端管理",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Z02",
+      "screenshot": {
+        "id": "Z02",
+        "path": "assets/ui-v10/Z02.png",
+        "sha256": "2cc14a18182ee9fa8f8a25686b0d06d416f04b595bff5e0f2e388c207dc7f4f4",
+        "width": 1600,
+        "height": 1821
+      }
+    },
+    {
+      "screen_id": "Z03",
+      "name": "安装与更新",
+      "module": "终端管理",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Z03",
+      "screenshot": {
+        "id": "Z03",
+        "path": "assets/ui-v10/Z03.png",
+        "sha256": "ec893e348898d89b614f711e82bf885c0839d9b89f315e863154b1f811ec8056",
+        "width": 1600,
+        "height": 1179
+      }
+    },
+    {
+      "screen_id": "Z04",
+      "name": "终端详情",
+      "module": "终端管理",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Z04?device=GZ-TH-0248",
+      "screenshot": {
+        "id": "Z04",
+        "path": "assets/ui-v10/Z04.png",
+        "sha256": "15918db1549312485ee2406fb606a0a2af42aaeb22e4bcdb42f9ce22140fa311",
+        "width": 1600,
+        "height": 1571
+      }
+    },
+    {
+      "screen_id": "Z05",
+      "name": "权限撤销",
+      "module": "终端管理",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Z05?device=GZ-TH-0248",
+      "screenshot": {
+        "id": "Z05",
+        "path": "assets/ui-v10/Z05.png",
+        "sha256": "a4cf3c8d40bb69fe16f74a43d0932b5cc1493dfee3ad604ff1898f4ac34db10b",
+        "width": 1600,
+        "height": 1132
+      }
+    },
+    {
+      "screen_id": "Z06",
+      "name": "诊断与支持",
+      "module": "终端管理",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Z06?device=GZ-TH-0248",
+      "screenshot": {
+        "id": "Z06",
+        "path": "assets/ui-v10/Z06.png",
+        "sha256": "1ea5202b09a1cf5a49b01dacb1d67c2cc4410cb6c6ae40a56b49909173bd1259",
+        "width": 1600,
+        "height": 2126
+      }
+    },
+    {
+      "screen_id": "Z07",
+      "name": "卸载与清理",
+      "module": "终端管理",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Z07?device=GZ-TH-0248",
+      "screenshot": {
+        "id": "Z07",
+        "path": "assets/ui-v10/Z07.png",
+        "sha256": "93ae5e0a495f2e0b8988330f7fe5d0e22acbcb53f337a7a53b4b5cb80dace53f",
+        "width": 1600,
+        "height": 1156
+      }
+    },
+    {
+      "screen_id": "X01",
+      "name": "系统设置",
+      "module": "系统设置",
+      "primary_fr": "FR14",
+      "supporting_frs": [
+        "FR38",
+        "FR39"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#X01",
+      "screenshot": {
+        "id": "X01",
+        "path": "assets/ui-v10/X01.png",
+        "sha256": "31bb11c73341450979e8faffffe7a73c652fe5776815ac65d1114fba079443e9",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "X02",
+      "name": "数据处理与保留策略",
+      "module": "系统设置",
+      "primary_fr": "FR35",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#X02",
+      "screenshot": {
+        "id": "X02",
+        "path": "assets/ui-v10/X02.png",
+        "sha256": "faec5d3485574a060c83f75c9d8da08de4b7269c869a236da42d0e1f2285e7de",
+        "width": 1600,
+        "height": 1263
+      }
+    },
+    {
+      "screen_id": "X03",
+      "name": "帮助与支持",
+      "module": "系统设置",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#X03",
+      "screenshot": {
+        "id": "X03",
+        "path": "assets/ui-v10/X03.png",
+        "sha256": "ee7f06044207e6d20836df42b095980240c24fb273032336e77ed756e46adf9b",
+        "width": 1600,
+        "height": 1213
+      }
+    },
+    {
+      "screen_id": "X04",
+      "name": "账户与会话",
+      "module": "系统设置",
+      "primary_fr": "FR14",
+      "supporting_frs": [
+        "FR34"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#X04",
+      "screenshot": {
+        "id": "X04",
+        "path": "assets/ui-v10/X04.png",
+        "sha256": "e76fc4d00440359732526f69afe4b00a07938139b58c56baaac6b58b3f26a08e",
+        "width": 1600,
+        "height": 1178
+      }
+    },
+    {
+      "screen_id": "Y01",
+      "name": "HeySenly",
+      "module": "独立桌面助手",
+      "primary_fr": "FR34",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y01",
+      "screenshot": {
+        "id": "Y01",
+        "path": "assets/ui-v10/Y01.png",
+        "sha256": "f62f86919f4a3b9d4706291d2adac3686a8d0cf894e4d3a1f5706484088bcda6",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y02",
+      "name": "助手设置",
+      "module": "独立桌面助手",
+      "primary_fr": "FR34",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y02",
+      "screenshot": {
+        "id": "Y02",
+        "path": "assets/ui-v10/Y02.png",
+        "sha256": "6543135fd1752d94478dfbe2ddf4cb55e11c025757a3217768fbd1f89f88efb5",
+        "width": 1600,
+        "height": 1174
+      }
+    },
+    {
+      "screen_id": "Y03",
+      "name": "上下文选择",
+      "module": "独立桌面助手",
+      "primary_fr": "FR35",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y03",
+      "screenshot": {
+        "id": "Y03",
+        "path": "assets/ui-v10/Y03.png",
+        "sha256": "b4fc7f8dbdea94a2dbb8775a4c6bfa349c416e927144bd2da9d11d391801a65d",
+        "width": 1600,
+        "height": 1140
+      }
+    },
+    {
+      "screen_id": "Y04",
+      "name": "上下文授权预览",
+      "module": "独立桌面助手",
+      "primary_fr": "FR35",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y04",
+      "screenshot": {
+        "id": "Y04",
+        "path": "assets/ui-v10/Y04.png",
+        "sha256": "9eeb939ae8978a1e9ff6f3eb9323036f7566e7d93a8f1c0200b4b9dcc25908f9",
+        "width": 1600,
+        "height": 1140
+      }
+    },
+    {
+      "screen_id": "Y05",
+      "name": "连续指导",
+      "module": "独立桌面助手",
+      "primary_fr": "FR36",
+      "supporting_frs": [
+        "FR34"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y05",
+      "screenshot": {
+        "id": "Y05",
+        "path": "assets/ui-v10/Y05.png",
+        "sha256": "c5251ffce78e1c0fc33de878075acaa0eba2d5375958d670062f8b422b0a1712",
+        "width": 1600,
+        "height": 1140
+      }
+    },
+    {
+      "screen_id": "Y06",
+      "name": "跨窗口范围确认",
+      "module": "独立桌面助手",
+      "primary_fr": "FR35",
+      "supporting_frs": [
+        "FR34"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y06",
+      "screenshot": {
+        "id": "Y06",
+        "path": "assets/ui-v10/Y06.png",
+        "sha256": "873b83f96bc4601f45ae230afa00b455161d3ac705e432d22ba6ff65e1b9592e",
+        "width": 1600,
+        "height": 1140
+      }
+    },
+    {
+      "screen_id": "Y07",
+      "name": "口述草稿确认",
+      "module": "独立桌面助手",
+      "primary_fr": "FR36",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y07",
+      "screenshot": {
+        "id": "Y07",
+        "path": "assets/ui-v10/Y07.png",
+        "sha256": "0ea2aca857ecd331f94b6daf09040d77412cc1340a0746c79c62b2a8c9cf37a7",
+        "width": 1600,
+        "height": 1239
+      }
+    },
+    {
+      "screen_id": "Y08",
+      "name": "动作计划",
+      "module": "独立桌面助手",
+      "primary_fr": "FR37",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y08",
+      "screenshot": {
+        "id": "Y08",
+        "path": "assets/ui-v10/Y08.png",
+        "sha256": "9d17a041a6ad458f3f73a9e3f3cb8d416387f3d3726f705f45d47f94bede1ec3",
+        "width": 1600,
+        "height": 1117
+      }
+    },
+    {
+      "screen_id": "Y09",
+      "name": "执行授权",
+      "module": "独立桌面助手",
+      "primary_fr": "FR37",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y09",
+      "screenshot": {
+        "id": "Y09",
+        "path": "assets/ui-v10/Y09.png",
+        "sha256": "8dc5c883c97d958ec9a1c4671646ac571090d84c0ce82054bcbb2a39832c941d",
+        "width": 1600,
+        "height": 1327
+      }
+    },
+    {
+      "screen_id": "Y10",
+      "name": "执行与接管",
+      "module": "独立桌面助手",
+      "primary_fr": "FR37",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y10",
+      "screenshot": {
+        "id": "Y10",
+        "path": "assets/ui-v10/Y10.png",
+        "sha256": "629a240ab39f04f9da5adb8e14421011ff59d1dd170605c7c837f3018ba58d65",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y11",
+      "name": "停止后的结果核查",
+      "module": "独立桌面助手",
+      "primary_fr": "FR37",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y11",
+      "screenshot": {
+        "id": "Y11",
+        "path": "assets/ui-v10/Y11.png",
+        "sha256": "6375f35fcef898bc7e545cf814b5237414b01473664fdddb0aa353e850482ef2",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y12",
+      "name": "锁屏与换班",
+      "module": "独立桌面助手",
+      "primary_fr": "FR34",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y12",
+      "screenshot": {
+        "id": "Y12",
+        "path": "assets/ui-v10/Y12.png",
+        "sha256": "33562f43d73d999aff56f9864938ecca8e902d400e5c0c0ab05c2e661105bd42",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y13",
+      "name": "等待设备",
+      "module": "独立桌面助手",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y13",
+      "screenshot": {
+        "id": "Y13",
+        "path": "assets/ui-v10/Y13.png",
+        "sha256": "99232ba44d29fb44072ec4e74f22d9e24e4a23e92fd74408bf951766e1f27f9a",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y14",
+      "name": "个人任务移动入口",
+      "module": "独立桌面助手",
+      "primary_fr": "FR38",
+      "supporting_frs": [
+        "FR34"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y14",
+      "screenshot": {
+        "id": "Y14",
+        "path": "assets/ui-v10/Y14.png",
+        "sha256": "e78c8e5e47148893555dcaa78c43662d2018b7887f5c231871e2ecbaace36c5c",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y15",
+      "name": "移动任务与成果",
+      "module": "独立桌面助手",
+      "primary_fr": "FR38",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y15",
+      "screenshot": {
+        "id": "Y15",
+        "path": "assets/ui-v10/Y15.png",
+        "sha256": "f1f9846c4301e49f8741c60b1cca000cc191440ddaaaa1a8e874d3a588415154",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "L01",
+      "name": "员工登录",
+      "module": "系统入口",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L01",
+      "screenshot": {
+        "id": "L01",
+        "path": "assets/ui-v10/L01.png",
+        "sha256": "711a43f22da7b8792a059fa20af9e343089771cb35939d57d4b70f579882d891",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "L02",
+      "name": "组织与岗位选择",
+      "module": "系统入口",
+      "primary_fr": "FR14",
+      "supporting_frs": [
+        "FR34"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L02",
+      "screenshot": {
+        "id": "L02",
+        "path": "assets/ui-v10/L02.png",
+        "sha256": "f4275e20a1315a6029d2289c6a726f46fc566c059683da0d412572f54ddef251",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "L03",
+      "name": "全局搜索",
+      "module": "全局入口",
+      "primary_fr": "FR01",
+      "supporting_frs": [
+        "FR11",
+        "FR12"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L03",
+      "screenshot": {
+        "id": "L03",
+        "path": "assets/ui-v10/L03.png",
+        "sha256": "1dea91a90a3d67130a5e0292bc9f6e186bd5dfbcb28e461cc555d218ec38ed04",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "L04",
+      "name": "通知中心",
+      "module": "全局入口",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR38"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L04",
+      "screenshot": {
+        "id": "L04",
+        "path": "assets/ui-v10/L04.png",
+        "sha256": "f0bc0ed51e2d8867053b2981e647184c59ec2d8f2515d52a4cb645980aaf536f",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "L05",
+      "name": "服务条款与隐私说明",
+      "module": "系统入口",
+      "primary_fr": "FR35",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L05",
+      "screenshot": {
+        "id": "L05",
+        "path": "assets/ui-v10/L05.png",
+        "sha256": "33b5aa8cffbf5e77ee9ba0830018fc77d09c4ff7baadecf53a302457aa88b196",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "L06",
+      "name": "页面不可用",
+      "module": "系统入口",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L06",
+      "screenshot": {
+        "id": "L06",
+        "path": "assets/ui-v10/L06.png",
+        "sha256": "aee7a12ba3d35353f0c68941af6a3c3fbdcebb14f8d237395d0f378381bf11e5",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "B19",
+      "name": "财务差异核查",
+      "module": "需求与价值",
+      "primary_fr": "FR30",
+      "supporting_frs": [
+        "FR15",
+        "FR27",
+        "FR28",
+        "FR29"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B19",
+      "screenshot": {
+        "id": "B19",
+        "path": "assets/ui-v10/B19.png",
+        "sha256": "95c80a9c076ff20b384c2d03421f7a25570c33de47d46f4bff0da84383c301ad",
+        "width": 1600,
+        "height": 1766
+      }
+    },
+    {
+      "screen_id": "B20",
+      "name": "财务差异处置",
+      "module": "需求与价值",
+      "primary_fr": "FR30",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B20",
+      "screenshot": {
+        "id": "B20",
+        "path": "assets/ui-v10/B20.png",
+        "sha256": "9187920fa2273a42cba5cf629ac59f0e71de3e6b85e2fccbcab2dd44048fe8ca",
+        "width": 1600,
+        "height": 1685
+      }
+    },
+    {
+      "screen_id": "B21",
+      "name": "人事服务申请",
+      "module": "需求与价值",
+      "primary_fr": "FR30",
+      "supporting_frs": [
+        "FR27",
+        "FR31"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B21",
+      "screenshot": {
+        "id": "B21",
+        "path": "assets/ui-v10/B21.png",
+        "sha256": "5762ca166a01f6c883bd56128da541240462eddd47c2c17653ccb07749afbae0",
+        "width": 1600,
+        "height": 1215
+      }
+    },
+    {
+      "screen_id": "B22",
+      "name": "人事服务进度",
+      "module": "需求与价值",
+      "primary_fr": "FR30",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B22",
+      "screenshot": {
+        "id": "B22",
+        "path": "assets/ui-v10/B22.png",
+        "sha256": "721026a9aa52a134df91b9359ea8299157b0f998307687571d7e6eb38100ee97",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "B23",
+      "name": "法务行政材料",
+      "module": "需求与价值",
+      "primary_fr": "FR30",
+      "supporting_frs": [
+        "FR15",
+        "FR27",
+        "FR31"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B23",
+      "screenshot": {
+        "id": "B23",
+        "path": "assets/ui-v10/B23.png",
+        "sha256": "659226e8e4880f476ac45de20b27942376709ade3411dd280b05c7cb05eefdf5",
+        "width": 1600,
+        "height": 2228
+      }
+    },
+    {
+      "screen_id": "B24",
+      "name": "会签与材料接收",
+      "module": "需求与价值",
+      "primary_fr": "FR30",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B24",
+      "screenshot": {
+        "id": "B24",
+        "path": "assets/ui-v10/B24.png",
+        "sha256": "0b39af19331f6382e0ca383e83ab8d73bc018ba3c1bc5cca8b3d61c509306514",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y16",
+      "name": "WPS 工作指导",
+      "module": "独立桌面助手",
+      "primary_fr": "FR36",
+      "supporting_frs": [
+        "FR34",
+        "FR35"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y16",
+      "screenshot": {
+        "id": "Y16",
+        "path": "assets/ui-v10/Y16.png",
+        "sha256": "24e1b28c631a8d625c11c9ece3089585c9d42f1984ac7846956a40f748670eef",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y17",
+      "name": "ERP 工作指导",
+      "module": "独立桌面助手",
+      "primary_fr": "FR36",
+      "supporting_frs": [
+        "FR34",
+        "FR35",
+        "FR37"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y17",
+      "screenshot": {
+        "id": "Y17",
+        "path": "assets/ui-v10/Y17.png",
+        "sha256": "9f42b6ad80d7d6f4e7d23602ee12709107404312ea12949badc7f92b21ca4793",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y18",
+      "name": "剪映工作指导",
+      "module": "独立桌面助手",
+      "primary_fr": "FR36",
+      "supporting_frs": [
+        "FR34",
+        "FR35"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y18",
+      "screenshot": {
+        "id": "Y18",
+        "path": "assets/ui-v10/Y18.png",
+        "sha256": "82e5814e38e41084deb89184f0c4c265a5fb7c0a6b4b694c596816ee4fadcb48",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y19",
+      "name": "税务工作指导",
+      "module": "独立桌面助手",
+      "primary_fr": "FR36",
+      "supporting_frs": [
+        "FR34",
+        "FR35",
+        "FR37"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y19",
+      "screenshot": {
+        "id": "Y19",
+        "path": "assets/ui-v10/Y19.png",
+        "sha256": "ad4d327fb613148b14a827eaddcb686ef37b1c11ce0067dedb39a09ead093f5f",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "D07",
+      "name": "Prompt",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR13",
+        "FR31"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D07?project=inventory",
+      "screenshot": {
+        "id": "D07",
+        "path": "assets/ui-v10/D07.png",
+        "sha256": "6a844da5e98319b03089232941e1948dccf4a6e58831e5ddffcb341539d0debe",
+        "width": 1600,
+        "height": 1683
+      }
+    },
+    {
+      "screen_id": "D08",
+      "name": "发布与接入",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D08?project=inventory",
+      "screenshot": {
+        "id": "D08",
+        "path": "assets/ui-v10/D08.png",
+        "sha256": "ed9e6b50ffb35b9bf2091d4fbef2b9abb77397bceba2d621797abfd32be88e00",
+        "width": 1600,
+        "height": 2026
+      }
+    },
+    {
+      "screen_id": "K09",
+      "name": "知识分段与索引",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K09?document=operations",
+      "screenshot": {
+        "id": "K09",
+        "path": "assets/ui-v10/K09.png",
+        "sha256": "981b4da12893fdca33e89a1be9348851a3fe6e056abd700b668eb7c54dcb775a",
+        "width": 1600,
+        "height": 1948
+      }
+    },
+    {
+      "screen_id": "K10",
+      "name": "检索测试",
+      "module": "知识管理",
+      "primary_fr": "FR01",
+      "supporting_frs": [
+        "FR08",
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K10?project=inventory&document=operations&version=v3.2&return=%23D02%3Fproject%3Dinventory",
+      "screenshot": {
+        "id": "K10",
+        "path": "assets/ui-v10/K10.png",
+        "sha256": "03aaff24a60382e62df8ad589dcdc7963bd43b1f4388f4109d065bb136904504",
+        "width": 1600,
+        "height": 1197
+      }
+    },
+    {
+      "screen_id": "J05",
+      "name": "实验比较",
+      "module": "质量评估",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#J05?project=daily-report&baseline=EVAL-000001&candidate=EVAL-000002&evalFrom=J01&dataset=DATASET-daily-report&datasetVersion=v2.0&evaluator=EVALUATOR-daily-report&evaluatorVersion=v2.0",
+      "screenshot": {
+        "id": "J05",
+        "path": "assets/ui-v10/J05.png",
+        "sha256": "d2ac2cf76aae3bd6903d29bb9059341fa43ca5c1d49d96ab6574f1fc4c6a23dc",
+        "width": 1600,
+        "height": 1315
+      }
+    },
+    {
+      "screen_id": "F05",
+      "name": "节点运行记录",
+      "module": "Workflow",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F05?project=pharmacy",
+      "screenshot": {
+        "id": "F05",
+        "path": "assets/ui-v10/F05.png",
+        "sha256": "3349fc63e81b29ed3358393df9e69cc6709d22bc5c2df876b80ac9ccfe1aca29",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "S06",
+      "name": "资产导入与导出",
+      "module": "Skills 资产",
+      "primary_fr": "FR31",
+      "supporting_frs": [
+        "FR11",
+        "FR32"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#S06?skill=code-change-review&version=v1.4.2",
+      "screenshot": {
+        "id": "S06",
+        "path": "assets/ui-v10/S06.png",
+        "sha256": "7eef9abb1c4a1cb8a85cb82c487dd443bb0e2f55ed92a614e25afc0e1cb81c34",
+        "width": 1600,
+        "height": 1132
+      }
+    },
+    {
+      "screen_id": "G08",
+      "name": "工作空间协作",
+      "module": "组织权限",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR14"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#G08",
+      "screenshot": {
+        "id": "G08",
+        "path": "assets/ui-v10/G08.png",
+        "sha256": "5c98650d8cd595775a10f23a33afaa35640d16eca67ebc7acb36d5ce9836c693",
+        "width": 1600,
+        "height": 1266
+      }
+    },
+    {
+      "screen_id": "K11",
+      "name": "知识工作空间",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15",
+        "FR31"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K11?document=operations",
+      "screenshot": {
+        "id": "K11",
+        "path": "assets/ui-v10/K11.png",
+        "sha256": "2e52533c7ff50ec1308da02ae042bce27cd52613ad6c21b4af8763f9e6a6b4f3",
+        "width": 1600,
+        "height": 2364
+      }
+    },
+    {
+      "screen_id": "K12",
+      "name": "知识编译产物",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K12?document=operations",
+      "screenshot": {
+        "id": "K12",
+        "path": "assets/ui-v10/K12.png",
+        "sha256": "7b8fb9c2aaf2c48ba8e0358d25f1d27089a467b5a2e2a7d7012dde4a49231ad4",
+        "width": 1600,
+        "height": 1611
+      }
+    },
+    {
+      "screen_id": "K13",
+      "name": "多轮检索轨迹",
+      "module": "知识管理",
+      "primary_fr": "FR01",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K13",
+      "screenshot": {
+        "id": "K13",
+        "path": "assets/ui-v10/K13.png",
+        "sha256": "3bc2679accd263a9cf71f681f53e01a9679f96407d065ebf827458b9e8633e2b",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "K14",
+      "name": "知识处理流水线",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K14?document=operations",
+      "screenshot": {
+        "id": "K14",
+        "path": "assets/ui-v10/K14.png",
+        "sha256": "5e65052ff0e20d9c7225708b638e87bf051af8f7c69b4784b801be7afeb986c7",
+        "width": 1600,
+        "height": 1602
+      }
+    },
+    {
+      "screen_id": "N12",
+      "name": "依赖关系",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N12",
+      "screenshot": {
+        "id": "N12",
+        "path": "assets/ui-v10/N12.png",
+        "sha256": "5a014ff5f3c36db2b934f217ee9b343a4be0188db6c436269f46749f37c84913",
+        "width": 1600,
+        "height": 1416
+      }
+    },
+    {
+      "screen_id": "N13",
+      "name": "对象关系",
+      "module": "数据接入",
+      "primary_fr": "FR29",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N13?definition=OBJ-STORE",
+      "screenshot": {
+        "id": "N13",
+        "path": "assets/ui-v10/N13.png",
+        "sha256": "dfa28e5723ac46fe71d464e737d7fc21d09f3390b920fb08ab167273968ea78c",
+        "width": 1600,
+        "height": 1571
+      }
+    },
+    {
+      "screen_id": "N14",
+      "name": "依赖影响分析",
+      "module": "数据接入",
+      "primary_fr": "FR29",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N14?definition=OBJ-STORE",
+      "screenshot": {
+        "id": "N14",
+        "path": "assets/ui-v10/N14.png",
+        "sha256": "7fe8b4a1846384acbd3e4e3756e6d55edd930af3ccd075d4c8dea5163c1ff748",
+        "width": 1600,
+        "height": 1571
+      }
+    },
+    {
+      "screen_id": "N15",
+      "name": "应用数据库",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [
+        "FR29"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N15",
+      "screenshot": {
+        "id": "N15",
+        "path": "assets/ui-v10/N15.png",
+        "sha256": "33d6b7bffec5fc1c1d24bfe0ebd5fab30d9024a813522da80dd6f77caaf7fd0c",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "N16",
+      "name": "数据表与记录",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [
+        "FR29"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#N16?table=DB-STORE-REPORT",
+      "screenshot": {
+        "id": "N16",
+        "path": "assets/ui-v10/N16.png",
+        "sha256": "d4a22561ac25af54e2ffcde724fe83570b2e48e0f98c5574d5e2ec90e637615f",
+        "width": 1600,
+        "height": 3964
+      }
+    },
+    {
+      "screen_id": "B25",
+      "name": "逐项验收",
+      "module": "场景建设",
+      "primary_fr": "FR32",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B25?scene=SCENE-REPORT&acceptance=ACC-SOURCE-C324FDA4&return=%23B13%3Fscene%3DSCENE-REPORT%26acceptance%3DACC-SOURCE-C324FDA4%26return%3D%2523B11",
+      "screenshot": {
+        "id": "B25",
+        "path": "assets/ui-v10/B25.png",
+        "sha256": "0929bde623170ed46d22e06159648bbc983337abb6d0ee7789e02e647a97148b",
+        "width": 1600,
+        "height": 1579
+      }
+    },
+    {
+      "screen_id": "Z08",
+      "name": "终端兼容矩阵",
+      "module": "终端管理",
+      "primary_fr": "FR39",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Z08",
+      "screenshot": {
+        "id": "Z08",
+        "path": "assets/ui-v10/Z08.png",
+        "sha256": "b1e8d132b56bcf9680a846dc9eacce6a10ab2fe2a549896b4183d429c107e8c9",
+        "width": 1600,
+        "height": 1387
+      }
+    },
+    {
+      "screen_id": "J06",
+      "name": "评分规则",
+      "module": "质量评估",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#J06?project=inventory&evalFrom=J01&dataset=DATASET-inventory&datasetVersion=v2.0&evaluator=EVALUATOR-inventory&evaluatorVersion=v2.0",
+      "screenshot": {
+        "id": "J06",
+        "path": "assets/ui-v10/J06.png",
+        "sha256": "204271b64bdf10c3695029ac2897f4f0fa0f8be7cd930e22037b0f5a4829ef28",
+        "width": 1600,
+        "height": 1190
+      }
+    },
+    {
+      "screen_id": "J07",
+      "name": "人工复核",
+      "module": "质量评估",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#J07?project=inventory&evalFrom=J01&dataset=DATASET-inventory&datasetVersion=v2.0&evaluator=EVALUATOR-inventory&evaluatorVersion=v2.0&filter=pending&page=1&sample=QA-INVENTORY-1119",
+      "screenshot": {
+        "id": "J07",
+        "path": "assets/ui-v10/J07.png",
+        "sha256": "6c4d6d1aa97d09f4cd515f7b5020d3fc15b49c1fb4720a595c594d802edf4f38",
+        "width": 1600,
+        "height": 1628
+      }
+    },
+    {
+      "screen_id": "J08",
+      "name": "线上反馈",
+      "module": "质量评估",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#J08",
+      "screenshot": {
+        "id": "J08",
+        "path": "assets/ui-v10/J08.png",
+        "sha256": "9d1fc450a7f3a6b9bc12e66fc57ef00bb5449ed5cefd0d3cdd57e4649b81533c",
+        "width": 1600,
+        "height": 1822
+      }
+    },
+    {
+      "screen_id": "D09",
+      "name": "运行环境",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D09?project=inventory&environment=%E6%B5%8B%E8%AF%95%E7%8E%AF%E5%A2%83&return=%23H01",
+      "screenshot": {
+        "id": "D09",
+        "path": "assets/ui-v10/D09.png",
+        "sha256": "3cef393f2413ba554916cf538b0978c36ca1c7d118ed45d936da7f0acfd58dc6",
+        "width": 1600,
+        "height": 1597
+      }
+    },
+    {
+      "screen_id": "D10",
+      "name": "代码 Agent",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D10?project=inventory&file=agent.py&return=%23H01",
+      "screenshot": {
+        "id": "D10",
+        "path": "assets/ui-v10/D10.png",
+        "sha256": "95d29963918338d34d43bed61357d5ad7b3415195ffc4292cdf2e44f68a17ef9",
+        "width": 1600,
+        "height": 1476
+      }
+    },
+    {
+      "screen_id": "D11",
+      "name": "文件与产物",
+      "module": "智能体开发",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR31"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D11?project=inventory&return=%23H01",
+      "screenshot": {
+        "id": "D11",
+        "path": "assets/ui-v10/D11.png",
+        "sha256": "9a83f77efb3452ffb043940c453d9513ee5e4d0ab1e2a5dab4d2bfbe92cc8f2c",
+        "width": 1600,
+        "height": 1761
+      }
+    },
+    {
+      "screen_id": "D12",
+      "name": "外部 Agent 与 A2A",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D12?project=inventory&return=%23H01",
+      "screenshot": {
+        "id": "D12",
+        "path": "assets/ui-v10/D12.png",
+        "sha256": "787d07b7174b2cbba268a5bc5a62d1ddbcb183a3a2d88a358088c6c4a429423e",
+        "width": 1600,
+        "height": 1293
+      }
+    },
+    {
+      "screen_id": "D13",
+      "name": "渠道与会话",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR20"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D13?project=inventory&return=%23H01",
+      "screenshot": {
+        "id": "D13",
+        "path": "assets/ui-v10/D13.png",
+        "sha256": "86b20d223a4018b6ae243c9087fe091977e3f1456041c29e026b6dfd7a37a8c6",
+        "width": 1600,
+        "height": 1150
+      }
+    },
+    {
+      "screen_id": "D14",
+      "name": "Chat SDK 嵌入",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D14?project=inventory&return=%23H01",
+      "screenshot": {
+        "id": "D14",
+        "path": "assets/ui-v10/D14.png",
+        "sha256": "e8f8c85ae8d6b7372656e2612c1c340490aa2c371bc47d694216cada88f4956a",
+        "width": 1600,
+        "height": 1350
+      }
+    },
+    {
+      "screen_id": "D15",
+      "name": "Prompt与运行比较",
+      "module": "智能体开发",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#D15?project=inventory&return=%23D07%3Fproject%3Dinventory",
+      "screenshot": {
+        "id": "D15",
+        "path": "assets/ui-v10/D15.png",
+        "sha256": "6a2188b53574d945d3a8f912cfd4620fa84ab228ae1097ecd2678702ab4d2d43",
+        "width": 1600,
+        "height": 2015
+      }
+    },
+    {
+      "screen_id": "T05",
+      "name": "接口文档",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T05",
+      "screenshot": {
+        "id": "T05",
+        "path": "assets/ui-v10/T05.png",
+        "sha256": "1edd83a2e76d1512872bb28ca71662d69888d0a204cb70b2298976ea5287848a",
+        "width": 1600,
+        "height": 2175
+      }
+    },
+    {
+      "screen_id": "T06",
+      "name": "接口调试",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T06?tool=TOOL-METRICS",
+      "screenshot": {
+        "id": "T06",
+        "path": "assets/ui-v10/T06.png",
+        "sha256": "f14b42931ae67642712a610697c64e7a066770bebc6a94585dd8c6786da5c900",
+        "width": 1600,
+        "height": 1165
+      }
+    },
+    {
+      "screen_id": "T07",
+      "name": "MCP 服务配置",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T07",
+      "screenshot": {
+        "id": "T07",
+        "path": "assets/ui-v10/T07.png",
+        "sha256": "16fb0e724e0478167bec5a5da6e9d2715f6b9ce2c339c9020c128dc4378fe27c",
+        "width": 1600,
+        "height": 1671
+      }
+    },
+    {
+      "screen_id": "T08",
+      "name": "MCP 能力发现",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T08",
+      "screenshot": {
+        "id": "T08",
+        "path": "assets/ui-v10/T08.png",
+        "sha256": "351e731842f365a6830dcd2aa19bc61063ac1662d608b4f59e77a0bafbe3d567",
+        "width": 1600,
+        "height": 1250
+      }
+    },
+    {
+      "screen_id": "T09",
+      "name": "MCP 调试控制台",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T09?tool=TOOL-METRICS",
+      "screenshot": {
+        "id": "T09",
+        "path": "assets/ui-v10/T09.png",
+        "sha256": "b60b338020e545653ca3209d713792628ebae365848530e51d92fa4f1bb9dd54",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "T10",
+      "name": "接口版本与变更",
+      "module": "工具与MCP",
+      "primary_fr": "FR09",
+      "supporting_frs": [
+        "FR11"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T10?api=API-AGENT-pharmacy",
+      "screenshot": {
+        "id": "T10",
+        "path": "assets/ui-v10/T10.png",
+        "sha256": "312613a94e7721044b415cc27b90b174979ab98082549717b5e362dc28548e1c",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "F06",
+      "name": "流程版本",
+      "module": "Workflow",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F06?project=inventory",
+      "screenshot": {
+        "id": "F06",
+        "path": "assets/ui-v10/F06.png",
+        "sha256": "91751a474cf2a4be7859c61df60f30766323c32612706c8d20c5ae26d0562a9b",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "F07",
+      "name": "发布渠道",
+      "module": "Workflow",
+      "primary_fr": "FR11",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F07?project=inventory",
+      "screenshot": {
+        "id": "F07",
+        "path": "assets/ui-v10/F07.png",
+        "sha256": "6dc92369077d50223866f9c013a2b5173056a5668e420c26c34d9be4887f963d",
+        "width": 1600,
+        "height": 1827
+      }
+    },
+    {
+      "screen_id": "F08",
+      "name": "流程触发器",
+      "module": "Workflow",
+      "primary_fr": "FR12",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F08?project=inventory",
+      "screenshot": {
+        "id": "F08",
+        "path": "assets/ui-v10/F08.png",
+        "sha256": "569a08edc2561276b396eabe7ae1c2574134de56121d6b70afdf4cc2d695357a",
+        "width": 1600,
+        "height": 1947
+      }
+    },
+    {
+      "screen_id": "F09",
+      "name": "变量管理",
+      "module": "Workflow",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F09?project=inventory",
+      "screenshot": {
+        "id": "F09",
+        "path": "assets/ui-v10/F09.png",
+        "sha256": "3ce0ca7d716765b1420ef095a5ce195f7b6b63875f18aab5cad25b18a670aace",
+        "width": 1600,
+        "height": 2546
+      }
+    },
+    {
+      "screen_id": "F10",
+      "name": "流程运行记录",
+      "module": "Workflow",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F10?project=inventory",
+      "screenshot": {
+        "id": "F10",
+        "path": "assets/ui-v10/F10.png",
+        "sha256": "890fe7bc755671a89653e4d633c2e1bed0781cced74027ad41fc2fb14f6fea4d",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "F11",
+      "name": "流程模板与 DSL",
+      "module": "Workflow",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR31"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F11?project=inventory",
+      "screenshot": {
+        "id": "F11",
+        "path": "assets/ui-v10/F11.png",
+        "sha256": "eec7f8d7fee2e75d76018bfb19864327a160eb87ea5a624cdb06f12f9ee7c8bd",
+        "width": 1600,
+        "height": 12240
+      }
+    },
+    {
+      "screen_id": "F12",
+      "name": "Chatflow 功能",
+      "module": "Workflow",
+      "primary_fr": "FR11",
+      "supporting_frs": [
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F12?project=inventory",
+      "screenshot": {
+        "id": "F12",
+        "path": "assets/ui-v10/F12.png",
+        "sha256": "0096d528d8ca27921402a20c46fccc1b75d127608c804a38d5af9aa424e90bc8",
+        "width": 1600,
+        "height": 1978
+      }
+    },
+    {
+      "screen_id": "F13",
+      "name": "人工输入任务",
+      "module": "Workflow",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR30"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F13?project=inventory",
+      "screenshot": {
+        "id": "F13",
+        "path": "assets/ui-v10/F13.png",
+        "sha256": "068656d0bb3c6109c3cc57f6f9e645e40f974b079fa879191b4eeeb351a7a207",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "F14",
+      "name": "观测与追踪配置",
+      "module": "Workflow",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#F14?project=inventory",
+      "screenshot": {
+        "id": "F14",
+        "path": "assets/ui-v10/F14.png",
+        "sha256": "df261ad1b3bdce3bd8b1dfa158ffb5dbc4601ddafb9d79f1778d8e539ab77349",
+        "width": 1600,
+        "height": 1813
+      }
+    },
+    {
+      "screen_id": "Y20",
+      "name": "语音与目标确认",
+      "module": "独立桌面助手",
+      "primary_fr": "FR35",
+      "supporting_frs": [
+        "FR34"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y20",
+      "screenshot": {
+        "id": "Y20",
+        "path": "assets/ui-v10/Y20.png",
+        "sha256": "bb0c7dd0ffd343dd74aa111a3ce76713a6a371d6aed0883916e34a2e237b56d5",
+        "width": 1600,
+        "height": 1239
+      }
+    },
+    {
+      "screen_id": "Y21",
+      "name": "跨应用工作",
+      "module": "独立桌面助手",
+      "primary_fr": "FR36",
+      "supporting_frs": [
+        "FR37",
+        "FR38"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y21",
+      "screenshot": {
+        "id": "Y21",
+        "path": "assets/ui-v10/Y21.png",
+        "sha256": "08a4e495fd20d4058b59d405702dfbd37c44f8f8a09173d08f2da1cc3983cbd8",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "R08",
+      "name": "任务状态核查",
+      "module": "任务中心",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR13",
+        "FR38"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R08?run=RUN-1107-0841",
+      "screenshot": {
+        "id": "R08",
+        "path": "assets/ui-v10/R08.png",
+        "sha256": "720462ae1f5d14d7b2f5762364b0069aeb3c3a14405e8e4d2da280c307d088c6",
+        "width": 1600,
+        "height": 1242
+      }
+    },
+    {
+      "screen_id": "L07",
+      "name": "连接中断",
+      "module": "系统设置",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR39"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L07",
+      "screenshot": {
+        "id": "L07",
+        "path": "assets/ui-v10/L07.png",
+        "sha256": "1841a67421d9446cab5615ff7ad7db780600277bed0f9a3134c53619b3002d7f",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "L08",
+      "name": "资源访问申请",
+      "module": "组织权限",
+      "primary_fr": "FR14",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L08",
+      "screenshot": {
+        "id": "L08",
+        "path": "assets/ui-v10/L08.png",
+        "sha256": "437ab8a71fbdc8c21a0a0411e55029878eedfb24dd268ffc5d13f0a8162deeca",
+        "width": 1600,
+        "height": 1804
+      }
+    },
+    {
+      "screen_id": "L09",
+      "name": "版本冲突处理",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR11"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L09",
+      "screenshot": {
+        "id": "L09",
+        "path": "assets/ui-v10/L09.png",
+        "sha256": "bb66884ed30e3a2f706b2d1e6b5779b564c38abf533dcc351418271db3ffcfe7",
+        "width": 1600,
+        "height": 1783
+      }
+    },
+    {
+      "screen_id": "L10",
+      "name": "业务结果核对",
+      "module": "任务中心",
+      "primary_fr": "FR05",
+      "supporting_frs": [
+        "FR38"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L10?run=RUN-1107-0841",
+      "screenshot": {
+        "id": "L10",
+        "path": "assets/ui-v10/L10.png",
+        "sha256": "63ee49dcfef9550a22396f2efc8e5105b9b36d132ca538959e5af5d10858cf28",
+        "width": 1600,
+        "height": 1155
+      }
+    },
+    {
+      "screen_id": "L11",
+      "name": "审批时效核查",
+      "module": "库存供应链",
+      "primary_fr": "FR04",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L11",
+      "screenshot": {
+        "id": "L11",
+        "path": "assets/ui-v10/L11.png",
+        "sha256": "847e6d7ce5727023757f55cf327e490e6143a6246d3de859249cdc17fb8dfa38",
+        "width": 1600,
+        "height": 1880
+      }
+    },
+    {
+      "screen_id": "L12",
+      "name": "部分完成处理",
+      "module": "任务中心",
+      "primary_fr": "FR06",
+      "supporting_frs": [
+        "FR12"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L12",
+      "screenshot": {
+        "id": "L12",
+        "path": "assets/ui-v10/L12.png",
+        "sha256": "3faff9c0e9d8185cb02621dd6445207c356734709c5a258fd7e40e98de857220",
+        "width": 1600,
+        "height": 1514
+      }
+    },
+    {
+      "screen_id": "L13",
+      "name": "预算额度处理",
+      "module": "Token与成本",
+      "primary_fr": "FR07",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L13",
+      "screenshot": {
+        "id": "L13",
+        "path": "assets/ui-v10/L13.png",
+        "sha256": "fcd590a0a4165a14f99e5691d4706255cdd0420bd5a00f25cdcab5c3ccb8b713",
+        "width": 1600,
+        "height": 1605
+      }
+    },
+    {
+      "screen_id": "L14",
+      "name": "审计完整性核查",
+      "module": "任务中心",
+      "primary_fr": "FR13",
+      "supporting_frs": [
+        "FR38"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L14",
+      "screenshot": {
+        "id": "L14",
+        "path": "assets/ui-v10/L14.png",
+        "sha256": "237ba85dd84da7b4f3ee7f1a97f9e6648d9ff59efeb7678e97b32dda0d0c0faf",
+        "width": 1600,
+        "height": 1155
+      }
+    },
+    {
+      "screen_id": "L15",
+      "name": "依赖服务恢复",
+      "module": "数据接入",
+      "primary_fr": "FR28",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L15",
+      "screenshot": {
+        "id": "L15",
+        "path": "assets/ui-v10/L15.png",
+        "sha256": "38ea9a4dce4b3cfd8e6c2cd742441df74456c6747a834cd5743b66aa96376a87",
+        "width": 1600,
+        "height": 1520
+      }
+    },
+    {
+      "screen_id": "L16",
+      "name": "资料索引任务",
+      "module": "知识管理",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L16",
+      "screenshot": {
+        "id": "L16",
+        "path": "assets/ui-v10/L16.png",
+        "sha256": "d17a0ea18f603fdc7f965ce03aab81be8c36611233968ef6d021c7b6ec3c078d",
+        "width": 1600,
+        "height": 1783
+      }
+    },
+    {
+      "screen_id": "L17",
+      "name": "待处理事项",
+      "module": "工作空间",
+      "primary_fr": "FR12",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L17?run=RUN-1107-0841",
+      "screenshot": {
+        "id": "L17",
+        "path": "assets/ui-v10/L17.png",
+        "sha256": "cbce05b28de6f62360434ca9301edc4ce72e83eb7d8750ae9e4357052207453b",
+        "width": 1600,
+        "height": 1770
+      }
+    },
+    {
+      "screen_id": "L18",
+      "name": "重复请求核查",
+      "module": "任务中心",
+      "primary_fr": "FR05",
+      "supporting_frs": [],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#L18",
+      "screenshot": {
+        "id": "L18",
+        "path": "assets/ui-v10/L18.png",
+        "sha256": "1edcf835ffa61d1d9f955eb003ac2bc89c743a119fc8c03234953eabb548f942",
+        "width": 1600,
+        "height": 1770
+      }
+    },
+    {
+      "screen_id": "U08",
+      "name": "员工使用排名",
+      "module": "员工使用分析",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U08",
+      "screenshot": {
+        "id": "U08",
+        "path": "assets/ui-v10/U08.png",
+        "sha256": "98bd8330ed73930bf95f667d1c151b081ce077fcb0a0347ed3a08172fec42489",
+        "width": 1600,
+        "height": 2040
+      }
+    },
+    {
+      "screen_id": "U09",
+      "name": "员工使用详情",
+      "module": "员工使用分析",
+      "primary_fr": "FR13",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#U09?employee=EMP-1001",
+      "screenshot": {
+        "id": "U09",
+        "path": "assets/ui-v10/U09.png",
+        "sha256": "6a72c13a7968338cf2d44124c0c080db1bf19359fed501130bc24dc19c96bc0f",
+        "width": 1600,
+        "height": 6228
+      }
+    },
+    {
+      "screen_id": "B28",
+      "name": "场景建设",
+      "module": "场景建设",
+      "primary_fr": "FR27",
+      "supporting_frs": [
+        "FR26",
+        "FR32",
+        "FR33"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B28?stage=all",
+      "screenshot": {
+        "id": "B28",
+        "path": "assets/ui-v10/B28.png",
+        "sha256": "525fa3fa38a5759e4335a46848f359e7e31deb59cea294b91a12ee6b6ed73ffc",
+        "width": 1600,
+        "height": 1177
+      }
+    },
+    {
+      "screen_id": "K15",
+      "name": "我的上报",
+      "module": "知识空间",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K15?status=all",
+      "screenshot": {
+        "id": "K15",
+        "path": "assets/ui-v10/K15.png",
+        "sha256": "e16798a8747dc0a71c59d272c853eebb04eec548e003ff3f1fa10e952ee62eeb",
+        "width": 1600,
+        "height": 1509
+      }
+    },
+    {
+      "screen_id": "K16",
+      "name": "企业知识",
+      "module": "知识空间",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K16?status=all",
+      "screenshot": {
+        "id": "K16",
+        "path": "assets/ui-v10/K16.png",
+        "sha256": "401770b2bee0f48503b4d42f25b293705227ac13707749a15890f6c316214917",
+        "width": 1600,
+        "height": 1674
+      }
+    },
+    {
+      "screen_id": "K17",
+      "name": "个人知识编辑",
+      "module": "知识空间",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K17?personal=PK-EMP-001",
+      "screenshot": {
+        "id": "K17",
+        "path": "assets/ui-v10/K17.png",
+        "sha256": "a536647b22bc3a5388b998d9d27c2f0cdcbc1b61bd091e6b90c41a979f2823f3",
+        "width": 1600,
+        "height": 1398
+      }
+    },
+    {
+      "screen_id": "K18",
+      "name": "知识上报详情",
+      "module": "知识空间",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K18?submission=SUB-EMP-006-01",
+      "screenshot": {
+        "id": "K18",
+        "path": "assets/ui-v10/K18.png",
+        "sha256": "52905e8904eecf131eca4018c8d5c824ca2c42f64e43562cdec4e1150aef3679",
+        "width": 1600,
+        "height": 1416
+      }
+    },
+    {
+      "screen_id": "K19",
+      "name": "企业知识详情",
+      "module": "知识空间",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K19?document=operations&version=DOC-OPS-202611%40v3.2&return=%23K16%3Fstatus%3Dall",
+      "screenshot": {
+        "id": "K19",
+        "path": "assets/ui-v10/K19.png",
+        "sha256": "a8bb95794aed9d31d8d9a971594e31629aaa50d5a4f088c1ff837d1254fa4c1e",
+        "width": 1600,
+        "height": 1853
+      }
+    },
+    {
+      "screen_id": "K20",
+      "name": "企业知识审核",
+      "module": "企业知识审核",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K20?status=all",
+      "screenshot": {
+        "id": "K20",
+        "path": "assets/ui-v10/K20.png",
+        "sha256": "14ecf26d3e6fb16123898a1ed78977e53d2506d88a84b758fcde98c0adc09f9a",
+        "width": 1600,
+        "height": 1761
+      }
+    },
+    {
+      "screen_id": "K21",
+      "name": "知识审核详情",
+      "module": "企业知识审核",
+      "primary_fr": "FR08",
+      "supporting_frs": [
+        "FR15"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#K21?submission=SUB-EMP-006-01",
+      "screenshot": {
+        "id": "K21",
+        "path": "assets/ui-v10/K21.png",
+        "sha256": "42710fb60e1cc45beb803fd7f5506471b2e0e588b3e73cba248a38c16dcde832",
+        "width": 1600,
+        "height": 1416
+      }
+    },
+    {
+      "screen_id": "T11",
+      "name": "接口中心",
+      "module": "接口管理",
+      "primary_fr": "FR09",
+      "supporting_frs": [
+        "FR11",
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T11?category=all&project=all&status=attention",
+      "screenshot": {
+        "id": "T11",
+        "path": "assets/ui-v10/T11.png",
+        "sha256": "481c90c3a1e90b6fbbb6ce98f9efa89de75227ced6379468a7d47aaabe70ac6e",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "T12",
+      "name": "接口详情",
+      "module": "接口管理",
+      "primary_fr": "FR09",
+      "supporting_frs": [
+        "FR11",
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T12?api=API-AGENT-pharmacy&return=%23T05",
+      "screenshot": {
+        "id": "T12",
+        "path": "assets/ui-v10/T12.png",
+        "sha256": "25c356d43f6ab73c3a8557894caaeaded4b2e4fa36032cd33d1ad51a278f6828",
+        "width": 1600,
+        "height": 1840
+      }
+    },
+    {
+      "screen_id": "T13",
+      "name": "接口文档",
+      "module": "接口管理",
+      "primary_fr": "FR09",
+      "supporting_frs": [
+        "FR11",
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T13?api=API-AGENT-inventory&environment=%E6%B5%8B%E8%AF%95%E7%8E%AF%E5%A2%83&return=%23D08%3Fproject%3Dinventory",
+      "screenshot": {
+        "id": "T13",
+        "path": "assets/ui-v10/T13.png",
+        "sha256": "4842d0ca2a3b9e4243df7c4f76d482a7c7b5dc2cfb08c99136910c973e77c34c",
+        "width": 1600,
+        "height": 2474
+      }
+    },
+    {
+      "screen_id": "T14",
+      "name": "接口访问授权",
+      "module": "接口管理",
+      "primary_fr": "FR14",
+      "supporting_frs": [
+        "FR09"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#T14?project=inventory&api=API-AGENT-inventory&return=%23D09%3Fproject%3Dinventory",
+      "screenshot": {
+        "id": "T14",
+        "path": "assets/ui-v10/T14.png",
+        "sha256": "ccef0b4f3019607efd2b1a195635cbbcdbbef728a4fd4cc0efdc90801ab36a5b",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "M12",
+      "name": "模型调用授权",
+      "module": "模型服务",
+      "primary_fr": "FR07",
+      "supporting_frs": [
+        "FR14"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#M12?project=inventory&model=MDL-GENERAL-01&return=%23D08%3Fproject%3Dinventory",
+      "screenshot": {
+        "id": "M12",
+        "path": "assets/ui-v10/M12.png",
+        "sha256": "ff6866f5542cd78dcf6894d5b8ebf9b742ca6bfa790ea37a9533b8f522bd2d40",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "R09",
+      "name": "技术运行详情",
+      "module": "运行记录",
+      "primary_fr": "FR12",
+      "supporting_frs": [
+        "FR13"
+      ],
+      "role": "developer",
+      "visible_roles": [
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#R09?project=pharmacy&run=RUN-1107-0869&return=%23R01",
+      "screenshot": {
+        "id": "R09",
+        "path": "assets/ui-v10/R09.png",
+        "sha256": "251ef67e66f82d75c2d4ae2055a4d25ff994b79c27e5954ae9d5cdad32bdc21a",
+        "width": 1600,
+        "height": 2722
+      }
+    },
+    {
+      "screen_id": "H02",
+      "name": "统计明细",
+      "module": "工作台",
+      "primary_fr": "FR13",
+      "supporting_frs": [
+        "FR38"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#H02?metric=myCost",
+      "screenshot": {
+        "id": "H02",
+        "path": "assets/ui-v10/H02.png",
+        "sha256": "265f7e068279b559c0b27131b4aed6a84a948b2a593895f7bedd7050a28d1b5a",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "H03",
+      "name": "业务成效记录",
+      "module": "工作台",
+      "primary_fr": "FR33",
+      "supporting_frs": [],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#H03?business=BIZ-202611-0001&metric=eligible&return=%23H02%3Fmetric%3Deligible",
+      "screenshot": {
+        "id": "H03",
+        "path": "assets/ui-v10/H03.png",
+        "sha256": "49800b75892999c1bdf8ca900611580b1195b41821abb9e25c1bf5a270bf2d05",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "B26",
+      "name": "待我验收",
+      "module": "需求管理",
+      "primary_fr": "FR32",
+      "supporting_frs": [
+        "FR26"
+      ],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B26?request=REQ-202611-0001",
+      "screenshot": {
+        "id": "B26",
+        "path": "assets/ui-v10/B26.png",
+        "sha256": "84fda2a38823e3b9b64b2c50842e5b85ee7389de4a3c4eedfa34d86f6ab20059",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "B27",
+      "name": "需求进度",
+      "module": "需求管理",
+      "primary_fr": "FR26",
+      "supporting_frs": [],
+      "role": "employee",
+      "visible_roles": [
+        "employee",
+        "developer",
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#B27?request=REQ-202611-0001",
+      "screenshot": {
+        "id": "B27",
+        "path": "assets/ui-v10/B27.png",
+        "sha256": "8bff782713d07a8811234f212605752760b1e59ccd05c162dd19f5ee97a849e0",
+        "width": 1600,
+        "height": 1483
+      }
+    },
+    {
+      "screen_id": "Y22",
+      "name": "HeySenly 记录",
+      "module": "HeySenly 记录",
+      "primary_fr": "FR13",
+      "supporting_frs": [
+        "FR34",
+        "FR35",
+        "FR36",
+        "FR37",
+        "FR39"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y22?draft=saved",
+      "screenshot": {
+        "id": "Y22",
+        "path": "assets/ui-v10/Y22.png",
+        "sha256": "877ac3d0ecf8fdebee1bf393b26c3eca9980adcebb580dc80faee54fca95245a",
+        "width": 1600,
+        "height": 1100
+      }
+    },
+    {
+      "screen_id": "Y23",
+      "name": "HeySenly 记录详情",
+      "module": "HeySenly 记录",
+      "primary_fr": "FR13",
+      "supporting_frs": [
+        "FR34",
+        "FR35",
+        "FR36",
+        "FR37",
+        "FR39"
+      ],
+      "role": "governance",
+      "visible_roles": [
+        "governance"
+      ],
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y23?session=HEY-20261107-0016&return=%23Y22%3Fdraft%3Dsaved",
+      "screenshot": {
+        "id": "Y23",
+        "path": "assets/ui-v10/Y23.png",
+        "sha256": "4d1243aff9872f553f1f0c223150f541d71d6f8cd5d9a9da09bf52d14e5b5b36",
+        "width": 1600,
+        "height": 1922
+      }
+    }
+  ],
+  "supplementary": [
+    {
+      "id": "H01-developer",
+      "path": "assets/ui-v10/H01-developer.png",
+      "sha256": "9ed84a0a4555e2125ba4b87a1b1c18f56167bf4ecb79ed31dd83a734c5303808",
+      "width": 1600,
+      "height": 2170,
+      "role": "developer",
+      "route": "ui/new/Senly_AIplatform_v10/index.html#H01",
+      "interaction": "选择对应工作台"
+    },
+    {
+      "id": "H01-governance",
+      "path": "assets/ui-v10/H01-governance.png",
+      "sha256": "602586218ca0b8bcb55e5411687fef1ed790dea269a413e9d022785fd34f774f",
+      "width": 1600,
+      "height": 2000,
+      "role": "governance",
+      "route": "ui/new/Senly_AIplatform_v10/index.html#H01",
+      "interaction": "选择对应工作台"
+    },
+    {
+      "id": "Y01-download",
+      "path": "assets/ui-v10/Y01-download.png",
+      "sha256": "0196d52aae33200f17159f13e80178cd6210673f935a344c2828b9b550d2c262",
+      "width": 1600,
+      "height": 1100,
+      "role": "employee",
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y01",
+      "interaction": "点击下载客户端"
+    },
+    {
+      "id": "Y16-workspace",
+      "path": "assets/ui-v10/Y16-workspace.png",
+      "sha256": "22df00f4c767dee4f2feacb311974aeb32f9263f8a79414b5e56c38dec6fd7b7",
+      "width": 1600,
+      "height": 1100,
+      "role": "employee",
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y01",
+      "interaction": "打开Y16指导场景"
+    },
+    {
+      "id": "Y17-workspace",
+      "path": "assets/ui-v10/Y17-workspace.png",
+      "sha256": "72cb1b2e9e1f9bed6e7e078e9ce8da8d7622a31dcc5d2bdd83f9d2167397782f",
+      "width": 1600,
+      "height": 1100,
+      "role": "employee",
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y01",
+      "interaction": "打开Y17指导场景"
+    },
+    {
+      "id": "Y18-workspace",
+      "path": "assets/ui-v10/Y18-workspace.png",
+      "sha256": "d0252d3bb7ec1ee8b5d59341ab154390e44dfe38397bafd4d6e92639ab01fded",
+      "width": 1600,
+      "height": 1100,
+      "role": "employee",
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y01",
+      "interaction": "打开Y18指导场景"
+    },
+    {
+      "id": "Y19-workspace",
+      "path": "assets/ui-v10/Y19-workspace.png",
+      "sha256": "5c3c4d13baaf69624a3b596f31b28603b2e8b1155a57cfad121c47cd820038b9",
+      "width": 1600,
+      "height": 1100,
+      "role": "employee",
+      "route": "ui/new/Senly_AIplatform_v10/index.html#Y01",
+      "interaction": "打开Y19指导场景"
+    }
+  ]
+}

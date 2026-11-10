@@ -1,0 +1,366 @@
+{
+  "startedAt": "2026-11-08T16:09:30.287014+00:00",
+  "completedAt": "2026-11-08T16:17:23.149889+00:00",
+  "method": "Separate Node processes, four concurrent workers; no browser or external service execution.",
+  "scripts": [
+    {
+      "group": "v10",
+      "script": "tests/tools-routing-v10.test.cjs",
+      "startedAt": "2026-11-08T16:16:10.195610+00:00",
+      "completedAt": "2026-11-08T16:16:34.526805+00:00",
+      "seconds": 25.52,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/baseline-runtime-tools-routing-v10.test.cjs.log",
+      "baselinePathRepackVerified": true
+    },
+    {
+      "group": "v10",
+      "script": "tests/evaluation-routing-v10.test.cjs",
+      "startedAt": "2026-11-08T16:16:10.195908+00:00",
+      "completedAt": "2026-11-08T16:17:23.149889+00:00",
+      "seconds": 77.62,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/baseline-runtime-evaluation-routing-v10.test.cjs.log",
+      "baselinePathRepackVerified": true
+    },
+    {
+      "group": "v10",
+      "script": "tests/heysenly-v10.test.cjs",
+      "startedAt": "2026-11-08T16:16:34.526927+00:00",
+      "completedAt": "2026-11-08T16:16:44.941809+00:00",
+      "seconds": 11.04,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/baseline-runtime-heysenly-v10.test.cjs.log",
+      "baselinePathRepackVerified": true
+    },
+    {
+      "group": "v10",
+      "script": "tests/content-integrity-v10.test.cjs",
+      "startedAt": "2026-11-08T16:09:30.287014+00:00",
+      "completedAt": "2026-11-08T16:09:32.158801+00:00",
+      "seconds": 1.87,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/content-integrity-v10.test.cjs.log"
+    },
+    {
+      "group": "v10",
+      "script": "tests/polish-v10.test.cjs",
+      "startedAt": "2026-11-08T16:09:32.158937+00:00",
+      "completedAt": "2026-11-08T16:09:38.459976+00:00",
+      "seconds": 6.3,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/polish-v10.test.cjs.log"
+    },
+    {
+      "group": "v10",
+      "script": "tests/navigation-v10.test.cjs",
+      "startedAt": "2026-11-08T16:09:38.460152+00:00",
+      "completedAt": "2026-11-08T16:11:13.319142+00:00",
+      "seconds": 94.86,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/navigation-v10.test.cjs.log"
+    },
+    {
+      "group": "v10",
+      "script": "tests/layout-v10.test.cjs",
+      "startedAt": "2026-11-08T16:09:41.331264+00:00",
+      "completedAt": "2026-11-08T16:11:04.780342+00:00",
+      "seconds": 83.45,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/layout-v10.test.cjs.log"
+    },
+    {
+      "group": "foundation",
+      "script": "tests/workspace-shell-v9.test.cjs",
+      "startedAt": "2026-11-08T16:09:55.802615+00:00",
+      "completedAt": "2026-11-08T16:10:15.914231+00:00",
+      "seconds": 20.11,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/workspace-shell-v9.test.cjs.log"
+    },
+    {
+      "group": "foundation",
+      "script": "tests/knowledge-v9.test.cjs",
+      "startedAt": "2026-11-08T16:10:15.914360+00:00",
+      "completedAt": "2026-11-08T16:10:25.069349+00:00",
+      "seconds": 9.16,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/knowledge-v9.test.cjs.log"
+    },
+    {
+      "group": "assets",
+      "script": "tests/developer-v8.test.cjs",
+      "startedAt": "2026-11-08T16:10:25.069489+00:00",
+      "completedAt": "2026-11-08T16:12:19.716566+00:00",
+      "seconds": 114.65,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/developer-v8.test.cjs.log"
+    },
+    {
+      "group": "assets",
+      "script": "tests/technical-assets-v8.test.cjs",
+      "startedAt": "2026-11-08T16:10:47.901429+00:00",
+      "completedAt": "2026-11-08T16:10:57.873320+00:00",
+      "seconds": 9.97,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/technical-assets-v8.test.cjs.log"
+    },
+    {
+      "group": "retained",
+      "script": "tests/workspace-v7.test.cjs",
+      "startedAt": "2026-11-08T16:10:57.873483+00:00",
+      "completedAt": "2026-11-08T16:11:08.578469+00:00",
+      "seconds": 10.71,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/workspace-v7.test.cjs.log"
+    },
+    {
+      "group": "retained",
+      "script": "tests/knowledge-v7.test.cjs",
+      "startedAt": "2026-11-08T16:11:04.780508+00:00",
+      "completedAt": "2026-11-08T16:11:18.541207+00:00",
+      "seconds": 13.76,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/knowledge-v7.test.cjs.log"
+    },
+    {
+      "group": "retained",
+      "script": "tests/developer-v7.test.cjs",
+      "startedAt": "2026-11-08T16:11:08.578596+00:00",
+      "completedAt": "2026-11-08T16:11:27.423158+00:00",
+      "seconds": 18.84,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/developer-v7.test.cjs.log"
+    },
+    {
+      "group": "retained",
+      "script": "tests/developer-v7-quality.test.cjs",
+      "startedAt": "2026-11-08T16:11:13.319276+00:00",
+      "completedAt": "2026-11-08T16:11:18.143131+00:00",
+      "seconds": 4.82,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/developer-v7-quality.test.cjs.log"
+    },
+    {
+      "group": "retained",
+      "script": "tests/scene-governance-v7.test.cjs",
+      "startedAt": "2026-11-08T16:11:18.143279+00:00",
+      "completedAt": "2026-11-08T16:11:24.987314+00:00",
+      "seconds": 6.84,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/scene-governance-v7.test.cjs.log"
+    },
+    {
+      "group": "retained",
+      "script": "tests/heysenly-v7.test.cjs",
+      "startedAt": "2026-11-08T16:16:44.941919+00:00",
+      "completedAt": "2026-11-08T16:16:50.132148+00:00",
+      "seconds": 6.76,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/baseline-runtime-heysenly-v7.test.cjs.log",
+      "baselinePathRepackVerified": true
+    },
+    {
+      "group": "domain",
+      "script": "test-business-contracts.cjs",
+      "startedAt": "2026-11-08T16:11:24.987456+00:00",
+      "completedAt": "2026-11-08T16:11:25.067157+00:00",
+      "seconds": 0.08,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/test-business-contracts.cjs.log"
+    },
+    {
+      "group": "domain",
+      "script": "test-workflow-contracts.cjs",
+      "startedAt": "2026-11-08T16:11:25.067281+00:00",
+      "completedAt": "2026-11-08T16:11:25.431164+00:00",
+      "seconds": 0.36,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/test-workflow-contracts.cjs.log"
+    },
+    {
+      "group": "domain",
+      "script": "tests/knowledge-contracts.test.cjs",
+      "startedAt": "2026-11-08T16:11:25.299120+00:00",
+      "completedAt": "2026-11-08T16:11:26.235480+00:00",
+      "seconds": 0.94,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/knowledge-contracts.test.cjs.log"
+    },
+    {
+      "group": "domain",
+      "script": "test-desktop-contracts.cjs",
+      "startedAt": "2026-11-08T16:11:25.431291+00:00",
+      "completedAt": "2026-11-08T16:11:25.521961+00:00",
+      "seconds": 0.09,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/test-desktop-contracts.cjs.log"
+    },
+    {
+      "group": "domain",
+      "script": "tests/agent-observability-v3.test.cjs",
+      "startedAt": "2026-11-08T16:11:25.522400+00:00",
+      "completedAt": "2026-11-08T16:11:25.830176+00:00",
+      "seconds": 0.31,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/agent-observability-v3.test.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/conversation-v5.test.cjs",
+      "startedAt": "2026-11-08T16:11:25.830287+00:00",
+      "completedAt": "2026-11-08T16:11:41.643476+00:00",
+      "seconds": 15.81,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/conversation-v5.test.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/conversation-v6.test.cjs",
+      "startedAt": "2026-11-08T16:11:26.235624+00:00",
+      "completedAt": "2026-11-08T16:12:02.225169+00:00",
+      "seconds": 35.99,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/conversation-v6.test.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/developer-v4.test.cjs",
+      "startedAt": "2026-11-08T16:11:35.266507+00:00",
+      "completedAt": "2026-11-08T16:11:41.804098+00:00",
+      "seconds": 6.54,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/developer-v4.test.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/developer-v5.test.cjs",
+      "startedAt": "2026-11-08T16:11:41.643604+00:00",
+      "completedAt": "2026-11-08T16:11:59.573415+00:00",
+      "seconds": 17.93,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/developer-v5.test.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/product-assets-v3.test.cjs",
+      "startedAt": "2026-11-08T16:11:41.804253+00:00",
+      "completedAt": "2026-11-08T16:11:48.528951+00:00",
+      "seconds": 6.72,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/product-assets-v3.test.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/check-journeys.cjs",
+      "startedAt": "2026-11-08T16:11:48.529065+00:00",
+      "completedAt": "2026-11-08T16:11:55.333299+00:00",
+      "seconds": 6.8,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/check-journeys.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/check-observability-v3.cjs",
+      "startedAt": "2026-11-08T16:11:55.333444+00:00",
+      "completedAt": "2026-11-08T16:11:58.797182+00:00",
+      "seconds": 3.46,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/check-observability-v3.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/check-hey-v3.cjs",
+      "startedAt": "2026-11-08T16:11:58.797306+00:00",
+      "completedAt": "2026-11-08T16:12:06.839144+00:00",
+      "seconds": 8.04,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/check-hey-v3.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/heysenly-v6.test.cjs",
+      "startedAt": "2026-11-08T16:11:59.573568+00:00",
+      "completedAt": "2026-11-08T16:12:08.516223+00:00",
+      "seconds": 8.94,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/heysenly-v6.test.cjs.log"
+    },
+    {
+      "group": "coverage",
+      "script": "tests/check-v10-surfaces.cjs",
+      "startedAt": "2026-11-08T16:12:02.225294+00:00",
+      "completedAt": "2026-11-08T16:12:32.341257+00:00",
+      "seconds": 30.12,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/check-v10-surfaces.cjs.log"
+    },
+    {
+      "group": "coverage",
+      "script": "tests/experience-v7.test.cjs",
+      "startedAt": "2026-11-08T16:12:06.839264+00:00",
+      "completedAt": "2026-11-08T16:12:13.345480+00:00",
+      "seconds": 6.51,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/experience-v7.test.cjs.log"
+    },
+    {
+      "group": "regression",
+      "script": "tests/data-consistency-v5.test.cjs",
+      "startedAt": "2026-11-08T16:14:16.109664+00:00",
+      "completedAt": "2026-11-08T16:14:22.889991+00:00",
+      "seconds": 6.78,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/data-consistency-v5.test.cjs.log"
+    }
+  ],
+  "passedScripts": 34,
+  "failedScripts": 0,
+  "previousRuns": [
+    {
+      "group": "regression",
+      "script": "tests/data-consistency-v5.test.cjs",
+      "startedAt": "2026-11-08T16:11:27.423283+00:00",
+      "completedAt": "2026-11-08T16:11:35.266205+00:00",
+      "seconds": 7.84,
+      "exitCode": 1,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/data-consistency-v5.test.cjs.log"
+    },
+    {
+      "group": "v10",
+      "script": "tests/tools-routing-v10.test.cjs",
+      "startedAt": "2026-11-08T16:09:30.285490+00:00",
+      "completedAt": "2026-11-08T16:09:55.802478+00:00",
+      "seconds": 25.52,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/tools-routing-v10.test.cjs.log"
+    },
+    {
+      "group": "v10",
+      "script": "tests/evaluation-routing-v10.test.cjs",
+      "startedAt": "2026-11-08T16:09:30.286006+00:00",
+      "completedAt": "2026-11-08T16:10:47.901282+00:00",
+      "seconds": 77.62,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/evaluation-routing-v10.test.cjs.log"
+    },
+    {
+      "group": "v10",
+      "script": "tests/heysenly-v10.test.cjs",
+      "startedAt": "2026-11-08T16:09:30.286595+00:00",
+      "completedAt": "2026-11-08T16:09:41.331140+00:00",
+      "seconds": 11.04,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/heysenly-v10.test.cjs.log"
+    },
+    {
+      "group": "retained",
+      "script": "tests/heysenly-v7.test.cjs",
+      "startedAt": "2026-11-08T16:11:18.541353+00:00",
+      "completedAt": "2026-11-08T16:11:25.298966+00:00",
+      "seconds": 6.76,
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/heysenly-v7.test.cjs.log"
+    }
+  ]
+}

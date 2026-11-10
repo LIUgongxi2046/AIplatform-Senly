@@ -1,0 +1,110 @@
+{
+  "suite": "workspace-v7",
+  "method": "Node/jsdom actual anchors, local state and access guards; no browser rendering or external services",
+  "testedAt": "2026-11-08T16:11:08.521Z",
+  "passed": 25,
+  "failed": 0,
+  "uncaught": [],
+  "results": [
+    {
+      "name": "业务侧栏只保留一个工作入口，任务/计划/成果在同层切换",
+      "status": "PASS"
+    },
+    {
+      "name": "业务首页四个数字均可点击，任务与待办明细只包含本人原Run",
+      "status": "PASS"
+    },
+    {
+      "name": "业务费用与成果使用同一任务范围，无回执费用不被归零",
+      "status": "PASS"
+    },
+    {
+      "name": "本人调用详情保留业务层级，不暴露管理费用菜单或其他人的调用",
+      "status": "PASS"
+    },
+    {
+      "name": "业务不能从统计地址读取管理周期账或跨角色明细",
+      "status": "PASS"
+    },
+    {
+      "name": "需求菜单只保留提交、进度与本人验收，旧规划不混入业务页签",
+      "status": "PASS"
+    },
+    {
+      "name": "提交业务需求后生成独立编号与可返回的进度，信息不丢失",
+      "status": "PASS"
+    },
+    {
+      "name": "开发角色无法查看或通过表单修改业务人员的个人需求",
+      "status": "PASS"
+    },
+    {
+      "name": "业务验收要求逐项核对，提交后原需求保留处理记录",
+      "status": "PASS"
+    },
+    {
+      "name": "管理首页四项统计全部下钻，价值漏斗分别保留阶段范围",
+      "status": "PASS"
+    },
+    {
+      "name": "管理需求列表按提交人显示操作，待我验收只包含本人需求",
+      "status": "PASS"
+    },
+    {
+      "name": "管理费用下钻使用周期账，总额与员工排名一致",
+      "status": "PASS"
+    },
+    {
+      "name": "员工日期卡片下钻保持员工和日期范围，返回保留来源",
+      "status": "PASS"
+    },
+    {
+      "name": "员工编号搜索后的调用统计下钻保留同一人员范围",
+      "status": "PASS"
+    },
+    {
+      "name": "员工详情深链恢复指定日期并正确解析HR编号，统计不沿用旧范围",
+      "status": "PASS"
+    },
+    {
+      "name": "管理侧栏独立展示HeySenly记录，统计筛选与会话行一致",
+      "status": "PASS"
+    },
+    {
+      "name": "HeySenly草稿统计包含已结束的保存会话，不按状态漏算",
+      "status": "PASS"
+    },
+    {
+      "name": "HeySenly草稿下钻后再次筛选不会丢失草稿范围",
+      "status": "PASS"
+    },
+    {
+      "name": "HeySenly导出与筛选和文本搜索后的当前范围一致",
+      "status": "PASS"
+    },
+    {
+      "name": "HeySenly复核意见单独保存，原问题、时间线与草稿不被改写",
+      "status": "PASS"
+    },
+    {
+      "name": "业务和开发不能通过记录深链读取其他员工HeySenly记录",
+      "status": "PASS"
+    },
+    {
+      "name": "非法统计与会话编号没有回退到第一条记录",
+      "status": "PASS"
+    },
+    {
+      "name": "实际HeySenly追问与答复完整出现在管理记录的时间线",
+      "status": "PASS"
+    },
+    {
+      "name": "工作台与记录浏览不改写原Call、周期账、库存审批和回执",
+      "status": "PASS"
+    },
+    {
+      "name": "所有本轮交互没有未捕获DOM错误",
+      "status": "PASS"
+    }
+  ]
+}

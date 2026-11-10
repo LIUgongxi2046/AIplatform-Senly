@@ -1,0 +1,762 @@
+{
+  "source": "Frozen senly-v8 before directory metadata extension",
+  "sourceCount": 28,
+  "publishedSources": 27,
+  "contributionCount": 4,
+  "sources": [
+    {
+      "id": "operations",
+      "title": "门店运营手册",
+      "bodyHash": "e2c4c17aa35aab3e81cbe52ed3deff254d8efd6fe73023e2b4cc2bcf5927cb02",
+      "versions": [
+        {
+          "id": "DOC-OPS-202611@v3.2",
+          "bodyHash": "e2c4c17aa35aab3e81cbe52ed3deff254d8efd6fe73023e2b4cc2bcf5927cb02",
+          "snapshotHash": "d7250ef1dfe4429c2eb10975900fb5d388a6e5ba1700cd5222c3cfd0475f6376"
+        }
+      ]
+    },
+    {
+      "id": "metrics",
+      "title": "经营指标口径",
+      "bodyHash": "e24a291e33f5c471b3e51ac9b335eb25afce0bde936744e2eba27e081b39eb4e",
+      "versions": [
+        {
+          "id": "DOC-METRIC-202611@v2.4",
+          "bodyHash": "e24a291e33f5c471b3e51ac9b335eb25afce0bde936744e2eba27e081b39eb4e",
+          "snapshotHash": "f3d2515d8df0e68a026403f865672414e6001c817cb38c4ca42a5442efa14ec4"
+        }
+      ]
+    },
+    {
+      "id": "inventory",
+      "title": "库存异常处理",
+      "bodyHash": "da735368a43063856cf3f2a35368c170b3aeecf7667ce4252b49dfe45a6f2935",
+      "versions": [
+        {
+          "id": "DOC-INVENTORY-202611@v2.3",
+          "bodyHash": "da735368a43063856cf3f2a35368c170b3aeecf7667ce4252b49dfe45a6f2935",
+          "snapshotHash": "605ba54d6b057f28074ef54f269c665de9e045e05f22708f3b11bb3a7fdd0ac1"
+        }
+      ]
+    },
+    {
+      "id": "member",
+      "title": "会员服务政策",
+      "bodyHash": "15f5dfec60a321a6660ff08c797ff393259d39970afb865afeed8dc4409addb1",
+      "versions": [
+        {
+          "id": "DOC-MEMBER-202611@v2.1",
+          "bodyHash": "15f5dfec60a321a6660ff08c797ff393259d39970afb865afeed8dc4409addb1",
+          "snapshotHash": "3adad18c37ad0de9da8bae333a83b3821baa83c520d7250015e411076013aaae"
+        }
+      ]
+    },
+    {
+      "id": "training",
+      "title": "培训课程指引",
+      "bodyHash": "cee6cad4a47e8d5a390c8acd2f88a4f0f84e938c91ecff44a7ee7c7468b40c28",
+      "versions": [
+        {
+          "id": "DOC-TRAINING-202611@v2.0",
+          "bodyHash": "cee6cad4a47e8d5a390c8acd2f88a4f0f84e938c91ecff44a7ee7c7468b40c28",
+          "snapshotHash": "d44c5d0e88244fe38ea8af3f4c17905bde104e7d193b5bb24f1362282d611060"
+        }
+      ]
+    },
+    {
+      "id": "skill",
+      "title": "经营日报 Skill",
+      "bodyHash": "fd39261b36a8b6d66c6a7b45ca3651b01af93a34e4f38363beaefa104428fed7",
+      "versions": [
+        {
+          "id": "DOC-CA15D036@v2.5",
+          "bodyHash": "fd39261b36a8b6d66c6a7b45ca3651b01af93a34e4f38363beaefa104428fed7",
+          "snapshotHash": "3e337ffd0f02179d1ada2012de818b973fcbbed56e0214397481640078511b1a"
+        }
+      ]
+    },
+    {
+      "id": "opening-checklist",
+      "title": "开店与闭店检查表",
+      "bodyHash": "5e8fd646e6b5cf89923118065f474af5bee37c9a8e1871998b20dc16fbc768c0",
+      "versions": [
+        {
+          "id": "DOC-9944EDCA@v2.1",
+          "bodyHash": "5e8fd646e6b5cf89923118065f474af5bee37c9a8e1871998b20dc16fbc768c0",
+          "snapshotHash": "6222adabc4d490613c9bb1622e5964d3fd1e99dd10aff91245cb4e4f6bc71f06"
+        }
+      ]
+    },
+    {
+      "id": "shift-handover",
+      "title": "门店交接班记录规范",
+      "bodyHash": "66b28b3b07a7729b8cbc95480bee72f3f779f15377aaf89a2ebbc48ab7978596",
+      "versions": [
+        {
+          "id": "DOC-846CF761@v1.8",
+          "bodyHash": "66b28b3b07a7729b8cbc95480bee72f3f779f15377aaf89a2ebbc48ab7978596",
+          "snapshotHash": "8639ddec7be360417fc5cc379e95e08787c24e3a890d7b306fbc63f7a6c45627"
+        }
+      ]
+    },
+    {
+      "id": "daily-review",
+      "title": "体育西店经营日报 · 11月7日",
+      "bodyHash": "4c7eab9242ab97495f87b803a410c4e106b9b43ad15827c4cd34ad5833d4f0ed",
+      "versions": []
+    },
+    {
+      "id": "regional-weekly",
+      "title": "区域运营周会纪要",
+      "bodyHash": "b4decd3e1a274eccd60897f9023c670b22b88298bf8c2e27d2f0521836c87427",
+      "versions": [
+        {
+          "id": "DOC-052C53A8@v1.0",
+          "bodyHash": "b4decd3e1a274eccd60897f9023c670b22b88298bf8c2e27d2f0521836c87427",
+          "snapshotHash": "cf92bdb0d7656f7a1f1082c834f9e72a5440a5f3a105d3cb36c42feb5226e755"
+        }
+      ]
+    },
+    {
+      "id": "promotion-review",
+      "title": "会员日活动复盘模板",
+      "bodyHash": "aa4ddc152e6bb0b192c608bdc4d591eb71c3c1bc96abdf1041fd4e2044b6d72f",
+      "versions": [
+        {
+          "id": "DOC-7A1459E1@v2.0",
+          "bodyHash": "aa4ddc152e6bb0b192c608bdc4d591eb71c3c1bc96abdf1041fd4e2044b6d72f",
+          "snapshotHash": "4d2bb81a99567418862c1845bbd67e893654e5df1c9e6393dc43b561a8229b10"
+        }
+      ]
+    },
+    {
+      "id": "replenishment-review",
+      "title": "补货申请复核清单",
+      "bodyHash": "fca62a3a0d888b7c301aa72bb136a738dad4a3d4bc4239a72a7e6106a49f8988",
+      "versions": [
+        {
+          "id": "DOC-AD71C3C8@v2.3",
+          "bodyHash": "fca62a3a0d888b7c301aa72bb136a738dad4a3d4bc4239a72a7e6106a49f8988",
+          "snapshotHash": "2c05d9d020fb820ecb93fd70e723a27a8badaa4e68ee8113010d8d7c6c2fcf73"
+        }
+      ]
+    },
+    {
+      "id": "stock-count",
+      "title": "门店盘点差异复核",
+      "bodyHash": "0e595d984efd716c8b1f72bc85c23f62801454678e9ad3f4f5483289e173b6b8",
+      "versions": [
+        {
+          "id": "DOC-DF490B27@v1.6",
+          "bodyHash": "0e595d984efd716c8b1f72bc85c23f62801454678e9ad3f4f5483289e173b6b8",
+          "snapshotHash": "3e46639981b259c17549fb3ea009c457be0c0525323f2f74c5564f61ebcabefa"
+        }
+      ]
+    },
+    {
+      "id": "in-transit",
+      "title": "在途订单跟踪规范",
+      "bodyHash": "bdeb4de8b7aeb18eaae191b043c5c6bd6d2a2908656af18cef866e51b9702eb4",
+      "versions": [
+        {
+          "id": "DOC-A21090C8@v1.4",
+          "bodyHash": "bdeb4de8b7aeb18eaae191b043c5c6bd6d2a2908656af18cef866e51b9702eb4",
+          "snapshotHash": "e4046a64edad1707df9793b20f91ca66ee7fc9b8ea3ce1a3698ab25f8a41d2e6"
+        }
+      ]
+    },
+    {
+      "id": "refund-reconciliation",
+      "title": "退款与跨日核对流程",
+      "bodyHash": "f85c186f464528d79651f227918b7a291b7c95486c81ba47b857b20f438f16f6",
+      "versions": [
+        {
+          "id": "DOC-9A3A1E2F@v2.2",
+          "bodyHash": "f85c186f464528d79651f227918b7a291b7c95486c81ba47b857b20f438f16f6",
+          "snapshotHash": "c42403b22dac50ba1830167a65d99ae6e89b2f232c3ef5308bcef90db7c19c7a"
+        }
+      ]
+    },
+    {
+      "id": "report-delivery",
+      "title": "经营日报归档与交付",
+      "bodyHash": "66388be7f08392ddcb2933d1122688599068076bdbf07c043aca5b32e7d59e8f",
+      "versions": [
+        {
+          "id": "DOC-944D9F7A@v1.5",
+          "bodyHash": "66388be7f08392ddcb2933d1122688599068076bdbf07c043aca5b32e7d59e8f",
+          "snapshotHash": "9a2c448236c6e44c6c0922ae718d15eee71fa4462b4fec0e5ce5a04fb702b00b"
+        }
+      ]
+    },
+    {
+      "id": "service-handover",
+      "title": "客服工单分级与交接",
+      "bodyHash": "c84a6dc72290b717d635a9712741a422c6aeadc171c7a67c50984577808092b6",
+      "versions": [
+        {
+          "id": "DOC-793E43F0@v2.4",
+          "bodyHash": "c84a6dc72290b717d635a9712741a422c6aeadc171c7a67c50984577808092b6",
+          "snapshotHash": "79110661dd86c7948ceac2fdc67adbc0b7dc7d7f8d50109a593a8f70e21a1106"
+        }
+      ]
+    },
+    {
+      "id": "member-outreach",
+      "title": "会员触达审批清单",
+      "bodyHash": "225772798960e7a67a191abebe3fd53c96ea87e34c68d03be959bc37a86dba58",
+      "versions": [
+        {
+          "id": "DOC-BF4EEBC5@v1.7",
+          "bodyHash": "225772798960e7a67a191abebe3fd53c96ea87e34c68d03be959bc37a86dba58",
+          "snapshotHash": "583005f4326d93ce9bc3c4cad703d4b8446a743ad3024bf669b451438c3a3735"
+        }
+      ]
+    },
+    {
+      "id": "service-followup",
+      "title": "客服回访记录规范",
+      "bodyHash": "789680c079f156f0840e5713b621213ecd31110a5da8aa78fc2710b915570e6c",
+      "versions": [
+        {
+          "id": "DOC-47D906B3@v1.3",
+          "bodyHash": "789680c079f156f0840e5713b621213ecd31110a5da8aa78fc2710b915570e6c",
+          "snapshotHash": "bc90cbaff33989873a077cf673d44bcdf94e26ceb13f68568b15d1a5bd836571"
+        }
+      ]
+    },
+    {
+      "id": "device-incident",
+      "title": "门店设备异常登记",
+      "bodyHash": "003a4f7d36708c84244c1e590e5a1672a884bb4c297a53ba585168c08953a73b",
+      "versions": [
+        {
+          "id": "DOC-3FB1FC3C@v1.9",
+          "bodyHash": "003a4f7d36708c84244c1e590e5a1672a884bb4c297a53ba585168c08953a73b",
+          "snapshotHash": "e17e49dbff9037f40d52105e3df124456e97c663e679c03f339e17238fe60af8"
+        }
+      ]
+    },
+    {
+      "id": "onboarding-plan",
+      "title": "运营岗位入职学习计划",
+      "bodyHash": "e40f060f0775e70beb5c01fd83d7d0eb9efc66fbc52f735ebad68bfd3daa470e",
+      "versions": [
+        {
+          "id": "DOC-109ED128@v2.0",
+          "bodyHash": "e40f060f0775e70beb5c01fd83d7d0eb9efc66fbc52f735ebad68bfd3daa470e",
+          "snapshotHash": "639f466d242c2c447c7fee34d36af032cf5a1ed1d17456cecff559a494b5120e"
+        }
+      ]
+    },
+    {
+      "id": "knowledge-publishing",
+      "title": "知识发布与版本管理",
+      "bodyHash": "1ecc54a45e33edf85329b31481ed923e9c5e3c11eb414552e5d15447a9f7bd1b",
+      "versions": [
+        {
+          "id": "DOC-C85E1BD7@v2.6",
+          "bodyHash": "1ecc54a45e33edf85329b31481ed923e9c5e3c11eb414552e5d15447a9f7bd1b",
+          "snapshotHash": "fc7cf9cf10473c2d5430536fb4f1d9b0be18ae8b13c0960a018cca9bef7b9f3f"
+        }
+      ]
+    },
+    {
+      "id": "retrieval-acceptance",
+      "title": "知识检索验收题集",
+      "bodyHash": "5c5b535e92ee6428c75cc702928fde78c67415ca5d9cb87cf72a5eb96d634427",
+      "versions": [
+        {
+          "id": "DOC-1D888D75@v1.2",
+          "bodyHash": "5c5b535e92ee6428c75cc702928fde78c67415ca5d9cb87cf72a5eb96d634427",
+          "snapshotHash": "f1acf90d19148d0ad7513293f17235e1dcd79278bdc2075ae2c0bfb693758428"
+        }
+      ]
+    },
+    {
+      "id": "daily-skill-acceptance",
+      "title": "经营日报 Skill 输入与验收",
+      "bodyHash": "f9a7737a69fd1297f308dcb31ff291036e77b287444b30816a7e408c83c1a65f",
+      "versions": [
+        {
+          "id": "DOC-6FA5E3FA@v2.5",
+          "bodyHash": "f9a7737a69fd1297f308dcb31ff291036e77b287444b30816a7e408c83c1a65f",
+          "snapshotHash": "ee1178159b38cefc984ba4744c05aa0c3b16a271e5316a1d36cd8a9302122e43"
+        }
+      ]
+    },
+    {
+      "id": "heysenly-work-guide",
+      "title": "HeySenly 跨应用操作指南",
+      "bodyHash": "a7aa90e10960e53e1bffd52385271018f12ba7ba752e1ea51d5c6172bc477df9",
+      "versions": [
+        {
+          "id": "DOC-097BEC5D@v1.0",
+          "bodyHash": "a7aa90e10960e53e1bffd52385271018f12ba7ba752e1ea51d5c6172bc477df9",
+          "snapshotHash": "19ff94e1b0aed9603456dc6df361bc3a9748eb079b3e86f84cf9ee0ddc36c684"
+        }
+      ]
+    },
+    {
+      "id": "engineering-code-review",
+      "title": "代码评审与仓库变更规范",
+      "bodyHash": "50bc044c803b3df11f63ef9633d662b58978d8e0b24a307b1ab5ad9499d25b42",
+      "versions": [
+        {
+          "id": "DOC-ENG-REVIEW-202611@v2.3",
+          "bodyHash": "50bc044c803b3df11f63ef9633d662b58978d8e0b24a307b1ab5ad9499d25b42",
+          "snapshotHash": "d732560857c9d382c19f52889c2cb9c493faa1caff776e335a5747c7c886e6a5"
+        }
+      ]
+    },
+    {
+      "id": "engineering-api-contract",
+      "title": "接口契约与联调规范",
+      "bodyHash": "712192573e4a625072f7fb63647e94658e550a8a85443fd41f8f4578135ae901",
+      "versions": [
+        {
+          "id": "DOC-ENG-API-202611@v1.8",
+          "bodyHash": "712192573e4a625072f7fb63647e94658e550a8a85443fd41f8f4578135ae901",
+          "snapshotHash": "7ffed259a25948e01c4e68a86e1e6e4244de8e56fe8862471a2398f3657f1c48"
+        }
+      ]
+    },
+    {
+      "id": "engineering-release-runbook",
+      "title": "发布与故障处置手册",
+      "bodyHash": "29e5fb483eb5feb98fff5e115bac9f9295a153e19d17277a3d14a15ec201024b",
+      "versions": [
+        {
+          "id": "DOC-ENG-OPS-202611@v3.1",
+          "bodyHash": "29e5fb483eb5feb98fff5e115bac9f9295a153e19d17277a3d14a15ec201024b",
+          "snapshotHash": "d05a0024240b46303133e6a8ce70171cabeb9b1dbe96a0546522433695f39e66"
+        }
+      ]
+    }
+  ],
+  "contributions": [
+    {
+      "id": "ENT-PK-EMP-004",
+      "versions": [
+        {
+          "id": "ENT-PK-EMP-004@v1.0",
+          "bodyHash": "bbebdb6dccbeba4cb68353e281553afaf905f13b84c72cb3b19d1c0f4afdde11",
+          "snapshotHash": "da19710cdda9bdcc2c5b32f65758764cf7c63069a89c6489b695d0a9e31b7982"
+        }
+      ]
+    },
+    {
+      "id": "ENT-PK-EMP-008",
+      "versions": [
+        {
+          "id": "ENT-PK-EMP-008@v1.0",
+          "bodyHash": "5f74152bb17335e7c639a85b0ef676569428276e27a5e987afc1b49041c38b7f",
+          "snapshotHash": "6720b0684218b58a75708d4270d385d5c830842358fb64c7b093408e24dab01f"
+        }
+      ]
+    },
+    {
+      "id": "ENT-PK-DEV-004",
+      "versions": [
+        {
+          "id": "ENT-PK-DEV-004@v1.0",
+          "bodyHash": "1505212648092a658bee35e84cdd4ce86afbe8d0f6abef2b2ee55ae8e0e01b63",
+          "snapshotHash": "932d50a2fb6f27a730dd53edac34964ace87878eba23c413e281682a4c4fd32b"
+        }
+      ]
+    },
+    {
+      "id": "ENT-PK-DEV-008",
+      "versions": [
+        {
+          "id": "ENT-PK-DEV-008@v1.0",
+          "bodyHash": "81e836822faf614d5db026d7a103fbe4521c6c39ff6db74972b9d8b8cf87eec7",
+          "snapshotHash": "4e1aee6711631fc7f61313059b65d2d918049fabbb0485e5c999beec4a05586e"
+        }
+      ]
+    }
+  ],
+  "access": {
+    "employee": [
+      {
+        "id": "DOC-OPS-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-METRIC-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-INVENTORY-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-MEMBER-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-TRAINING-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-CA15D036",
+        "allowed": false
+      },
+      {
+        "id": "DOC-9944EDCA",
+        "allowed": true
+      },
+      {
+        "id": "DOC-846CF761",
+        "allowed": true
+      },
+      {
+        "id": "DOC-052C53A8",
+        "allowed": true
+      },
+      {
+        "id": "DOC-7A1459E1",
+        "allowed": true
+      },
+      {
+        "id": "DOC-AD71C3C8",
+        "allowed": true
+      },
+      {
+        "id": "DOC-DF490B27",
+        "allowed": true
+      },
+      {
+        "id": "DOC-A21090C8",
+        "allowed": true
+      },
+      {
+        "id": "DOC-9A3A1E2F",
+        "allowed": true
+      },
+      {
+        "id": "DOC-944D9F7A",
+        "allowed": true
+      },
+      {
+        "id": "DOC-793E43F0",
+        "allowed": true
+      },
+      {
+        "id": "DOC-BF4EEBC5",
+        "allowed": true
+      },
+      {
+        "id": "DOC-47D906B3",
+        "allowed": true
+      },
+      {
+        "id": "DOC-3FB1FC3C",
+        "allowed": false
+      },
+      {
+        "id": "DOC-109ED128",
+        "allowed": true
+      },
+      {
+        "id": "DOC-C85E1BD7",
+        "allowed": false
+      },
+      {
+        "id": "DOC-1D888D75",
+        "allowed": false
+      },
+      {
+        "id": "DOC-6FA5E3FA",
+        "allowed": false
+      },
+      {
+        "id": "DOC-097BEC5D",
+        "allowed": true
+      },
+      {
+        "id": "DOC-ENG-REVIEW-202611",
+        "allowed": false
+      },
+      {
+        "id": "DOC-ENG-API-202611",
+        "allowed": false
+      },
+      {
+        "id": "DOC-ENG-OPS-202611",
+        "allowed": false
+      },
+      {
+        "id": "ENT-PK-EMP-004",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-EMP-008",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-DEV-004",
+        "allowed": false
+      },
+      {
+        "id": "ENT-PK-DEV-008",
+        "allowed": true
+      }
+    ],
+    "developer": [
+      {
+        "id": "DOC-OPS-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-METRIC-202611",
+        "allowed": false
+      },
+      {
+        "id": "DOC-INVENTORY-202611",
+        "allowed": false
+      },
+      {
+        "id": "DOC-MEMBER-202611",
+        "allowed": false
+      },
+      {
+        "id": "DOC-TRAINING-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-CA15D036",
+        "allowed": true
+      },
+      {
+        "id": "DOC-9944EDCA",
+        "allowed": true
+      },
+      {
+        "id": "DOC-846CF761",
+        "allowed": true
+      },
+      {
+        "id": "DOC-052C53A8",
+        "allowed": true
+      },
+      {
+        "id": "DOC-7A1459E1",
+        "allowed": true
+      },
+      {
+        "id": "DOC-AD71C3C8",
+        "allowed": false
+      },
+      {
+        "id": "DOC-DF490B27",
+        "allowed": false
+      },
+      {
+        "id": "DOC-A21090C8",
+        "allowed": false
+      },
+      {
+        "id": "DOC-9A3A1E2F",
+        "allowed": false
+      },
+      {
+        "id": "DOC-944D9F7A",
+        "allowed": false
+      },
+      {
+        "id": "DOC-793E43F0",
+        "allowed": false
+      },
+      {
+        "id": "DOC-BF4EEBC5",
+        "allowed": false
+      },
+      {
+        "id": "DOC-47D906B3",
+        "allowed": false
+      },
+      {
+        "id": "DOC-3FB1FC3C",
+        "allowed": false
+      },
+      {
+        "id": "DOC-109ED128",
+        "allowed": true
+      },
+      {
+        "id": "DOC-C85E1BD7",
+        "allowed": true
+      },
+      {
+        "id": "DOC-1D888D75",
+        "allowed": true
+      },
+      {
+        "id": "DOC-6FA5E3FA",
+        "allowed": true
+      },
+      {
+        "id": "DOC-097BEC5D",
+        "allowed": true
+      },
+      {
+        "id": "DOC-ENG-REVIEW-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-ENG-API-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-ENG-OPS-202611",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-EMP-004",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-EMP-008",
+        "allowed": false
+      },
+      {
+        "id": "ENT-PK-DEV-004",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-DEV-008",
+        "allowed": true
+      }
+    ],
+    "governance": [
+      {
+        "id": "DOC-OPS-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-METRIC-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-INVENTORY-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-MEMBER-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-TRAINING-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-CA15D036",
+        "allowed": true
+      },
+      {
+        "id": "DOC-9944EDCA",
+        "allowed": true
+      },
+      {
+        "id": "DOC-846CF761",
+        "allowed": true
+      },
+      {
+        "id": "DOC-052C53A8",
+        "allowed": true
+      },
+      {
+        "id": "DOC-7A1459E1",
+        "allowed": true
+      },
+      {
+        "id": "DOC-AD71C3C8",
+        "allowed": true
+      },
+      {
+        "id": "DOC-DF490B27",
+        "allowed": true
+      },
+      {
+        "id": "DOC-A21090C8",
+        "allowed": true
+      },
+      {
+        "id": "DOC-9A3A1E2F",
+        "allowed": true
+      },
+      {
+        "id": "DOC-944D9F7A",
+        "allowed": true
+      },
+      {
+        "id": "DOC-793E43F0",
+        "allowed": true
+      },
+      {
+        "id": "DOC-BF4EEBC5",
+        "allowed": true
+      },
+      {
+        "id": "DOC-47D906B3",
+        "allowed": true
+      },
+      {
+        "id": "DOC-3FB1FC3C",
+        "allowed": true
+      },
+      {
+        "id": "DOC-109ED128",
+        "allowed": true
+      },
+      {
+        "id": "DOC-C85E1BD7",
+        "allowed": true
+      },
+      {
+        "id": "DOC-1D888D75",
+        "allowed": true
+      },
+      {
+        "id": "DOC-6FA5E3FA",
+        "allowed": true
+      },
+      {
+        "id": "DOC-097BEC5D",
+        "allowed": true
+      },
+      {
+        "id": "DOC-ENG-REVIEW-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-ENG-API-202611",
+        "allowed": true
+      },
+      {
+        "id": "DOC-ENG-OPS-202611",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-EMP-004",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-EMP-008",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-DEV-004",
+        "allowed": true
+      },
+      {
+        "id": "ENT-PK-DEV-008",
+        "allowed": true
+      }
+    ]
+  },
+  "callsHash": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11",
+  "ledgerHash": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888"
+}

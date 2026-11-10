@@ -1,0 +1,133 @@
+{
+  "type": "HTML parse, embedded JavaScript syntax and static resource closure; not a browser rendering test",
+  "testedAt": "2026-11-08T08:31:04.024118+00:00",
+  "html_bytes": 19487237,
+  "sha256": "f89886aae4e1c6fb4acc74bd32f4593eefb90cc03dcfab756e35fe3947fdf5dc",
+  "scripts": 24,
+  "styles": 10,
+  "external_static_resources": [],
+  "passed": 24,
+  "failed": 0,
+  "checks": [
+    {
+      "source": "asset-map",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "assets/vendor/chart.umd.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "assets/vendor/editors.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "fixtures.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "ui-data.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "catalog-data.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "business-model.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "business-contracts.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "features.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "studio-data.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "knowledge-library.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "knowledge-studio.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "knowledge-contracts.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "workflow-studio.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "tools-studio.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "platform-studio-v2.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "studio.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "workspace-refinement.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "desktop-contracts.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "experience-v3.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "product-assets-v3.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "agent-observability-v3.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "heysenly-v3.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "source": "app.js",
+      "status": "PASS",
+      "error": null
+    }
+  ]
+}

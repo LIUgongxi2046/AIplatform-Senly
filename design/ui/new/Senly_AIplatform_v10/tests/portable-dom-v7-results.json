@@ -1,0 +1,76 @@
+{
+  "suite": "portable-v7-smoke",
+  "type": "Standalone inline HTML DOM/JavaScript smoke; local editor/chart/dialog/geometry adapters; styles removed by harness",
+  "testedAt": "2026-11-08T13:41:45.040Z",
+  "source": "Senly_AIplatform_v7_2026-11-08.html",
+  "passed": 15,
+  "failed": 0,
+  "browserVisual": "NOT_RUN",
+  "applicationStyles": "NOT_RUN",
+  "realMicrophone": "NOT_RUN",
+  "realSpeechOutput": "NOT_RUN",
+  "externalSystemWrites": "NOT_RUN",
+  "results": [
+    {
+      "name": "正式单文件内嵌 v7 模块，冷启动业务首页与原 IP 正常",
+      "status": "PASS"
+    },
+    {
+      "name": "业务统计从首页下钻本人任务并返回原明细",
+      "status": "PASS"
+    },
+    {
+      "name": "知识三层入口、个人编辑、固定上报与企业只读正文保留",
+      "status": "PASS"
+    },
+    {
+      "name": "单文件恢复多轮会话、执行过程与节点详情",
+      "status": "PASS"
+    },
+    {
+      "name": "开发调试工作区保持明确项目与七个项目栏目",
+      "status": "PASS"
+    },
+    {
+      "name": "接口目录进入同一接口文档和环境契约",
+      "status": "PASS"
+    },
+    {
+      "name": "模型调用授权保留当前资源且开发不能审批",
+      "status": "PASS"
+    },
+    {
+      "name": "R01 是技术运行列表，调试详情与返回保持原项目",
+      "status": "PASS"
+    },
+    {
+      "name": "原知识检索、流程、业务、观测和语音路由仍可加载",
+      "status": "PASS"
+    },
+    {
+      "name": "HeySenly 视频保留六段素材、框内讲解、右侧问题与原 IP 头像",
+      "status": "PASS"
+    },
+    {
+      "name": "员工排名、详情和周期账在单文件中保持对账",
+      "status": "PASS"
+    },
+    {
+      "name": "管理统计继续下钻同周期费用，员工编号搜索口径一致",
+      "status": "PASS"
+    },
+    {
+      "name": "管理 HeySenly 列表可打开刚结束的真实本地会话及答复",
+      "status": "PASS"
+    },
+    {
+      "name": "场景建设独立于员工需求，库存证据入口不会打开需求表单",
+      "status": "PASS"
+    },
+    {
+      "name": "角色隔离、原始业务账与内嵌资源没有因打包发生变化",
+      "status": "PASS"
+    }
+  ],
+  "uncaught": []
+}

@@ -1,0 +1,57 @@
+{
+  "type": "jsdom interaction integration with editor/geometry adapters, not a browser visual or real-service test",
+  "testedAt": "2026-11-08T08:28:45.577Z",
+  "passed": 12,
+  "failed": 0,
+  "errors": [],
+  "results": [
+    {
+      "name": "库存详情至履约，电子体温计与支保持一致",
+      "status": "PASS"
+    },
+    {
+      "name": "退回保持当前申请，不跳转提交页",
+      "status": "PASS"
+    },
+    {
+      "name": "参数变更显示旧审批失效，历史快照不变",
+      "status": "PASS"
+    },
+    {
+      "name": "会员Run不带日报成果，深链清理旧成果",
+      "status": "PASS"
+    },
+    {
+      "name": "交接事项绑定选择的Run和接收岗位",
+      "status": "PASS"
+    },
+    {
+      "name": "经营查询刷新实际过滤日期和门店并带入明细",
+      "status": "PASS"
+    },
+    {
+      "name": "费用汇总进入调用列表，再进入具体调用",
+      "status": "PASS"
+    },
+    {
+      "name": "培训错误/正确答案分开评分，不同课程答卷ID不同",
+      "status": "PASS"
+    },
+    {
+      "name": "不同知识集合不显示同一固定运营正文",
+      "status": "PASS"
+    },
+    {
+      "name": "知识评估表单执行且不会被通用完成事件吞掉",
+      "status": "PASS"
+    },
+    {
+      "name": "评估未通过时发布门禁可见且禁用发布",
+      "status": "PASS"
+    },
+    {
+      "name": "非库存Run的未知恢复页不携带别的库存请求",
+      "status": "PASS"
+    }
+  ]
+}

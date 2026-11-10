@@ -1,0 +1,92 @@
+{
+  "testedAt": "2026-11-08T16:11:25.053Z",
+  "type": "local-domain-contract",
+  "passed": 21,
+  "failed": 0,
+  "results": [
+    {
+      "name": "商品、单位、批次、门店贯穿申请和审批",
+      "status": "PASS"
+    },
+    {
+      "name": "修改建议不回写历史审批，旧审批不能提交",
+      "status": "PASS"
+    },
+    {
+      "name": "同一业务新版本申请保留旧版本链",
+      "status": "PASS"
+    },
+    {
+      "name": "退回不提交、不生成业务单据",
+      "status": "PASS"
+    },
+    {
+      "name": "暂缓保持等待，明确同意后才可提交",
+      "status": "PASS"
+    },
+    {
+      "name": "失效审批不能写入",
+      "status": "PASS"
+    },
+    {
+      "name": "未知结果阻止重复提交，同一请求查询不增加写次数",
+      "status": "PASS"
+    },
+    {
+      "name": "已接受的重复确认返回原单据",
+      "status": "PASS"
+    },
+    {
+      "name": "部分签收保留商品和单位差异",
+      "status": "PASS"
+    },
+    {
+      "name": "非缺货异常不会默认生成正数补货建议",
+      "status": "PASS"
+    },
+    {
+      "name": "多商品业务对象完全隔离",
+      "status": "PASS"
+    },
+    {
+      "name": "运行中的会员任务无日报完成时间线或成果",
+      "status": "PASS"
+    },
+    {
+      "name": "终态继续创建新Run并保留业务幂等标识",
+      "status": "PASS"
+    },
+    {
+      "name": "等待任务恢复同一Run",
+      "status": "PASS"
+    },
+    {
+      "name": "运行中不可直接确认业务完成",
+      "status": "PASS"
+    },
+    {
+      "name": "费用待回执用null保持未知而非零",
+      "status": "PASS"
+    },
+    {
+      "name": "业务达成与AI采用使用不同分母，失败取消保留",
+      "status": "PASS"
+    },
+    {
+      "name": "空范围分母显示未知而非零成功率",
+      "status": "PASS"
+    },
+    {
+      "name": "错误答案不会得到固定90分或完成",
+      "status": "PASS"
+    },
+    {
+      "name": "答卷按次数版本保留",
+      "status": "PASS"
+    },
+    {
+      "name": "空答案不能提交",
+      "status": "PASS"
+    }
+  ]
+}

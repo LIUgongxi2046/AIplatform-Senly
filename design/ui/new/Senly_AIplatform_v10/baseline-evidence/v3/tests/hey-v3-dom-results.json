@@ -1,0 +1,97 @@
+{
+  "kind": "DOM interaction validation",
+  "scope": "HeySenly Y01, Y16–Y19 and global compact assistant",
+  "tests": [
+    {
+      "name": "Y01 uses original IP and four concise case launchers without technical forms",
+      "status": "PASS"
+    },
+    {
+      "name": "Y16 opens in the same Y01, retains software surface and moves its highlight",
+      "status": "PASS"
+    },
+    {
+      "name": "Y17 opens in the same Y01, retains software surface and moves its highlight",
+      "status": "PASS"
+    },
+    {
+      "name": "Y18 opens in the same Y01, retains software surface and moves its highlight",
+      "status": "PASS"
+    },
+    {
+      "name": "Y19 opens in the same Y01, retains software surface and moves its highlight",
+      "status": "PASS"
+    },
+    {
+      "name": "Y16 deep link opens the shared main interface and matching dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "Y17 deep link opens the shared main interface and matching dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "Y18 deep link opens the shared main interface and matching dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "Y19 deep link opens the shared main interface and matching dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "One click narrates all steps without saving or changing business data",
+      "status": "PASS"
+    },
+    {
+      "name": "Stop and close cancel narration and ignore delayed speech callbacks",
+      "status": "PASS"
+    },
+    {
+      "name": "ERP edits remain a separate draft; changed parameters require fresh confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "Video export saves reviewed configuration only",
+      "status": "PASS"
+    },
+    {
+      "name": "Tax review preserves selected period and incomplete materials for professional review",
+      "status": "PASS"
+    },
+    {
+      "name": "Unsupported microphone provides visible editable text inside the active dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "Voice controls advance locally; denied and stopped sessions never issue a write",
+      "status": "PASS"
+    },
+    {
+      "name": "A voice quantity change prepares a new review with the spoken number",
+      "status": "PASS"
+    },
+    {
+      "name": "Cross-application progress shows saved draft review states without claiming completion",
+      "status": "PASS"
+    },
+    {
+      "name": "Global assistant opens over current page; case close returns to it without duplicates",
+      "status": "PASS"
+    },
+    {
+      "name": "Route disposal stops audio and removes all HeySenly dialogs",
+      "status": "PASS"
+    },
+    {
+      "name": "Actor change cancels old voice and keeps critical drafts scoped to their owner",
+      "status": "PASS"
+    }
+  ],
+  "passed": 21,
+  "errors": [],
+  "browserVisual": "NOT_RUN",
+  "realMicrophone": "NOT_RUN",
+  "realSpeechOutput": "NOT_RUN",
+  "externalSystemWrites": "NOT_RUN",
+  "adapters": "jsdom geometry/dialog/editor adapters; controlled SpeechRecognition and SpeechSynthesis mocks; no browser or hardware access"
+}

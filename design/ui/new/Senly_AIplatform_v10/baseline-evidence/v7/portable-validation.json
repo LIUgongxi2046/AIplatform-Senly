@@ -1,0 +1,154 @@
+{
+  "type": "Standalone HTML inline JavaScript parsing and static resource references; no browser rendering",
+  "testedAt": "2026-11-08T13:41:12.555Z",
+  "source": "Senly_AIplatform_v7_2026-11-08.html",
+  "html_bytes": 25679138,
+  "sha256": "b186a70f43c0da9ef48835af1664a4b71e1c76da4bd7be7e6aa0cbcc68b6a4ed",
+  "scripts": 35,
+  "styles": 20,
+  "external_static_resources": [],
+  "passed": 35,
+  "failed": 0,
+  "checks": [
+    {
+      "source": "asset-map",
+      "status": "PASS"
+    },
+    {
+      "source": "assets/vendor/chart.umd.js",
+      "status": "PASS"
+    },
+    {
+      "source": "assets/vendor/editors.js",
+      "status": "PASS"
+    },
+    {
+      "source": "fixtures.js",
+      "status": "PASS"
+    },
+    {
+      "source": "ui-data.js",
+      "status": "PASS"
+    },
+    {
+      "source": "catalog-data.js",
+      "status": "PASS"
+    },
+    {
+      "source": "business-model.js",
+      "status": "PASS"
+    },
+    {
+      "source": "business-contracts.js",
+      "status": "PASS"
+    },
+    {
+      "source": "features.js",
+      "status": "PASS"
+    },
+    {
+      "source": "studio-data.js",
+      "status": "PASS"
+    },
+    {
+      "source": "knowledge-library.js",
+      "status": "PASS"
+    },
+    {
+      "source": "knowledge-studio.js",
+      "status": "PASS"
+    },
+    {
+      "source": "knowledge-contracts.js",
+      "status": "PASS"
+    },
+    {
+      "source": "workflow-studio.js",
+      "status": "PASS"
+    },
+    {
+      "source": "tools-studio.js",
+      "status": "PASS"
+    },
+    {
+      "source": "platform-studio-v2.js",
+      "status": "PASS"
+    },
+    {
+      "source": "studio.js",
+      "status": "PASS"
+    },
+    {
+      "source": "workspace-refinement.js",
+      "status": "PASS"
+    },
+    {
+      "source": "desktop-contracts.js",
+      "status": "PASS"
+    },
+    {
+      "source": "experience-v3.js",
+      "status": "PASS"
+    },
+    {
+      "source": "product-assets-v3.js",
+      "status": "PASS"
+    },
+    {
+      "source": "conversation-scenarios-v6.js",
+      "status": "PASS"
+    },
+    {
+      "source": "agent-observability-v3.js",
+      "status": "PASS"
+    },
+    {
+      "source": "heysenly-v3.js",
+      "status": "PASS"
+    },
+    {
+      "source": "business-scenarios-v4.js",
+      "status": "PASS"
+    },
+    {
+      "source": "developer-workspace-v4.js",
+      "status": "PASS"
+    },
+    {
+      "source": "capability-scenarios-v4.js",
+      "status": "PASS"
+    },
+    {
+      "source": "employee-usage-v4.js",
+      "status": "PASS"
+    },
+    {
+      "source": "experience-v4.js",
+      "status": "PASS"
+    },
+    {
+      "source": "developer-experience-v7.js",
+      "status": "PASS"
+    },
+    {
+      "source": "knowledge-workspace-v7.js",
+      "status": "PASS"
+    },
+    {
+      "source": "workspace-v7.js",
+      "status": "PASS"
+    },
+    {
+      "source": "scene-governance-v7.js",
+      "status": "PASS"
+    },
+    {
+      "source": "navigation-v7.js",
+      "status": "PASS"
+    },
+    {
+      "source": "app.js",
+      "status": "PASS"
+    }
+  ]
+}

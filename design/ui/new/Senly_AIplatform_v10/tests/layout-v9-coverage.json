@@ -1,0 +1,7161 @@
+{
+  "pages": [
+    {
+      "id": "H01",
+      "role": "employee",
+      "surfaces": 11,
+      "containers": 4,
+      "boundaries": 8,
+      "status": "PASS"
+    },
+    {
+      "id": "W01",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W02",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W03",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W04",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W05",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "W06",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W07",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W08",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W09",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W10",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W11",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "W12",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "W13",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "W14",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B01",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B02",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B03",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B04",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "B05",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B06",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "B07",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B08",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B09",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B10",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B11",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "B12",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B13",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "B14",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "B15",
+      "role": "governance",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "B16",
+      "role": "governance",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "B17",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 1,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "B18",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "A01",
+      "role": "employee",
+      "surfaces": 12,
+      "containers": 1,
+      "boundaries": 11,
+      "status": "PASS"
+    },
+    {
+      "id": "A02",
+      "role": "employee",
+      "surfaces": 9,
+      "containers": 3,
+      "boundaries": 6,
+      "status": "PASS"
+    },
+    {
+      "id": "O01",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "O02",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "O03",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "O04",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "O05",
+      "role": "employee",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "E01",
+      "role": "employee",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "E02",
+      "role": "employee",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "E03",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "I01",
+      "role": "employee",
+      "surfaces": 6,
+      "containers": 3,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "I02",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "I03",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I04",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I05",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I06",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I07",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I08",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I09",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I10",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "I11",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I12",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I13",
+      "role": "employee",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "I14",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I15",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I16",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "I17",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "I18",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "P01",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "P02",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "P03",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "P04",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "P05",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "P06",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "P07",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "P08",
+      "role": "employee",
+      "surfaces": 5,
+      "containers": 5,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "P09",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "P10",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "C01",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "C02",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "C03",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "C04",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "C05",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "C06",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "C07",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "C08",
+      "role": "employee",
+      "surfaces": 5,
+      "containers": 4,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "C09",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "C10",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "C11",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "C12",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "C13",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Q01",
+      "role": "employee",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "Q02",
+      "role": "employee",
+      "surfaces": 8,
+      "containers": 3,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "Q03",
+      "role": "employee",
+      "surfaces": 7,
+      "containers": 3,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "Q04",
+      "role": "employee",
+      "surfaces": 8,
+      "containers": 3,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "D01",
+      "role": "developer",
+      "surfaces": 17,
+      "containers": 3,
+      "boundaries": 15,
+      "status": "PASS"
+    },
+    {
+      "id": "D02",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "D03",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "D04",
+      "role": "developer",
+      "surfaces": 6,
+      "containers": 3,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "D05",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "D06",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "M01",
+      "role": "developer",
+      "surfaces": 7,
+      "containers": 3,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "M02",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "M03",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "M04",
+      "role": "developer",
+      "surfaces": 10,
+      "containers": 3,
+      "boundaries": 7,
+      "status": "PASS"
+    },
+    {
+      "id": "M05",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "M06",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "M07",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "M08",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K01",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "K02",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K03",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K04",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "K05",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K06",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K07",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K08",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "N01",
+      "role": "developer",
+      "surfaces": 7,
+      "containers": 3,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "N02",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "N03",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "N04",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "N05",
+      "role": "developer",
+      "surfaces": 10,
+      "containers": 3,
+      "boundaries": 7,
+      "status": "PASS"
+    },
+    {
+      "id": "N06",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "N07",
+      "role": "developer",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "N08",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "N09",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "N10",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "N11",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "T01",
+      "role": "developer",
+      "surfaces": 7,
+      "containers": 3,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "T02",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "T03",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "T04",
+      "role": "developer",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "F01",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "F02",
+      "role": "developer",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "F03",
+      "role": "developer",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "F04",
+      "role": "developer",
+      "surfaces": 6,
+      "containers": 3,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "S01",
+      "role": "developer",
+      "surfaces": 11,
+      "containers": 1,
+      "boundaries": 10,
+      "status": "PASS"
+    },
+    {
+      "id": "S02",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "S03",
+      "role": "developer",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "S04",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 1,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "S05",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "R01",
+      "role": "governance",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "R02",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "R03",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "R04",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "R05",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "R06",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "R07",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "V01",
+      "role": "governance",
+      "surfaces": 9,
+      "containers": 4,
+      "boundaries": 6,
+      "status": "PASS"
+    },
+    {
+      "id": "V02",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "V03",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "V04",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "V05",
+      "role": "governance",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "V06",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "J01",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "J02",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "J03",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "J04",
+      "role": "governance",
+      "surfaces": 7,
+      "containers": 3,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "U01",
+      "role": "governance",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "U02",
+      "role": "governance",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "U03",
+      "role": "governance",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "U04",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "U05",
+      "role": "governance",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "U06",
+      "role": "governance",
+      "surfaces": 7,
+      "containers": 2,
+      "boundaries": 6,
+      "status": "PASS"
+    },
+    {
+      "id": "U07",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "G01",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "G02",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "G03",
+      "role": "governance",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "G04",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "G05",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "G06",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "G07",
+      "role": "governance",
+      "surfaces": 7,
+      "containers": 3,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "Z01",
+      "role": "governance",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "Z02",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Z03",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Z04",
+      "role": "governance",
+      "surfaces": 8,
+      "containers": 3,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "Z05",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "Z06",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Z07",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "X01",
+      "role": "governance",
+      "surfaces": 6,
+      "containers": 1,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "X02",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "X03",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "X04",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "Y01",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Y02",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Y03",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y04",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y05",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y06",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y07",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "Y08",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y09",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y10",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y11",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y12",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y13",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Y14",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Y15",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "L01",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "L02",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "L03",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "L04",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "L05",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "L06",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B19",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B20",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B21",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 4,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B22",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B23",
+      "role": "employee",
+      "surfaces": 5,
+      "containers": 5,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "B24",
+      "role": "employee",
+      "surfaces": 3,
+      "containers": 3,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Y16",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Y17",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Y18",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Y19",
+      "role": "employee",
+      "surfaces": 0,
+      "containers": 0,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "D07",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "D08",
+      "role": "developer",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "K09",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K10",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "J05",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "F05",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "S06",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "G08",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K11",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "K12",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K13",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "K14",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "N12",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "N13",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "N14",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "N15",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "N16",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "B25",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "Z08",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "J06",
+      "role": "governance",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "J07",
+      "role": "governance",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "J08",
+      "role": "governance",
+      "surfaces": 9,
+      "containers": 3,
+      "boundaries": 6,
+      "status": "PASS"
+    },
+    {
+      "id": "D09",
+      "role": "developer",
+      "surfaces": 6,
+      "containers": 4,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "D10",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "D11",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 1,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "D12",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "D13",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "D14",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "D15",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "T05",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "T06",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "T07",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "T08",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "T09",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "T10",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "F06",
+      "role": "developer",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "F07",
+      "role": "developer",
+      "surfaces": 6,
+      "containers": 3,
+      "boundaries": 4,
+      "status": "PASS"
+    },
+    {
+      "id": "F08",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "F09",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "F10",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "F11",
+      "role": "developer",
+      "surfaces": 2,
+      "containers": 1,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "F12",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "F13",
+      "role": "developer",
+      "surfaces": 3,
+      "containers": 2,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "F14",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "Y20",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "Y21",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R08",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "L07",
+      "role": "employee",
+      "surfaces": 2,
+      "containers": 2,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "L08",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L09",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L10",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L11",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L12",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L13",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L14",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L15",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L16",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L17",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "L18",
+      "role": "employee",
+      "surfaces": 4,
+      "containers": 3,
+      "boundaries": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "U08",
+      "role": "governance",
+      "surfaces": 8,
+      "containers": 3,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "U09",
+      "role": "governance",
+      "surfaces": 10,
+      "containers": 3,
+      "boundaries": 7,
+      "status": "PASS"
+    },
+    {
+      "id": "B28",
+      "role": "governance",
+      "surfaces": 6,
+      "containers": 2,
+      "boundaries": 5,
+      "status": "PASS"
+    },
+    {
+      "id": "K15",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "K16",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "K17",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "K18",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "K19",
+      "role": "developer",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "K20",
+      "role": "governance",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "K21",
+      "role": "governance",
+      "surfaces": 4,
+      "containers": 2,
+      "boundaries": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "T11",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "T12",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "T13",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "T14",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "M12",
+      "role": "developer",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "R09",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "H02",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "H03",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B26",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "B27",
+      "role": "employee",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "Y22",
+      "role": "governance",
+      "surfaces": 5,
+      "containers": 2,
+      "boundaries": 3,
+      "status": "PASS"
+    },
+    {
+      "id": "Y23",
+      "role": "governance",
+      "surfaces": 1,
+      "containers": 1,
+      "boundaries": 0,
+      "status": "PASS"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "H01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "H01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "H01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "H01",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "H01",
+      "parent": "div.experience-agent-list",
+      "previous": "button.experience-agent-card",
+      "current": "button.experience-agent-card",
+      "display": "grid",
+      "gap": 12,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 12
+    },
+    {
+      "id": "H01",
+      "parent": "div.experience-agent-list",
+      "previous": "button.experience-agent-card",
+      "current": "button.experience-agent-card",
+      "display": "grid",
+      "gap": 12,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 12
+    },
+    {
+      "id": "H01",
+      "parent": "div.experience-agent-list",
+      "previous": "button.experience-agent-card",
+      "current": "button.experience-agent-card",
+      "display": "grid",
+      "gap": 12,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 12
+    },
+    {
+      "id": "H01",
+      "parent": "div",
+      "previous": "div.grid-two.section-space",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "W05",
+      "parent": "div.configuration",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "W12",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "W12",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "W12",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "div.panel.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "W13",
+      "parent": "div.configuration",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "B04",
+      "parent": "div",
+      "previous": "div.work7-scope.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B06",
+      "parent": "div",
+      "previous": "div.work7-scope.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B11",
+      "parent": "div",
+      "previous": "div.work7-scope.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B13",
+      "parent": "div",
+      "previous": "div.work7-scope.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B14",
+      "parent": "div",
+      "previous": "div.work7-scope.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B15",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B15",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B15",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B15",
+      "parent": "div",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B16",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B16",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B16",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B16",
+      "parent": "div",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B17",
+      "parent": "div",
+      "previous": "div.work7-scope.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B17",
+      "parent": "div",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B17",
+      "parent": "div",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A01",
+      "parent": "div#product-agent-results.product-agent-grid",
+      "previous": "article.panel.product-agent-card",
+      "current": "article.panel.product-agent-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "A02",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "A02",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "A02",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "O03",
+      "parent": "div.configuration",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "O04",
+      "parent": "div.configuration",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "O05",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "O05",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "O05",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "E01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "E01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "E01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "E02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "E02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "E02",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "I01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "I01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "I01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "I03",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "I04",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "I05",
+      "parent": "div.configuration.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "I06",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "I07",
+      "parent": "div.configuration.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "I08",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "I09",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "I11",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "I12",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "I13",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "I13",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "I13",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "I13",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "div.panel.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "I13",
+      "parent": "main#content",
+      "previous": "div.panel.section-space",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "I14",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "I15",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "I17",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "P02",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "P08",
+      "parent": "main#content",
+      "previous": "div.review-layout",
+      "current": "section.panel.rich-body-section",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "C02",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "C02",
+      "parent": "main#content",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "C03",
+      "parent": "div.configuration",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "C04",
+      "parent": "div.review-layout",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "C05",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "C08",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "C13",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Q01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q01",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "div.panel.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Q01",
+      "parent": "main#content",
+      "previous": "div.panel.section-space",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Q02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q02",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Q02",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "Q03",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q03",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q03",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q03",
+      "parent": "div.configuration.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "Q04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Q04",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Q04",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "D01",
+      "parent": "div.metric-grid.dev4-metrics",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.metric-grid.dev4-metrics",
+      "previous": "a.metric.dev7-metric",
+      "current": "button.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.metric-grid.dev4-metrics",
+      "previous": "button.metric.dev7-metric",
+      "current": "button.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4.dev7.dev8-projects",
+      "previous": "div.metric-grid.dev4-metrics",
+      "current": "section.panel.dev8-project-directory",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D01",
+      "parent": "div.dev4-project-grid.dev8-project-grid",
+      "previous": "article.dev4-project-card",
+      "current": "article.dev4-project-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "D02",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D02",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D02",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D03",
+      "parent": "section.dev4-debug-main",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D03",
+      "parent": "section.dev4-debug-main",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D04",
+      "parent": "div.studio-config-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "D04",
+      "parent": "main#content",
+      "previous": "div.studio-config-grid.section-space",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D04",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "D04",
+      "parent": "main#content",
+      "previous": "div.grid-two.section-space",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D05",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D05",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D06",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "D06",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "M01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M01",
+      "parent": "div.cap4-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "M04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M04",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "M04",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "M04",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "M04",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "K01",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K01",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K01",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K04",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K04",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K08",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K08",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "N01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N01",
+      "parent": "div.cap4-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "N04",
+      "parent": "div.cap4-page",
+      "previous": "section.panel",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N05",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N05",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N05",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N05",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N05",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N05",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N05",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N07",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N07",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N07",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "N07",
+      "parent": "div.cap4-page",
+      "previous": "div.metric-grid",
+      "current": "section.panel",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N07",
+      "parent": "div.cap4-page",
+      "previous": "section.panel",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N10",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "N10",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T01",
+      "parent": "div.cap4-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "T02",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "T02",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T02",
+      "parent": "div.dev7",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T03",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T03",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T03",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T04",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T04",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T04",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T04",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "F01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "F01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "F01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "button.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "F04",
+      "parent": "div.studio-config-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F04",
+      "parent": "div",
+      "previous": "div.studio-config-grid.section-space",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "F04",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F04",
+      "parent": "div",
+      "previous": "div.grid-two.section-space",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S01",
+      "parent": "div.product-skill-grid",
+      "previous": "article.panel.product-skill-card",
+      "current": "article.panel.product-skill-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "S02",
+      "parent": "div.product-skill-workspace",
+      "previous": "aside.panel.product-file-tree",
+      "current": "section.panel.product-skill-document",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "S03",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "S03",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "S03",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "S03",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "S04",
+      "parent": "div.dev7",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "S04",
+      "parent": "div.dev7",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "S05",
+      "parent": "div.product-template-grid",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "R01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "R01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "R01",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "R02",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "R02",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "R03",
+      "parent": "div.configuration.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "R04",
+      "parent": "div.configuration.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "R05",
+      "parent": "div.obs-trace-layout.section-space",
+      "previous": "section.panel",
+      "current": "aside.panel.panel-pad.obs-node-inspector",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "R06",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "V01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "V01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "V01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "V01",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "V01",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "V01",
+      "parent": "main#content",
+      "previous": "div.obs-overview.section-space",
+      "current": "section.panel.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "V04",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "V05",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "V05",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "V05",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "V06",
+      "parent": "div.cap4-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "J01",
+      "parent": "div.dev7",
+      "previous": "div.dev7-eval-guide",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "J02",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "J03",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "J03",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "J04",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "J04",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "J04",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "J04",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "J04",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U02",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U03",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U03",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U03",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U03",
+      "parent": "main#content",
+      "previous": "div.panel",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U05",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U05",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U05",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U05",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "U06",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U06",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U06",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U06",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U06",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U06",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U07",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "U07",
+      "parent": "main#content",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "G03",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "G03",
+      "parent": "main#content",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "G03",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "G07",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "G07",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "G07",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "G07",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "G07",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "Z01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Z01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Z01",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Z01",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "div.panel.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Z01",
+      "parent": "main#content",
+      "previous": "div.panel.section-space",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Z04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Z04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Z04",
+      "parent": "div.metric-grid",
+      "previous": "div.metric",
+      "current": "div.metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Z04",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "Z04",
+      "parent": "main#content",
+      "previous": "div.grid-two.section-space",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Z05",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "Z05",
+      "parent": "main#content",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Z07",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "Z07",
+      "parent": "main#content",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "X01",
+      "parent": "div.settings-grid",
+      "previous": "a.setting-card",
+      "current": "a.setting-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "X01",
+      "parent": "div.settings-grid",
+      "previous": "a.setting-card",
+      "current": "a.setting-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "X01",
+      "parent": "div.settings-grid",
+      "previous": "a.setting-card",
+      "current": "a.setting-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "X01",
+      "parent": "div.settings-grid",
+      "previous": "a.setting-card",
+      "current": "a.setting-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "X01",
+      "parent": "div.settings-grid",
+      "previous": "a.setting-card",
+      "current": "a.setting-card",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "X04",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "X04",
+      "parent": "main#content",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y03",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y04",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y05",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y06",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y07",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y07",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y08",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y09",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y10",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y11",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y12",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "Y13",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "B23",
+      "parent": "main#content",
+      "previous": "div.review-layout",
+      "current": "section.panel.rich-body-section",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D07",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D07",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D07",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D08",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D08",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D08",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D08",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "J05",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "S06",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "S06",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K11",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K11",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "N12",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N13",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "N13",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N13",
+      "parent": "div.dev7",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N14",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "N14",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N14",
+      "parent": "div.dev7",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "N16",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "N16",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B25",
+      "parent": "div",
+      "previous": "div.work7-scope.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Z08",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "J06",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "J07",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "J08",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "J08",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "J08",
+      "parent": "div.metric-grid",
+      "previous": "div.metric.dev7-metric",
+      "current": "div.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "J08",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "J08",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "J08",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D09",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D09",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D10",
+      "parent": "div.dev4-code-workbench",
+      "previous": "aside.panel.dev4-file-tree",
+      "current": "section.panel.dev4-code-editor",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "D10",
+      "parent": "div.dev4",
+      "previous": "div.dev4-code-workbench",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D10",
+      "parent": "div.dev4",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D11",
+      "parent": "div.dev7",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D11",
+      "parent": "div.dev7",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D12",
+      "parent": "div.studio-config-grid",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "D12",
+      "parent": "main#content",
+      "previous": "div.studio-config-grid",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D13",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "D13",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D14",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "D14",
+      "parent": "div.dev7",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 18,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "D15",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "T05",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T05",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T05",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T06",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "T07",
+      "parent": "div.studio-config-grid",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "T07",
+      "parent": "main#content",
+      "previous": "div.studio-config-grid",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "T08",
+      "parent": "div.mcp-capabilities",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T08",
+      "parent": "div.mcp-capabilities",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T09",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "T10",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T10",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T10",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "F07",
+      "parent": "div.studio-config-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F07",
+      "parent": "main#content",
+      "previous": "div.studio-config-grid.section-space",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "F07",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F07",
+      "parent": "main#content",
+      "previous": "div.grid-two.section-space",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "F08",
+      "parent": "div.studio-config-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F08",
+      "parent": "main#content",
+      "previous": "div.studio-config-grid.section-space",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "F09",
+      "parent": "div.studio-config-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F09",
+      "parent": "main#content",
+      "previous": "div.studio-config-grid.section-space",
+      "current": "section.panel.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "F10",
+      "parent": "main#content",
+      "previous": "section.panel",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "F11",
+      "parent": "div.grid-two",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F12",
+      "parent": "div.studio-config-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F13",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F14",
+      "parent": "div.studio-config-grid.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "F14",
+      "parent": "main#content",
+      "previous": "div.studio-config-grid.section-space",
+      "current": "section.panel.panel-pad.section-space",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y20",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "Y20",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "R08",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "R08",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "L08",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L09",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L10",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L11",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L12",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L13",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L14",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L15",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L16",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L17",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "L18",
+      "parent": "aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U08",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U08",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U08",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U08",
+      "parent": "div.people-v4",
+      "previous": "div.metric-grid",
+      "current": "div.panel.people-ranking",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 20,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U08",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "U09",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U09",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U09",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "U09",
+      "parent": "div.grid-two.section-space",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "U09",
+      "parent": "div.people-v4",
+      "previous": "div.grid-two.section-space",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U09",
+      "parent": "div.people-v4",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "U09",
+      "parent": "div.people-v4",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B28",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B28",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B28",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "B28",
+      "parent": "div",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "B28",
+      "parent": "div",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 24,
+      "effective": 24
+    },
+    {
+      "id": "K15",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K15",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K15",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K16",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K16",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K16",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K17",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K17",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K18",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K18",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K18",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K19",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K19",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K20",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K20",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K20",
+      "parent": "div.metric-grid.k7-metrics",
+      "previous": "a.metric.k7-metric",
+      "current": "a.metric.k7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "K21",
+      "parent": "section",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "K21",
+      "parent": "aside.k7-aside",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "grid",
+      "gap": 20,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 20
+    },
+    {
+      "id": "T11",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T11",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T11",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T12",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T12",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T12",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T13",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T13",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T13",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T14",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T14",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "T14",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M12",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M12",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "M12",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.dev7-metric",
+      "current": "a.metric.dev7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Y22",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Y22",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    },
+    {
+      "id": "Y22",
+      "parent": "div.metric-grid",
+      "previous": "a.metric.work7-metric",
+      "current": "a.metric.work7-metric",
+      "display": "grid",
+      "gap": 16,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 16
+    }
+  ]
+}

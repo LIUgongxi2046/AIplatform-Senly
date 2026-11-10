@@ -1,0 +1,51 @@
+{
+  "suite": "navigation-v7",
+  "method": "Role-aware jsdom page renders and actual breadcrumb anchor clicks; no real browser visual test",
+  "testedAt": "2026-11-08T13:40:56.657Z",
+  "registeredPages": 291,
+  "rolePageStates": 632,
+  "uniqueEdges": 13731,
+  "parameterizedEdges": 3395,
+  "passed": 9,
+  "failed": 0,
+  "surfaceFailures": [],
+  "uncaught": [],
+  "results": [
+    {
+      "name": "登记页面父级全部存在且无循环",
+      "status": "PASS"
+    },
+    {
+      "name": "三角色菜单符合新边界，接口和授权有可见入口",
+      "status": "PASS"
+    },
+    {
+      "name": "全局搜索使用当前角色菜单名称并实际进入同一页面",
+      "status": "PASS"
+    },
+    {
+      "name": "逐角色逐页核查面包屑、单一模块导航及目标引用",
+      "status": "PASS"
+    },
+    {
+      "name": "业务详情面包屑和返回保留原Case、Run、工单、员工参数",
+      "status": "PASS"
+    },
+    {
+      "name": "需求进度的返回与层级不再跳到通用场景详情",
+      "status": "PASS"
+    },
+    {
+      "name": "记录管理页面保持管理层级且没有助手浮动入口",
+      "status": "PASS"
+    },
+    {
+      "name": "非法返回地址不能成为外部跳转或越权管理入口",
+      "status": "PASS"
+    },
+    {
+      "name": "整轮路由切换无未捕获DOM错误",
+      "status": "PASS"
+    }
+  ]
+}

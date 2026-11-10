@@ -1,0 +1,20 @@
+const {createApp}=require('./dom-harness.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{
+ const htmlPath=process.argv[2]||path.resolve(__dirname,'../dist/Senly_AIplatform_v6_2026-11-08.html');
+ const a=await createApp({htmlPath}),d=a.w.document,E=a.evaluate,checks=[];
+ assert.match(d.querySelector('h1').textContent,/业务工作台/);assert(d.querySelector('.hero-character').src.startsWith('data:image/png'));checks.push('cold initialization and embedded original IP');
+ E("SenlyBusinessV2.context().workbench='governance'");await a.goto('U08');assert.equal(d.querySelectorAll('.people-rank-table tbody tr').length,10);assert(E('SenlyPeopleV4.reconciliation().every(r=>r.matched)'));checks.push('employee ranking and Agent-period reconciliation');
+ await a.goto('U09?employee=EMP-1001');assert.match(d.querySelector('h1').textContent,/李晓晴/);assert(d.querySelectorAll('[data-people-agent]').length>1);checks.push('employee detail deep link');
+ E("SenlyBusinessV2.context().workbench='developer';SenlyDevV4.openProject('inventory','D03')");await a.goto('D03');assert(d.querySelector('[data-dev-form="debug"]'));assert(d.querySelector('.dev4-debug-main'));checks.push('developer debugging workspace');
+ for(const id of ['K13','F10','I01','V02','Y01']){await a.goto(id);assert(d.querySelector('main h1'));assert(!/页面初始化未完成/.test(d.querySelector('main').textContent));}checks.push('knowledge, workflow, business, observability and voice entry routes');
+ E("SenlyExperienceV3.switchRole('employee')");await a.goto('W02');
+ const history=d.querySelector('.conversation-history [data-conversation]');assert(history);
+ await new Promise((resolve,reject)=>{const done=()=>{if(d.querySelectorAll('.message-assistant').length>=4&&d.querySelector('.conversation6-process')){clearTimeout(timer);a.w.removeEventListener('hashchange',done);resolve();}};const timer=setTimeout(()=>{a.w.removeEventListener('hashchange',done);reject(new Error('Portable conversation did not restore four turns'));},3000);a.w.addEventListener('hashchange',done);history.click();done();});
+ checks.push('rich multi-turn history and inline execution process survive packaging');
+ const node=d.querySelector('.conversation6-node');assert(node);node.click();assert(d.querySelector('#dialog[open]'));assert(d.querySelector('#dialog .conversation6-io-grid'));d.querySelector('#dialog').close();checks.push('conversation node details open from the packaged process');
+ await a.goto('Y01');assert(d.querySelector('#hey-launcher'));d.querySelector('[data-hey-v3="case"][data-scene="Y18"]').click();assert.equal(E('SenlyHeyV3.state().case.id'),'Y18');assert(d.querySelectorAll('.hey-v3-case-dialog [data-hey6-action="clip"]').length>=6);assert(d.querySelector('.hey-v3-case-dialog img[src^="data:image/png"]'));checks.push('rich video workspace and original PNG preview survive packaging');
+ const externals=[...d.querySelectorAll('img[src]')].map(x=>x.getAttribute('src')).filter(x=>!x.startsWith('data:'));assert.equal(externals.length,0);assert.equal(a.errors.length,0);checks.push('runtime icon paths resolve to embedded assets');
+ const report={type:'Standalone HTML DOM/JavaScript smoke with editor/chart/geometry adapters and without styles; not a browser rendering or audio test',testedAt:new Date().toISOString(),source:path.basename(htmlPath),passed:checks.length,failed:0,checks,uncaught:a.errors};
+ fs.writeFileSync(path.join(a.root,'tests/portable-dom-v6-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));a.w.close();
+})().catch(e=>{console.error(e);process.exit(1)});

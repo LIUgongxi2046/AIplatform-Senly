@@ -1,0 +1,147 @@
+{
+  "suite": "layout-v9",
+  "method": "Node/jsdom DOM and CSSOM spacing rules at explicit media widths; no browser rendering, geometry or screenshot verification",
+  "testedAt": "2026-11-08T15:11:58.656Z",
+  "passed": 8,
+  "failed": 0,
+  "registeredPages": 288,
+  "surfaceInstances": 991,
+  "boundaryChecks": 441,
+  "legacyMissingSpacing": [
+    {
+      "id": "B04",
+      "parent": "div",
+      "previous": "div.work7-scope.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    },
+    {
+      "id": "B15",
+      "parent": "div",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    },
+    {
+      "id": "I11",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    },
+    {
+      "id": "C02",
+      "parent": "main#content",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    },
+    {
+      "id": "G03",
+      "parent": "main#content",
+      "previous": "div.grid-two",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    },
+    {
+      "id": "G03",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    },
+    {
+      "id": "U06",
+      "parent": "main#content",
+      "previous": "div.metric-grid",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    },
+    {
+      "id": "U06",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    },
+    {
+      "id": "U06",
+      "parent": "main#content",
+      "previous": "section.panel.panel-pad",
+      "current": "section.panel.panel-pad",
+      "display": "block",
+      "gap": 0,
+      "previousMarginBottom": 0,
+      "marginTop": 0,
+      "effective": 0
+    }
+  ],
+  "spacingIssues": [],
+  "uncaught": [],
+  "results": [
+    {
+      "name": "记录原稿确有缺少间距的相邻区块，不把静态规则当成像素检查",
+      "status": "PASS"
+    },
+    {
+      "name": "全部登记页面的卡片组和相邻区块具备间距规则",
+      "status": "PASS"
+    },
+    {
+      "name": "三角色首页的卡片间距一致，工作台IP尺寸和素材不变",
+      "status": "PASS"
+    },
+    {
+      "name": "模型服务两侧的连续详情卡保持独立间距",
+      "status": "PASS"
+    },
+    {
+      "name": "卡片网格清除旧外边距，不再使后一列向下错位",
+      "status": "PASS"
+    },
+    {
+      "name": "760px和390px使用较紧凑的间距并保持网格卡片无叠加外边距",
+      "status": "PASS"
+    },
+    {
+      "name": "卡片标题和操作支持换行，不改变品牌基础文件",
+      "status": "PASS"
+    },
+    {
+      "name": "间距规则在不同视口均可解析，页面无未捕获DOM错误",
+      "status": "PASS"
+    }
+  ]
+}

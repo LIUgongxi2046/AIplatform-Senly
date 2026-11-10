@@ -1,0 +1,167 @@
+{
+  "suite": "heysenly-v10",
+  "testedAt": "2026-11-08T16:16:44.894Z",
+  "method": "Node/jsdom actual visible DOM controls, browser-like internal history, form/validation/preview/save/review state transitions, source/data preservation and CSSOM parse; no browser or pixel validation",
+  "passed": 35,
+  "failed": 0,
+  "sceneSteps": {
+    "Y16": 4,
+    "Y17": 4,
+    "Y18": 4,
+    "Y19": 7
+  },
+  "taxValidationChecks": 14,
+  "formSections": 4,
+  "declarationSourcePackages": 2,
+  "clientPackagesVerified": 0,
+  "downloadGuidePlatforms": 2,
+  "browserVisual": "NOT_RUN",
+  "realMicrophone": "NOT_RUN",
+  "realSpeechOutput": "NOT_RUN",
+  "externalSystemWrites": "NOT_RUN",
+  "outboundCalls": 0,
+  "originalIpHeadSha256": "418cea91eaa70b7aee1b2acf2bab41e56ddb2dda70a9542e99c933c51811e958",
+  "errors": [],
+  "results": [
+    {
+      "name": "HeySenly 首页新增显著客户端下载入口，保持四场景与语音主区",
+      "status": "PASS"
+    },
+    {
+      "name": "客户端无可核实发行物时显示待发布，不制造版本或.exe/.dmg下载链接",
+      "status": "PASS"
+    },
+    {
+      "name": "Windows与macOS安装说明分别生成真实Markdown下载，明确是说明文件",
+      "status": "PASS"
+    },
+    {
+      "name": "设备识别可默认选择macOS，Esc只关闭下载面板且恢复主页入口",
+      "status": "PASS"
+    },
+    {
+      "name": "WPS 明确采用蓝色主题，工作簿功能带、选区、页签与图表均有作用域规则",
+      "status": "PASS"
+    },
+    {
+      "name": "Senly 外围、原IP、ERP和视频主题及场景正文不随WPS主题修改",
+      "status": "PASS"
+    },
+    {
+      "name": "Y19 打开 Chrome 风格多标签浏览器、真实门户主域及已登录网页工作台",
+      "status": "PASS"
+    },
+    {
+      "name": "网页税务场景右侧保留用户完整问题，框内解释和原IP指针对应当前目标",
+      "status": "PASS"
+    },
+    {
+      "name": "原五类业务、九凭证及180元差额保持，申报金额没有自动套用材料金额",
+      "status": "PASS"
+    },
+    {
+      "name": "浏览器后退、前进和指引标签在场景内切换，地址与可见页面一致",
+      "status": "PASS"
+    },
+    {
+      "name": "七步讲解逐步打开目标网页，所有框内说明和IP目标可见且唯一",
+      "status": "PASS"
+    },
+    {
+      "name": "未填写完也可确认保存草稿，申报快照与材料快照独立且不虚构税额",
+      "status": "PASS"
+    },
+    {
+      "name": "初次校验明确列出14项规则及来源差额，问题链接返回可编辑报表",
+      "status": "PASS"
+    },
+    {
+      "name": "填写金额只改变申报字段，非法格式校验失败且刷新保留当前填写",
+      "status": "PASS"
+    },
+    {
+      "name": "切换所属期清空独立申报字段并使校验失效，不沿用上期金额和凭证",
+      "status": "PASS"
+    },
+    {
+      "name": "四张申报表可独立填写，主表引用附表显示但不推算应纳税额",
+      "status": "PASS"
+    },
+    {
+      "name": "填写完整后14项校验通过，结论仍明确为填写项校验及财务核验待办",
+      "status": "PASS"
+    },
+    {
+      "name": "预览四张报表显示当前输入与来源，未生成申报回执或成功状态",
+      "status": "PASS"
+    },
+    {
+      "name": "提交复核需核对勾选及二次保存确认，未确认不会生成新版本",
+      "status": "PASS"
+    },
+    {
+      "name": "提交复核保存字段、原材料和校验快照，原草稿版本不变，申报与缴款未执行",
+      "status": "PASS"
+    },
+    {
+      "name": "已复核待办后的编辑使当前校验与复核失效，保留先前提交版本",
+      "status": "PASS"
+    },
+    {
+      "name": "保存确认中再改字段会取消待确认，取消操作也不增加草稿版本",
+      "status": "PASS"
+    },
+    {
+      "name": "文本追问能定位附表、预览、校验和复核，问题/答复留在同一会话",
+      "status": "PASS"
+    },
+    {
+      "name": "底稿读取前展示两个独立版本、覆盖范围与所属期，取消不更改填写",
+      "status": "PASS"
+    },
+    {
+      "name": "十月底稿一次填入四张表，仍保留180元来源差异并阻止通过复核",
+      "status": "PASS"
+    },
+    {
+      "name": "九月已复核底稿一键填入独立申报数据，经校验与预览后可保存复核草稿",
+      "status": "PASS"
+    },
+    {
+      "name": "提交申报打开确认层，可取消和返回预览，不产生外部提交结果",
+      "status": "PASS"
+    },
+    {
+      "name": "保存提交确认形成独立待审核记录，保全草稿且不虚构申报或扣款回执",
+      "status": "PASS"
+    },
+    {
+      "name": "未知所属期与主体不能借用其他账期的税额或凭证，仍可保存待补草稿",
+      "status": "PASS"
+    },
+    {
+      "name": "同页重绘保留浏览器页签、填表内容和活动，不重复创建会话或步骤",
+      "status": "PASS"
+    },
+    {
+      "name": "关闭再打开恢复已保存申报草稿，个人活动继续隔离且管理角色可汇总",
+      "status": "PASS"
+    },
+    {
+      "name": "业务、开发、管理三角色均能访问下载面板，不进入管理专属页面",
+      "status": "PASS"
+    },
+    {
+      "name": "Chrome与报税场景没有外网请求、真实税号或申报扣款成功记录",
+      "status": "PASS"
+    },
+    {
+      "name": "CSSOM解析通过，桌面与窄屏规则保留浏览器控件和表单内部滚动",
+      "status": "PASS"
+    },
+    {
+      "name": "新增场景无未捕获DOM错误，验证不宣称浏览器像素或真实外部执行",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "suite": "scene-governance-v7",
+  "method": "Node/jsdom targeted navigation, forms and source immutability; not a browser visual or backend acceptance test",
+  "testedAt": "2026-11-08T16:11:24.947Z",
+  "passed": 26,
+  "failed": 0,
+  "sourceHash": "a9e8d7be7530a4b2c24aa63b2d0c51711c88a55fc5daef62f5d3119e60035bf7",
+  "errors": [],
+  "results": [
+    {
+      "name": "B28在目录、byId、PAGE_DATA注册，旧场景与REQ各自有根",
+      "status": "PASS"
+    },
+    {
+      "name": "场景建设只对管理角色开放，直接方法同样检查角色",
+      "status": "PASS"
+    },
+    {
+      "name": "场景目录复用全部五个原业务场景，能实际点击进入库存对象",
+      "status": "PASS"
+    },
+    {
+      "name": "无scene时选择对象，空或无效scene不回退首场景",
+      "status": "PASS"
+    },
+    {
+      "name": "场景二级导航与面包屑携带同一scene，对象同级页保留单一返回",
+      "status": "PASS"
+    },
+    {
+      "name": "场景切换重定向同一级，不保留前一场景对象或表单值",
+      "status": "PASS"
+    },
+    {
+      "name": "B04登记证据是正确弹窗，保存后只进入原场景证据目录",
+      "status": "PASS"
+    },
+    {
+      "name": "新证据不泄露到其他场景，原未绑定资料保留在全局目录",
+      "status": "PASS"
+    },
+    {
+      "name": "证据契约拒绝无效场景、无效日期和未填写依据",
+      "status": "PASS"
+    },
+    {
+      "name": "评分表填写后追加固定核查记录，不修改原就绪评分或自动进入REQ",
+      "status": "PASS"
+    },
+    {
+      "name": "评分方法拒绝超限数值及未确认结论",
+      "status": "PASS"
+    },
+    {
+      "name": "原验收目录与48条固定断言集各有稳定ID，没有将未绑定项目默认归入日报",
+      "status": "PASS"
+    },
+    {
+      "name": "验收详情携带正确对象范围，错误scene或acceptance被拒绝",
+      "status": "PASS"
+    },
+    {
+      "name": "只传明确验收ID可恢复所属场景，面包屑与地址一致",
+      "status": "PASS"
+    },
+    {
+      "name": "新建验收任务集真实提交后为待执行，样本数不冒充完成数",
+      "status": "PASS"
+    },
+    {
+      "name": "原验收结果的核查记录不改变原完成数或运行状态",
+      "status": "PASS"
+    },
+    {
+      "name": "B25固定48断言可筛选和分页，原结果待执行保持",
+      "status": "PASS"
+    },
+    {
+      "name": "逐条备注追加独立核查记录，不改原断言结果",
+      "status": "PASS"
+    },
+    {
+      "name": "全组合业务统计不冒充当前场景数据，五类明细与同一台账计数一致",
+      "status": "PASS"
+    },
+    {
+      "name": "业务统计下钻原记录后保留原Run编号，不构造不存在的执行页面",
+      "status": "PASS"
+    },
+    {
+      "name": "场景子页链接不再包含B01新需求或B02提交表",
+      "status": "PASS"
+    },
+    {
+      "name": "建设记录的其他表单使用当前场景字段，提交不会触发旧全局complete",
+      "status": "PASS"
+    },
+    {
+      "name": "新REQ需求页面仍由WorkspaceV7管理，不混入场景",
+      "status": "PASS"
+    },
+    {
+      "name": "重复setup不新增页面、不重置已保存记录",
+      "status": "PASS"
+    },
+    {
+      "name": "原场景、证据、验收、48断言、REQ、周期账与Call全文保持",
+      "status": "PASS"
+    },
+    {
+      "name": "场景页面及事件未产生未捕获异常",
+      "status": "PASS"
+    }
+  ]
+}

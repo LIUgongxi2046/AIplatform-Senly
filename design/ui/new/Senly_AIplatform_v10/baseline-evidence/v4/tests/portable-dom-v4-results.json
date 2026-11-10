@@ -1,0 +1,16 @@
+{
+  "type": "Standalone HTML DOM/JavaScript smoke with editor/chart/geometry adapters and without styles; not a browser rendering or audio test",
+  "testedAt": "2026-11-08T09:35:35.710Z",
+  "source": "Senly_AIplatform_v4_2026-11-08.html",
+  "passed": 6,
+  "failed": 0,
+  "checks": [
+    "cold initialization and embedded original IP",
+    "employee ranking and Agent-period reconciliation",
+    "employee detail deep link",
+    "developer debugging workspace",
+    "knowledge, workflow, business, observability and voice entry routes",
+    "runtime icon paths resolve to embedded assets"
+  ],
+  "uncaught": []
+}

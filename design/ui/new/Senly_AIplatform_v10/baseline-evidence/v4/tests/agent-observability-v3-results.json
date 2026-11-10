@@ -1,0 +1,64 @@
+{
+  "type": "Agent observability state and identity contracts; no external calls",
+  "testedAt": "2026-11-08T09:08:53.377Z",
+  "passed": 14,
+  "failed": 0,
+  "results": [
+    {
+      "name": "each traced node and call belongs to its original Run",
+      "status": "PASS"
+    },
+    {
+      "name": "stock, prediction and supplier agents remain separate in filters",
+      "status": "PASS"
+    },
+    {
+      "name": "agent, system and date filters affect the underlying records",
+      "status": "PASS"
+    },
+    {
+      "name": "failed stock read identifies its node and skips downstream side effects",
+      "status": "PASS"
+    },
+    {
+      "name": "retrieval and model errors are different from tool timeouts",
+      "status": "PASS"
+    },
+    {
+      "name": "running and queued tasks do not acquire completed downstream results",
+      "status": "PASS"
+    },
+    {
+      "name": "human review warning does not count as an execution failure",
+      "status": "PASS"
+    },
+    {
+      "name": "dashboard denominators use ended Runs and exclude pending execution",
+      "status": "PASS"
+    },
+    {
+      "name": "confirmed call costs are allocated once and pending receipts stay unknown",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown business writes retain original request identity and forbid recovery resubmission",
+      "status": "PASS"
+    },
+    {
+      "name": "closing an alert requires evidence and keeps the original failure intact",
+      "status": "PASS"
+    },
+    {
+      "name": "recovery creates one linked queued Run without reopening its failed parent",
+      "status": "PASS"
+    },
+    {
+      "name": "credential and phone fields are redacted before rendering and export",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown Agent filter never falls back to unrelated records",
+      "status": "PASS"
+    }
+  ]
+}

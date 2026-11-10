@@ -1,0 +1,152 @@
+{
+  "type": "V10 source JavaScript parsing; no execution or browser rendering",
+  "testedAt": "2026-11-08T16:09:38.780Z",
+  "passed": 36,
+  "failed": 0,
+  "results": [
+    {
+      "name": "assets/vendor/chart.umd.js",
+      "status": "PASS"
+    },
+    {
+      "name": "assets/vendor/editors.js",
+      "status": "PASS"
+    },
+    {
+      "name": "fixtures.js",
+      "status": "PASS"
+    },
+    {
+      "name": "ui-data.js",
+      "status": "PASS"
+    },
+    {
+      "name": "catalog-data.js",
+      "status": "PASS"
+    },
+    {
+      "name": "business-model.js",
+      "status": "PASS"
+    },
+    {
+      "name": "business-contracts.js",
+      "status": "PASS"
+    },
+    {
+      "name": "features.js",
+      "status": "PASS"
+    },
+    {
+      "name": "studio-data.js",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge-library.js",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge-studio.js",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge-contracts.js",
+      "status": "PASS"
+    },
+    {
+      "name": "workflow-studio.js",
+      "status": "PASS"
+    },
+    {
+      "name": "tools-studio.js",
+      "status": "PASS"
+    },
+    {
+      "name": "platform-studio-v2.js",
+      "status": "PASS"
+    },
+    {
+      "name": "studio.js",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace-refinement.js",
+      "status": "PASS"
+    },
+    {
+      "name": "desktop-contracts.js",
+      "status": "PASS"
+    },
+    {
+      "name": "experience-v3.js",
+      "status": "PASS"
+    },
+    {
+      "name": "product-assets-v3.js",
+      "status": "PASS"
+    },
+    {
+      "name": "technical-assets-v8.js",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation-scenarios-v6.js",
+      "status": "PASS"
+    },
+    {
+      "name": "agent-observability-v3.js",
+      "status": "PASS"
+    },
+    {
+      "name": "heysenly-v3.js",
+      "status": "PASS"
+    },
+    {
+      "name": "business-scenarios-v4.js",
+      "status": "PASS"
+    },
+    {
+      "name": "developer-workspace-v4.js",
+      "status": "PASS"
+    },
+    {
+      "name": "capability-scenarios-v4.js",
+      "status": "PASS"
+    },
+    {
+      "name": "employee-usage-v4.js",
+      "status": "PASS"
+    },
+    {
+      "name": "experience-v4.js",
+      "status": "PASS"
+    },
+    {
+      "name": "developer-experience-v7.js",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge-workspace-v7.js",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace-v7.js",
+      "status": "PASS"
+    },
+    {
+      "name": "scene-governance-v7.js",
+      "status": "PASS"
+    },
+    {
+      "name": "navigation-v7.js",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace-shell-v9.js",
+      "status": "PASS"
+    },
+    {
+      "name": "app.js",
+      "status": "PASS"
+    }
+  ]
+}

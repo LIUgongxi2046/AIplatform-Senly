@@ -1,0 +1,33 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {createApp}=require('./dom-harness.cjs');
+const notes={
+ W01:'新增重点事项，直接定位部分签收、预算退回与分批履约',W02:'保留现有多会话与能力选择；布局由根模块更新',W03:'保留带来源引用的知识查询',W04:'保留原资料正文、版本与引用',W05:'追加3项跨部门交接及原Run/成果关联',W06:'加入资质到期检查、质检回执追踪、预算等待和暂停计划',W07:'补充执行范围、预算预占和失败恢复条件',W08:'补充启用核查、服务身份与幂等范围',W09:'由真实存在的共享Run生成计划执行记录，不再使用不存在的Run',W10:'加入有效、失效与待确认的不同用途偏好',W11:'补充个人偏好、任务上下文与授权的区别',W12:'共享成果新增9份场景专属正文',W13:'保留现有成果复核与版本绑定，新增成果由同一Run提供',W14:'补充回执未知、交接逾期和预算分级通知',
+ B01:'新增供应商资质等有负责人、评分、业务状态的场景',B03:'场景范围、接入系统、验收矩阵、依赖与责任精确详情',B04:'新增审批失效、渠道回执、缺章与短少双边凭据',B11:'新增库存、客服、资质、培训验收场景',B15:'保留原1480项固定业务队列与验收口径',B16:'保留同期逐项采用/完成/质量记录及筛选',B25:'保留原业务闭环断言、执行结果和失败依据',
+ O01:'增加收货差异、采购质量、数据核对、安全课程',O02:'课程含学习中、需复训、待考核及完成状态',O03:'课程按主题提供具体章节、业务案例和题库依据',O04:'新增历史答卷，保留原独立评分机制',O05:'默认可查看已存答卷，不再无记录；区分单题通过与全课完成',
+ E01:'保留56条同口径门店日期指标，支持组织/门店/日期查询',E02:'保留同源指标明细与数据时点，未替换成无关大数',E03:'补充退款、库存和活动证据，归因等待业务核对',
+ I01:'追加9案例且首屏直接提供6个重点对象入口',I02:'异常表复用共享案例与请求状态，补充优先处理对象',I10:'3份原历史单据与3份新履约单据同源显示',I11:'无当前履约上下文时展示实际原单选择；带参数查看所选单据',I12:'差异单支持原单数量与签收证据，不虚构当前履约',I13:'5份不同有效性与缺失材料的供应商档案',I14:'根据所选档案展示原件、版本、有效期与复核表单',I15:'资质过期/缺失/未批准阻止提交；单次请求等待原系统回执',
+ P01:'新增缺签章、授权变化、材料版本冲突与已归档资料',P02:'保留现有专业资料问答入口与引用',P04:'材料检查列表含不同业务ID和待处理状态',P05:'选中材料的原业务号、页版本、缺失项进入同一详情',P06:'复核结果与所选资料一致，保留专业岗位决定',P07:'新增到期、未接通、待专业复核与撤回授权随访',P08:'绑定所选服务编号、对象、授权范围和待核查项',P09:'随访复核关联所选内容版本、渠道与授权',P10:'随访结果跟随当前服务，未完成不显示完成时间',
+ C01:'7个工单含拆单短少、授权到期、重复扣款和已有送达回执',C02:'工单/订单/政策/来源版本/事件链按所选对象统一',C03:'可保存正文独立版本，修改后旧复核快照保留',C04:'复核绑定版本；未知回执与到期授权阻止重复外发',C05:'原请求号、一次发送、查询次数和渠道回执分离',C06:'增加授权续期、积分异常、频控和延迟回执活动',C07:'活动分群按所选人数和授权范围核对',C08:'活动内容与当前活动范围绑定',C09:'成功与待核查回执跟随活动，不固定复用12486人',C10:'跨部门事项包含短少、资质到期、支付差异和已完成映射核查',C11:'追加原Run关联的跨部门接收、期限与回执',C12:'展示真实交接入口，继承同一业务对象',C13:'新增3项交接；原接收/处理/回执机制保持',
+ Q01:'3个有独立批次、范围和质量目的的通知',Q02:'逐门店数量、接收、隔离、完成和证据真实相加',Q03:'只分配未完成事项，原已完成责任和回执不回写',Q04:'16店248盒、14接收、12完成、186处置及62余量一致',
+ U01:'同一allCalls汇总确认费用和待回执数量',U02:'按同一调用源分应用统计，含新增9调用',U03:'按员工+发生时组织+成本中心分组，明细范围一致',U04:'复用原调用详情；从费用分组进入时保持相同组织与成本中心',U05:'4成本中心预算、确认费用、未结预占、待审批调整',U06:'供应商延迟回执与归属更正使用同一原始调用账',U07:'追加分摊/差额申请和原始快照，不改原确认金额',
+ G01:'由根模块共享72员工与角色数据，未重复接管',G02:'由根模块提供统一72员工名单，保留HR号与执行身份区别',G03:'复用员工源展示HR号/执行身份/任职历史/费用快照',G04:'补充资源、动作、作用范围与到期规则',G05:'补充服务身份绑定工具、预算和凭证引用范围',G06:'新增待轮换、范围复核与有效凭证引用',G07:'6项授权变更含生效、到期、拒绝和离线待送达',G08:'补充运营、质量与开发工作空间的资源边界',
+ Z01:'8台有版本、心跳、证书与健康差异的终端',Z02:'补充锁屏、未知回执、证书到期与灰度复验记录',Z03:'按真实终端列升级阻塞和批次，不把待复验写成已完成',Z04:'随所选终端更新员工、版本、心跳、证书、策略与事件',Z05:'登记撤销请求，离线保持待送达，重复操作复用请求',Z06:'支持事项继承所选设备与当前健康证据',Z07:'退役清理等待终端回执，云端业务任务不自动取消',Z08:'保留原5组终端兼容性检查及证据',X01:'保留现有设置目录及各完整子菜单',X02:'补充未结质量/财务事项冻结保留、导出和偏好规则',X03:'填入原请求、未知回执、写入次数与设备的具体支持问题',X04:'当前角色账户复用统一员工源、历史费用与授权终端'
+};
+const references={W:'共享Run/成果/计划；INV-V4-4101~4109',B:'EVI-*；验收集；原1480项业务队列',O:'3份EXAM历史答卷；COURSE题库v2.1',E:'ERP-SALES-20261107-1025 / net_sales v1.6',I:'INV-V4-4101~4109；DO-INV-V4-*；SUP-V4-*',P:'RX-V4-6201~6204；FU-V4-6218~6221',C:'CS-1107-0065~0068；CS-V4-4201~4203；HANDOFF-V4-5101~5103',Q:'QC-202611-008；QC-V4-011；QC-V4-012',U:'CALL-RUN-INV-V4-*；BGT-GD-*；BILL-V4-8101~8102',G:'SenlyPeopleV4.employees()；AUTH-V4-7101~7106',Z:'GZ-TH-0248 / DG-NC-0126 / JM-PJ-0044等8终端',X:'统一员工源、原调用、终端与保留策略',Y:'保留原HeySenly语音交互、业务授权和桌面场景共享上下文'};
+(async()=>{
+ const app=await createApp(),E=app.evaluate,doc=app.w.document,base=JSON.parse(fs.readFileSync(path.join(app.root,'tests/business-scenarios-v4-before.json'),'utf8')),rows=[];
+ for(const old of base){
+  const role=/^[UGZX]/.test(old.id)?'governance':'employee';
+  E(`SenlyBusinessV2.context().workbench=${JSON.stringify(role)};SenlyBusinessV2.context().caseId='INV-0248';SenlyBusinessV2.context().runId='RUN-1107-0842';SenlyBusinessV2.context().fulfillmentId=null;SenlyBusinessV2.context().handoffId=null;SenlyBusinessV2.context().artifactId=null;SenlyBusinessV2.context().callId=null;SenlyBusinessV2.context().aggregate=null;SenlyBusinessV2.context().course='门店开闭店操作';saved.selection={};`);
+  try{
+   await app.goto(old.id);const main=doc.querySelector('main'),text=main.textContent.trim(),fields=[...main.querySelectorAll('input:not([type="hidden"]),textarea,select')],filled=fields.filter(f=>String(f.value).trim()||f.type==='checkbox').length,bodyRows=main.querySelectorAll('tbody tr').length;
+   assert(text.length>=65,'Missing meaningful route content');assert(!/undefined|\[object Object\]|NaN/.test(text),'Invalid content');
+   const own=E('SenlyStudio.overrideOwner===SenlyScenarioV4'),supplement=!!main.querySelector('[data-scenario-section]'),note=notes[old.id]||(old.id.startsWith('Y')?'保留已具备拟真状态的语音/桌面流程，维持简洁交互，不增加无关数据面板':supplement?'补充当前业务的具体证据、责任矩阵和待处理状态':'保留原有有效明细与操作，数据来自共享状态而非替换为统一卡片');
+   rows.push({page:old.id,name:old.name,role,original:`${old.chars}字；${old.rows}行；${old.filled}/${old.fields}个表单字段有默认值`,newScene:note,objects:references[old.id[0]],mode:own?'精确专用页面':supplement?'原页面追加业务证据':'保留原渲染并复用当前数据',current:`${text.length}字；${bodyRows}行；${filled}/${fields.length}个表单字段有默认值`,status:'PASS'});
+  }catch(error){rows.push({page:old.id,name:old.name,role,original:`${old.chars}字；${old.rows}行`,newScene:notes[old.id]||'待检查',objects:references[old.id[0]],mode:'检查失败',current:error.message,status:'FAIL'});}
+ }
+ const report={scope:'140 original business, employee-work, organization, costs, terminal, settings and desktop pages; U08/U09 and H01 excluded',method:'Fresh jsdom route renders with appropriate role and reset selected context; existing editor/geometry adapters; no browser visual checks',provenance:'Project-authored design fixtures. Newly added records are synthetic, relational high-fidelity design data; no production services, employee activity or certifications queried.',counts:{pages:rows.length,passed:rows.filter(r=>r.status==='PASS').length,failed:rows.filter(r=>r.status==='FAIL').length,dedicated:rows.filter(r=>r.mode==='精确专用页面').length,supplemented:rows.filter(r=>r.mode==='原页面追加业务证据').length,preserved:rows.filter(r=>r.mode==='保留原渲染并复用当前数据').length},errors:app.errors,rows};
+ const headers=['页面','名称','工作台角色','原数据检查','新增场景/处理结论','相关对象','修改方式','当前数据检查','状态'],csv='\ufeff'+[headers,...rows.map(r=>[r.page,r.name,r.role,r.original,r.newScene,r.objects,r.mode,r.current,r.status])].map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ fs.writeFileSync(path.join(app.root,'tests/business-scenarios-v4-coverage.csv'),csv);fs.writeFileSync(path.join(app.root,'tests/business-scenarios-v4-coverage.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({counts:report.counts,errors:report.errors,failures:rows.filter(r=>r.status==='FAIL')},null,2));app.dom.window.close();if(report.counts.failed||report.errors.length)process.exitCode=1;
+})().catch(error=>{console.error(error);process.exit(1)});

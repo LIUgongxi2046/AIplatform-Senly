@@ -1,0 +1,35 @@
+{
+  "scope": "Only four baseline-path regression reruns; production source and HTML unchanged",
+  "startedAt": "2026-11-08T16:16:10.194580+00:00",
+  "completedAt": "2026-11-08T16:17:23.151214+00:00",
+  "results": [
+    {
+      "script": "tests/tools-routing-v10.test.cjs",
+      "startedAt": "2026-11-08T16:16:10.195610+00:00",
+      "completedAt": "2026-11-08T16:16:34.526805+00:00",
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/baseline-runtime-tools-routing-v10.test.cjs.log"
+    },
+    {
+      "script": "tests/evaluation-routing-v10.test.cjs",
+      "startedAt": "2026-11-08T16:16:10.195908+00:00",
+      "completedAt": "2026-11-08T16:17:23.149889+00:00",
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/baseline-runtime-evaluation-routing-v10.test.cjs.log"
+    },
+    {
+      "script": "tests/heysenly-v10.test.cjs",
+      "startedAt": "2026-11-08T16:16:34.526927+00:00",
+      "completedAt": "2026-11-08T16:16:44.941809+00:00",
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/baseline-runtime-heysenly-v10.test.cjs.log"
+    },
+    {
+      "script": "tests/heysenly-v7.test.cjs",
+      "startedAt": "2026-11-08T16:16:44.941919+00:00",
+      "completedAt": "2026-11-08T16:16:50.132148+00:00",
+      "exitCode": 0,
+      "log": "/workspace/scratch/344facbcd44e/revision-work/v10-qa-logs/baseline-runtime-heysenly-v7.test.cjs.log"
+    }
+  ]
+}

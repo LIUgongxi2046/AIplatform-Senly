@@ -1,0 +1,27 @@
+'use strict';
+const {createApp}=require('./dom-harness.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{
+ const app=await createApp(),w=app.w,d=w.document,E=app.evaluate,results=[];
+ const q=s=>{const node=d.querySelector(s);assert(node,'Missing '+s);return node;};
+ const read=code=>JSON.parse(E('JSON.stringify('+code+')'));
+ const wait=()=>new Promise(r=>setTimeout(r,15));
+ const test=async(name,fn)=>{try{await fn();results.push({name,status:'PASS'});}catch(error){results.push({name,status:'FAIL',error:error.stack});console.error(name,error.stack);}};
+ const original=E('JSON.stringify({calls:SenlyBusinessV2.allCalls(),ledger:SenlyPeopleV4.ledger(),projects:SenlyDevV4.projects()})');
+ const host=d.createElement('section');host.id='content-integrity-fixture';d.body.append(host);
+ const clean=()=>{E('SenlyStudio.normalizeBrand();SenlyExperienceV3.cleanSurface(document.getElementById("content-integrity-fixture"))');};
+ await test('仅将界面标签中的独立品牌词规范为Senly',()=>{host.innerHTML='<span data-case="label">欢迎使用 senly 工作台</span>';clean();assert.equal(q('[data-case=label]').textContent,'欢迎使用 Senly 工作台');});
+ await test('JSON请求textarea的当前值、默认值和原文本保持一致',()=>{host.innerHTML='<textarea aria-label="请求体"></textarea>';const input=host.querySelector('textarea'),body=JSON.stringify({repository_id:'senly/retail-inventory-service',scope:'contract:read / test:read',note:'演示原词属于用户输入'});input.textContent=body;clean();assert.equal(input.value,body);assert.equal(input.defaultValue,body);assert.equal(input.textContent,body);});
+ await test('已编辑的请求值不被品牌规范或界面文案清理覆盖',()=>{const input=host.querySelector('textarea'),body='{"repository_id":"senly/edited-repository","stage":"test"}';input.value=body;clean();assert.equal(input.value,body);});
+ await test('输入、选项及其技术示例不改写大小写或标识',()=>{host.innerHTML='<input value="senly/retail" placeholder="senly/repository"><select><option>senly/internal-repo</option></select>';clean();assert.equal(host.querySelector('input').value,'senly/retail');assert.equal(host.querySelector('input').placeholder,'senly/repository');assert.equal(host.querySelector('option').textContent,'senly/internal-repo');});
+ await test('代码、Markdown编辑区与用户正文保持原文',()=>{host.innerHTML='<pre>senly/test</pre><code>senly</code><div contenteditable="true">senly / test:read / 演示原词</div><article data-user-content>senly 原文 演示</article>';const before=host.innerHTML;clean();assert.equal(host.innerHTML,before);});
+ await test('普通文本中的仓库、域名、URL及Scope也不被改写',()=>{const text='senly/retail-inventory-service https://senly.example.org/api api.senly.local senly-platform contract:read / test:read';host.textContent=text;clean();assert.equal(host.textContent,text);});
+ await test('保留test:read与test环境值，仅移除明确界面模式标签',()=>{assert.equal(E('SenlyExperienceV3.cleanText("contract:read / test:read")'),'contract:read / test:read');assert.equal(E('SenlyExperienceV3.cleanText("environment test")'),'environment test');assert.equal(E('SenlyExperienceV3.cleanText("运行工作区 · test")'),'运行工作区');host.innerHTML='<span class="test-chip">test</span><span class="environment-label">设计验证</span>';clean();assert.equal(host.children.length,0);});
+ host.remove();
+ E('SenlyBusinessV2.context().workbench="developer"');
+ await test('代码审查API的实际请求体与登记契约逐字段一致',async()=>{await app.goto('T13?api=API-TOOL-TOOL-GIT-DIFF&environment='+encodeURIComponent('测试环境'));const expected=read('SenlyDeveloperV7.apiContract("API-TOOL-TOOL-GIT-DIFF","测试环境").body'),field=q('[data-dev7-form="api-check"] textarea');assert.deepEqual(JSON.parse(field.value),expected);assert.equal(JSON.parse(field.value).repository_id,'senly/retail-inventory-service');E('SenlyStudio.normalizeBrand();SenlyExperienceV3.cleanSurface()');await wait();assert.deepEqual(JSON.parse(field.value),expected);});
+ await test('接口契约工具文档展示完整授权Scope',async()=>{await app.goto('T12?api=API-TOOL-TOOL-API-CONTRACT');const scope=E('SenlyCapabilityV4.tools().find(t=>t.id==="TOOL-API-CONTRACT").scope');assert(scope.includes('test:read'));assert(q('main').textContent.includes(scope));});
+ await test('技术输入修复未改变原工具、项目、调用和周期账',()=>{assert.equal(E('JSON.stringify({calls:SenlyBusinessV2.allCalls(),ledger:SenlyPeopleV4.ledger(),projects:SenlyDevV4.projects()})'),original);assert.deepEqual(app.errors,[]);});
+ const report={suite:'content-integrity-v10',method:'Node/jsdom actual code fields, labels and registered API contracts; no browser or external request execution',testedAt:new Date().toISOString(),passed:results.filter(r=>r.status==='PASS').length,failed:results.filter(r=>r.status==='FAIL').length,uncaught:app.errors,results};
+ fs.writeFileSync(path.join(app.root,'tests/content-integrity-v10-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({...report,results:results.filter(r=>r.status==='FAIL')},null,2));w.close();if(report.failed||app.errors.length)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1;});

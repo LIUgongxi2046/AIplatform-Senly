@@ -1,0 +1,234 @@
+{
+  "mode": "frozen-v9-reproduction",
+  "status": "failed",
+  "target": "/workspace/scratch/344facbcd44e/senly-v9",
+  "passed": 3,
+  "failed": 9,
+  "counts": {
+    "actualClicks": 10,
+    "toolTabs": 0,
+    "documentEntries": 0,
+    "apiTabs": 0,
+    "invalidRoutes": 6,
+    "contractChecks": 0,
+    "permissionChecks": 0
+  },
+  "fixedContractSha256": "5ac5e6b74a6e6705015ae585b839d1af5d1dfcd02c5d871a2e6d89ba75cc1637",
+  "runtimeSnapshotBeforeSha256": "8f5fc5e117a5d8ada473df3773e4663be577683a209a4e6b57bd6d6049d9e683",
+  "evidence": [
+    {
+      "scenario": "direct metrics document",
+      "hash": "#T13?api=API-TOOL-TOOL-METRICS&return=%23T02%3Ftool%3DTOOL-METRICS",
+      "page": "T13",
+      "domPage": "T13",
+      "title": "接口文档",
+      "tool": "TOOL-METRICS",
+      "documentApi": "API-TOOL-TOOL-METRICS",
+      "back": "#T02?tool=TOOL-METRICS",
+      "error": false
+    },
+    {
+      "scenario": "REST header document",
+      "toolId": "TOOL-METRICS",
+      "clicked": "#T05",
+      "hash": "#T05",
+      "page": "T05",
+      "domPage": "T05",
+      "title": "接口中心",
+      "tool": "TOOL-METRICS",
+      "documentApi": null,
+      "back": "#T11",
+      "error": false
+    },
+    {
+      "scenario": "REST header document",
+      "toolId": "TOOL-INVENTORY",
+      "clicked": "#T05",
+      "hash": "#T05",
+      "page": "T05",
+      "domPage": "T05",
+      "title": "接口中心",
+      "tool": "TOOL-INVENTORY",
+      "documentApi": null,
+      "back": "#T11",
+      "error": false
+    },
+    {
+      "scenario": "grant environment",
+      "url": "#T14?project=all&environment=%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83&status=all&api=API-TOOL-TOOL-METRICS",
+      "expected": "生产环境",
+      "actual": "测试环境"
+    },
+    {
+      "scenario": "literal repository request identity",
+      "expected": {
+        "repository_id": "senly/retail-inventory-service",
+        "merge_request": "PR-2841",
+        "base_commit": "6acb98f",
+        "head_commit": "8fe4c2d"
+      },
+      "actual": {
+        "repository_id": "Senly/retail-inventory-service",
+        "merge_request": "PR-2841",
+        "base_commit": "6acb98f",
+        "head_commit": "8fe4c2d"
+      }
+    },
+    {
+      "scenario": "literal API scope",
+      "expected": "contract:read / test:read",
+      "actual": "鉴权与配额Scopecontract:read /:read请求身份服务账户 + 所属项目版本v1.3.1环境企业系统当前授权0 项查看或申请访问授权"
+    }
+  ],
+  "results": [
+    {
+      "name": "控制路径：目录到查询经营指标的直接接口文档绑定正确工具",
+      "status": "passed"
+    },
+    {
+      "name": "TOOL-METRICS REST调试页头文档必须打开同一接口",
+      "status": "failed",
+      "message": "Expected values to be strictly equal:\n\n0 !== 1\n",
+      "state": {
+        "hash": "#T05",
+        "page": "T05",
+        "domPage": "T05",
+        "title": "接口中心",
+        "tool": "TOOL-METRICS",
+        "documentApi": null,
+        "back": "#T11",
+        "error": false
+      }
+    },
+    {
+      "name": "TOOL-INVENTORY REST调试页头文档必须打开同一接口",
+      "status": "failed",
+      "message": "Expected values to be strictly equal:\n\n0 !== 1\n",
+      "state": {
+        "hash": "#T05",
+        "page": "T05",
+        "domPage": "T05",
+        "title": "接口中心",
+        "tool": "TOOL-INVENTORY",
+        "documentApi": null,
+        "back": "#T11",
+        "error": false
+      }
+    },
+    {
+      "name": "显式空tool不会继承上次工具并开放编辑",
+      "status": "failed",
+      "message": "explicit invalid identity must show unavailable",
+      "state": {
+        "hash": "#T02?tool=TOOL-METRICS",
+        "page": "T02",
+        "domPage": "T02",
+        "title": "工具定义",
+        "tool": "TOOL-METRICS",
+        "documentApi": null,
+        "back": "#T01",
+        "error": false
+      }
+    },
+    {
+      "name": "T05未知tool别名不能降为全接口目录",
+      "status": "failed",
+      "message": "explicit invalid identity must show unavailable",
+      "state": {
+        "hash": "#T05?tool=UNKNOWN-TOOL",
+        "page": "T05",
+        "domPage": "T05",
+        "title": "接口中心",
+        "tool": "TOOL-METRICS",
+        "documentApi": null,
+        "back": "#T11",
+        "error": false
+      }
+    },
+    {
+      "name": "T10未知tool别名不能降为全接口目录",
+      "status": "failed",
+      "message": "explicit invalid identity must show unavailable",
+      "state": {
+        "hash": "#T10?tool=UNKNOWN-TOOL",
+        "page": "T10",
+        "domPage": "T10",
+        "title": "接口中心",
+        "tool": "TOOL-METRICS",
+        "documentApi": null,
+        "back": "#T11",
+        "error": false
+      }
+    },
+    {
+      "name": "显式空与未知API均显示不可用",
+      "status": "passed"
+    },
+    {
+      "name": "tool和api的绑定冲突被拒绝",
+      "status": "failed",
+      "message": "explicit invalid identity must show unavailable",
+      "state": {
+        "hash": "#T13?api=API-TOOL-TOOL-METRICS&tool=TOOL-INVENTORY",
+        "page": "T13",
+        "domPage": "T13",
+        "title": "接口文档",
+        "tool": "TOOL-METRICS",
+        "documentApi": "API-TOOL-TOOL-METRICS",
+        "back": "#T11",
+        "error": false
+      }
+    },
+    {
+      "name": "授权申请沿用当前明确选择的生产环境",
+      "status": "failed",
+      "message": "Expected values to be strictly equal:\n\n'测试环境' !== '生产环境'\n",
+      "state": {
+        "hash": "#T14?project=all&environment=%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83&status=all&api=API-TOOL-TOOL-METRICS",
+        "page": "T14",
+        "domPage": "T14",
+        "title": "接口访问授权",
+        "tool": "TOOL-METRICS",
+        "documentApi": null,
+        "back": "#T11",
+        "error": false
+      }
+    },
+    {
+      "name": "技术接口请求体的仓库ID大小写不会被品牌文字替换",
+      "status": "failed",
+      "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    base_commit: '6acb98f',\n    head_commit: '8fe4c2d',\n    merge_request: 'PR-2841',\n+   repository_id: 'Senly/retail-inventory-service'\n-   repository_id: 'senly/retail-inventory-service'\n  }\n",
+      "state": {
+        "hash": "#T13?api=API-TOOL-TOOL-GIT-DIFF",
+        "page": "T13",
+        "domPage": "T13",
+        "title": "接口文档",
+        "tool": "TOOL-METRICS",
+        "documentApi": "API-TOOL-TOOL-GIT-DIFF",
+        "back": "#T11",
+        "error": false
+      }
+    },
+    {
+      "name": "技术接口Scope中的test:read完整保留",
+      "status": "failed",
+      "message": "The expression evaluated to a falsy value:\n\n  assert.ok(actual.includes(api.scope))\n",
+      "state": {
+        "hash": "#T13?api=API-TOOL-TOOL-API-CONTRACT",
+        "page": "T13",
+        "domPage": "T13",
+        "title": "接口文档",
+        "tool": "TOOL-METRICS",
+        "documentApi": "API-TOOL-TOOL-API-CONTRACT",
+        "back": "#T11",
+        "error": false
+      }
+    },
+    {
+      "name": "专项全部DOM交互没有脚本错误",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "limitations": "Node/VM/jsdom actual DOM interactions and state assertions only; no browser, screenshots, live service calls or visual validation."
+}

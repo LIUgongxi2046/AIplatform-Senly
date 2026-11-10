@@ -1,0 +1,66 @@
+{
+  "suite": "polish-v10",
+  "method": "Node/jsdom operations, access scope and immutable ledger checks; no browser rendering",
+  "testedAt": "2026-11-08T16:09:38.416Z",
+  "passed": 14,
+  "failed": 0,
+  "results": [
+    {
+      "name": "第十稿使用独立工作记录，不覆盖前稿保存内容",
+      "status": "PASS"
+    },
+    {
+      "name": "移除时序预测登记页面与主次操作路由",
+      "status": "PASS"
+    },
+    {
+      "name": "三角色菜单和全局搜索不出现已移除的时序预测",
+      "status": "PASS"
+    },
+    {
+      "name": "旧预测书签安全回到模型目录，不形成失效页面",
+      "status": "PASS"
+    },
+    {
+      "name": "存储写入被限制时保持页面操作，不插入环境说明条",
+      "status": "PASS"
+    },
+    {
+      "name": "存储受限时个人知识编辑仍更新当前工作记录且不显示限制提示",
+      "status": "PASS"
+    },
+    {
+      "name": "研发资料固定版本可查阅：代码评审与仓库变更规范",
+      "status": "PASS"
+    },
+    {
+      "name": "研发资料固定版本可查阅：接口契约与联调规范",
+      "status": "PASS"
+    },
+    {
+      "name": "研发资料固定版本可查阅：发布与故障处置手册",
+      "status": "PASS"
+    },
+    {
+      "name": "企业知识可按技术研发分类筛选，分类计数与正文一致",
+      "status": "PASS"
+    },
+    {
+      "name": "业务角色不能读取研发限定知识；管理角色可以复核同一发布版本",
+      "status": "PASS"
+    },
+    {
+      "name": "原Call与周期账初始哈希仍与已交付第七稿一致",
+      "status": "PASS"
+    },
+    {
+      "name": "知识查阅和页面调整不改写原Call与周期账",
+      "status": "PASS"
+    },
+    {
+      "name": "整个专项无未捕获DOM异常",
+      "status": "PASS"
+    }
+  ],
+  "uncaught": []
+}

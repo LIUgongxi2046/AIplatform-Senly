@@ -1,0 +1,53 @@
+{
+  "version": "6.0.0",
+  "generatedAt": "2026-11-08T12:09:04.249846+00:00",
+  "sourceBaseline": "Senly v5; original repository 98bc5b36ec0f28ba77d8e18a688f9571926b8810",
+  "requestItems": 5,
+  "newChecks": 154,
+  "previousRevisionChecks": 85,
+  "domainContractChecks": 130,
+  "registeredPages": 271,
+  "rolePageStates": 273,
+  "uniqueNavigationEdges": 1912,
+  "parameterizedEdges": 589,
+  "capabilityRowClicks": 88,
+  "conversationObjectClicks": 64,
+  "employeeRowClicks": 10,
+  "routeErrors": 0,
+  "surfaceErrors": 0,
+  "brandFilesUnchanged": 71,
+  "sourceScriptsPassed": 29,
+  "cssPassed": 15,
+  "cssNotRun": 1,
+  "portableScriptChecks": 30,
+  "portableStyles": 16,
+  "portableDomChecks": 9,
+  "portableBytes": 23360523,
+  "portableSha256": "e2aa2a62d557155cf3656ed64b0269e3743212bc30899b389f09c389d1511a56",
+  "browserVisual": "VISUAL_VERIFICATION_BLOCKED / NOT_RUN",
+  "realAudio": "NOT_RUN",
+  "nativeSoftwareAndExternalServices": "NOT_RUN",
+  "newSuites": [
+    {
+      "title": "工作台与 HeySenly 浮动入口",
+      "passed": 8,
+      "report": "tests/workspace-v6-results.json"
+    },
+    {
+      "title": "复杂会话、历史与 Agent 处理记录",
+      "passed": 49,
+      "report": "tests/conversation-v6-results.json"
+    },
+    {
+      "title": "HeySenly 四个软件工作区",
+      "passed": 30,
+      "report": "tests/heysenly-v6-results.json"
+    },
+    {
+      "title": "对象下钻、返回与入口修复",
+      "passed": 67,
+      "report": "tests/routing-v6-results.json"
+    }
+  ],
+  "scopeNote": "Node/jsdom, local rules, CSS grammar/static box model and asset/file checks; not a real browser or all business-state permutations"
+}

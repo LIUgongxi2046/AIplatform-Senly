@@ -1,0 +1,119 @@
+{
+  "type": "CSS grammar only; no browser or computed layout verification",
+  "testedAt": "2026-11-08T16:09:38.780Z",
+  "passed": 21,
+  "failed": 0,
+  "notRun": 1,
+  "results": [
+    {
+      "name": "business.css",
+      "status": "PASS",
+      "rules": 325
+    },
+    {
+      "name": "assets/vendor/editors.css",
+      "status": "NOT_RUN",
+      "reason": "The original vendor stylesheet uses @container, unsupported by this parser; no browser rendering was attempted"
+    },
+    {
+      "name": "features.css",
+      "status": "PASS",
+      "rules": 136
+    },
+    {
+      "name": "studio.css",
+      "status": "PASS",
+      "rules": 172
+    },
+    {
+      "name": "workspace-refinement.css",
+      "status": "PASS",
+      "rules": 113
+    },
+    {
+      "name": "business-contracts.css",
+      "status": "PASS",
+      "rules": 40
+    },
+    {
+      "name": "experience-v3.css",
+      "status": "PASS",
+      "rules": 42
+    },
+    {
+      "name": "product-assets-v3.css",
+      "status": "PASS",
+      "rules": 232
+    },
+    {
+      "name": "conversation-scenarios-v6.css",
+      "status": "PASS",
+      "rules": 114
+    },
+    {
+      "name": "agent-observability-v3.css",
+      "status": "PASS",
+      "rules": 112
+    },
+    {
+      "name": "heysenly-v3.css",
+      "status": "PASS",
+      "rules": 791
+    },
+    {
+      "name": "business-scenarios-v4.css",
+      "status": "PASS",
+      "rules": 46
+    },
+    {
+      "name": "developer-workspace-v4.css",
+      "status": "PASS",
+      "rules": 157
+    },
+    {
+      "name": "capability-scenarios-v4.css",
+      "status": "PASS",
+      "rules": 29
+    },
+    {
+      "name": "employee-usage-v4.css",
+      "status": "PASS",
+      "rules": 56
+    },
+    {
+      "name": "experience-v4.css",
+      "status": "PASS",
+      "rules": 25
+    },
+    {
+      "name": "developer-experience-v7.css",
+      "status": "PASS",
+      "rules": 142
+    },
+    {
+      "name": "knowledge-workspace-v7.css",
+      "status": "PASS",
+      "rules": 122
+    },
+    {
+      "name": "workspace-v7.css",
+      "status": "PASS",
+      "rules": 52
+    },
+    {
+      "name": "navigation-v7.css",
+      "status": "PASS",
+      "rules": 24
+    },
+    {
+      "name": "workspace-shell-v9.css",
+      "status": "PASS",
+      "rules": 15
+    },
+    {
+      "name": "layout-v9.css",
+      "status": "PASS",
+      "rules": 14
+    }
+  ]
+}

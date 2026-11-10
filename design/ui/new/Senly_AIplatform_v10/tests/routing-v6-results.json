@@ -1,0 +1,1425 @@
+{
+  "suite": "v6-object-routing",
+  "type": "Node/jsdom actual-click and deep-link navigation; no browser rendering or external services",
+  "testedAt": "2026-11-08T12:04:12.404Z",
+  "passed": 67,
+  "failed": 0,
+  "capabilityRowClicks": 88,
+  "conversationObjectClicks": 64,
+  "employeeRowClicks": 10,
+  "capabilityClicks": [
+    {
+      "source": "M01",
+      "kind": "model",
+      "id": "MDL-GENERAL-01",
+      "target": "M04",
+      "href": "#M04?model=MDL-GENERAL-01",
+      "status": "PASS"
+    },
+    {
+      "source": "M01",
+      "kind": "model",
+      "id": "MDL-GENERAL-02",
+      "target": "M04",
+      "href": "#M04?model=MDL-GENERAL-02",
+      "status": "PASS"
+    },
+    {
+      "source": "M01",
+      "kind": "model",
+      "id": "MDL-GENERAL-03",
+      "target": "M04",
+      "href": "#M04?model=MDL-GENERAL-03",
+      "status": "PASS"
+    },
+    {
+      "source": "M01",
+      "kind": "model",
+      "id": "MDL-EMBED-01",
+      "target": "M04",
+      "href": "#M04?model=MDL-EMBED-01",
+      "status": "PASS"
+    },
+    {
+      "source": "M01",
+      "kind": "model",
+      "id": "MDL-RERANK-01",
+      "target": "M04",
+      "href": "#M04?model=MDL-RERANK-01",
+      "status": "PASS"
+    },
+    {
+      "source": "M01",
+      "kind": "model",
+      "id": "MDL-VISION-01",
+      "target": "M04",
+      "href": "#M04?model=MDL-VISION-01",
+      "status": "PASS"
+    },
+    {
+      "source": "M01",
+      "kind": "model",
+      "id": "MDL-SPEECH-01",
+      "target": "M04",
+      "href": "#M04?model=MDL-SPEECH-01",
+      "status": "PASS"
+    },
+    {
+      "source": "M01",
+      "kind": "model",
+      "id": "MDL-LEGACY-01",
+      "target": "M04",
+      "href": "#M04?model=MDL-LEGACY-01",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-ERP-SALES",
+      "target": "N02",
+      "href": "#N02?source=SRC-ERP-SALES",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-SALES-1108-1005",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-SALES-1108-1005",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-ERP-SALES",
+      "target": "N03",
+      "href": "#N03?source=SRC-ERP-SALES",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-ERP-INV",
+      "target": "N02",
+      "href": "#N02?source=SRC-ERP-INV",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-INV-1108-1010",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-INV-1108-1010",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-ERP-INV",
+      "target": "N03",
+      "href": "#N03?source=SRC-ERP-INV",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-CRM",
+      "target": "N02",
+      "href": "#N02?source=SRC-CRM",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-CRM-1108-1008",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-CRM-1108-1008",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-CRM",
+      "target": "N03",
+      "href": "#N03?source=SRC-CRM",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-SUPPLIER",
+      "target": "N02",
+      "href": "#N02?source=SRC-SUPPLIER",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-SUP-1108-0830",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-SUP-1108-0830",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-SUPPLIER",
+      "target": "N03",
+      "href": "#N03?source=SRC-SUPPLIER",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-MDM",
+      "target": "N02",
+      "href": "#N02?source=SRC-MDM",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-MDM-1108-0900",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-MDM-1108-0900",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-MDM",
+      "target": "N03",
+      "href": "#N03?source=SRC-MDM",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-OMS",
+      "target": "N02",
+      "href": "#N02?source=SRC-OMS",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-OMS-1108-0955",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-OMS-1108-0955",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-OMS",
+      "target": "N03",
+      "href": "#N03?source=SRC-OMS",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-WMS",
+      "target": "N02",
+      "href": "#N02?source=SRC-WMS",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-WMS-1108-1000",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-WMS-1108-1000",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-WMS",
+      "target": "N03",
+      "href": "#N03?source=SRC-WMS",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-LMS",
+      "target": "N02",
+      "href": "#N02?source=SRC-LMS",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-LMS-1108-0900",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-LMS-1108-0900",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-LMS",
+      "target": "N03",
+      "href": "#N03?source=SRC-LMS",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-OPS-001",
+      "target": "N02",
+      "href": "#N02?source=SRC-OPS-001",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-KB-1108-0940",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-KB-1108-0940",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-OPS-001",
+      "target": "N03",
+      "href": "#N03?source=SRC-OPS-001",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-FINANCE",
+      "target": "N02",
+      "href": "#N02?source=SRC-FINANCE",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "batch",
+      "id": "BATCH-FIN-1108-0900",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-FIN-1108-0900",
+      "status": "PASS"
+    },
+    {
+      "source": "N01",
+      "kind": "source",
+      "id": "SRC-FINANCE",
+      "target": "N03",
+      "href": "#N03?source=SRC-FINANCE",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-SALES-1108-1005",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-SALES-1108-1005",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-INV-1108-1010",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-INV-1108-1010",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-CRM-1108-1008",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-CRM-1108-1008",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-SUP-1108-0830",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-SUP-1108-0830",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-MDM-1108-0900",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-MDM-1108-0900",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-OMS-1108-0955",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-OMS-1108-0955",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-WMS-1108-1000",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-WMS-1108-1000",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-LMS-1108-0900",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-LMS-1108-0900",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-KB-1108-0940",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-KB-1108-0940",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-FIN-1108-0900",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-FIN-1108-0900",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-INV-1108-1016",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-INV-1108-1016",
+      "status": "PASS"
+    },
+    {
+      "source": "N04",
+      "kind": "batch",
+      "id": "BATCH-SALES-1108-1000",
+      "target": "N05",
+      "href": "#N05?batch=BATCH-SALES-1108-1000",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-METRICS",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-METRICS",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-INVENTORY",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-INVENTORY",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-REPLENISH",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-REPLENISH",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-FULFILLMENT",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-FULFILLMENT",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-TICKET",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-TICKET",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-NOTIFY",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-NOTIFY",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-RETRIEVE",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-RETRIEVE",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-DESKTOP",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-DESKTOP",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-SQL",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-SQL",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-OCR",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-OCR",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-A2A",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-A2A",
+      "status": "PASS"
+    },
+    {
+      "source": "T01",
+      "kind": "tool",
+      "id": "TOOL-REFUND",
+      "target": "T03",
+      "href": "#T03?tool=TOOL-REFUND",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "METRIC-NET-SALES",
+      "target": "N08",
+      "href": "#N08?definition=METRIC-NET-SALES",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "METRIC-NET-SALES",
+      "target": "N14",
+      "href": "#N14?definition=METRIC-NET-SALES",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "METRIC-AVAILABLE",
+      "target": "N08",
+      "href": "#N08?definition=METRIC-AVAILABLE",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "METRIC-AVAILABLE",
+      "target": "N14",
+      "href": "#N14?definition=METRIC-AVAILABLE",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "METRIC-COMPLETE",
+      "target": "N08",
+      "href": "#N08?definition=METRIC-COMPLETE",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "METRIC-COMPLETE",
+      "target": "N14",
+      "href": "#N14?definition=METRIC-COMPLETE",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "METRIC-REFUND",
+      "target": "N08",
+      "href": "#N08?definition=METRIC-REFUND",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "METRIC-REFUND",
+      "target": "N14",
+      "href": "#N14?definition=METRIC-REFUND",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "OBJ-STORE",
+      "target": "N09",
+      "href": "#N09?definition=OBJ-STORE",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "OBJ-STORE",
+      "target": "N14",
+      "href": "#N14?definition=OBJ-STORE",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "OBJ-STOCK",
+      "target": "N09",
+      "href": "#N09?definition=OBJ-STOCK",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "OBJ-STOCK",
+      "target": "N14",
+      "href": "#N14?definition=OBJ-STOCK",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "OBJ-TICKET",
+      "target": "N09",
+      "href": "#N09?definition=OBJ-TICKET",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "OBJ-TICKET",
+      "target": "N14",
+      "href": "#N14?definition=OBJ-TICKET",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "OBJ-SUPPLIER",
+      "target": "N09",
+      "href": "#N09?definition=OBJ-SUPPLIER",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "OBJ-SUPPLIER",
+      "target": "N14",
+      "href": "#N14?definition=OBJ-SUPPLIER",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "ACT-REPLENISH",
+      "target": "N10",
+      "href": "#N10?definition=ACT-REPLENISH",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "ACT-REPLENISH",
+      "target": "N14",
+      "href": "#N14?definition=ACT-REPLENISH",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "ACT-TICKET",
+      "target": "N10",
+      "href": "#N10?definition=ACT-TICKET",
+      "status": "PASS"
+    },
+    {
+      "source": "N07",
+      "kind": "definition",
+      "id": "ACT-TICKET",
+      "target": "N14",
+      "href": "#N14?definition=ACT-TICKET",
+      "status": "PASS"
+    },
+    {
+      "source": "M09",
+      "kind": "forecast",
+      "id": "FORECAST-0248",
+      "target": "M11",
+      "href": "#M11?forecast=FORECAST-0248",
+      "status": "PASS"
+    },
+    {
+      "source": "M09",
+      "kind": "forecast",
+      "id": "FORECAST-0032",
+      "target": "M11",
+      "href": "#M11?forecast=FORECAST-0032",
+      "status": "PASS"
+    },
+    {
+      "source": "M09",
+      "kind": "forecast",
+      "id": "FORECAST-0186",
+      "target": "M11",
+      "href": "#M11?forecast=FORECAST-0186",
+      "status": "PASS"
+    },
+    {
+      "source": "M09",
+      "kind": "forecast",
+      "id": "FORECAST-0214",
+      "target": "M11",
+      "href": "#M11?forecast=FORECAST-0214",
+      "status": "PASS"
+    },
+    {
+      "source": "M09",
+      "kind": "forecast",
+      "id": "FORECAST-0108",
+      "target": "M11",
+      "href": "#M11?forecast=FORECAST-0108",
+      "status": "PASS"
+    },
+    {
+      "source": "M09",
+      "kind": "forecast",
+      "id": "FORECAST-0068",
+      "target": "M11",
+      "href": "#M11?forecast=FORECAST-0068",
+      "status": "PASS"
+    }
+  ],
+  "conversationClicks": [
+    {
+      "scene": "finance-close",
+      "kind": "result",
+      "href": "#A02?agent=reconciliation",
+      "status": "PASS"
+    },
+    {
+      "scene": "finance-close",
+      "kind": "result",
+      "href": "#S02?skill=reconciliation-review",
+      "status": "PASS"
+    },
+    {
+      "scene": "finance-close",
+      "kind": "node",
+      "href": "#A02?agent=reconciliation",
+      "status": "PASS"
+    },
+    {
+      "scene": "regional-report",
+      "kind": "result",
+      "href": "#A02?agent=daily-report",
+      "status": "PASS"
+    },
+    {
+      "scene": "regional-report",
+      "kind": "result",
+      "href": "#E01",
+      "status": "PASS"
+    },
+    {
+      "scene": "regional-report",
+      "kind": "node",
+      "href": "#A02?agent=daily-report",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-freeze",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4106&run=RUN-INV-V4-4106",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-freeze",
+      "kind": "result",
+      "href": "#R05?run=RUN-INV-V4-4106",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-freeze",
+      "kind": "result",
+      "href": "#Q02?recall=QC-V4-011",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-freeze",
+      "kind": "node",
+      "href": "#I03?case=INV-V4-4106&run=RUN-INV-V4-4106",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-freeze",
+      "kind": "node",
+      "href": "#R05?run=RUN-INV-V4-4106",
+      "status": "PASS"
+    },
+    {
+      "scene": "knowledge-evidence",
+      "kind": "result",
+      "href": "#K05?document=operations",
+      "status": "PASS"
+    },
+    {
+      "scene": "knowledge-evidence",
+      "kind": "result",
+      "href": "#A02?agent=knowledge",
+      "status": "PASS"
+    },
+    {
+      "scene": "knowledge-evidence",
+      "kind": "node",
+      "href": "#A02?agent=knowledge",
+      "status": "PASS"
+    },
+    {
+      "scene": "member-split",
+      "kind": "result",
+      "href": "#C02?ticket=CS-V4-4201",
+      "status": "PASS"
+    },
+    {
+      "scene": "member-split",
+      "kind": "result",
+      "href": "#C05?ticket=CS-V4-4201",
+      "status": "PASS"
+    },
+    {
+      "scene": "member-split",
+      "kind": "node",
+      "href": "#C05?ticket=CS-V4-4201",
+      "status": "PASS"
+    },
+    {
+      "scene": "supplier-renewal",
+      "kind": "result",
+      "href": "#I14?supplier=SUP-V4-0186",
+      "status": "PASS"
+    },
+    {
+      "scene": "supplier-renewal",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4105&run=RUN-INV-V4-4105",
+      "status": "PASS"
+    },
+    {
+      "scene": "supplier-renewal",
+      "kind": "result",
+      "href": "#I15?supplier=SUP-V4-0186",
+      "status": "PASS"
+    },
+    {
+      "scene": "supplier-renewal",
+      "kind": "node",
+      "href": "#A02?agent=supplier-check",
+      "status": "PASS"
+    },
+    {
+      "scene": "replenishment-plan",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4103&run=RUN-INV-V4-4103",
+      "status": "PASS"
+    },
+    {
+      "scene": "replenishment-plan",
+      "kind": "result",
+      "href": "#I09?case=INV-V4-4107&run=RUN-INV-V4-4107",
+      "status": "PASS"
+    },
+    {
+      "scene": "replenishment-plan",
+      "kind": "result",
+      "href": "#A02?agent=replenishment",
+      "status": "PASS"
+    },
+    {
+      "scene": "replenishment-plan",
+      "kind": "result",
+      "href": "#S02?skill=replenishment-review",
+      "status": "PASS"
+    },
+    {
+      "scene": "replenishment-plan",
+      "kind": "node",
+      "href": "#A02?agent=replenishment",
+      "status": "PASS"
+    },
+    {
+      "scene": "pharmacy-evidence",
+      "kind": "result",
+      "href": "#A02?agent=pharmacy",
+      "status": "PASS"
+    },
+    {
+      "scene": "pharmacy-evidence",
+      "kind": "result",
+      "href": "#S02?skill=evidence-review",
+      "status": "PASS"
+    },
+    {
+      "scene": "pharmacy-evidence",
+      "kind": "node",
+      "href": "#A02?agent=pharmacy",
+      "status": "PASS"
+    },
+    {
+      "scene": "staff-retraining",
+      "kind": "result",
+      "href": "#A02?agent=staff-training",
+      "status": "PASS"
+    },
+    {
+      "scene": "staff-retraining",
+      "kind": "result",
+      "href": "#O02",
+      "status": "PASS"
+    },
+    {
+      "scene": "staff-retraining",
+      "kind": "node",
+      "href": "#A02?agent=staff-training",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-unknown",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4102&run=RUN-INV-V4-4102",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-unknown",
+      "kind": "result",
+      "href": "#R05?run=RUN-INV-V4-4102",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-unknown",
+      "kind": "result",
+      "href": "#I08?case=INV-V4-4102&run=RUN-INV-V4-4102",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-unknown",
+      "kind": "node",
+      "href": "#I03?case=INV-V4-4102&run=RUN-INV-V4-4102",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-unknown",
+      "kind": "node",
+      "href": "#R05?run=RUN-INV-V4-4102",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-partial",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4101&run=RUN-INV-V4-4101",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-partial",
+      "kind": "result",
+      "href": "#R05?run=RUN-INV-V4-4101",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-partial",
+      "kind": "result",
+      "href": "#I09?case=INV-V4-4101&run=RUN-INV-V4-4101",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-partial",
+      "kind": "node",
+      "href": "#I03?case=INV-V4-4101&run=RUN-INV-V4-4101",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-partial",
+      "kind": "node",
+      "href": "#R05?run=RUN-INV-V4-4101",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-budget",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4103&run=RUN-INV-V4-4103",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-budget",
+      "kind": "result",
+      "href": "#R05?run=RUN-INV-V4-4103",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-budget",
+      "kind": "node",
+      "href": "#I03?case=INV-V4-4103&run=RUN-INV-V4-4103",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-budget",
+      "kind": "node",
+      "href": "#R05?run=RUN-INV-V4-4103",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-revision",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4104&run=RUN-INV-V4-4104",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-revision",
+      "kind": "result",
+      "href": "#R05?run=RUN-INV-V4-4104",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-revision",
+      "kind": "node",
+      "href": "#I03?case=INV-V4-4104&run=RUN-INV-V4-4104",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-revision",
+      "kind": "node",
+      "href": "#R05?run=RUN-INV-V4-4104",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-split",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4107&run=RUN-INV-V4-4107",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-split",
+      "kind": "result",
+      "href": "#R05?run=RUN-INV-V4-4107",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-split",
+      "kind": "result",
+      "href": "#I09?case=INV-V4-4107&run=RUN-INV-V4-4107",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-split",
+      "kind": "node",
+      "href": "#I03?case=INV-V4-4107&run=RUN-INV-V4-4107",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-split",
+      "kind": "node",
+      "href": "#R05?run=RUN-INV-V4-4107",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-completed",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4108&run=RUN-INV-V4-4108",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-completed",
+      "kind": "result",
+      "href": "#R05?run=RUN-INV-V4-4108",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-completed",
+      "kind": "result",
+      "href": "#I09?case=INV-V4-4108&run=RUN-INV-V4-4108",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-completed",
+      "kind": "node",
+      "href": "#I03?case=INV-V4-4108&run=RUN-INV-V4-4108",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-completed",
+      "kind": "node",
+      "href": "#R05?run=RUN-INV-V4-4108",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-expired",
+      "kind": "result",
+      "href": "#I03?case=INV-V4-4109&run=RUN-INV-V4-4109",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-expired",
+      "kind": "result",
+      "href": "#R05?run=RUN-INV-V4-4109",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-expired",
+      "kind": "node",
+      "href": "#I03?case=INV-V4-4109&run=RUN-INV-V4-4109",
+      "status": "PASS"
+    },
+    {
+      "scene": "inventory-expired",
+      "kind": "node",
+      "href": "#R05?run=RUN-INV-V4-4109",
+      "status": "PASS"
+    }
+  ],
+  "peopleClicks": [
+    {
+      "employee": "EMP-1001",
+      "href": "#U09?employee=EMP-1001",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1023",
+      "href": "#U09?employee=EMP-1023",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1025",
+      "href": "#U09?employee=EMP-1025",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1007",
+      "href": "#U09?employee=EMP-1007",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1005",
+      "href": "#U09?employee=EMP-1005",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1047",
+      "href": "#U09?employee=EMP-1047",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1009",
+      "href": "#U09?employee=EMP-1009",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1049",
+      "href": "#U09?employee=EMP-1049",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1031",
+      "href": "#U09?employee=EMP-1031",
+      "status": "PASS"
+    },
+    {
+      "employee": "EMP-1041",
+      "href": "#U09?employee=EMP-1041",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "results": [
+    {
+      "name": "M01 every asset row opens the matching object with a stable address",
+      "status": "PASS"
+    },
+    {
+      "name": "N01 every asset row opens the matching object with a stable address",
+      "status": "PASS"
+    },
+    {
+      "name": "N04 every asset row opens the matching object with a stable address",
+      "status": "PASS"
+    },
+    {
+      "name": "T01 every asset row opens the matching object with a stable address",
+      "status": "PASS"
+    },
+    {
+      "name": "N07 every asset row opens the matching object with a stable address",
+      "status": "PASS"
+    },
+    {
+      "name": "M09 every asset row opens the matching object with a stable address",
+      "status": "PASS"
+    },
+    {
+      "name": "model detail, related operation and previous address retain the selected object",
+      "status": "PASS"
+    },
+    {
+      "name": "model invalid address never shows another asset or its form",
+      "status": "PASS"
+    },
+    {
+      "name": "source detail, related operation and previous address retain the selected object",
+      "status": "PASS"
+    },
+    {
+      "name": "source invalid address never shows another asset or its form",
+      "status": "PASS"
+    },
+    {
+      "name": "batch detail, related operation and previous address retain the selected object",
+      "status": "PASS"
+    },
+    {
+      "name": "batch invalid address never shows another asset or its form",
+      "status": "PASS"
+    },
+    {
+      "name": "tool detail, related operation and previous address retain the selected object",
+      "status": "PASS"
+    },
+    {
+      "name": "tool invalid address never shows another asset or its form",
+      "status": "PASS"
+    },
+    {
+      "name": "definition detail, related operation and previous address retain the selected object",
+      "status": "PASS"
+    },
+    {
+      "name": "definition invalid address never shows another asset or its form",
+      "status": "PASS"
+    },
+    {
+      "name": "forecast detail, related operation and previous address retain the selected object",
+      "status": "PASS"
+    },
+    {
+      "name": "forecast invalid address never shows another asset or its form",
+      "status": "PASS"
+    },
+    {
+      "name": "returning from model detail preserves the submitted list filter",
+      "status": "PASS"
+    },
+    {
+      "name": "batch source navigation selects the source owned by that batch",
+      "status": "PASS"
+    },
+    {
+      "name": "inventory tool REST debugging uses its own operation",
+      "status": "PASS"
+    },
+    {
+      "name": "unsupported explicit REST tool does not open a different tool debugger",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge collection opens its own document and lifecycle links",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge tree, history address and lifecycle pages preserve document identity",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge permission document switch updates the address without reverting",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy note parameter resolves and canonicalizes to the same document",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid document addresses never fall back to another document editor",
+      "status": "PASS"
+    },
+    {
+      "name": "run list to trace to selected node retains Run and Span in each address",
+      "status": "PASS"
+    },
+    {
+      "name": "every visible alert opens its own Run, node and editable alert record",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown-write alert links to the same original case and request",
+      "status": "PASS"
+    },
+    {
+      "name": "a node from another Run cannot open as the current Run node",
+      "status": "PASS"
+    },
+    {
+      "name": "an alert cannot be combined with another existing Run",
+      "status": "PASS"
+    },
+    {
+      "name": "I04 rejects an unknown case without showing a previous record form",
+      "status": "PASS"
+    },
+    {
+      "name": "I11 rejects an unknown fulfillment without showing a previous record form",
+      "status": "PASS"
+    },
+    {
+      "name": "R03 rejects an unknown run without showing a previous record form",
+      "status": "PASS"
+    },
+    {
+      "name": "L17 rejects an unknown run without showing a previous record form",
+      "status": "PASS"
+    },
+    {
+      "name": "W13 rejects an unknown artifact without showing a previous record form",
+      "status": "PASS"
+    },
+    {
+      "name": "U04 rejects an unknown call without showing a previous record form",
+      "status": "PASS"
+    },
+    {
+      "name": "C13 rejects an unknown handoff without showing a previous record form",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit mismatched case and Run cannot open an approval form",
+      "status": "PASS"
+    },
+    {
+      "name": "explicit mismatched call and Run cannot display another billing record",
+      "status": "PASS"
+    },
+    {
+      "name": "valid explicit case and Run pairs keep their original approval context",
+      "status": "PASS"
+    },
+    {
+      "name": "plain menus retain valid default context after an invalid object address",
+      "status": "PASS"
+    },
+    {
+      "name": "employee ranking rows, original calls and Run drilldowns preserve employee identity",
+      "status": "PASS"
+    },
+    {
+      "name": "employee return preserves submitted scope and unknown employees show no unrelated profile",
+      "status": "PASS"
+    },
+    {
+      "name": "customer list return keeps its chosen status filter",
+      "status": "PASS"
+    },
+    {
+      "name": "inventory list search, page and page size survive detail return and remain separated by workbench",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown Agent, Skill and explicit Skill version never show another asset",
+      "status": "PASS"
+    },
+    {
+      "name": "existing contextual functions remain reachable after secondary navigation cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation finance-close result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation regional-report result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation inventory-freeze result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation knowledge-evidence result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation member-split result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation supplier-renewal result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation replenishment-plan result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation pharmacy-evidence result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation staff-retraining result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation inventory-unknown result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation inventory-partial result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation inventory-budget result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation inventory-revision result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation inventory-split result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation inventory-completed result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "conversation inventory-expired result and node links open their own objects",
+      "status": "PASS"
+    },
+    {
+      "name": "original approval, request and call snapshots are not rewritten by navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "no uncaught DOM or script errors occur during route journeys",
+      "status": "PASS"
+    }
+  ]
+}

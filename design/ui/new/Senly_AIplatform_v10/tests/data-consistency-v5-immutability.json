@@ -1,0 +1,24 @@
+{
+  "method": "Fresh v4 and v5 DOM-harness initial-state comparison",
+  "checkedAt": "2026-11-08T10:43:15.877Z",
+  "results": [
+    {
+      "name": "calls",
+      "equal": true,
+      "baselineSha256": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11",
+      "v5Sha256": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11"
+    },
+    {
+      "name": "usageLedger",
+      "equal": true,
+      "baselineSha256": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888",
+      "v5Sha256": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888"
+    },
+    {
+      "name": "completedTicket",
+      "equal": true,
+      "baselineSha256": "475446892524ece11bd86c14155eacb77cae9dbea734f4893756fd4e10a6a1c8",
+      "v5Sha256": "475446892524ece11bd86c14155eacb77cae9dbea734f4893756fd4e10a6a1c8"
+    }
+  ]
+}

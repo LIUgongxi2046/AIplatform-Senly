@@ -1,0 +1,124 @@
+{
+  "type": "runtime script syntax and new stylesheet variable references",
+  "testedAt": "2026-11-08T08:25:29.510403+00:00",
+  "checked": 23,
+  "failed": 0,
+  "unresolved_css_variables": [],
+  "checks": [
+    {
+      "file": "assets/vendor/chart.umd.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "assets/vendor/editors.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "fixtures.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "ui-data.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "catalog-data.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "business-model.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "business-contracts.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "features.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "studio-data.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "knowledge-library.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "knowledge-studio.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "knowledge-contracts.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "workflow-studio.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "tools-studio.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "platform-studio-v2.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "studio.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "workspace-refinement.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "desktop-contracts.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "experience-v3.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "product-assets-v3.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "agent-observability-v3.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "heysenly-v3.js",
+      "status": "PASS",
+      "error": null
+    },
+    {
+      "file": "app.js",
+      "status": "PASS",
+      "error": null
+    }
+  ]
+}

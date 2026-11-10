@@ -1,0 +1,134 @@
+{
+  "suite": "product-assets-v3",
+  "type": "Business rules and jsdom DOM integration with editor/geometry adapters; not browser visual or live-service validation",
+  "testedAt": "2026-11-08T16:11:48.492Z",
+  "passed": 31,
+  "failed": 0,
+  "uncaught": [],
+  "results": [
+    {
+      "name": "9 original agents remain intact alongside 3 technical agents with explicit system integrations",
+      "status": "PASS"
+    },
+    {
+      "name": "agent statistics use the selected daily buckets and their own denominators",
+      "status": "PASS"
+    },
+    {
+      "name": "8 complete business skills contain instructions, dependencies, samples and five files",
+      "status": "PASS"
+    },
+    {
+      "name": "report calculations change with the supplied numbers and guard zero denominators",
+      "status": "PASS"
+    },
+    {
+      "name": "replenishment preserves units and source versions and permits a true zero recommendation",
+      "status": "PASS"
+    },
+    {
+      "name": "missing required inputs and negative quantities do not produce outputs",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge answers exclude ungrounded questions and wrong roles or versions",
+      "status": "PASS"
+    },
+    {
+      "name": "customer replies retain ticket and order identities and remain unsent drafts",
+      "status": "PASS"
+    },
+    {
+      "name": "reconciliation identifies the exact row difference and rejects duplicate keys",
+      "status": "PASS"
+    },
+    {
+      "name": "training distinguishes unanswered, wrong and correct answers using the bound course",
+      "status": "PASS"
+    },
+    {
+      "name": "supplier and pharmacy reviews report the specific invalid sources",
+      "status": "PASS"
+    },
+    {
+      "name": "all seven module routes render without generic duplicate tabs or missing content",
+      "status": "PASS"
+    },
+    {
+      "name": "agent search finds systems case-insensitively and the period changes visible counts",
+      "status": "PASS"
+    },
+    {
+      "name": "embedded business-system entry opens in a modal without external navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "Agent invocation preserves its identity, produces its own result and creates a linked Run",
+      "status": "PASS"
+    },
+    {
+      "name": "a plain new conversation clears the previous Agent context",
+      "status": "PASS"
+    },
+    {
+      "name": "skill category filtering opens a complete file tree and readable Skill instructions",
+      "status": "PASS"
+    },
+    {
+      "name": "editing Skill instructions creates a separate draft and preserves the released version",
+      "status": "PASS"
+    },
+    {
+      "name": "version selection restores published instructions without deleting the draft",
+      "status": "PASS"
+    },
+    {
+      "name": "Skill trial form executes its rule checks and persists versioned input/output evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid trial JSON reports an inline error rather than generic success",
+      "status": "PASS"
+    },
+    {
+      "name": "context and template editing stay in the draft while old versions are immutable",
+      "status": "PASS"
+    },
+    {
+      "name": "asset exports contain complete files and imported duplicates never overwrite existing releases",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid packages and malicious identifiers are rejected before storing an asset",
+      "status": "PASS"
+    },
+    {
+      "name": "import preview is reviewable and invalidated if the submitted JSON changes",
+      "status": "PASS"
+    },
+    {
+      "name": "download actions generate complete Blob content with explicit file names",
+      "status": "PASS"
+    },
+    {
+      "name": "business workspaces can use Agents but do not expose technical configuration actions",
+      "status": "PASS"
+    },
+    {
+      "name": "configuration handlers reject a forced submission from a business role",
+      "status": "PASS"
+    },
+    {
+      "name": "developer connection changes preserve the selected Agent and show new systems awaiting integration",
+      "status": "PASS"
+    },
+    {
+      "name": "a new Skill becomes a complete draft without automatically joining a published Agent",
+      "status": "PASS"
+    },
+    {
+      "name": "all referenced icons exist and product labels contain no presentation-mode banners",
+      "status": "PASS"
+    }
+  ]
+}

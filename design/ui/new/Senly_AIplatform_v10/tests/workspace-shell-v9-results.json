@@ -1,0 +1,336 @@
+{
+  "suite": "workspace-shell-v9",
+  "method": "Node/jsdom actual anchor/form/role interactions, cold deep links, DOM identity, CSSOM declaration parity and immutable source records; no browser or pixel validation",
+  "testedAt": "2026-11-08T16:10:15.861Z",
+  "passed": 19,
+  "failed": 0,
+  "scope": {
+    "employee": [
+      "H01",
+      "W01",
+      "W06",
+      "W12",
+      "W10"
+    ],
+    "developer": [
+      "H01"
+    ],
+    "governance": [
+      "H01"
+    ]
+  },
+  "coldEntries": 5,
+  "excludedBoundaryChecks": 37,
+  "protectedDataHashes": {
+    "calls": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11",
+    "ledger": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888",
+    "cases": "218b2bb82b1389c1591e82466415786b2b5eeb3ec87958ab5a3e441d9868ec19",
+    "runs": "e5f36b11833309f933a051fde6c7d9d5fb099ba8332bdc9ddb00d711a7b66842",
+    "requests": "260e5f9b085513fa2561e135250742d6a09bb049651b7fba0b11bc99cb0817ba",
+    "cohort": "a0d6e92057ae448623c328f2c620c5e9ed3c9c4658bc794fefba96a7ba931415",
+    "projects": "24de4949d9a915c8fdf441f7c730c2d34ce2efbd1420c1531e8cdc512a217539"
+  },
+  "boundaries": [
+    {
+      "role": "employee",
+      "route": "H02?metric=myTasks",
+      "page": "H02",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "W07",
+      "page": "W07",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "W08",
+      "page": "W08",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "W09",
+      "page": "W09",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "W11",
+      "page": "W11",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "W13?artifact=ART-RUN-1107-0842-01",
+      "page": "W13",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "W14",
+      "page": "W14",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "R02?run=RUN-1107-0842",
+      "page": "R02",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "R05?run=RUN-1107-0842",
+      "page": "R05",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "W02",
+      "page": "W02",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "A01",
+      "page": "A01",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "A02?agent=inventory",
+      "page": "A02",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "K01",
+      "page": "K01",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "K15",
+      "page": "K15",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "K16",
+      "page": "K16",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "B01",
+      "page": "B01",
+      "status": "PASS"
+    },
+    {
+      "role": "employee",
+      "route": "Y01",
+      "page": "Y01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "D01",
+      "page": "D01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "D02?project=inventory",
+      "page": "D02",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "F01",
+      "page": "F01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "S01",
+      "page": "S01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "K01",
+      "page": "K01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "T11",
+      "page": "T11",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "M01",
+      "page": "M01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "J01",
+      "page": "J01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "R01",
+      "page": "R01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "V01",
+      "page": "V01",
+      "status": "PASS"
+    },
+    {
+      "role": "developer",
+      "route": "W06",
+      "page": "W06",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "H02?metric=eligible",
+      "page": "H02",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "H03?business=NOT-FOUND",
+      "page": "H03",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "U08",
+      "page": "U08",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "U01",
+      "page": "U01",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "Y22",
+      "page": "Y22",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "B28",
+      "page": "B28",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "K20",
+      "page": "K20",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "G01",
+      "page": "G01",
+      "status": "PASS"
+    },
+    {
+      "role": "governance",
+      "route": "W06",
+      "page": "W06",
+      "status": "PASS"
+    }
+  ],
+  "results": [
+    {
+      "name": "共享工作台声明只覆盖实际五个业务栏目和三角色首页",
+      "status": "PASS"
+    },
+    {
+      "name": "三角色首页完整复用原有标题、问候、IP、图层与操作",
+      "status": "PASS"
+    },
+    {
+      "name": "实际点击四个业务栏目时保留同一个hero及同一个IP节点",
+      "status": "PASS"
+    },
+    {
+      "name": "栏目标题降级为h2，面包屑跟随栏目正文且导航位于头部下方",
+      "status": "PASS"
+    },
+    {
+      "name": "同栏目状态筛选和搜索重新渲染后头部节点保持，任务结果仍正确",
+      "status": "PASS"
+    },
+    {
+      "name": "栏目操作保留：创建计划和添加记忆进入真实下级页后返回栏目",
+      "status": "PASS"
+    },
+    {
+      "name": "任务对象详情保留原Run和来源筛选，返回后恢复持续工作台头部",
+      "status": "PASS"
+    },
+    {
+      "name": "成果对象详情不继承首页头部，返回成果列表保留原hero",
+      "status": "PASS"
+    },
+    {
+      "name": "统计下钻使用自身标题和单一返回，不冒充工作台二级栏目",
+      "status": "PASS"
+    },
+    {
+      "name": "从业务栏目通过工作台选择器切换开发/管理时回到各自H01",
+      "status": "PASS"
+    },
+    {
+      "name": "返回业务角色与其栏目时恢复业务头部，不混入开发/管理信息",
+      "status": "PASS"
+    },
+    {
+      "name": "开发首页保留创建项目操作，持续头部没有复制原操作或绑定两次",
+      "status": "PASS"
+    },
+    {
+      "name": "初始深链进入任一业务二级栏目无需先访问首页",
+      "status": "PASS"
+    },
+    {
+      "name": "初始深链进入任务详情不生成工作台hero或改变对象身份",
+      "status": "PASS"
+    },
+    {
+      "name": "所有工作台下级和独立模块边界保持自己的标题，不被activeNav=H01误命中",
+      "status": "PASS"
+    },
+    {
+      "name": "重复执行共享头部和导航同步不会累积hero、h1、栏目标题或导航",
+      "status": "PASS"
+    },
+    {
+      "name": "共享样式逐条保留原H01头部的桌面与三个窄屏断点参数",
+      "status": "PASS"
+    },
+    {
+      "name": "仅使用角色头部标记扩展样式，保持原源码/品牌IP与业务记录",
+      "status": "PASS"
+    },
+    {
+      "name": "所有共享工作台交互无未捕获DOM错误",
+      "status": "PASS"
+    }
+  ],
+  "uncaught": []
+}

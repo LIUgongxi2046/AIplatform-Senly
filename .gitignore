@@ -4,4 +4,6 @@ __pycache__/
 .ui-work/
 .s/
 .playwright-cli/
+.doc-work/
+output/playwright/
 /research/library/pdf/美的AIGC 实践.pdf

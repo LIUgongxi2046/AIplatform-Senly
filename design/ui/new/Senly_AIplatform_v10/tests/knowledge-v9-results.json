@@ -1,0 +1,121 @@
+{
+  "suite": "knowledge-v9",
+  "method": "Node/jsdom DOM and real local forms, history navigation, immutable v8 source hashes and role access matrices; no browser visual or production IAM validation",
+  "testedAt": "2026-11-08T16:10:25.041Z",
+  "sourceBodies": 28,
+  "publishedSourceSnapshots": 27,
+  "publishedContributionSnapshots": 4,
+  "passed": 26,
+  "failed": 0,
+  "baselineHashes": {
+    "calls": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11",
+    "ledger": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888"
+  },
+  "uncaught": [],
+  "results": [
+    {
+      "name": "28 original source bodies, 27 published source snapshots and four contribution snapshots match frozen v8",
+      "status": "PASS"
+    },
+    {
+      "name": "directory metadata covers every enterprise record without changing its existing business classification",
+      "status": "PASS"
+    },
+    {
+      "name": "technical documents retain distinct sensitivity labels and the same authorized engineering scope",
+      "status": "PASS"
+    },
+    {
+      "name": "existing import sources use their quality and finance ownership, while unknown sources have explicit defaults",
+      "status": "PASS"
+    },
+    {
+      "name": "all three role access matrices remain identical to v8 regardless of new department labels",
+      "status": "PASS"
+    },
+    {
+      "name": "department and confidentiality metadata cannot grant access to restricted engineering publications",
+      "status": "PASS"
+    },
+    {
+      "name": "enterprise department and category facets only list records the current role can read",
+      "status": "PASS"
+    },
+    {
+      "name": "department, existing business classification and text query combine through the real form",
+      "status": "PASS"
+    },
+    {
+      "name": "list to detail, version selection and return preserve the complete original filter",
+      "status": "PASS"
+    },
+    {
+      "name": "bookmark metrics and status tabs keep the selected department, classification and query",
+      "status": "PASS"
+    },
+    {
+      "name": "unmatched combinations keep their selected values and reset clears every filter",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown department and category deep links show an empty result without silently reverting to all",
+      "status": "PASS"
+    },
+    {
+      "name": "browser history restores prior filter state instead of applying the last in-memory selection",
+      "status": "PASS"
+    },
+    {
+      "name": "pagination is encoded in detail returns and stays on the same records after returning",
+      "status": "PASS"
+    },
+    {
+      "name": "table labels, enterprise detail and related source, permissions and version views use identical metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "contributed enterprise records preserve the submitting department and match management review labels",
+      "status": "PASS"
+    },
+    {
+      "name": "a department filter never exposes another employee personal draft or an unapproved enterprise document",
+      "status": "PASS"
+    },
+    {
+      "name": "copying a classified enterprise version creates a private note with its sensitivity retained",
+      "status": "PASS"
+    },
+    {
+      "name": "a real submission fixes department and sensitivity independently from later personal revisions",
+      "status": "PASS"
+    },
+    {
+      "name": "approved contributions carry the fixed metadata into the enterprise version without broadening audience",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown new personal sources retain owner department and an explicit unclassified label",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown enterprise imports use explicit metadata defaults and remain outside published enterprise results",
+      "status": "PASS"
+    },
+    {
+      "name": "older stored contribution records gain directory metadata without rewriting frozen submissions or versions",
+      "status": "PASS"
+    },
+    {
+      "name": "original source text, publications, Calls and the period ledger survive all filter and contribution operations",
+      "status": "PASS"
+    },
+    {
+      "name": "metadata labels use text as well as color and scoped responsive styles without changing brand assets",
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge metadata and form interactions produce no uncaught DOM errors",
+      "status": "PASS"
+    }
+  ]
+}

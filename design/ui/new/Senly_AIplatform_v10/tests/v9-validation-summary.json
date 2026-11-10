@@ -1,0 +1,379 @@
+{
+  "revision": 9,
+  "verifiedAt": "2026-11-08T15:26:03.428637+00:00",
+  "originalRepositoryCommit": "98bc5b36ec0f28ba77d8e18a688f9571926b8810",
+  "baseline": "Delivered v8",
+  "registeredPages": 288,
+  "rolePageStates": 626,
+  "observedAnchorRelations": 13708,
+  "parameterizedAnchorRelations": 3713,
+  "targetedNavigationStates": 125,
+  "projectSubpageChecks": 455,
+  "cardInstances": 991,
+  "cardBoundaryChecks": 441,
+  "spacingRuleIssues": [],
+  "caseTotals": {
+    "v9": 89,
+    "assets": 64,
+    "retained": 168,
+    "experience": 19,
+    "domain": 130,
+    "regression": 275,
+    "portable": 25
+  },
+  "totalCases": 770,
+  "failedCases": 0,
+  "pageFailures": 0,
+  "missingLinks": 0,
+  "missingImages": 0,
+  "globalModeMarkers": 0,
+  "implementationNotes": 0,
+  "originalBrandFilesMatched": 71,
+  "sourceScripts": 36,
+  "cssParsed": 21,
+  "cssNotRun": 1,
+  "inlineScripts": 37,
+  "inlineStyles": 22,
+  "externalStaticResources": 0,
+  "portableSHA256": "55720bde610cc848848f0a8c19afa7eefb21380bfd73bc128d2e271bd585a85f",
+  "portableBytes": 25815551,
+  "history": {
+    "initialHistory": 19,
+    "historyTurns": 76,
+    "agents": 12
+  },
+  "knowledge": {
+    "sourceBodies": 28,
+    "originalPublishedSnapshots": 27,
+    "publishedContributionSnapshots": 4
+  },
+  "browserVisual": "VISUAL_VERIFICATION_BLOCKED / NOT_RUN",
+  "realAudio": "NOT_RUN",
+  "nativeApplications": "NOT_RUN",
+  "externalServices": "NOT_RUN",
+  "methodNotes": [
+    "Counts represent grouped assertions. Role states, anchors, card boundaries, project-path matrix and data-preservation comparisons are separate, not added to case totals.",
+    "Node/VM/jsdom with chart/editor/geometry/dialog/voice adapters; CSSOM rules at explicit media widths. Standalone DOM tests omit styles.",
+    "Original vendor editors.css @container is unsupported by the CSS parser and is marked NOT_RUN.",
+    "57 Runs compared in full after enumerating and normalizing only 99 instance-bootstrap event .at timestamps; all other original business fields match.",
+    "Navigation v8 compatibility also passed 16 cases; these are superseded by v9 navigation and not counted again."
+  ],
+  "evidence": [
+    {
+      "path": "tests/workspace-shell-v9-results.json",
+      "group": "v9",
+      "passed": 19,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:13:34.048Z",
+      "sha256": "35c89e18b52e65e1e788660035d4664eafba49c5005da8a41f76967081bbb4ca"
+    },
+    {
+      "path": "tests/navigation-v9-results.json",
+      "group": "v9",
+      "passed": 22,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:22:39.021Z",
+      "sha256": "8f93b981fc5b77863874e7dff603b5c7fe28b0463a1e876556de68832931c825"
+    },
+    {
+      "path": "tests/knowledge-v9-results.json",
+      "group": "v9",
+      "passed": 26,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:18:38.042Z",
+      "sha256": "76fee239918d6819de86f7bf83cfa2ac10e20cdb3bc4878f31f263ace55f8940"
+    },
+    {
+      "path": "tests/layout-v9-results.json",
+      "group": "v9",
+      "passed": 8,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:11:58.656Z",
+      "sha256": "96e8da9cde1ce355d5c9b82e45bff63e00e52898b53631fef447b67f98e5abfe"
+    },
+    {
+      "path": "tests/polish-v9-results.json",
+      "group": "v9",
+      "passed": 14,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:17:51.999Z",
+      "sha256": "4312a6b147125366f5b925a600540a8952c19f6d41afdf97700bdae409ee0a23"
+    },
+    {
+      "path": "tests/developer-v8-results.json",
+      "group": "assets",
+      "passed": 26,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:17:30.611175+00:00",
+      "sha256": "c76f010a87cac2a8a0e00faa550333234fbbc0b87d3ec198a1eb14b45a6897c4"
+    },
+    {
+      "path": "tests/technical-assets-v8-results.json",
+      "group": "assets",
+      "passed": 38,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:21:25.597Z",
+      "sha256": "ac306d42911b40c320ae7b8e868e9fe568c5c5d3d49724bc78e8f6644912c2ad"
+    },
+    {
+      "path": "tests/workspace-v7-results.json",
+      "group": "retained",
+      "passed": 25,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:10.107Z",
+      "sha256": "69d622e57fb6d06008c78c3bcd681556aa7050d3c629281031db15fd07214f01"
+    },
+    {
+      "path": "tests/knowledge-v7-results.json",
+      "group": "retained",
+      "passed": 37,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:15:40.943Z",
+      "sha256": "940671406ab933f59fa216811bfd25071110164ca2a579e1fbfeb7cdeaca334c"
+    },
+    {
+      "path": "tests/developer-v7-results.json",
+      "group": "retained",
+      "passed": 41,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:22:47.978737+00:00",
+      "sha256": "fceefa528f8ab1fe5c8e8e384f898a1f271a694fffdc4f5e09887c1dc20466af"
+    },
+    {
+      "path": "tests/developer-v7-quality-results.json",
+      "group": "retained",
+      "passed": 14,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:04.082204+00:00",
+      "sha256": "5606421f6b204072e0fee065249d3cf83ee9c4645f58da596b0cdd991917f71c"
+    },
+    {
+      "path": "tests/scene-governance-v7-results.json",
+      "group": "retained",
+      "passed": 26,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:19:25.611Z",
+      "sha256": "9da1553e9b778dae0b787cdaffb0271465091fb224baa69ec4731a20723381db"
+    },
+    {
+      "path": "tests/heysenly-v7-results.json",
+      "group": "retained",
+      "passed": 25,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:17:42.224Z",
+      "sha256": "1dcdd995b86ae0351e209028300bd06f3bcf9f43b5be670f52268eacb9f53aac"
+    },
+    {
+      "path": "tests/experience-v7-results.json",
+      "group": "experience",
+      "passed": 19,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:44.907Z",
+      "sha256": "c719391a7d61f6317d12f57162c4a54f1120b5061cb2df6c967d5f5e01534dab"
+    },
+    {
+      "path": "tests/business-contracts-results.json",
+      "group": "domain",
+      "passed": 21,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:15:48.122Z",
+      "sha256": "4515ab56624c5fceec6e32db15c3c1532fc151d85b1bd6968da097a6ca583ef1"
+    },
+    {
+      "path": "workflow-contract-validation.json",
+      "group": "domain",
+      "passed": 44,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:15:48.398030+00:00",
+      "sha256": "1469374c4a0f0b340b1a1583553b68aa12b54b25bfd9b57ffd5c2b30d9d4ba13"
+    },
+    {
+      "path": "tests/knowledge-contracts-results.json",
+      "group": "domain",
+      "passed": 32,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:20:16.820Z",
+      "sha256": "c9b97ac9651efa0f440ff662a86b4417540ab6b527e62b0cd2617e7ac692a25a"
+    },
+    {
+      "path": "tests/desktop-contracts-results.json",
+      "group": "domain",
+      "passed": 19,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:15:49.450042+00:00",
+      "sha256": "cbaed7b60e1b397b5112b2db5ecb4b1b1824e299a9591c9be6c074f190b65dad"
+    },
+    {
+      "path": "tests/agent-observability-v3-results.json",
+      "group": "domain",
+      "passed": 14,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:15:49.451Z",
+      "sha256": "f3a2f296c942395954bd1647c1eeb60df0e4ebe83e3e08af395102b8813867d8"
+    },
+    {
+      "path": "tests/conversation-v5-results.json",
+      "group": "regression",
+      "passed": 37,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:21:30.677Z",
+      "sha256": "47657776403f77ce316da7dd6479c6031f2a1fe7e22b3b16356d9e65b75e24b7"
+    },
+    {
+      "path": "tests/conversation-v6-results.json",
+      "group": "regression",
+      "passed": 55,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:21:45.858Z",
+      "sha256": "62c9b556052002269157ddc65ac9ac805df52a2744c57c208f7eb7286338c55e"
+    },
+    {
+      "path": "tests/data-consistency-v5-results.json",
+      "group": "regression",
+      "passed": 22,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:20:05.324Z",
+      "sha256": "d07fa4cec5a39869de2ada69e151ff6d6d547ff8075cadf95e6470ffceb5a1ed"
+    },
+    {
+      "path": "tests/developer-v4-results.json",
+      "group": "regression",
+      "passed": 44,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:25.646446+00:00",
+      "sha256": "140fcf737f8f4dd7b35814e3bf58823c825f1513434e74a559298b6c9dffd96f"
+    },
+    {
+      "path": "tests/developer-v5-results.json",
+      "group": "regression",
+      "passed": 15,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:39.954607+00:00",
+      "sha256": "c0797d3d8173dddf4ff28f14043fb2615e638b8c59348e0835a674b676101d0d"
+    },
+    {
+      "path": "tests/product-assets-v3-results.json",
+      "group": "regression",
+      "passed": 31,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:44.988Z",
+      "sha256": "7967a18a53e580c94c5820c0fe13ac802446833f59272cd5a7e9252aac32885a"
+    },
+    {
+      "path": "tests/dom-journeys-results.json",
+      "group": "regression",
+      "passed": 12,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:28.428Z",
+      "sha256": "c8c68f14d340f915f10ab8e58771369d967555e68fce89c6a47cf98372912f59"
+    },
+    {
+      "path": "tests/observability-dom-v3-results.json",
+      "group": "regression",
+      "passed": 8,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:23.254Z",
+      "sha256": "9c38667821fa74f36c182d3f1a4f817b0980fc471e886f97140d50d37e6861dc"
+    },
+    {
+      "path": "tests/hey-v3-dom-results.json",
+      "group": "regression",
+      "passed": 21,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:33.854538+00:00",
+      "sha256": "bd03ef85149ed253287efebbc62dd3043218225a2e009c2da7a7371ca22baecc"
+    },
+    {
+      "path": "tests/heysenly-v6-results.json",
+      "group": "regression",
+      "passed": 30,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:16:39.155Z",
+      "sha256": "df4d4770352d4872bf1770050e2c3a2980da96e45a4aaeb049d700e8753cdcb5"
+    },
+    {
+      "path": "tests/portable-dom-v9-results.json",
+      "group": "portable",
+      "passed": 25,
+      "failed": 0,
+      "testedAtOrReportWrittenAt": "2026-11-08T15:23:11.544Z",
+      "sha256": "49cd15cf325399eff12cd20b7f25256e578485a4210d6b8156c936777afc9260"
+    },
+    {
+      "path": "tests/v9-surface-audit.json",
+      "sha256": "dd5c25a787d7574ae00575963b8e7381793373e5a6e2828b7abde832daa72bb9"
+    },
+    {
+      "path": "tests/navigation-v9-coverage.json",
+      "sha256": "febfe20ac1ce1853c9cfe5382784c4cf6b3d3abc4517eacf966c2934de78c010"
+    },
+    {
+      "path": "tests/layout-v9-coverage.json",
+      "sha256": "704cb0fc8f5caad6cf2a22d808282736f43ddfd83058bded70778be144d694d0"
+    },
+    {
+      "path": "tests/ui-delivery-v9-audit.json",
+      "sha256": "fe7bc58dee922aeb1d8671b2f81c49714e04fc666012474648be89e8882cd779"
+    },
+    {
+      "path": "tests/brand-preservation.json",
+      "sha256": "f002b2f47d59f7dc5c5372b37dfe2165e7e3f2d204a2d2ce8df86d5f07c4825b"
+    },
+    {
+      "path": "tests/syntax-results.json",
+      "sha256": "83659eef53299c8b6ffa6c4b81e928e86668ce67c694430d70011c933995c831"
+    },
+    {
+      "path": "tests/css-syntax-results.json",
+      "sha256": "8f1d247707ca632db91d1ba73a30c609615c24df57cb364d3cbc241bb826b712"
+    },
+    {
+      "path": "tests/portable-validation.json",
+      "sha256": "de5a6c02cce5ecc18d2098e00e4e0816acfc346f8dd648a27b1badee47ae3950"
+    },
+    {
+      "path": "tests/portable-build.json",
+      "sha256": "8d6069563175b3f6de04722d32cbe98907bca3a80f95904b3ec08d561bd9e9a0"
+    },
+    {
+      "path": "tests/data-preservation-v9.json",
+      "sha256": "20a6637d65591c2f8ed9b15563a4c671c2a2ffd0123647f35a3844b7cf2b144b"
+    },
+    {
+      "path": "tests/knowledge-v9-baseline.json",
+      "sha256": "a73028a8cbd92041d34a25c4ed5e1b6ee8da61244d0331ca15bed334d850abeb"
+    },
+    {
+      "path": "page-coverage-v9.csv",
+      "sha256": "1d54420bd2825de852031be84cf2950f8cf58f62b32376de4c92463af367a31e"
+    },
+    {
+      "path": "revision-feedback-v9.csv",
+      "sha256": "6a0946a526a197198ea3f772ad3d1db5f85b9cfd8bacb9520ecd863180f3fe10"
+    },
+    {
+      "path": "route-design-map.csv",
+      "sha256": "0d04593d0c181f313a961d5b60f8ebd835912a703de1e545746c950e13c59231"
+    },
+    {
+      "path": "screen-design-map.csv",
+      "sha256": "0d04593d0c181f313a961d5b60f8ebd835912a703de1e545746c950e13c59231"
+    },
+    {
+      "path": "page-asset-map.csv",
+      "sha256": "bb6fb880f6e38cb337ef98a1ae263d85b731c91ad967e944a1b0485ff2a953c9"
+    },
+    {
+      "path": "catalog.json",
+      "sha256": "cb94511ad56a60ccf2e125ecfeaa7c2d37ec33912857fbc5f8ec5693114a72f3"
+    },
+    {
+      "path": "VALIDATION.md",
+      "sha256": "5f3f3b9f8e08cca679dc4732b40d687610ab65fa6b9724cd1bb2a3558eed9cf6"
+    },
+    {
+      "path": "ui-audit.md",
+      "sha256": "16e38d31872847287c433822dc123466b6f5d55c5dda253647125274ee599534"
+    }
+  ]
+}

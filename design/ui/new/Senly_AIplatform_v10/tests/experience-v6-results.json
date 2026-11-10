@@ -1,0 +1,86 @@
+{
+  "suite": "v6-layout-contracts-and-inherited-employee-usage",
+  "type": "jsdom DOM/state and static CSS contracts; no visual browser verification",
+  "testedAt": "2026-11-08T12:03:46.322Z",
+  "passed": 19,
+  "failed": 0,
+  "uncaught": [],
+  "results": [
+    {
+      "name": "原 269 页保留，独立排名与员工详情形成 271 页目录",
+      "status": "PASS"
+    },
+    {
+      "name": "三类首页保留原IP并缩短卡片，保留头部浮出与阴影",
+      "status": "PASS"
+    },
+    {
+      "name": "新对话保留历史与输入框，使用整宽主区和明确的窄外边距",
+      "status": "PASS"
+    },
+    {
+      "name": "管理首页有前五名与完整排名入口；菜单仅向管理工作台显示",
+      "status": "PASS"
+    },
+    {
+      "name": "排名与详情均使用独立主菜单选中态，不混入费用二级导航",
+      "status": "PASS"
+    },
+    {
+      "name": "72 人目录的 HR 编号与执行身份各自唯一，组织列表共享同一目录",
+      "status": "PASS"
+    },
+    {
+      "name": "2,211 组员工按日使用数据与 9 个智能体的调用、采用、失败、费用逐一对账",
+      "status": "PASS"
+    },
+    {
+      "name": "未激活、入职时间、离职时间均影响周期活跃数据",
+      "status": "PASS"
+    },
+    {
+      "name": "调岗前后保留发生时部门，不把历史费用改到新部门",
+      "status": "PASS"
+    },
+    {
+      "name": "榜单按已采用次数排序，可切换费用排序和翻页",
+      "status": "PASS"
+    },
+    {
+      "name": "部门、日期、地区与智能体组合筛选同步影响排名和汇总",
+      "status": "PASS"
+    },
+    {
+      "name": "无效日期不覆盖已选择范围",
+      "status": "PASS"
+    },
+    {
+      "name": "搜索和空结果恢复有实际交互；可以查看全部 72 位员工",
+      "status": "PASS"
+    },
+    {
+      "name": "员工详情展示身份、按日归集、具体智能体与原始任务链接",
+      "status": "PASS"
+    },
+    {
+      "name": "首页全组织榜单跳转显式恢复同一范围，不沿用先前部门或智能体筛选",
+      "status": "PASS"
+    },
+    {
+      "name": "员工编号无效时不展示其他人的记录",
+      "status": "PASS"
+    },
+    {
+      "name": "业务或开发角色不能通过直接地址查看员工排名数据",
+      "status": "PASS"
+    },
+    {
+      "name": "导出排名与员工明细含完整数据和明确统计字段",
+      "status": "PASS"
+    },
+    {
+      "name": "新页面无设计验证、演示或模拟说明标识",
+      "status": "PASS"
+    }
+  ]
+}

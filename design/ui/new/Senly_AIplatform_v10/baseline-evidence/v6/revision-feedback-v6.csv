@@ -1,0 +1,6 @@
+﻿反馈,需求,页面,处理,证据,状态,验证范围
+1,首页IP完整浮出且卡片不宜过高,H01（业务/开发/管理）,桌面卡片168px；原IP208px等比显示；36px浮出；缩小阴影；小屏自适应,experience-v4.css；tests/experience-v6-results.json,VERIFIED,DOM事件/状态/对象与CSS静态规则；真实浏览器视觉NOT_RUN
+2,收紧会话历史左侧留白，丰富对话和Agent过程,W02/W03,外侧左边距12px；历史栏左右6px；16组多轮会话覆盖9Agent；过程、证据、节点详情和任务入口,conversation-scenarios-v6.js/css；conversation-v6-notes.md,VERIFIED,DOM事件/状态/对象与CSS静态规则；真实浏览器视觉NOT_RUN
+3,HeySenly浮动按钮仅自身页面显示,Y系列/其他所有页面,每次渲染同步入口；离开HeySenly模块移除按钮；主页面回到语音输入,workspace-refinement.js；tests/workspace-v6-results.json；tests/v6-surface-audit.json,VERIFIED,DOM事件/状态/对象与CSS静态规则；真实浏览器视觉NOT_RUN
+4,4个软件场景复杂且接近真实工作区,Y16/Y17/Y18/Y19弹窗,WPS多表/公式/差异；ERP库存/审批/请求；剪映素材/多轨/字幕；税务凭证/账期/差额,heysenly-v3.js/css；heysenly-v6-notes.md,VERIFIED,DOM事件/状态/对象与CSS静态规则；真实浏览器视觉NOT_RUN
+5,再次核查下钻、返回与页面缺失,全部271页与对象详情链路,逐页与内部地址核查；实际点击对象详情；稳定参数；无效对象与交叉参数保护；返回保留筛选,tests/routing-v6-results.json；tests/v6-surface-audit.json,VERIFIED,DOM事件/状态/对象与CSS静态规则；真实浏览器视觉NOT_RUN

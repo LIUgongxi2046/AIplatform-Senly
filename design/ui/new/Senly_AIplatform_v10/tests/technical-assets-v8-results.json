@@ -1,0 +1,177 @@
+{
+  "suite": "technical-assets-v8",
+  "method": "Node/jsdom DOM, actual local forms and immutable evidence checks; no browser visual or external service execution",
+  "testedAt": "2026-11-08T16:10:57.828Z",
+  "assets": {
+    "technicalAgents": 3,
+    "technicalSkills": 3,
+    "technicalTools": 3,
+    "publicFlows": 3,
+    "skillVersionSnapshots": 6,
+    "initialSkillTrials": 9,
+    "publicFlowNodes": 24,
+    "publicFlowVersions": 6,
+    "publicFlowRuns": 6
+  },
+  "passed": 38,
+  "failed": 0,
+  "baselineHashes": {
+    "calls": "8d58e50e88be55dcf49755207ffb18c7e1194d2a04e59b149ebbc5ba84793b11",
+    "ledger": "d61154361184d209f04c6c0a8724adb1fec5e876c1fd38a54af354a390623888"
+  },
+  "uncaught": [],
+  "results": [
+    {
+      "name": "three technical agents are appended while the original nine identities and order remain intact",
+      "status": "PASS"
+    },
+    {
+      "name": "new projects have no invented confirmed production usage and the original period ledger hashes are unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "technical registration is idempotent and leaves existing Skill releases unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "agent center filters technical research with three cards and same-scope totals",
+      "status": "PASS"
+    },
+    {
+      "name": "technical category and text search combine without leaking another category",
+      "status": "PASS"
+    },
+    {
+      "name": "each technical agent has an object-bound project, Skill, workflow, tool, API and knowledge link",
+      "status": "PASS"
+    },
+    {
+      "name": "technical system previews show their own engineering evidence and preserve agent identity",
+      "status": "PASS"
+    },
+    {
+      "name": "each Skill has complete instructions, distinct versions, required inputs, references and export files",
+      "status": "PASS"
+    },
+    {
+      "name": "Skill category counts match the filtered three reusable technical assets",
+      "status": "PASS"
+    },
+    {
+      "name": "Skill fixed dependencies keep exact tool, document and interface identities across detail pages",
+      "status": "PASS"
+    },
+    {
+      "name": "code review calculates high-risk findings, CI denominators and coverage gaps from the fixed input",
+      "status": "PASS"
+    },
+    {
+      "name": "corrected code evidence changes the gate while the original commit record is preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed code findings or identical commits return actionable validation errors",
+      "status": "PASS"
+    },
+    {
+      "name": "API compatibility keeps all 24 cases, two failures and two breaking fields",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate API case IDs are rejected instead of changing the denominator",
+      "status": "PASS"
+    },
+    {
+      "name": "release triage distinguishes failed traces, human waiting and threshold approval",
+      "status": "PASS"
+    },
+    {
+      "name": "out-of-window traces and invalid metric objects do not produce release conclusions",
+      "status": "PASS"
+    },
+    {
+      "name": "technical Skill trial button executes its current version and saves independent evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "tools expose a technical category with three exact definitions and scoped totals",
+      "status": "PASS"
+    },
+    {
+      "name": "tool search, category and status combine and exports use the same subset",
+      "status": "PASS"
+    },
+    {
+      "name": "tool definitions render proper technical JSON Schema instead of unrelated business_id fields",
+      "status": "PASS"
+    },
+    {
+      "name": "technical tool validation references engineering boundaries and corresponding APIs",
+      "status": "PASS"
+    },
+    {
+      "name": "API category contains the three project APIs and three independent evidence APIs with matching totals",
+      "status": "PASS"
+    },
+    {
+      "name": "API directory, details and documentation retain identical technical methods and paths",
+      "status": "PASS"
+    },
+    {
+      "name": "technical API contracts provide exact methods, paths, schema and rich evidence responses",
+      "status": "PASS"
+    },
+    {
+      "name": "API request checking accepts its own sample and rejects missing technical required fields",
+      "status": "PASS"
+    },
+    {
+      "name": "OpenAPI exports preserve path parameters and 24-case regression evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "three public technical workflows have eight valid nodes, version snapshots and distinct execution evidence",
+      "status": "PASS"
+    },
+    {
+      "name": "workflow category shows exactly the three project flows and three public flows",
+      "status": "PASS"
+    },
+    {
+      "name": "each public workflow opens its own diagram, technical input and fixed version pages",
+      "status": "PASS"
+    },
+    {
+      "name": "public workflow debug runs preserve technical inputs and pause at unconnected execution boundaries",
+      "status": "PASS"
+    },
+    {
+      "name": "technical project knowledge matches its authorized published version",
+      "status": "PASS"
+    },
+    {
+      "name": "business role can view technical agents without exposing restricted engineering assets",
+      "status": "PASS"
+    },
+    {
+      "name": "technical natural-language routing resolves source-code, API and release tasks separately",
+      "status": "PASS"
+    },
+    {
+      "name": "technical process helpers expose eight contextual nodes and complete detail sections",
+      "status": "PASS"
+    },
+    {
+      "name": "using each technical agent creates its own result without production side effects",
+      "status": "PASS"
+    },
+    {
+      "name": "original Calls, period ledger, cases and original Skill catalog survive all new asset interactions",
+      "status": "PASS"
+    },
+    {
+      "name": "technical asset icons exist and visible pages contain no presentation banners",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "suite": "content-integrity-v10",
+  "method": "Node/jsdom actual code fields, labels and registered API contracts; no browser or external request execution",
+  "testedAt": "2026-11-08T16:09:32.135Z",
+  "passed": 10,
+  "failed": 0,
+  "uncaught": [],
+  "results": [
+    {
+      "name": "仅将界面标签中的独立品牌词规范为Senly",
+      "status": "PASS"
+    },
+    {
+      "name": "JSON请求textarea的当前值、默认值和原文本保持一致",
+      "status": "PASS"
+    },
+    {
+      "name": "已编辑的请求值不被品牌规范或界面文案清理覆盖",
+      "status": "PASS"
+    },
+    {
+      "name": "输入、选项及其技术示例不改写大小写或标识",
+      "status": "PASS"
+    },
+    {
+      "name": "代码、Markdown编辑区与用户正文保持原文",
+      "status": "PASS"
+    },
+    {
+      "name": "普通文本中的仓库、域名、URL及Scope也不被改写",
+      "status": "PASS"
+    },
+    {
+      "name": "保留test:read与test环境值，仅移除明确界面模式标签",
+      "status": "PASS"
+    },
+    {
+      "name": "代码审查API的实际请求体与登记契约逐字段一致",
+      "status": "PASS"
+    },
+    {
+      "name": "接口契约工具文档展示完整授权Scope",
+      "status": "PASS"
+    },
+    {
+      "name": "技术输入修复未改变原工具、项目、调用和周期账",
+      "status": "PASS"
+    }
+  ]
+}

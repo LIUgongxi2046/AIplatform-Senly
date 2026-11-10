@@ -1,0 +1,20 @@
+{
+  "name": "senly-ai-platform-html",
+  "private": true,
+  "version": "10.0.0",
+  "description": "Senly high-fidelity AI platform with object-correct tool API documentation, scoped evaluations and Chrome-style HeySenly tax workspace",
+  "scripts": {
+    "test": "node test-business-contracts.cjs && node test-workflow-contracts.cjs && node tests/knowledge-contracts.test.cjs && node test-desktop-contracts.cjs && node tests/agent-observability-v3.test.cjs",
+    "test:dom": "node tests/check-v10-surfaces.cjs && node tests/experience-v7.test.cjs",
+    "test:regression": "node tests/conversation-v5.test.cjs && node tests/conversation-v6.test.cjs && node tests/data-consistency-v5.test.cjs && node tests/developer-v4.test.cjs && node tests/developer-v5.test.cjs && node tests/product-assets-v3.test.cjs && node tests/check-journeys.cjs && node tests/check-observability-v3.cjs && node tests/check-hey-v3.cjs && node tests/heysenly-v6.test.cjs",
+    "build": "python3 scripts/build-portable.py",
+    "test:portable": "node tests/asset-syntax-v10.cjs && node tests/portable-v10-smoke.cjs",
+    "test:retained": "node tests/workspace-v7.test.cjs && node tests/knowledge-v7.test.cjs && node tests/developer-v7.test.cjs && node tests/developer-v7-quality.test.cjs && node tests/scene-governance-v7.test.cjs && node tests/heysenly-v7.test.cjs",
+    "test:assets": "node tests/developer-v8.test.cjs && node tests/technical-assets-v8.test.cjs",
+    "test:v10": "node tests/tools-routing-v10.test.cjs && node tests/evaluation-routing-v10.test.cjs && node tests/heysenly-v10.test.cjs && node tests/content-integrity-v10.test.cjs && node tests/polish-v10.test.cjs && node tests/navigation-v10.test.cjs && node tests/layout-v10.test.cjs",
+    "test:foundation": "node tests/workspace-shell-v9.test.cjs && node tests/knowledge-v9.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "22.1.0"
+  }
+}

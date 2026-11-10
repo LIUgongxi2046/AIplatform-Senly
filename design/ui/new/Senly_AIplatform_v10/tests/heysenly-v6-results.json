@@ -1,0 +1,133 @@
+{
+  "suite": "HeySenly v6 expanded software workspaces",
+  "testedAt": "2026-11-08T16:12:08.475Z",
+  "passed": 30,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "WPS exposes eight store records, nine business columns and three backed worksheets",
+      "status": "PASS"
+    },
+    {
+      "name": "WPS store values reconcile to the original 601480 total and gross less refunds equals net",
+      "status": "PASS"
+    },
+    {
+      "name": "WPS issue rows return to their exact store record and source",
+      "status": "PASS"
+    },
+    {
+      "name": "WPS rejects an incorrect formula instead of silently reporting the fixed total",
+      "status": "PASS"
+    },
+    {
+      "name": "WPS narration reveals the chart worksheet before highlighting it",
+      "status": "PASS"
+    },
+    {
+      "name": "WPS saves an immutable eight-store workbook and edited review note",
+      "status": "PASS"
+    },
+    {
+      "name": "ERP renders the selected case, source snapshot and six approval checks",
+      "status": "PASS"
+    },
+    {
+      "name": "ERP unknown receipt retains the exact original request and write-attempt count",
+      "status": "PASS"
+    },
+    {
+      "name": "ERP related-case links carry their own ids rather than the current case",
+      "status": "PASS"
+    },
+    {
+      "name": "ERP field changes invalidate approval, amount and pending confirmation without writing source state",
+      "status": "PASS"
+    },
+    {
+      "name": "ERP narration reflects the edited quantity and automatically opens its approval tab",
+      "status": "PASS"
+    },
+    {
+      "name": "Video timeline has six contiguous clips totalling 36 seconds and eight assets",
+      "status": "PASS"
+    },
+    {
+      "name": "Video main preview and branded outro thumbnail use the preserved PNG artwork",
+      "status": "PASS"
+    },
+    {
+      "name": "Selecting a clip synchronizes preview, metadata, timecode and the current subtitle",
+      "status": "PASS"
+    },
+    {
+      "name": "Subtitle editing changes only the selected cue and survives clip switching",
+      "status": "PASS"
+    },
+    {
+      "name": "Timeline scrubbing follows the containing clip without an artificial external video render",
+      "status": "PASS"
+    },
+    {
+      "name": "Reviewed video export stores selected settings and all six caption snapshots",
+      "status": "PASS"
+    },
+    {
+      "name": "Reopening a video draft restores the selected clip, settings and captions",
+      "status": "PASS"
+    },
+    {
+      "name": "Tax overview uses five business categories, nine vouchers and a real 180 difference",
+      "status": "PASS"
+    },
+    {
+      "name": "Voucher selection shows the exact source amount, document amount, period and item locator",
+      "status": "PASS"
+    },
+    {
+      "name": "Changing the period switches figures, voucher identifiers, review text and narration together",
+      "status": "PASS"
+    },
+    {
+      "name": "Tax incomplete material selection and zero difference are preserved as a review draft",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown periods never borrow amounts or vouchers from another period",
+      "status": "PASS"
+    },
+    {
+      "name": "Changing the subject removes unbound financial evidence and does not mark zero variance",
+      "status": "PASS"
+    },
+    {
+      "name": "Guidance reopens the required worksheet after manual tab changes and requests target scrolling",
+      "status": "PASS"
+    },
+    {
+      "name": "Changed-period narration, full transcript and saved tax snapshot share the same amount and version",
+      "status": "PASS"
+    },
+    {
+      "name": "Every guided target exists and hidden worksheet targets are revealed during navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "All four workspaces retain local assets, resolved page links and no global design markers",
+      "status": "PASS"
+    },
+    {
+      "name": "Expanded scenes leave all original business cases, requests and receipts unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "No uncaught DOM errors occurred in expanded software interactions",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "method": "Node/jsdom events and deterministic data checks; original 21-case suite also retained",
+  "browserVisual": "NOT_RUN",
+  "realAudio": "NOT_RUN",
+  "externalSystemWrites": "NOT_RUN"
+}

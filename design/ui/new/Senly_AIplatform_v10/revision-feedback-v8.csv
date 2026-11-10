@@ -1,0 +1,10 @@
+﻿反馈编号,角色,问题,调整结果,页面入口,实现来源,验证专项
+1,全局,删除运行环境说明,删除受限保存说明条，知识导入与语音设置改为操作文案；保留业务校验反馈,所有页面；K02；HeySenly,business-contracts.js；knowledge-contracts.js；workspace-refinement.js；heysenly-v3.js,polish-v8
+2,全局,二级导航恢复前稿UI,恢复第六稿透明底/底线/浅绿选中；统一项目功能与实际按钮页签,模块二级导航；项目内部栏目；T08,navigation-v7.css；navigation-v7.js,navigation-v8
+3,全局,同级切换不需要返回,同级无返回；对象和下级详情最多一个来源返回；筛选参数保持,各模块；D/F/J；B/K/R详情,navigation-v7.js,navigation-v8
+4,开发,开发待办内容与布局错误,全宽表格呈现具体问题/项目/阶段/优先级/负责人/期限/状态，并定位证据,开发工作台 H01,developer-experience-v7.js/css,developer-v8
+5,开发,删除当前项目,删除首页当前项目卡与快捷入口；具体项目内部身份保留,开发工作台 H01,developer-experience-v7.js/css,developer-v8
+6,开发,项目菜单页面不完整,项目目录筛选/排序/视图/分页/创建；新项目空运行/版本/比较/渠道与下一步,D01；D02–D15；F/J项目栏目,developer-experience-v7.js；developer-workspace-v4.js,developer-v8
+7,开发,开发与知识合并分组,项目/流程/Skills/知识/工具/MCP/接口进入开发与知识一组,侧栏 开发与知识,navigation-v7.js,navigation-v8
+8,开发,先删除时序预测，模型和数据一起,移除M09–M11，旧书签回模型目录；N01/M01同组,侧栏 数据与模型；模型与数据页面,catalog-data.js；app.js；navigation-v7.js,polish-v8；navigation-v8
+9,全局,技术研发分类和成套数据,3智能体/Skill/公共流程/工具/企业文档；关联3项目/6接口/3组四轮会话，分类同源,A/S/F/T/K/D；W02,technical-assets-v8.js；product-assets-v3.js；conversation-scenarios-v6.js；knowledge-library.js,technical-assets-v8；developer-v8；polish-v8；conversation-v6

@@ -1,0 +1,363 @@
+{
+  "testedAt": "2026-11-08T09:19:47.092050+00:00",
+  "baseline": "Senly v3 / Git 98bc5b36ec0f28ba77d8e18a688f9571926b8810",
+  "total": 71,
+  "matched": 71,
+  "checks": [
+    {
+      "path": "assets/1x/brand-logo.png",
+      "matches_v3": true,
+      "sha256": "5b445667557dc662de95dbfeb691cfd135710cc6ca172550e14d6e7320bc6197"
+    },
+    {
+      "path": "assets/1x/ip-welcome.png",
+      "matches_v3": true,
+      "sha256": "8e4012ae6c03a1388c5ccf9573ceab523ea29c48246c785705170606e84b7fd6"
+    },
+    {
+      "path": "assets/2x/brand-logo.png",
+      "matches_v3": true,
+      "sha256": "b6d7d20d4b9c7bc19c026dbd64b230b8d8208f1ca931cf61c7ca0b9dd32c14a8"
+    },
+    {
+      "path": "assets/2x/ip-welcome.png",
+      "matches_v3": true,
+      "sha256": "985b040804892ff13196dbe03728554c8a7676b6f774b597948201a04a2f6998"
+    },
+    {
+      "path": "assets/brand-logo.png",
+      "matches_v3": true,
+      "sha256": "b6d7d20d4b9c7bc19c026dbd64b230b8d8208f1ca931cf61c7ca0b9dd32c14a8"
+    },
+    {
+      "path": "assets/icons/LICENSE",
+      "matches_v3": true,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    {
+      "path": "assets/icons/arrow-up.svg",
+      "matches_v3": true,
+      "sha256": "5994332b9bba3e00e3cc7e0a370a572a806311de614c88e2c31de722f3dc8ba7"
+    },
+    {
+      "path": "assets/icons/bell.svg",
+      "matches_v3": true,
+      "sha256": "18efd9387cfa4e36a28b07c802da569aa799b36482a0734c0a584d35e8c5bb99"
+    },
+    {
+      "path": "assets/icons/book-open.svg",
+      "matches_v3": true,
+      "sha256": "d4737d4d0c7a71913f1b9823c1aed44a7b488a0240fb55f8279e22c53de16720"
+    },
+    {
+      "path": "assets/icons/bookmark-check.svg",
+      "matches_v3": true,
+      "sha256": "44a61fb1cb02b01ea3081866eb652fbf9329c6884b008798fda25e792206d3bf"
+    },
+    {
+      "path": "assets/icons/bookmark.svg",
+      "matches_v3": true,
+      "sha256": "e71fc1fc6248ff76a2d79b82f40f79480f2f0407c1943e14177b6afed31f77a7"
+    },
+    {
+      "path": "assets/icons/box.svg",
+      "matches_v3": true,
+      "sha256": "76af9830a70a69a256fe5298d2d5e92ddc4cf0c5e6fcbe97c31685733e2f58e7"
+    },
+    {
+      "path": "assets/icons/chart-no-axes-combined.svg",
+      "matches_v3": true,
+      "sha256": "8ac1c94e48e71e09c7d4591bdf8feb67d279445e392257214ee67b2d6651ab07"
+    },
+    {
+      "path": "assets/icons/circle-help.svg",
+      "matches_v3": true,
+      "sha256": "1e8f6fa1caae64c0bd91e038c952b77d9be725233bfc3b7b361d0b35679b8604"
+    },
+    {
+      "path": "assets/icons/clock.svg",
+      "matches_v3": true,
+      "sha256": "f309738f79eca1ec7de67e4fa4239f4b40f1a04df5cdf75a801b12172d9d59a1"
+    },
+    {
+      "path": "assets/icons/code-xml.svg",
+      "matches_v3": true,
+      "sha256": "f5740e25f7cbb81822494a35d319d62cc34dfe4594dad620d133d71e55560e83"
+    },
+    {
+      "path": "assets/icons/coins.svg",
+      "matches_v3": true,
+      "sha256": "4f3266fa069d0a349a5723df502e114d2f9da5e328f027409846eb8a88f012b8"
+    },
+    {
+      "path": "assets/icons/database.svg",
+      "matches_v3": true,
+      "sha256": "7fbf74d45d295c88d0a7fdaf7c35ca4ffdbe92089747ab9591c88ef7250d7a69"
+    },
+    {
+      "path": "assets/icons/file-text.svg",
+      "matches_v3": true,
+      "sha256": "604101060fee3808946fc4658b44d766229d1179bb1a42d0b163ce0094343bcc"
+    },
+    {
+      "path": "assets/icons/house.svg",
+      "matches_v3": true,
+      "sha256": "871c68311fe62a8d086b53dd380678c6b3e95df9c5eae6d7021f22e05eead98b"
+    },
+    {
+      "path": "assets/icons/inbox.svg",
+      "matches_v3": true,
+      "sha256": "a47e7ed50e72081776c028f36f42999116ae08a14160497f4d28dbe363c84d29"
+    },
+    {
+      "path": "assets/icons/layers.svg",
+      "matches_v3": true,
+      "sha256": "d61171a0a73bd4ca976d5d35a1a792bbe1993c08180631e742ab99cfa65543b0"
+    },
+    {
+      "path": "assets/icons/layout-grid.svg",
+      "matches_v3": true,
+      "sha256": "59314d9bb1213d89019d6b00498303c1e45c788ee3a0da65959b101576838cd6"
+    },
+    {
+      "path": "assets/icons/list-todo.svg",
+      "matches_v3": true,
+      "sha256": "213381ae57e991fad6227c03827a0300ad02fcfe43bfbd9bf1c3bcd96adab6b8"
+    },
+    {
+      "path": "assets/icons/lock-keyhole.svg",
+      "matches_v3": true,
+      "sha256": "017a53d57a0553b298865aa3f9f5deca474954c2e306a25009811b845a0d288f"
+    },
+    {
+      "path": "assets/icons/messages-square.svg",
+      "matches_v3": true,
+      "sha256": "74340fec8e1d7573d2a600d2f81911ee9ae0c28a03bb6346767ba0d3a24b2e72"
+    },
+    {
+      "path": "assets/icons/mic.svg",
+      "matches_v3": true,
+      "sha256": "55beeae25df05c83d3a1f6389c4639477017e972fccb13302ed8e63038704999"
+    },
+    {
+      "path": "assets/icons/monitor.svg",
+      "matches_v3": true,
+      "sha256": "fc1d40fc317d9204cd9fb7f45893493da9358ffce20c7659702ee6cd301863b3"
+    },
+    {
+      "path": "assets/icons/package.svg",
+      "matches_v3": true,
+      "sha256": "c9b81102cb8ccfed92086247dd5aefe462c0ab85e3132c9fd793767e227c6c32"
+    },
+    {
+      "path": "assets/icons/panel-left.svg",
+      "matches_v3": true,
+      "sha256": "e3685983959f1aefc5a61a481dabae8d115e3766af360f0ae2432d768aa6c800"
+    },
+    {
+      "path": "assets/icons/panels-top-left.svg",
+      "matches_v3": true,
+      "sha256": "83be0b5a48ccb0c90079e9dbc8c826f6d5f3c83bea2966055a2fa7c278faceb8"
+    },
+    {
+      "path": "assets/icons/paperclip.svg",
+      "matches_v3": true,
+      "sha256": "9e035e65d0d84f6ba416ddd76bc65780eded5f7820ad00b8ee6f3e6c33f0a09a"
+    },
+    {
+      "path": "assets/icons/plus.svg",
+      "matches_v3": true,
+      "sha256": "a4d51806b11d0f74ba255b840527ca5e00d6f20393a85321915e5d5ee8ffe88a"
+    },
+    {
+      "path": "assets/icons/scan.svg",
+      "matches_v3": true,
+      "sha256": "6c135d98490815d3de2f599809a075350f7ce355b1301b7940cd7081f4bda1ce"
+    },
+    {
+      "path": "assets/icons/search.svg",
+      "matches_v3": true,
+      "sha256": "680a3b8e617437544aefa82abdac073786e6e627808d259a0218a8d5192cacb7"
+    },
+    {
+      "path": "assets/icons/settings-2.svg",
+      "matches_v3": true,
+      "sha256": "008148c7d94f5fa6fa2db18e17ee3517f9e26b592317a8314ea9dafd94f30c27"
+    },
+    {
+      "path": "assets/icons/shield-check.svg",
+      "matches_v3": true,
+      "sha256": "dc99906f926a55cc630545d2fdabdfa1260df3dc5e157825399a7b1c6232c58f"
+    },
+    {
+      "path": "assets/icons/shopping-bag.svg",
+      "matches_v3": true,
+      "sha256": "2838cdd67ecf5771cea138a519eea83ea041000acd1e154fee585940a89c8e02"
+    },
+    {
+      "path": "assets/icons/sliders-horizontal.svg",
+      "matches_v3": true,
+      "sha256": "7cbf94f33556f3a0146c3a60331bd58cfea6a1ea250f279606899a04637e0371"
+    },
+    {
+      "path": "assets/icons/upload.svg",
+      "matches_v3": true,
+      "sha256": "559f168e94f92d39a6f37af15ce64c37ad0474ee63fef8b0a00122aaf2522488"
+    },
+    {
+      "path": "assets/icons/users.svg",
+      "matches_v3": true,
+      "sha256": "87c4c31e5978bc097474b0ec17940eb28b25e8a6aac62efaf0795d91495e629d"
+    },
+    {
+      "path": "assets/icons/volume-2.svg",
+      "matches_v3": true,
+      "sha256": "44629ae8fff8523bd4ff696b676f47164df3927562c5b4fce7267da8af56c3b7"
+    },
+    {
+      "path": "assets/icons/workflow.svg",
+      "matches_v3": true,
+      "sha256": "a725e79dc80672765315e22f2df1043014ee8d83f92146af82e3669275bb7df4"
+    },
+    {
+      "path": "assets/icons/x.svg",
+      "matches_v3": true,
+      "sha256": "1e6e93783e2e08470651c018fa162d5b5191874613ebec9034e9227d6a854e25"
+    },
+    {
+      "path": "assets/icons/zap.svg",
+      "matches_v3": true,
+      "sha256": "a5a745df223ff54e8375c1b86efed054e31d53216edd736b9fbd53e29275c6a2"
+    },
+    {
+      "path": "assets/ip-welcome.png",
+      "matches_v3": true,
+      "sha256": "985b040804892ff13196dbe03728554c8a7676b6f774b597948201a04a2f6998"
+    },
+    {
+      "path": "assets/master/brand-logo.png",
+      "matches_v3": true,
+      "sha256": "230f57d3f4d0724e962c3bb428e1706b49e0ffce1e977eb03a6621b0d942252d"
+    },
+    {
+      "path": "assets/master/ip-head-source.png",
+      "matches_v3": true,
+      "sha256": "d841866b5331f928469182d9f7b44ac216f649c394f411a637270373281d1d8e"
+    },
+    {
+      "path": "assets/master/ip-head.png",
+      "matches_v3": true,
+      "sha256": "418cea91eaa70b7aee1b2acf2bab41e56ddb2dda70a9542e99c933c51811e958"
+    },
+    {
+      "path": "assets/master/ip-welcome.png",
+      "matches_v3": true,
+      "sha256": "84c00225cedfdc135ba4698d03cd3de824033c2810982e1806727a0707dc8b68"
+    },
+    {
+      "path": "assets/reference.png",
+      "matches_v3": true,
+      "sha256": "adcac8eb12f6de74037ee9933d92544033dff93254f96c0a089eac88e878d197"
+    },
+    {
+      "path": "assets/vendor/@logicflow-core-LICENSE",
+      "matches_v3": true,
+      "sha256": "cefb7155c02b91e83689ce1a43c7fb4bc83cb726bb7fd729cc074e2e0ae4c191"
+    },
+    {
+      "path": "assets/vendor/ajv-LICENSE",
+      "matches_v3": true,
+      "sha256": "a05350a88e318e4f5f2c2a1ff1e2e88daa4dd38e6e78b71cccae422bdc762cc3"
+    },
+    {
+      "path": "assets/vendor/chart-LICENSE.md",
+      "matches_v3": true,
+      "sha256": "41a84aa2caba645f966a18d9c2056b73e6d3a81d80bc0046bc0011a2634d4cce"
+    },
+    {
+      "path": "assets/vendor/chart.umd.js",
+      "matches_v3": true,
+      "sha256": "338399fb5bafe598d21cfc471b0590b61ceb321a985fade4f68499b151f67fbf"
+    },
+    {
+      "path": "assets/vendor/codemirror-LICENSE",
+      "matches_v3": true,
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "path": "assets/vendor/dompurify-LICENSE",
+      "matches_v3": true,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "assets/vendor/editors.css",
+      "matches_v3": true,
+      "sha256": "340478b6ba87257a380f5318d0076a5a9402d90fd343b2b3470a54517bdcf3c8"
+    },
+    {
+      "path": "assets/vendor/editors.js",
+      "matches_v3": true,
+      "sha256": "2b32917c9697c73ff5683d6607a23a5273620da63b5db8ab615a274d8e7f4d60"
+    },
+    {
+      "path": "assets/vendor/markdown-it-LICENSE",
+      "matches_v3": true,
+      "sha256": "792c48c5a849a15fdf9e37e8bcf9e6d1dd13b32b46c642a748a0a46a9919d473"
+    },
+    {
+      "path": "assets/vendor/markdown-it-wikilinks-LICENSE",
+      "matches_v3": true,
+      "sha256": "1cefe478d2b2fd9f666b096a79935040b838eac9a5dbdb0631bb72c87f7cfb71"
+    },
+    {
+      "path": "assets/vendor/process-LICENSE",
+      "matches_v3": true,
+      "sha256": "59a400d04c5078579acc27ddd6452c1bdf763f9506e01364700935fbb1a7c91b"
+    },
+    {
+      "path": "assets/vendor/quill-LICENSE",
+      "matches_v3": true,
+      "sha256": "395c12b616d6f58238b4be39284d4d9221b58dd6e1f1e34d9ab537e34abbb022"
+    },
+    {
+      "path": "assets/vendor/swagger-dependencies-LICENSE.txt",
+      "matches_v3": true,
+      "sha256": "37eb6e7e59aed57b2c1acf076574b818ea07b74265717e0bd67b59e0baf9abbb"
+    },
+    {
+      "path": "assets/vendor/swagger-ui-dist-LICENSE",
+      "matches_v3": true,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "assets/vendor/util-LICENSE",
+      "matches_v3": true,
+      "sha256": "6239c6144c31e58cf925c34483606969c555574d64ffa96518ab5d7f45c75d43"
+    },
+    {
+      "path": "assets/vendor/yaml-LICENSE",
+      "matches_v3": true,
+      "sha256": "5bba27375d93e9119f76c1015f7672cf9ad5f70952296e0842fb2243d6376869"
+    },
+    {
+      "path": "business.css",
+      "matches_v3": true,
+      "sha256": "07e14f8a7413f3bf6a57ddb8ea6c706e422976374a8a9cc2ed5e1f2a7d0cea21"
+    },
+    {
+      "path": "features.css",
+      "matches_v3": true,
+      "sha256": "33aea5f2acae6eb8ce691f0a24963039894338f38a557030b7801fd3d983045f"
+    },
+    {
+      "path": "studio.css",
+      "matches_v3": true,
+      "sha256": "7d0eaafa4829f7e158e65bbb4e9bb9c061f18ff54ffcf7e579efd76297762157"
+    },
+    {
+      "path": "tokens.json",
+      "matches_v3": true,
+      "sha256": "cc003f26b89cb30308f1ceca3d488f5523146f529277f78d54607b1402c3d358"
+    }
+  ]
+}
