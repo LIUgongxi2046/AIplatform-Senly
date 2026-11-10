@@ -10,6 +10,7 @@
 
 | 要查看的内容 | 入口 |
 |---|---|
+| 产品功能介绍与架构流程 | [产品功能说明书（HTML）](docs/Senly_产品功能说明书.html) |
 | 产品需求与技术设计 | [产品需求规格说明书（PRD）](design/PRD.md) |
 | 原型启动与交互说明 | [Senly HTML 原型说明](design/ui/p0-html/README.md) |
 | 页面与功能的对应关系 | [PRD—原型映射](design/prd-prototype-map.csv) · [对齐记录](design/PRD-原型对齐记录.md) |
@@ -20,6 +21,14 @@
 | 已打包的 HTML 原型 | [html-designs.zip](design/ui/html-designs.zip) |
 
 建议先启动原型浏览，再结合 PRD 第 8 章及页面映射核对具体功能。GitHub 中打开 HTML 文件显示的是源码；交互演示需使用下方的本地 HTTP 服务。
+
+## 产品功能说明书
+
+[Senly · 大药业集团 AI 中台产品功能说明书（HTML）](docs/Senly_产品功能说明书.html) 面向产品、业务及项目沟通，依据 PRD V1.6.0 与当前原型介绍 26 个目录模块、FR01—FR39 功能需求和典型使用路径，并附原型页面编号索引。
+
+说明书内嵌 9 张 PNG 架构与流程图，包含产品功能、应用与数据、Agent 任务、应用发布、知识处理、HeySenly 端云与受控操作、库存履约以及模型调用与费用归属。单文件可离线阅读，提供目录跳转、图片放大和打印入口。
+
+在 GitHub 文件页点击 **Download raw file** 下载 HTML，再用浏览器打开即可；阅读说明书不需要启动原型服务。
 
 ## 本地预览
 
@@ -91,6 +100,8 @@ HTML 原型已提供本地导航、搜索、筛选、表单、知识编辑、流
 ```text
 AIplatform/
 ├── README.md                         # 项目说明与入口
+├── docs/
+│   └── Senly_产品功能说明书.html      # 功能介绍、9 张图及原型索引
 ├── 大药业AI中台规划.md                # 建设规划
 ├── competitive-benchmark.md           # 竞品研究
 ├── planning/                         # 业务目标与价值测算
