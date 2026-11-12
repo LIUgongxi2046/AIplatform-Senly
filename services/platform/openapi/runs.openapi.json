@@ -1,0 +1,176 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Senly Run接口", "version": "1.0.0" },
+  "security": [{ "session": [] }, { "delegatedToken": [] }],
+  "paths": {
+    "/api/v1/runs": {
+      "post": {
+        "operationId": "createRun",
+        "description": "resumed_from_run_id选择Failed、Expired或Cancelled的原Run，仅创建关联新Run。服务端复验原发起归属及当前授权，保留未知原动作责任和原业务唯一键，新增模型调用独立计量。parent_run_id继续表达父子关系。",
+        "x-permission": "application.run",
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateRunRequest" } } }
+        },
+        "responses": {
+          "202": { "description": "持久任务已受理", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "get": {
+        "operationId": "listRuns",
+        "x-permission": "run.read",
+        "parameters": [
+          { "name": "cursor", "in": "query", "schema": { "type": "string", "minLength": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
+          { "name": "execution_state", "in": "query", "schema": { "$ref": "../../../design/lld/shared.schema.json#/$defs/RunState" } },
+          { "name": "project_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "application_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "parent_run_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "created_after", "in": "query", "schema": { "type": "string", "format": "date-time" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前主体可见的Run列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["items", "next_cursor", "as_of"],
+                  "properties": {
+                    "items": { "type": "array", "items": { "$ref": "#/components/schemas/RunView" } },
+                    "next_cursor": { "type": ["string", "null"] },
+                    "as_of": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "getRun",
+        "x-permission": "run.read",
+        "responses": {
+          "200": { "description": "当前Run事实", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/snapshot": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "getRunSnapshot",
+        "x-permission": "run.read",
+        "responses": {
+          "200": { "description": "同一水位的Run和资源快照", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunSnapshot" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/events/cursor": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "validateStreamCursor",
+        "x-permission": "run.read",
+        "parameters": [{ "name": "cursor", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1 } }],
+        "responses": {
+          "204": { "description": "游标有效，水位保持当前值" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "410": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/cancel": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "post": {
+        "operationId": "cancelRun",
+        "x-permission": "run.cancel",
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["reason", "expected_version"],
+            "properties": {
+              "reason": { "type": "string", "minLength": 1 },
+              "expected_version": { "$ref": "#/components/schemas/Version" }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "当前Run及取消是否改变执行状态", "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["run", "changed"],
+            "properties": {
+              "run": { "$ref": "#/components/schemas/RunView" },
+              "changed": { "type": "boolean" }
+            }
+          } } } },
+          "409": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/events": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "streamRun",
+        "x-permission": "run.read",
+        "description": "按cursor或Last-Event-ID恢复原事件流，当前授权与序号均由服务端复验。message.updated引用不可变MessageResult及同版本MessageContent，支持Interrupted并保留累计正文；message.completed仅接受Completed且verified=true。读取结果与正文后核对环境、组织、Run、消息编号、资源版本及next_part_index。",
+        "parameters": [
+          { "name": "cursor", "in": "query", "schema": { "type": "string", "minLength": 1 } },
+          { "name": "Last-Event-ID", "in": "header", "schema": { "type": "string", "minLength": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE事件流，每条data为StreamEvent",
+            "content": { "text/event-stream": { "schema": { "type": "string" }, "x-event-schema": { "$ref": "#/components/schemas/StreamEvent" } } }
+          },
+          "410": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": { "type": "apiKey", "in": "cookie", "name": "senly_session" },
+      "delegatedToken": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "可信入口签发的短期受众受限令牌，服务调用同时复验有效委托范围" }
+    },
+    "parameters": {
+      "RunId": { "name": "run_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+      "IdempotencyKey": { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 128 } },
+      "CsrfToken": { "name": "X-CSRF-Token", "in": "header", "required": false, "description": "使用Cookie会话写入时必须提供并通过服务端校验", "schema": { "type": "string", "minLength": 1 } },
+      "Origin": { "name": "Origin", "in": "header", "required": false, "description": "使用Cookie会话写入时必须提供获准Origin，令牌入口独立校验受众和委托", "schema": { "type": "string", "format": "uri" } }
+    },
+    "schemas": {
+      "CreateRunRequest": { "$ref": "../../../design/lld/shared.schema.json#/$defs/CreateRunRequest" },
+      "RunView": { "$ref": "../../../design/lld/shared.schema.json#/$defs/RunView" },
+      "RunSnapshot": { "$ref": "../../../design/lld/shared.schema.json#/$defs/RunSnapshot" },
+      "StreamEvent": { "$ref": "../../../design/lld/shared.schema.json#/$defs/StreamEvent" },
+      "MessageResult": { "$ref": "../../../design/lld/shared.schema.json#/$defs/MessageResult" },
+      "MessageContent": { "$ref": "../../../design/lld/shared.schema.json#/$defs/MessageContent" },
+      "Version": { "$ref": "../../../design/lld/shared.schema.json#/$defs/Version" },
+      "ErrorEnvelope": { "$ref": "../../../design/lld/shared.schema.json#/$defs/ErrorEnvelope" }
+    },
+    "responses": {
+      "Error": { "description": "明确错误及恢复动作", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } }
+    }
+  }
+}

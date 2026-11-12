@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:identity:1.0.0",
+  "title": "Senly身份组织授权与凭证管理类型",
+  "$defs": {
+    "IdentityId": { "type": "string", "format": "uuid" },
+    "IdentityOptionalId": { "type": ["string", "null"], "format": "uuid" },
+    "IdentityText": { "type": "string", "minLength": 1, "maxLength": 4000, "pattern": "\\S" },
+    "IdentityTime": { "type": "string", "format": "date-time" },
+    "IdentityOptionalTime": { "type": ["string", "null"], "format": "date-time" },
+    "IdentityVersion": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "IdentityIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/IdentityId" } },
+    "IdentityEvidence": { "$ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceEvidence" },
+    "IdentityMetadata": {
+      "type": "object", "required": ["environment_id", "organization_id", "resource_id", "version", "created_by", "created_at", "updated_at"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/IdentityId" }, "organization_id": { "$ref": "#/$defs/IdentityId" },
+        "resource_id": { "$ref": "#/$defs/IdentityId" }, "version": { "$ref": "#/$defs/IdentityVersion" },
+        "created_by": { "$ref": "#/$defs/IdentityId" }, "created_at": { "$ref": "#/$defs/IdentityTime" }, "updated_at": { "$ref": "#/$defs/IdentityTime" }
+      }
+    },
+    "IdentitySource": {
+      "type": "object", "additionalProperties": false, "required": ["source_system_id", "external_id", "source_version", "source_record_ref"],
+      "properties": {
+        "source_system_id": { "$ref": "#/$defs/IdentityId" }, "external_id": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "source_version": { "$ref": "#/$defs/IdentityText" }, "source_record_ref": { "$ref": "#/$defs/IdentityText" }
+      }
+    },
+    "OrganizationKind": { "enum": ["GROUP", "LEGAL_ENTITY", "REGION", "DEPARTMENT", "STORE", "WAREHOUSE", "FRANCHISE"] },
+    "IdentityLifecycle": { "enum": ["Pending", "Active", "Disabled", "Revoked", "Superseded"] },
+    "EmploymentState": { "enum": ["Active", "Probation", "Departed", "PendingActivation"] },
+    "OrganizationDefinition": {
+      "type": "object", "additionalProperties": false, "required": ["name", "code", "kind", "parent_organization_id", "legal_entity_id", "region_ref", "owner_id", "source"],
+      "properties": {
+        "name": { "$ref": "#/$defs/IdentityText" }, "code": { "$ref": "#/$defs/IdentityText" }, "kind": { "$ref": "#/$defs/OrganizationKind" },
+        "parent_organization_id": { "$ref": "#/$defs/IdentityOptionalId" }, "legal_entity_id": { "$ref": "#/$defs/IdentityOptionalId" },
+        "region_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "owner_id": { "$ref": "#/$defs/IdentityId" }, "source": { "$ref": "#/$defs/IdentitySource" }
+      }
+    },
+    "OrganizationView": {
+      "type": "object", "unevaluatedProperties": false, "required": ["definition", "status", "verification_ref"],
+      "properties": { "definition": { "$ref": "#/$defs/OrganizationDefinition" }, "status": { "$ref": "#/$defs/IdentityLifecycle" }, "verification_ref": { "$ref": "#/$defs/IdentityOptionalId" } },
+      "allOf": [{ "$ref": "#/$defs/IdentityMetadata" }, { "if": { "properties": { "status": { "const": "Active" } } }, "then": { "properties": { "verification_ref": { "type": "string" } } } }]
+    },
+    "IdentityMembership": {
+      "type": "object", "additionalProperties": false,
+      "required": ["membership_id", "organization_id", "position_id", "legal_entity_id", "store_id", "cost_center_id", "role_ids", "valid_from", "valid_until", "source", "decision_ref"],
+      "properties": {
+        "membership_id": { "$ref": "#/$defs/IdentityId" }, "organization_id": { "$ref": "#/$defs/IdentityId" }, "position_id": { "$ref": "#/$defs/IdentityId" },
+        "legal_entity_id": { "$ref": "#/$defs/IdentityOptionalId" }, "store_id": { "$ref": "#/$defs/IdentityOptionalId" }, "cost_center_id": { "$ref": "#/$defs/IdentityOptionalId" },
+        "role_ids": { "$ref": "#/$defs/IdentityIds" }, "valid_from": { "$ref": "#/$defs/IdentityTime" }, "valid_until": { "$ref": "#/$defs/IdentityOptionalTime" },
+        "source": { "$ref": "#/$defs/IdentitySource" }, "decision_ref": { "$ref": "#/$defs/IdentityId" }
+      }
+    },
+    "IdentityMappingDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["identity_provider_id", "external_subject", "employee_id", "display_name", "employment_state", "memberships", "allowed_client_ids", "source"],
+      "properties": {
+        "identity_provider_id": { "$ref": "#/$defs/IdentityId" },
+        "external_subject": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" }, "employee_id": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" }, "display_name": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "employment_state": { "$ref": "#/$defs/EmploymentState" }, "memberships": { "type": "array", "items": { "$ref": "#/$defs/IdentityMembership" } },
+        "allowed_client_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }, "source": { "$ref": "#/$defs/IdentitySource" }
+      }
+    },
+    "IdentityMappingPatchInput": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "display_name": { "$ref": "#/$defs/IdentityMappingDefinition/properties/display_name" },
+        "employment_state": { "$ref": "#/$defs/EmploymentState" }, "memberships": { "$ref": "#/$defs/IdentityMappingDefinition/properties/memberships" },
+        "allowed_client_ids": { "$ref": "#/$defs/IdentityMappingDefinition/properties/allowed_client_ids" }, "source": { "$ref": "#/$defs/IdentitySource" }
+      }
+    },
+    "IdentityMappingView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["definition", "principal_id", "status", "authentication_version", "policy_version", "tokens_valid_after", "verification_ref", "superseded_by"],
+      "properties": {
+        "definition": { "$ref": "#/$defs/IdentityMappingDefinition" }, "principal_id": { "$ref": "#/$defs/IdentityId" }, "status": { "$ref": "#/$defs/IdentityLifecycle" },
+        "authentication_version": { "$ref": "#/$defs/IdentityVersion" }, "policy_version": { "$ref": "#/$defs/IdentityVersion" }, "tokens_valid_after": { "$ref": "#/$defs/IdentityTime" },
+        "verification_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "superseded_by": { "$ref": "#/$defs/IdentityOptionalId" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/IdentityMetadata" },
+        { "if": { "properties": { "status": { "const": "Active" } } }, "then": { "properties": { "verification_ref": { "type": "string" }, "definition": { "properties": { "employment_state": { "enum": ["Active", "Probation"] } } } } } },
+        { "if": { "properties": { "status": { "const": "Superseded" } } }, "then": { "properties": { "superseded_by": { "type": "string" } } } }
+      ]
+    },
+    "IdentityVerifyInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "source_record_ref", "verification_profile_ref", "reason"],
+      "properties": { "expected_version": { "$ref": "#/$defs/IdentityVersion" }, "source_record_ref": { "$ref": "#/$defs/IdentityText" }, "verification_profile_ref": { "$ref": "#/$defs/IdentityId" }, "reason": { "$ref": "#/$defs/IdentityText" } }
+    },
+    "IdentityStateInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "decision_ref", "reason", "evidence_refs"],
+      "properties": { "expected_version": { "$ref": "#/$defs/IdentityVersion" }, "decision_ref": { "$ref": "#/$defs/IdentityId" }, "reason": { "$ref": "#/$defs/IdentityText" }, "evidence_refs": { "$ref": "#/$defs/IdentityEvidence" } }
+    },
+    "IdentityCorrectionInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "replacement_mapping_ref", "source_record_ref", "decision_ref", "reason", "evidence_refs"],
+      "properties": {
+        "expected_version": { "$ref": "#/$defs/IdentityVersion" }, "replacement_mapping_ref": { "$ref": "#/$defs/IdentityId" }, "source_record_ref": { "$ref": "#/$defs/IdentityText" },
+        "decision_ref": { "$ref": "#/$defs/IdentityId" }, "reason": { "$ref": "#/$defs/IdentityText" }, "evidence_refs": { "$ref": "#/$defs/IdentityEvidence" }
+      }
+    },
+    "AuthorizationSubjectKind": { "enum": ["EMPLOYEE", "SERVICE", "APPLICATION", "TEAM", "ROLE", "EXTERNAL"] },
+    "AuthorizationResourceKind": { "enum": ["APPLICATION", "MODEL", "TOOL", "WORKFLOW", "SKILL", "KNOWLEDGE", "FILE", "DATA_PRODUCT", "BUSINESS_OBJECT", "RUN", "EVIDENCE", "SCHEDULE", "MEMORY", "ARTIFACT", "USAGE", "DEVICE", "CREDENTIAL", "WORKSPACE", "ORGANIZATION", "API"] },
+    "AuthorizationBoundary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["subject_kind", "subject_id", "resource_kind", "resource_id", "resource_revision", "actions", "scope_ref", "purpose", "valid_from", "expires_at", "source_permission_ref"],
+      "properties": {
+        "subject_kind": { "$ref": "#/$defs/AuthorizationSubjectKind" }, "subject_id": { "$ref": "#/$defs/IdentityId" },
+        "resource_kind": { "$ref": "#/$defs/AuthorizationResourceKind" }, "resource_id": { "$ref": "#/$defs/IdentityId" }, "resource_revision": { "$ref": "#/$defs/IdentityVersion" },
+        "actions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
+        "scope_ref": { "$ref": "#/$defs/IdentityId" }, "purpose": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "valid_from": { "$ref": "#/$defs/IdentityTime" }, "expires_at": { "$ref": "#/$defs/IdentityTime" }, "source_permission_ref": { "$ref": "#/$defs/IdentityOptionalId" }
+      }
+    },
+    "AuthorizationRoleDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "owner_id", "permission_set_ref", "separation_policy_ref", "grantable_scope_ref", "definition_revision", "reason"],
+      "properties": {
+        "name": { "$ref": "#/$defs/IdentityText" }, "owner_id": { "$ref": "#/$defs/IdentityId" }, "permission_set_ref": { "$ref": "#/$defs/IdentityId" },
+        "separation_policy_ref": { "$ref": "#/$defs/IdentityId" }, "grantable_scope_ref": { "$ref": "#/$defs/IdentityId" }, "definition_revision": { "$ref": "#/$defs/IdentityVersion" }, "reason": { "$ref": "#/$defs/IdentityText" }
+      }
+    },
+    "AuthorizationRoleView": {
+      "type": "object", "unevaluatedProperties": false, "required": ["definition", "status", "decision_ref", "policy_version"],
+      "properties": {
+        "definition": { "$ref": "#/$defs/AuthorizationRoleDefinition" }, "status": { "$ref": "#/$defs/IdentityLifecycle" },
+        "decision_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "policy_version": { "type": ["string", "null"], "pattern": "^[1-9][0-9]*$" }
+      },
+      "allOf": [{ "$ref": "#/$defs/IdentityMetadata" }, { "if": { "properties": { "status": { "const": "Active" } } }, "then": { "properties": { "decision_ref": { "type": "string" }, "policy_version": { "type": "string" } } } }]
+    },
+    "ServiceIdentityDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "external_subject", "identity_provider_id", "department_id", "responsible_employee_id", "cost_center_id", "budget_scope_id", "purpose", "valid_from", "valid_until", "allowed_client_ids", "scope_ref", "source", "approval_ref"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" }, "external_subject": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" }, "identity_provider_id": { "$ref": "#/$defs/IdentityId" },
+        "department_id": { "$ref": "#/$defs/IdentityId" }, "responsible_employee_id": { "$ref": "#/$defs/IdentityId" }, "cost_center_id": { "$ref": "#/$defs/IdentityId" }, "budget_scope_id": { "$ref": "#/$defs/IdentityId" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128 }, "valid_from": { "$ref": "#/$defs/IdentityTime" }, "valid_until": { "$ref": "#/$defs/IdentityTime" },
+        "allowed_client_ids": { "$ref": "#/$defs/IdentityMappingDefinition/properties/allowed_client_ids" }, "scope_ref": { "$ref": "#/$defs/IdentityId" },
+        "source": { "$ref": "#/$defs/IdentitySource" }, "approval_ref": { "$ref": "#/$defs/IdentityId" }
+      }
+    },
+    "ServiceDelegationInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "initiator_id", "resource_ids", "actions", "scope_ref", "purpose", "valid_from", "valid_until", "approval_ref", "reason"],
+      "properties": {
+        "expected_version": { "$ref": "#/$defs/IdentityVersion" }, "initiator_id": { "$ref": "#/$defs/IdentityId" },
+        "resource_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/IdentityId" } }, "actions": { "$ref": "#/$defs/AuthorizationBoundary/properties/actions" },
+        "scope_ref": { "$ref": "#/$defs/IdentityId" }, "purpose": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "valid_from": { "$ref": "#/$defs/IdentityTime" }, "valid_until": { "$ref": "#/$defs/IdentityTime" }, "approval_ref": { "$ref": "#/$defs/IdentityId" }, "reason": { "$ref": "#/$defs/IdentityText" }
+      }
+    },
+    "ServiceDelegationView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["delegation_id", "environment_id", "organization_id", "executor_id", "initiator_id", "initiator_authentication_version", "executor_authentication_version", "definition", "granted_by", "granted_at", "revoked_at"],
+      "properties": {
+        "delegation_id": { "$ref": "#/$defs/IdentityId" }, "environment_id": { "$ref": "#/$defs/IdentityId" }, "organization_id": { "$ref": "#/$defs/IdentityId" }, "executor_id": { "$ref": "#/$defs/IdentityId" }, "initiator_id": { "$ref": "#/$defs/IdentityId" },
+        "initiator_authentication_version": { "$ref": "#/$defs/IdentityVersion" }, "executor_authentication_version": { "$ref": "#/$defs/IdentityVersion" }, "definition": { "$ref": "#/$defs/ServiceDelegationInput" },
+        "granted_by": { "$ref": "#/$defs/IdentityId" }, "granted_at": { "$ref": "#/$defs/IdentityTime" }, "revoked_at": { "$ref": "#/$defs/IdentityOptionalTime" }
+      }
+    },
+    "ServiceIdentityView": {
+      "type": "object", "unevaluatedProperties": false, "required": ["definition", "principal_id", "status", "authentication_version", "policy_version", "verification_ref", "delegations"],
+      "properties": {
+        "definition": { "$ref": "#/$defs/ServiceIdentityDefinition" }, "principal_id": { "$ref": "#/$defs/IdentityId" }, "status": { "$ref": "#/$defs/IdentityLifecycle" },
+        "authentication_version": { "$ref": "#/$defs/IdentityVersion" }, "policy_version": { "$ref": "#/$defs/IdentityVersion" }, "verification_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "delegations": { "type": "array", "items": { "$ref": "#/$defs/ServiceDelegationView" } }
+      },
+      "allOf": [{ "$ref": "#/$defs/IdentityMetadata" }, { "if": { "properties": { "status": { "const": "Active" } } }, "then": { "properties": { "verification_ref": { "type": "string" } } } }]
+    },
+    "WorkspaceMember": {
+      "type": "object", "additionalProperties": false, "required": ["principal_id", "role_ids", "valid_from", "valid_until", "decision_ref"],
+      "properties": { "principal_id": { "$ref": "#/$defs/IdentityId" }, "role_ids": { "$ref": "#/$defs/IdentityIds" }, "valid_from": { "$ref": "#/$defs/IdentityTime" }, "valid_until": { "$ref": "#/$defs/IdentityOptionalTime" }, "decision_ref": { "$ref": "#/$defs/IdentityId" } }
+    },
+    "WorkspaceDefinition": {
+      "type": "object", "additionalProperties": false, "required": ["name", "owner_id", "team_id", "scope_ref", "members", "sharing_policy_ref", "change_policy_ref", "reason"],
+      "properties": {
+        "name": { "$ref": "#/$defs/IdentityText" }, "owner_id": { "$ref": "#/$defs/IdentityId" }, "team_id": { "$ref": "#/$defs/IdentityId" }, "scope_ref": { "$ref": "#/$defs/IdentityId" },
+        "members": { "type": "array", "items": { "$ref": "#/$defs/WorkspaceMember" } }, "sharing_policy_ref": { "$ref": "#/$defs/IdentityId" }, "change_policy_ref": { "$ref": "#/$defs/IdentityId" }, "reason": { "$ref": "#/$defs/IdentityText" }
+      }
+    },
+    "WorkspaceView": {
+      "type": "object", "unevaluatedProperties": false, "required": ["definition", "status", "member_count", "verification_ref"],
+      "properties": {
+        "definition": { "$ref": "#/$defs/WorkspaceDefinition" }, "status": { "$ref": "#/$defs/IdentityLifecycle" }, "member_count": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" }, "verification_ref": { "$ref": "#/$defs/IdentityOptionalId" }
+      },
+      "allOf": [{ "$ref": "#/$defs/IdentityMetadata" }, { "if": { "properties": { "status": { "const": "Active" } } }, "then": { "properties": { "verification_ref": { "type": "string" } } } }]
+    },
+    "ResourceAuthorizationInput": {
+      "type": "object", "additionalProperties": false, "required": ["boundary", "approver_id", "policy_ref", "separation_policy_ref", "replaces_grant_id", "reason"],
+      "properties": {
+        "boundary": { "$ref": "#/$defs/AuthorizationBoundary" }, "approver_id": { "$ref": "#/$defs/IdentityId" }, "policy_ref": { "$ref": "#/$defs/IdentityId" },
+        "separation_policy_ref": { "$ref": "#/$defs/IdentityId" }, "replaces_grant_id": { "$ref": "#/$defs/IdentityOptionalId" }, "reason": { "$ref": "#/$defs/IdentityText" }
+      }
+    },
+    "AuthorizationEffectReceipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["consumer_ref", "policy_version", "state", "enforced_at", "verification_ref", "audit_event_id", "error"],
+      "properties": {
+        "consumer_ref": { "$ref": "#/$defs/IdentityText" }, "policy_version": { "$ref": "#/$defs/IdentityVersion" }, "state": { "enum": ["Pending", "Applied", "Failed", "Unknown"] },
+        "enforced_at": { "$ref": "#/$defs/IdentityOptionalTime" }, "verification_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "audit_event_id": { "$ref": "#/$defs/IdentityId" },
+        "error": { "oneOf": [{ "type": "null" }, { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Applied" } } }, "then": { "properties": { "enforced_at": { "type": "string" }, "verification_ref": { "type": "string" }, "error": { "type": "null" } } } },
+        { "if": { "properties": { "state": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" } } } },
+        { "if": { "properties": { "state": { "enum": ["Pending", "Unknown"] } } }, "then": { "properties": { "enforced_at": { "type": "null" } } } }
+      ]
+    },
+    "ResourceAuthorizationView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["grant_id", "definition", "requested_by", "requested_at", "status", "effective", "policy_version", "decision_ref", "decided_by", "decided_at", "approved_scope_ref", "approved_expires_at", "verification_state", "verification_ref", "separation_check_ref", "source_check_ref", "revocation_ref", "revoked_at", "consumer_set_snapshot_ref", "effect_receipts"],
+      "properties": {
+        "grant_id": { "$ref": "#/$defs/IdentityId" }, "definition": { "$ref": "#/$defs/ResourceAuthorizationInput" }, "requested_by": { "$ref": "#/$defs/IdentityId" }, "requested_at": { "$ref": "#/$defs/IdentityTime" },
+        "status": { "$ref": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStatus" }, "effective": { "type": "boolean" }, "policy_version": { "type": ["string", "null"], "pattern": "^[1-9][0-9]*$" },
+        "decision_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "decided_by": { "$ref": "#/$defs/IdentityOptionalId" }, "decided_at": { "$ref": "#/$defs/IdentityOptionalTime" },
+        "approved_scope_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "approved_expires_at": { "$ref": "#/$defs/IdentityOptionalTime" },
+        "verification_state": { "$ref": "urn:senly:lld:capabilities:1.0.0#/$defs/VerificationState" }, "verification_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "separation_check_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "source_check_ref": { "$ref": "#/$defs/IdentityOptionalId" },
+        "revocation_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "revoked_at": { "$ref": "#/$defs/IdentityOptionalTime" },
+        "consumer_set_snapshot_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "effect_receipts": { "type": "array", "items": { "$ref": "#/$defs/AuthorizationEffectReceipt" } }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/IdentityMetadata" },
+        { "if": { "properties": { "status": { "enum": ["Approved", "Rejected"] } } }, "then": { "properties": { "decision_ref": { "type": "string" }, "decided_by": { "type": "string" }, "decided_at": { "type": "string" } } } },
+        { "if": { "properties": { "status": { "const": "Approved" } } }, "then": { "properties": { "approved_scope_ref": { "type": "string" }, "approved_expires_at": { "type": "string" }, "policy_version": { "type": "string" }, "separation_check_ref": { "type": "string" } } } },
+        { "if": { "properties": { "effective": { "const": true } } }, "then": { "properties": { "status": { "const": "Approved" }, "verification_state": { "const": "Passed" }, "verification_ref": { "type": "string" }, "source_check_ref": { "type": "string" } } } },
+        { "if": { "properties": { "status": { "const": "Revoked" } } }, "then": { "properties": { "effective": { "const": false }, "revocation_ref": { "type": "string" }, "revoked_at": { "type": "string" }, "consumer_set_snapshot_ref": { "type": "string" } } } }
+      ]
+    },
+    "CredentialReferenceDefinition": {
+      "type": "object", "additionalProperties": false, "required": ["credential_ref", "name", "provider_ref", "consumer_ids", "owner_id", "purpose", "scope_ref", "valid_from", "valid_until", "rotation_policy_ref", "retention_policy_ref"],
+      "properties": {
+        "credential_ref": { "$ref": "#/$defs/IdentityId" }, "name": { "$ref": "#/$defs/IdentityText" }, "provider_ref": { "$ref": "#/$defs/IdentityId" },
+        "consumer_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/IdentityId" } }, "owner_id": { "$ref": "#/$defs/IdentityId" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128 }, "scope_ref": { "$ref": "#/$defs/IdentityId" }, "valid_from": { "$ref": "#/$defs/IdentityTime" }, "valid_until": { "$ref": "#/$defs/IdentityTime" },
+        "rotation_policy_ref": { "$ref": "#/$defs/IdentityId" }, "retention_policy_ref": { "$ref": "#/$defs/IdentityId" }
+      }
+    },
+    "CredentialVersionView": {
+      "type": "object", "additionalProperties": false, "required": ["version_id", "state", "valid_from", "valid_until", "revoked_at", "verification_ref", "rotation_ref"],
+      "properties": {
+        "version_id": { "$ref": "#/$defs/IdentityId" }, "state": { "enum": ["Pending", "Verified", "Active", "Retired", "Revoked", "Unknown"] },
+        "valid_from": { "$ref": "#/$defs/IdentityTime" }, "valid_until": { "$ref": "#/$defs/IdentityTime" }, "revoked_at": { "$ref": "#/$defs/IdentityOptionalTime" }, "verification_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "rotation_ref": { "$ref": "#/$defs/IdentityOptionalId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "enum": ["Verified", "Active"] } } }, "then": { "properties": { "verification_ref": { "type": "string" }, "revoked_at": { "type": "null" } } } },
+        { "if": { "properties": { "state": { "const": "Revoked" } } }, "then": { "properties": { "revoked_at": { "type": "string" } } } }
+      ]
+    },
+    "CredentialReferenceView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["definition", "state", "current_version_id", "pending_version_id", "last_rotated_at", "next_rotation_at", "verification_ref", "recovery_condition_ref", "consumer_set_snapshot_ref", "effect_receipts", "versions"],
+      "properties": {
+        "definition": { "$ref": "#/$defs/CredentialReferenceDefinition" }, "state": { "enum": ["Pending", "Active", "RotationPending", "Revoked", "Unknown"] },
+        "current_version_id": { "$ref": "#/$defs/IdentityOptionalId" }, "pending_version_id": { "$ref": "#/$defs/IdentityOptionalId" }, "last_rotated_at": { "$ref": "#/$defs/IdentityOptionalTime" }, "next_rotation_at": { "$ref": "#/$defs/IdentityOptionalTime" },
+        "verification_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "recovery_condition_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "consumer_set_snapshot_ref": { "$ref": "#/$defs/IdentityOptionalId" },
+        "effect_receipts": { "type": "array", "items": { "$ref": "#/$defs/AuthorizationEffectReceipt" } }, "versions": { "type": "array", "items": { "$ref": "#/$defs/CredentialVersionView" } }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/IdentityMetadata" },
+        { "if": { "properties": { "state": { "const": "Active" } } }, "then": { "properties": { "current_version_id": { "type": "string" }, "verification_ref": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "RotationPending" } } }, "then": { "properties": { "pending_version_id": { "type": "string" }, "recovery_condition_ref": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "Revoked" } } }, "then": { "properties": { "current_version_id": { "type": "null" }, "pending_version_id": { "type": "null" }, "consumer_set_snapshot_ref": { "type": "string" } } } }
+      ]
+    },
+    "CredentialRotationInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "current_version_id", "target_version_id", "verification_task_ref", "recovery_condition_ref", "decision_ref", "reason"],
+      "properties": {
+        "expected_version": { "$ref": "#/$defs/IdentityVersion" }, "current_version_id": { "$ref": "#/$defs/IdentityOptionalId" }, "target_version_id": { "$ref": "#/$defs/IdentityId" },
+        "verification_task_ref": { "$ref": "#/$defs/IdentityId" }, "recovery_condition_ref": { "$ref": "#/$defs/IdentityId" }, "decision_ref": { "$ref": "#/$defs/IdentityId" }, "reason": { "$ref": "#/$defs/IdentityText" }
+      }
+    },
+    "PermissionSetEntry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["resource_kind", "resource_id", "resource_revision", "actions", "scope_ref", "purpose", "valid_from", "expires_at", "source_permission_ref"],
+      "properties": {
+        "resource_kind": { "$ref": "#/$defs/AuthorizationBoundary/properties/resource_kind" }, "resource_id": { "$ref": "#/$defs/IdentityId" }, "resource_revision": { "$ref": "#/$defs/IdentityVersion" },
+        "actions": { "$ref": "#/$defs/AuthorizationBoundary/properties/actions" }, "scope_ref": { "$ref": "#/$defs/IdentityId" }, "purpose": { "$ref": "#/$defs/AuthorizationBoundary/properties/purpose" },
+        "valid_from": { "$ref": "#/$defs/IdentityTime" }, "expires_at": { "$ref": "#/$defs/IdentityTime" }, "source_permission_ref": { "$ref": "#/$defs/IdentityOptionalId" }
+      }
+    },
+    "PermissionSetDefinition": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "name", "role_id", "owner_id", "grantable_scope_ref", "entries", "source_policy_ref"],
+      "properties": {
+        "kind": { "const": "PERMISSION_SET" }, "name": { "$ref": "#/$defs/IdentityText" }, "role_id": { "$ref": "#/$defs/IdentityId" }, "owner_id": { "$ref": "#/$defs/IdentityId" }, "grantable_scope_ref": { "$ref": "#/$defs/IdentityId" },
+        "entries": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/PermissionSetEntry" } }, "source_policy_ref": { "$ref": "#/$defs/IdentityId" }
+      }
+    },
+    "SeparationRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rule_id", "decision_domain", "initiator_action", "decision_action", "role_ids", "scope_ref", "require_distinct_principals", "approved_compatibility_ref", "evidence_refs"],
+      "properties": {
+        "rule_id": { "$ref": "#/$defs/IdentityId" }, "decision_domain": { "enum": ["GENERAL", "INDEPENDENT_ACCEPTANCE", "PROFESSIONAL_DECISION", "EXTERNAL_TRANSACTION"] },
+        "initiator_action": { "type": "string", "minLength": 1, "maxLength": 64 }, "decision_action": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "role_ids": { "$ref": "#/$defs/IdentityIds" }, "scope_ref": { "$ref": "#/$defs/IdentityId" }, "require_distinct_principals": { "type": "boolean" },
+        "approved_compatibility_ref": { "$ref": "#/$defs/IdentityOptionalId" }, "evidence_refs": { "$ref": "#/$defs/IdentityEvidence" }
+      },
+      "allOf": [
+        { "if": { "properties": { "require_distinct_principals": { "const": false } } }, "then": { "properties": { "approved_compatibility_ref": { "type": "string" } } } },
+        { "if": { "properties": { "decision_domain": { "const": "INDEPENDENT_ACCEPTANCE" } } }, "then": { "properties": { "require_distinct_principals": { "const": true }, "approved_compatibility_ref": { "type": "null" } } } }
+      ]
+    },
+    "SeparationPolicyDefinition": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "name", "owner_id", "scope_ref", "source_policy_ref", "rules"],
+      "properties": {
+        "kind": { "const": "SEPARATION_POLICY" }, "name": { "$ref": "#/$defs/IdentityText" }, "owner_id": { "$ref": "#/$defs/IdentityId" },
+        "scope_ref": { "$ref": "#/$defs/IdentityId" }, "source_policy_ref": { "$ref": "#/$defs/IdentityId" }, "rules": { "type": "array", "items": { "$ref": "#/$defs/SeparationRule" } }
+      }
+    },
+    "IdentityPolicyVersionContent": { "oneOf": [{ "$ref": "#/$defs/PermissionSetDefinition" }, { "$ref": "#/$defs/SeparationPolicyDefinition" }] },
+    "IdentityDirectoryFilter": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "search": { "$ref": "#/$defs/IdentityText" }, "status": { "$ref": "#/$defs/IdentityLifecycle" }, "employment_state": { "$ref": "#/$defs/EmploymentState" },
+        "organization_id": { "$ref": "#/$defs/IdentityId" }, "parent_organization_id": { "$ref": "#/$defs/IdentityId" }, "region_ref": { "$ref": "#/$defs/IdentityId" },
+        "position_id": { "$ref": "#/$defs/IdentityId" }, "owner_id": { "$ref": "#/$defs/IdentityId" }, "consumer_id": { "$ref": "#/$defs/IdentityId" }, "kind": { "$ref": "#/$defs/OrganizationKind" },
+        "state": { "$ref": "#/$defs/CredentialReferenceView/properties/state" }, "rotation_due_before": { "$ref": "#/$defs/IdentityTime" }
+      }
+    },
+    "IdentityDirectoryExportInput": {
+      "type": "object", "additionalProperties": false, "required": ["filters", "selected_ids", "purpose", "expected_scope_version"],
+      "properties": {
+        "filters": { "$ref": "#/$defs/IdentityDirectoryFilter" }, "selected_ids": { "$ref": "#/$defs/IdentityIds" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128 }, "expected_scope_version": { "$ref": "#/$defs/IdentityVersion" }
+      }
+    },
+    "CredentialVerificationInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "target_version_id", "verification_task_ref", "authentication_profile_ref", "organization_scope_ref", "routing_profile_ref", "consumer_set_snapshot_ref"],
+      "properties": {
+        "expected_version": { "$ref": "#/$defs/IdentityVersion" }, "target_version_id": { "$ref": "#/$defs/IdentityId" }, "verification_task_ref": { "$ref": "#/$defs/IdentityId" },
+        "authentication_profile_ref": { "$ref": "#/$defs/IdentityId" }, "organization_scope_ref": { "$ref": "#/$defs/IdentityId" }, "routing_profile_ref": { "$ref": "#/$defs/IdentityId" }, "consumer_set_snapshot_ref": { "$ref": "#/$defs/IdentityId" }
+      }
+    },
+    "OrganizationPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/OrganizationView" } }, "next_cursor": { "type": ["string", "null"] }, "as_of": { "$ref": "#/$defs/IdentityTime" } } },
+    "IdentityMappingPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/IdentityMappingView" } }, "next_cursor": { "type": ["string", "null"] }, "as_of": { "$ref": "#/$defs/IdentityTime" } } },
+    "AuthorizationRolePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/AuthorizationRoleView" } }, "next_cursor": { "type": ["string", "null"] }, "as_of": { "$ref": "#/$defs/IdentityTime" } } },
+    "ServiceIdentityPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ServiceIdentityView" } }, "next_cursor": { "type": ["string", "null"] }, "as_of": { "$ref": "#/$defs/IdentityTime" } } },
+    "WorkspacePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/WorkspaceView" } }, "next_cursor": { "type": ["string", "null"] }, "as_of": { "$ref": "#/$defs/IdentityTime" } } },
+    "ResourceAuthorizationPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ResourceAuthorizationView" } }, "next_cursor": { "type": ["string", "null"] }, "as_of": { "$ref": "#/$defs/IdentityTime" } } },
+    "CredentialReferencePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/CredentialReferenceView" } }, "next_cursor": { "type": ["string", "null"] }, "as_of": { "$ref": "#/$defs/IdentityTime" } } }
+  }
+}

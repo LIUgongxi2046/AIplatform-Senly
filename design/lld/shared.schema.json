@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:shared:1.0.0",
+  "title": "Senly共享数据与接口类型",
+  "$defs": {
+    "UUID": {"type": "string", "format": "uuid"},
+    "Version": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+    "Sequence": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"},
+    "RunState": {"enum": ["Created", "Running", "WaitingHuman", "WaitingDevice", "Unknown", "Succeeded", "Failed", "Rejected", "Expired", "Cancelled"]},
+    "Locator": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind", "text_start", "text_end"], "properties": {"kind": {"const": "text"}, "text_start": {"type": "integer", "minimum": 0}, "text_end": {"type": "integer", "minimum": 1}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "page", "bbox"], "properties": {"kind": {"const": "pdf"}, "page": {"type": "integer", "minimum": 1}, "bbox": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0, "maximum": 1}}}}
+      ]
+    },
+    "ContextReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "reference_id", "doc_id", "doc_version", "chunk_id", "source_ref", "section_path", "locator", "content_hash", "acl_version", "excerpt", "retrieved_at", "score"],
+      "properties": {
+        "environment_id": {"$ref": "#/$defs/UUID"}, "organization_id": {"$ref": "#/$defs/UUID"},
+        "reference_id": {"$ref": "#/$defs/UUID"}, "doc_id": {"$ref": "#/$defs/UUID"},
+        "doc_version": {"$ref": "#/$defs/Version"}, "chunk_id": {"$ref": "#/$defs/UUID"},
+        "source_ref": {"type": "string", "minLength": 1},
+        "section_path": {"type": "array", "items": {"type": "string"}},
+        "locator": {"$ref": "#/$defs/Locator"},
+        "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "acl_version": {"$ref": "#/$defs/Version"},
+        "excerpt": {"type": "string", "minLength": 1},
+        "retrieved_at": {"type": "string", "format": "date-time"},
+        "score": {"type": ["number", "null"]}
+      }
+    },
+    "RunInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["text", "resource_ids", "variables"],
+      "properties": {
+        "text": {"type": "string", "maxLength": 32000},
+        "resource_ids": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/UUID"}},
+        "variables": {"type": "object", "maxProperties": 100},
+        "source_event_id": {"$ref": "#/$defs/UUID"}
+      },
+      "anyOf": [
+        {"properties": {"text": {"type": "string", "minLength": 1, "pattern": "\\S"}}},
+        {"properties": {"resource_ids": {"type": "array", "minItems": 1}}},
+        {"properties": {"variables": {"type": "object", "minProperties": 1}}},
+        {"required": ["source_event_id"]}
+      ]
+    },
+    "CreateRunRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_id", "manifest_id", "input", "purpose", "deadline_at"],
+      "properties": {
+        "application_id": {"$ref": "#/$defs/UUID"}, "manifest_id": {"$ref": "#/$defs/UUID"},
+        "session_id": {"$ref": "#/$defs/UUID"}, "parent_run_id": {"$ref": "#/$defs/UUID"},
+        "resumed_from_run_id": {"$ref": "#/$defs/UUID"},
+        "input": {"$ref": "#/$defs/RunInput"},
+        "purpose": {"type": "string", "minLength": 1, "maxLength": 128},
+        "deadline_at": {"type": "string", "format": "date-time"},
+        "context_grant_id": {"$ref": "#/$defs/UUID"}
+      }
+    },
+    "BusinessState": {
+      "type": "object", "additionalProperties": false,
+      "required": ["authority", "object_id", "state", "version", "evidence_refs", "not_applicable_reason"],
+      "properties": {
+        "authority": {"enum": ["SOURCE_SYSTEM", "PLATFORM_CASE", "NOT_APPLICABLE"]},
+        "object_id": {"type": ["string", "null"]}, "state": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "not_applicable_reason": {"type": ["string", "null"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"authority": {"const": "NOT_APPLICABLE"}}}, "then": {"properties": {"object_id": {"type": "null"}, "state": {"type": "null"}, "version": {"type": "null"}, "evidence_refs": {"maxItems": 0}, "not_applicable_reason": {"type": "string", "minLength": 1}}}, "else": {"properties": {"not_applicable_reason": {"type": "null"}}}}
+      ]
+    },
+    "RunView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "environment_id", "organization_id", "initiator_id", "manifest_id", "version", "execution_state", "business_state", "metering_state", "audit_state", "snapshot_sequence", "cursor", "created_at", "deadline_at"],
+      "properties": {
+        "run_id": {"$ref": "#/$defs/UUID"}, "environment_id": {"$ref": "#/$defs/UUID"},
+        "organization_id": {"$ref": "#/$defs/UUID"}, "initiator_id": {"$ref": "#/$defs/UUID"},
+        "manifest_id": {"$ref": "#/$defs/UUID"}, "version": {"$ref": "#/$defs/Version"},
+        "resumed_from_run_id": {"type": ["string", "null"], "format": "uuid"},
+        "execution_state": {"$ref": "#/$defs/RunState"}, "business_state": {"$ref": "#/$defs/BusinessState"},
+        "metering_state": {"enum": ["NotApplicable", "Pending", "Unknown", "Reconciled"]},
+        "audit_state": {"enum": ["Pending", "Complete", "Gap"]},
+        "snapshot_sequence": {"$ref": "#/$defs/Sequence"}, "cursor": {"type": "string", "minLength": 1},
+        "created_at": {"type": "string", "format": "date-time"}, "deadline_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "ResourcePointer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["object_id", "resource_type", "version", "result_ref"],
+      "properties": {
+        "object_id": {"$ref": "#/$defs/UUID"},
+        "resource_type": {"enum": ["step", "message", "reference", "action", "usage", "audit"]},
+        "version": {"$ref": "#/$defs/Version"}, "result_ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "RunSnapshot": {
+      "type": "object", "additionalProperties": false, "required": ["run", "resources"],
+      "properties": {"run": {"$ref": "#/$defs/RunView"}, "resources": {"type": "array", "items": {"$ref": "#/$defs/ResourcePointer"}}}
+    },
+    "PersonalTaskResourceLink": {
+      "type": "object", "additionalProperties": false,
+      "required": ["resource_id", "version", "result_ref"],
+      "properties": { "resource_id": { "$ref": "#/$defs/UUID" }, "version": { "$ref": "#/$defs/Version" }, "result_ref": { "type": "string", "minLength": 1 } }
+    },
+    "PersonalTaskStep": {
+      "type": "object", "additionalProperties": false,
+      "required": ["step_id", "run_id", "version", "execution_location", "device_session_id", "result_ref"],
+      "properties": {
+        "step_id": { "$ref": "#/$defs/UUID" }, "run_id": { "$ref": "#/$defs/UUID" }, "version": { "$ref": "#/$defs/Version" }, "execution_location": { "enum": ["CLOUD", "DEVICE"] },
+        "device_session_id": { "type": ["string", "null"], "format": "uuid" }, "result_ref": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [{ "if": { "properties": { "execution_location": { "const": "CLOUD" } } }, "then": { "properties": { "device_session_id": { "type": "null" } } } }]
+    },
+    "PersonalTaskCost": {
+      "type": "object", "additionalProperties": false,
+      "required": ["currency", "actual_amount", "metering_state", "call_set_snapshot_ref", "includes_child_runs"],
+      "properties": {
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }, "actual_amount": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$" },
+        "metering_state": { "$ref": "#/$defs/RunView/properties/metering_state" }, "call_set_snapshot_ref": { "type": "string", "minLength": 1 }, "includes_child_runs": { "const": true }
+      },
+      "allOf": [
+        { "if": { "properties": { "metering_state": { "const": "Unknown" } } }, "then": { "properties": { "actual_amount": { "type": "null" } } } },
+        { "if": { "properties": { "metering_state": { "const": "Reconciled" } } }, "then": { "properties": { "actual_amount": { "type": "string" } } } }
+      ]
+    },
+    "PersonalTaskView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run", "parent_run_id", "parent_step_id", "child_run_ids", "schedule_id", "schedule_occurrence_id", "steps", "cases", "artifacts", "actual_costs", "as_of"],
+      "properties": {
+        "run": { "$ref": "#/$defs/RunView" }, "parent_run_id": { "type": ["string", "null"], "format": "uuid" }, "parent_step_id": { "type": ["string", "null"], "format": "uuid" },
+        "child_run_ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/UUID" } }, "schedule_id": { "type": ["string", "null"], "format": "uuid" }, "schedule_occurrence_id": { "type": ["string", "null"], "format": "uuid" },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/PersonalTaskStep" } }, "cases": { "type": "array", "items": { "$ref": "#/$defs/PersonalTaskResourceLink" } }, "artifacts": { "type": "array", "items": { "$ref": "#/$defs/PersonalTaskResourceLink" } },
+        "actual_costs": { "type": "array", "items": { "$ref": "#/$defs/PersonalTaskCost" } }, "as_of": { "type": "string", "format": "date-time" }
+      },
+      "allOf": [
+        { "if": { "properties": { "parent_run_id": { "type": "null" } } }, "then": { "properties": { "parent_step_id": { "type": "null" } } } },
+        { "if": { "properties": { "schedule_id": { "type": "string" } } }, "then": { "properties": { "schedule_occurrence_id": { "type": "string" } } }, "else": { "properties": { "schedule_occurrence_id": { "type": "null" } } } }
+      ]
+    },
+    "PersonalTaskPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/PersonalTaskView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "type": "string", "format": "date-time" } }
+    },
+    "MessageContent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "environment_id", "organization_id", "run_id", "message_id", "message_version", "text", "next_part_index"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "environment_id": { "$ref": "#/$defs/UUID" },
+        "organization_id": { "$ref": "#/$defs/UUID" },
+        "run_id": { "$ref": "#/$defs/UUID" },
+        "message_id": { "$ref": "#/$defs/UUID" },
+        "message_version": { "$ref": "#/$defs/Version" },
+        "text": { "type": "string" },
+        "next_part_index": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "MessageResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "message_id", "status", "content_ref", "reference_ids", "verified", "summary", "next_part_index"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"}, "message_id": {"$ref": "#/$defs/UUID"},
+        "status": {"enum": ["Streaming", "Completed", "Interrupted"]},
+        "content_ref": {"type": "string", "minLength": 1},
+        "reference_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/UUID"}},
+        "verified": {"type": "boolean"}, "summary": {"type": ["string", "null"]},
+        "next_part_index": {"type": "integer", "minimum": 0}
+      },
+      "allOf": [{"if": {"properties": {"status": {"const": "Completed"}}}, "then": {"properties": {"verified": {"const": true}, "summary": {"type": "string"}}}, "else": {"properties": {"verified": {"const": false}, "summary": {"type": "null"}}}}]
+    },
+    "EventData": {
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["kind", "message_id", "part_index", "delta"], "properties": {"kind": {"const": "delta"}, "message_id": {"$ref": "#/$defs/UUID"}, "part_index": {"type": "integer", "minimum": 0}, "delta": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "run"], "properties": {"kind": {"const": "snapshot"}, "run": {"$ref": "#/$defs/RunView"}}},
+        {"type": "object", "additionalProperties": false, "required": ["kind", "object_id", "resource_type", "version", "result_ref"], "properties": {"kind": {"const": "resource_changed"}, "object_id": {"$ref": "#/$defs/UUID"}, "resource_type": {"enum": ["step", "message", "reference", "action", "usage", "audit"]}, "version": {"$ref": "#/$defs/Version"}, "result_ref": {"type": "string", "minLength": 1}}}
+      ]
+    },
+    "StreamEvent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "event_id", "event_type", "run_id", "environment_id", "organization_id", "sequence", "cursor", "aggregate_version", "occurred_at", "data"],
+      "properties": {
+        "schema_version": {"const": "1.0.0"}, "event_id": {"$ref": "#/$defs/UUID"},
+        "event_type": {"enum": ["run.snapshot", "run.state_changed", "step.started", "step.waiting", "step.updated", "message.delta", "message.updated", "message.completed", "reference.available", "action.updated", "usage.updated", "audit.updated", "run.finished"]},
+        "run_id": {"$ref": "#/$defs/UUID"}, "environment_id": {"$ref": "#/$defs/UUID"}, "organization_id": {"$ref": "#/$defs/UUID"},
+        "sequence": {"$ref": "#/$defs/Version"}, "cursor": {"type": "string", "minLength": 1}, "aggregate_version": {"$ref": "#/$defs/Version"},
+        "occurred_at": {"type": "string", "format": "date-time"}, "data": {"$ref": "#/$defs/EventData"}
+      },
+      "allOf": [
+        {"if": {"properties": {"event_type": {"const": "message.delta"}}}, "then": {"properties": {"data": {"properties": {"kind": {"const": "delta"}}}}}},
+        {"if": {"properties": {"event_type": {"enum": ["run.snapshot", "run.state_changed", "run.finished"]}}}, "then": {"properties": {"data": {"properties": {"kind": {"const": "snapshot"}}}}}},
+        {"if": {"properties": {"event_type": {"enum": ["step.started", "step.waiting", "step.updated", "message.updated", "message.completed", "reference.available", "action.updated", "usage.updated", "audit.updated"]}}}, "then": {"properties": {"data": {"properties": {"kind": {"const": "resource_changed"}}}}}},
+        {"if": {"properties": {"event_type": {"enum": ["step.started", "step.waiting", "step.updated"]}}}, "then": {"properties": {"data": {"properties": {"resource_type": {"const": "step"}}}}}},
+        {"if": {"properties": {"event_type": {"enum": ["message.updated", "message.completed"]}}}, "then": {"properties": {"data": {"properties": {"resource_type": {"const": "message"}}}}}},
+        {"if": {"properties": {"event_type": {"const": "reference.available"}}}, "then": {"properties": {"data": {"properties": {"resource_type": {"const": "reference"}}}}}},
+        {"if": {"properties": {"event_type": {"const": "action.updated"}}}, "then": {"properties": {"data": {"properties": {"resource_type": {"const": "action"}}}}}},
+        {"if": {"properties": {"event_type": {"const": "usage.updated"}}}, "then": {"properties": {"data": {"properties": {"resource_type": {"const": "usage"}}}}}},
+        {"if": {"properties": {"event_type": {"const": "audit.updated"}}}, "then": {"properties": {"data": {"properties": {"resource_type": {"const": "audit"}}}}}}
+      ]
+    },
+    "ErrorEnvelope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "request_id", "message", "recovery_action", "retryable", "related_refs"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+        "request_id": {"$ref": "#/$defs/UUID"}, "message": {"type": "string", "minLength": 1},
+        "recovery_action": {"enum": ["REAUTHENTICATE", "READ_CURRENT", "REVISE_INPUT", "REQUEST_ACCESS", "RECONCILE_ORIGINAL", "CONTACT_OWNER", "RESUME_STREAM"]},
+        "retryable": {"const": false}, "related_refs": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

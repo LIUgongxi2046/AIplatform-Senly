@@ -1,0 +1,13 @@
+{
+  "name": "@senly/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "electron": "45.2.3"
+  }
+}

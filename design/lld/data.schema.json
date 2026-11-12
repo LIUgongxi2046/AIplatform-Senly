@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:data:1.0.0",
+  "title": "Senly数据来源对象与规则类型",
+  "$defs": {
+    "DataId": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+    "DataVersion": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+    "DataOptionalCount": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]*)$" },
+    "DataOptionalId": { "type": ["string", "null"], "format": "uuid" },
+    "DataOptionalRef": { "type": ["string", "null"], "minLength": 1 },
+    "DataRef": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "DataText": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S" },
+    "DataIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataId" } },
+    "DataRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataRef" } },
+    "DataTime": { "type": "string", "format": "date-time" },
+    "DataOptionalTime": { "type": ["string", "null"], "format": "date-time" },
+    "DataResourceKind": { "enum": ["SOURCE_CONNECTION", "DATA_PRODUCT", "OBJECT", "RULE"] },
+    "DataResourceStatus": { "enum": ["Draft", "Validating", "Ready", "Publishing", "Published", "Restricted", "Disabled", "Failed"] },
+    "DataQualityState": { "enum": ["NOT_CHECKED", "Passed", "Failed", "Expired", "Unknown"] },
+    "DataSourceKind": { "enum": ["REST_API", "DATABASE_API", "FILE", "EVENT"] },
+    "DataObjectOrigin": { "enum": ["SOURCE", "DERIVED", "WORKFLOW"] },
+    "DataRelationDirection": { "enum": ["DIRECTED", "UNDIRECTED"] },
+    "DataCardinality": { "enum": ["ZERO_OR_ONE", "EXACTLY_ONE", "ZERO_OR_MORE", "ONE_OR_MORE"] },
+    "DataCalculationMode": { "enum": ["PRECOMPUTED", "QUERY_TIME"] },
+    "DataInputChangePolicy": { "enum": ["RECOMPUTE", "INVALIDATE"] },
+    "DataSyncMode": { "enum": ["FULL", "INCREMENTAL", "BACKFILL", "REPLAY"] },
+    "DataConsumerKind": { "enum": ["DATA_PRODUCT", "OBJECT", "RELATION", "METRIC", "RULE", "ACTION", "KNOWLEDGE", "APPLICATION", "SKILL", "CONTEXT_PROFILE", "RUN", "CASE", "PROJECT", "TOOL", "WORKFLOW", "ARTIFACT", "MEMORY", "CACHE", "EXPORT", "BACKUP", "INDEX"] },
+    "DataCheckState": { "enum": ["Passed", "Failed", "NOT_RUN", "NOT_APPLICABLE"] },
+    "DataValidationState": { "enum": ["Passed", "Failed", "NOT_RUN"] },
+    "DataSyncStatus": { "enum": ["Created", "Running", "Succeeded", "Partial", "Failed", "Unknown", "Cancelled"] },
+    "DataComputationState": { "enum": ["Ready", "Invalidated", "Failed", "Unknown"] },
+    "DataQualitySeverity": { "enum": ["BLOCKING", "WARNING"] },
+    "DataQualityAction": { "enum": ["RESTRICT_CONSUMPTION", "QUARANTINE", "NOTIFY_OWNER", "MARK"] },
+    "DataError": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" },
+    "DataDefinitionBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["resource_id", "revision"],
+      "properties": { "resource_id": { "$ref": "#/$defs/DataId" }, "revision": { "$ref": "#/$defs/DataVersion" } }
+    },
+    "DataSourceVersion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "source_version", "order_policy_ref"],
+      "properties": { "source_id": { "$ref": "#/$defs/DataId" }, "source_version": { "$ref": "#/$defs/DataRef" }, "order_policy_ref": { "$ref": "#/$defs/DataId" } }
+    },
+    "DataQualityRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rule_id", "revision", "scope_ref", "expression_ref", "threshold_source", "severity", "owner_id", "action", "evidence_ref"],
+      "properties": {
+        "rule_id": { "$ref": "#/$defs/DataId" }, "revision": { "$ref": "#/$defs/DataVersion" }, "scope_ref": { "$ref": "#/$defs/DataId" }, "expression_ref": { "$ref": "#/$defs/DataId" },
+        "threshold_source": { "$ref": "#/$defs/DataRef" }, "severity": { "$ref": "#/$defs/DataQualitySeverity" }, "owner_id": { "$ref": "#/$defs/DataId" }, "action": { "$ref": "#/$defs/DataQualityAction" }, "evidence_ref": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "DataQualityPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["watermark_field", "key_fields", "required_fields", "null_ratio_limit", "duplicate_ratio_limit", "maximum_age_seconds", "deletion_policy_ref", "failure_policy_ref", "quality_rules"],
+      "properties": {
+        "watermark_field": { "$ref": "#/$defs/DataRef" },
+        "key_fields": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataRef" } },
+        "required_fields": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataRef" } },
+        "null_ratio_limit": { "type": "string", "pattern": "^(0(\\.[0-9]+)?|1(\\.0+)?)$" },
+        "duplicate_ratio_limit": { "type": "string", "pattern": "^(0(\\.[0-9]+)?|1(\\.0+)?)$" },
+        "maximum_age_seconds": { "type": "integer", "minimum": 1 },
+        "deletion_policy_ref": { "$ref": "#/$defs/DataId" },
+        "failure_policy_ref": { "$ref": "#/$defs/DataId" },
+        "quality_rules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataQualityRule" } }
+      }
+    },
+    "SourceConnectionDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "source_id", "source_kind", "api_id", "file_source_ref", "event_subscription_ref", "credential_ref", "read_scope_ref", "source_schema_ref", "order_policy_ref", "update_policy_ref", "license_ref", "owner_id", "frequency_seconds", "mapping_bindings", "quality_policy"],
+      "properties": {
+        "name": { "$ref": "#/$defs/DataText" }, "source_id": { "$ref": "#/$defs/DataId" },
+        "source_kind": { "$ref": "#/$defs/DataSourceKind" },
+        "api_id": { "$ref": "#/$defs/DataOptionalId" }, "file_source_ref": { "$ref": "#/$defs/DataOptionalId" }, "event_subscription_ref": { "$ref": "#/$defs/DataOptionalId" },
+        "credential_ref": { "$ref": "#/$defs/DataId" }, "read_scope_ref": { "$ref": "#/$defs/DataId" },
+        "source_schema_ref": { "$ref": "#/$defs/DataRef" }, "order_policy_ref": { "$ref": "#/$defs/DataId" }, "update_policy_ref": { "$ref": "#/$defs/DataId" },
+        "license_ref": { "$ref": "#/$defs/DataId" }, "owner_id": { "$ref": "#/$defs/DataId" },
+        "frequency_seconds": { "type": "integer", "minimum": 1 },
+        "mapping_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } },
+        "quality_policy": { "$ref": "#/$defs/DataQualityPolicy" }
+      },
+      "allOf": [
+        { "if": { "properties": { "source_kind": { "enum": ["REST_API", "DATABASE_API"] } } }, "then": { "properties": { "api_id": { "type": "string" }, "file_source_ref": { "type": "null" }, "event_subscription_ref": { "type": "null" } } } },
+        { "if": { "properties": { "source_kind": { "const": "FILE" } } }, "then": { "properties": { "api_id": { "type": "null" }, "file_source_ref": { "type": "string" }, "event_subscription_ref": { "type": "null" } } } },
+        { "if": { "properties": { "source_kind": { "const": "EVENT" } } }, "then": { "properties": { "api_id": { "type": "null" }, "file_source_ref": { "type": "null" }, "event_subscription_ref": { "type": "string" } } } }
+      ]
+    },
+    "DataProductDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "source_ids", "transform_bindings", "output_schema_ref", "identity_mapping_bindings", "unit_mapping_bindings", "quality_policy", "acl_policy_ref", "retention_policy_ref", "owner_id"],
+      "properties": {
+        "name": { "$ref": "#/$defs/DataText" },
+        "source_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataId" } },
+        "transform_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } },
+        "output_schema_ref": { "$ref": "#/$defs/DataRef" },
+        "identity_mapping_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } },
+        "unit_mapping_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } },
+        "quality_policy": { "$ref": "#/$defs/DataQualityPolicy" },
+        "acl_policy_ref": { "$ref": "#/$defs/DataId" }, "retention_policy_ref": { "$ref": "#/$defs/DataId" }, "owner_id": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "ObjectTypeDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "identifier", "origin_kind", "source_ids", "identity_mapping_bindings", "record_schema_ref", "unit_mapping_bindings", "time_semantics_ref", "lifecycle_policy_ref", "row_access_policy_ref", "scope_ref", "owner_id"],
+      "properties": {
+        "kind": { "const": "OBJECT_TYPE" }, "name": { "$ref": "#/$defs/DataText" }, "identifier": { "$ref": "#/$defs/DataRef" },
+        "origin_kind": { "$ref": "#/$defs/DataObjectOrigin" }, "source_ids": { "$ref": "#/$defs/DataIds" },
+        "identity_mapping_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } },
+        "record_schema_ref": { "$ref": "#/$defs/DataRef" },
+        "unit_mapping_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } },
+        "time_semantics_ref": { "$ref": "#/$defs/DataId" }, "lifecycle_policy_ref": { "$ref": "#/$defs/DataId" }, "row_access_policy_ref": { "$ref": "#/$defs/DataId" },
+        "scope_ref": { "$ref": "#/$defs/DataId" }, "owner_id": { "$ref": "#/$defs/DataId" }
+      },
+      "allOf": [{ "if": { "properties": { "origin_kind": { "const": "SOURCE" } } }, "then": { "properties": { "source_ids": { "minItems": 1 }, "identity_mapping_bindings": { "minItems": 1 } } } }]
+    },
+    "RelationTypeDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "identifier", "subject_binding", "object_binding", "direction", "subject_cardinality", "object_cardinality", "valid_from", "valid_until", "source_mapping_binding", "record_schema_ref", "evidence_policy_ref", "scope_ref", "owner_id"],
+      "properties": {
+        "kind": { "const": "RELATION_TYPE" }, "name": { "$ref": "#/$defs/DataText" }, "identifier": { "$ref": "#/$defs/DataRef" },
+        "subject_binding": { "$ref": "#/$defs/DataDefinitionBinding" }, "object_binding": { "$ref": "#/$defs/DataDefinitionBinding" },
+        "direction": { "$ref": "#/$defs/DataRelationDirection" },
+        "subject_cardinality": { "$ref": "#/$defs/DataCardinality" },
+        "object_cardinality": { "$ref": "#/$defs/DataCardinality" },
+        "valid_from": { "$ref": "#/$defs/DataTime" }, "valid_until": { "$ref": "#/$defs/DataOptionalTime" },
+        "source_mapping_binding": { "$ref": "#/$defs/DataDefinitionBinding" }, "record_schema_ref": { "$ref": "#/$defs/DataRef" }, "evidence_policy_ref": { "$ref": "#/$defs/DataId" },
+        "scope_ref": { "$ref": "#/$defs/DataId" }, "owner_id": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "MetricDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "identifier", "formula_ref", "input_schema_ref", "output_schema_ref", "dimension_bindings", "unit_mapping_binding", "source_ids", "returns_policy_ref", "tax_policy_ref", "channel_mapping_ref", "time_boundary_ref", "timezone", "late_data_policy_ref", "recompute_policy_ref", "scope_ref", "owner_id"],
+      "properties": {
+        "kind": { "const": "METRIC" }, "name": { "$ref": "#/$defs/DataText" }, "identifier": { "$ref": "#/$defs/DataRef" },
+        "formula_ref": { "$ref": "#/$defs/DataId" }, "input_schema_ref": { "$ref": "#/$defs/DataRef" }, "output_schema_ref": { "$ref": "#/$defs/DataRef" },
+        "dimension_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } }, "unit_mapping_binding": { "$ref": "#/$defs/DataDefinitionBinding" },
+        "source_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataId" } },
+        "returns_policy_ref": { "$ref": "#/$defs/DataId" }, "tax_policy_ref": { "$ref": "#/$defs/DataId" }, "channel_mapping_ref": { "$ref": "#/$defs/DataId" },
+        "time_boundary_ref": { "$ref": "#/$defs/DataId" }, "timezone": { "$ref": "#/$defs/DataRef" }, "late_data_policy_ref": { "$ref": "#/$defs/DataId" }, "recompute_policy_ref": { "$ref": "#/$defs/DataId" },
+        "scope_ref": { "$ref": "#/$defs/DataId" }, "owner_id": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "IdentityMappingDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "source_id", "source_schema_ref", "source_key_fields", "unified_type_binding", "unified_key_fields", "unit_mapping_ref", "valid_from", "valid_until", "scope_ref", "owner_id"],
+      "properties": {
+        "kind": { "const": "IDENTITY_MAPPING" }, "name": { "$ref": "#/$defs/DataText" }, "source_id": { "$ref": "#/$defs/DataId" }, "source_schema_ref": { "$ref": "#/$defs/DataRef" },
+        "source_key_fields": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataRef" } },
+        "unified_type_binding": { "$ref": "#/$defs/DataDefinitionBinding" },
+        "unified_key_fields": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataRef" } }, "unit_mapping_ref": { "$ref": "#/$defs/DataId" },
+        "valid_from": { "$ref": "#/$defs/DataTime" }, "valid_until": { "$ref": "#/$defs/DataOptionalTime" }, "scope_ref": { "$ref": "#/$defs/DataId" }, "owner_id": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "ObjectDefinition": { "oneOf": [{ "$ref": "#/$defs/ObjectTypeDefinition" }, { "$ref": "#/$defs/RelationTypeDefinition" }, { "$ref": "#/$defs/MetricDefinition" }, { "$ref": "#/$defs/IdentityMappingDefinition" }] },
+    "ComputationRuleDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "description", "condition_ref", "computation_ref", "input_schema_ref", "output_schema_ref", "error_schema_ref", "calculation_mode", "input_change_policy", "dependency_bindings", "scope_ref", "owner_id"],
+      "properties": {
+        "kind": { "const": "COMPUTATION_RULE" }, "name": { "$ref": "#/$defs/DataText" }, "description": { "$ref": "#/$defs/DataText" },
+        "condition_ref": { "$ref": "#/$defs/DataId" }, "computation_ref": { "$ref": "#/$defs/DataId" },
+        "input_schema_ref": { "$ref": "#/$defs/DataRef" }, "output_schema_ref": { "$ref": "#/$defs/DataRef" }, "error_schema_ref": { "$ref": "#/$defs/DataRef" },
+        "calculation_mode": { "$ref": "#/$defs/DataCalculationMode" }, "input_change_policy": { "$ref": "#/$defs/DataInputChangePolicy" },
+        "dependency_bindings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } }, "scope_ref": { "$ref": "#/$defs/DataId" }, "owner_id": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "ActionDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "description", "allowed_subject_policy_ref", "current_state_schema_ref", "parameter_schema_ref", "precondition_ref", "approval_policy_ref", "idempotency_policy_ref", "business_key_schema_ref", "tool_binding", "source_id", "completion_evidence_schema_ref", "scope_ref", "owner_id"],
+      "properties": {
+        "kind": { "const": "ACTION" }, "name": { "$ref": "#/$defs/DataText" }, "description": { "$ref": "#/$defs/DataText" },
+        "allowed_subject_policy_ref": { "$ref": "#/$defs/DataId" }, "current_state_schema_ref": { "$ref": "#/$defs/DataRef" }, "parameter_schema_ref": { "$ref": "#/$defs/DataRef" },
+        "precondition_ref": { "$ref": "#/$defs/DataId" }, "approval_policy_ref": { "$ref": "#/$defs/DataId" }, "idempotency_policy_ref": { "$ref": "#/$defs/DataId" },
+        "business_key_schema_ref": { "$ref": "#/$defs/DataRef" }, "tool_binding": { "$ref": "#/$defs/DataDefinitionBinding" }, "source_id": { "$ref": "#/$defs/DataId" },
+        "completion_evidence_schema_ref": { "$ref": "#/$defs/DataRef" }, "scope_ref": { "$ref": "#/$defs/DataId" }, "owner_id": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "RuleDefinition": { "oneOf": [{ "$ref": "#/$defs/ComputationRuleDefinition" }, { "$ref": "#/$defs/ActionDefinition" }] },
+    "DataPublicationRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revision", "definition_ref", "definition_sha256", "validation_ref", "compatibility_ref", "impact_snapshot_ref", "migration_ref", "review_ref", "published_by", "published_at"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/DataVersion" }, "definition_ref": { "$ref": "#/$defs/DataRef" }, "definition_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "validation_ref": { "$ref": "#/$defs/DataRef" }, "compatibility_ref": { "$ref": "#/$defs/DataId" }, "impact_snapshot_ref": { "$ref": "#/$defs/DataId" }, "migration_ref": { "$ref": "#/$defs/DataOptionalId" },
+        "review_ref": { "$ref": "#/$defs/DataId" }, "published_by": { "$ref": "#/$defs/DataId" }, "published_at": { "$ref": "#/$defs/DataTime" }
+      }
+    },
+    "DataResourceMetadata": {
+      "type": "object",
+      "required": ["environment_id", "organization_id", "resource_id", "revision", "version", "status", "created_by", "created_at", "updated_at", "validation_revision", "validation_ref", "active_publication", "quality_state", "watermark", "last_sync_ref", "operation_result_ref", "lineage_ref", "consumer_set_ref", "restriction_ref"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "resource_id": { "$ref": "#/$defs/DataId" },
+        "revision": { "$ref": "#/$defs/DataVersion" }, "version": { "$ref": "#/$defs/DataVersion" }, "status": { "$ref": "#/$defs/DataResourceStatus" },
+        "created_by": { "$ref": "#/$defs/DataId" }, "created_at": { "$ref": "#/$defs/DataTime" }, "updated_at": { "$ref": "#/$defs/DataTime" },
+        "validation_revision": { "oneOf": [{ "$ref": "#/$defs/DataVersion" }, { "type": "null" }] }, "validation_ref": { "$ref": "#/$defs/DataOptionalRef" },
+        "active_publication": { "oneOf": [{ "$ref": "#/$defs/DataPublicationRecord" }, { "type": "null" }] }, "quality_state": { "$ref": "#/$defs/DataQualityState" }, "watermark": { "$ref": "#/$defs/DataOptionalTime" },
+        "last_sync_ref": { "$ref": "#/$defs/DataOptionalRef" }, "operation_result_ref": { "$ref": "#/$defs/DataOptionalRef" }, "lineage_ref": { "$ref": "#/$defs/DataOptionalId" }, "consumer_set_ref": { "$ref": "#/$defs/DataOptionalId" }, "restriction_ref": { "$ref": "#/$defs/DataOptionalId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "Published" } } }, "then": { "properties": { "active_publication": { "type": "object" }, "restriction_ref": { "type": "null" } } } },
+        { "if": { "properties": { "status": { "const": "Restricted" } } }, "then": { "properties": { "restriction_ref": { "type": "string" } } } }
+      ]
+    },
+    "SourceConnectionView": { "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/DataResourceMetadata" }], "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/SourceConnectionDefinition" } } },
+    "DataProductView": { "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/DataResourceMetadata" }], "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/DataProductDefinition" } } },
+    "ObjectView": { "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/DataResourceMetadata" }], "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/ObjectDefinition" } } },
+    "RuleView": { "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/DataResourceMetadata" }], "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/RuleDefinition" } } },
+    "SourceConnectionCreateInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/SourceConnectionDefinition" } } },
+    "SourceConnectionPatchInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/SourceConnectionCreateInput/properties/definition" } } },
+    "DataProductCreateInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/DataProductDefinition" } } },
+    "DataProductPatchInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/DataProductCreateInput/properties/definition" } } },
+    "ObjectCreateInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/ObjectDefinition" } } },
+    "ObjectPatchInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/ObjectCreateInput/properties/definition" } } },
+    "RuleCreateInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/RuleDefinition" } } },
+    "RulePatchInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/RuleCreateInput/properties/definition" } } },
+    "SourceConnectionPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/SourceConnectionView" } }, "next_cursor": { "$ref": "#/$defs/DataOptionalRef" } } },
+    "DataProductPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/DataProductView" } }, "next_cursor": { "$ref": "#/$defs/DataOptionalRef" } } },
+    "ObjectPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ObjectView" } }, "next_cursor": { "$ref": "#/$defs/DataOptionalRef" } } },
+    "RulePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/RuleView" } }, "next_cursor": { "$ref": "#/$defs/DataOptionalRef" } } },
+    "DataSyncInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revision", "mode", "source_versions", "cursor_ref", "range_ref", "backfill_approval_ref", "reason"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/DataVersion" }, "mode": { "$ref": "#/$defs/DataSyncMode" },
+        "source_versions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataSourceVersion" } },
+        "cursor_ref": { "$ref": "#/$defs/DataOptionalId" }, "range_ref": { "$ref": "#/$defs/DataOptionalId" }, "backfill_approval_ref": { "$ref": "#/$defs/DataOptionalId" }, "reason": { "$ref": "#/$defs/DataText" }
+      },
+      "allOf": [
+        { "if": { "properties": { "mode": { "enum": ["INCREMENTAL", "REPLAY"] } } }, "then": { "properties": { "cursor_ref": { "type": "string" } } } },
+        { "if": { "properties": { "mode": { "const": "BACKFILL" } } }, "then": { "properties": { "range_ref": { "type": "string" }, "backfill_approval_ref": { "type": "string" } } } }
+      ]
+    },
+    "DataValidateInput": {
+      "type": "object", "additionalProperties": false, "required": ["revision", "profile_id", "sample_set_ref", "reason"],
+      "properties": { "revision": { "$ref": "#/$defs/DataVersion" }, "profile_id": { "$ref": "#/$defs/DataId" }, "sample_set_ref": { "$ref": "#/$defs/DataId" }, "reason": { "$ref": "#/$defs/DataText" } }
+    },
+    "DataPublishInput": {
+      "type": "object", "additionalProperties": false, "required": ["revision", "validation_ref", "compatibility_ref", "impact_snapshot_ref", "migration_ref", "review_ref", "reason"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/DataVersion" }, "validation_ref": { "$ref": "#/$defs/DataRef" }, "compatibility_ref": { "$ref": "#/$defs/DataId" }, "impact_snapshot_ref": { "$ref": "#/$defs/DataId" },
+        "migration_ref": { "$ref": "#/$defs/DataOptionalId" }, "review_ref": { "$ref": "#/$defs/DataId" }, "reason": { "$ref": "#/$defs/DataText" }
+      }
+    },
+    "DataDisableInput": {
+      "type": "object", "additionalProperties": false, "required": ["revision", "impact_snapshot_ref", "handling_plan_ref", "reason"],
+      "properties": { "revision": { "$ref": "#/$defs/DataVersion" }, "impact_snapshot_ref": { "$ref": "#/$defs/DataId" }, "handling_plan_ref": { "$ref": "#/$defs/DataId" }, "reason": { "$ref": "#/$defs/DataText" } }
+    },
+    "DataConsumer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "consumer_id", "consumer_kind", "consumer_revision", "owner_id", "open_work_set_ref", "impact_ref"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "consumer_id": { "$ref": "#/$defs/DataId" },
+        "consumer_kind": { "$ref": "#/$defs/DataConsumerKind" },
+        "consumer_revision": { "$ref": "#/$defs/DataVersion" }, "owner_id": { "$ref": "#/$defs/DataId" }, "open_work_set_ref": { "$ref": "#/$defs/DataOptionalId" }, "impact_ref": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "DataCheckResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check_key", "required", "state", "checked_at", "evidence_refs", "not_applicable_reason", "error"],
+      "properties": {
+        "check_key": { "$ref": "#/$defs/DataRef" }, "required": { "type": "boolean" }, "state": { "$ref": "#/$defs/DataCheckState" },
+        "checked_at": { "$ref": "#/$defs/DataOptionalTime" }, "evidence_refs": { "$ref": "#/$defs/DataRefs" }, "not_applicable_reason": { "$ref": "#/$defs/DataOptionalRef" },
+        "error": { "oneOf": [{ "$ref": "#/$defs/DataError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Passed" } } }, "then": { "properties": { "checked_at": { "type": "string" }, "evidence_refs": { "minItems": 1 }, "error": { "type": "null" } } } },
+        { "if": { "properties": { "state": { "const": "Failed" } } }, "then": { "properties": { "checked_at": { "type": "string" }, "error": { "type": "object" } } } },
+        { "if": { "properties": { "state": { "const": "NOT_RUN" } } }, "then": { "properties": { "checked_at": { "type": "null" } } } },
+        { "if": { "properties": { "state": { "const": "NOT_APPLICABLE" } } }, "then": { "properties": { "not_applicable_reason": { "type": "string", "minLength": 1 } } } }
+      ]
+    },
+    "DataValidationResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "resource_id", "resource_kind", "revision", "profile_id", "run_id", "source_versions", "state", "checks", "consumer_set", "impact_snapshot_ref", "compatibility_ref", "validated_at", "error"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "resource_id": { "$ref": "#/$defs/DataId" }, "resource_kind": { "$ref": "#/$defs/DataResourceKind" },
+        "revision": { "$ref": "#/$defs/DataVersion" }, "profile_id": { "$ref": "#/$defs/DataId" }, "run_id": { "$ref": "#/$defs/DataId" },
+        "source_versions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataSourceVersion" } }, "state": { "$ref": "#/$defs/DataValidationState" },
+        "checks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataCheckResult" } },
+        "consumer_set": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataConsumer" } },
+        "impact_snapshot_ref": { "$ref": "#/$defs/DataOptionalId" }, "compatibility_ref": { "$ref": "#/$defs/DataOptionalId" }, "validated_at": { "$ref": "#/$defs/DataOptionalTime" },
+        "error": { "oneOf": [{ "$ref": "#/$defs/DataError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Passed" } } }, "then": { "properties": {
+          "checks": { "minItems": 1, "contains": { "properties": { "required": { "const": true } }, "required": ["required"] }, "items": { "if": { "properties": { "required": { "const": true } }, "required": ["required"] }, "then": { "properties": { "state": { "const": "Passed" } }, "required": ["state"] } } },
+          "impact_snapshot_ref": { "type": "string" }, "compatibility_ref": { "type": "string" }, "validated_at": { "type": "string" }, "error": { "type": "null" }
+        } } },
+        { "if": { "properties": { "state": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" }, "validated_at": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "NOT_RUN" } } }, "then": { "properties": { "validated_at": { "type": "null" } } } }
+      ]
+    },
+    "DataSyncCheckpoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "connection_id", "partition_key", "version", "cursor_ref", "source_version", "sync_job_id", "watermark", "verification_ref", "verified_at"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "connection_id": { "$ref": "#/$defs/DataId" }, "partition_key": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "version": { "$ref": "#/$defs/DataVersion" }, "cursor_ref": { "$ref": "#/$defs/DataId" }, "source_version": { "$ref": "#/$defs/DataSourceVersion" }, "sync_job_id": { "$ref": "#/$defs/DataId" },
+        "watermark": { "$ref": "#/$defs/DataTime" }, "verification_ref": { "$ref": "#/$defs/DataRef" }, "verified_at": { "$ref": "#/$defs/DataTime" }
+      }
+    },
+    "DataLineageRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "lineage_id", "source_versions", "sync_job_id", "transform_bindings", "producer_binding", "consumer_set", "content_ref", "owner_id", "produced_at"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "lineage_id": { "$ref": "#/$defs/DataId" },
+        "source_versions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataSourceVersion" } }, "sync_job_id": { "$ref": "#/$defs/DataId" },
+        "transform_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } }, "producer_binding": { "$ref": "#/$defs/DataDefinitionBinding" },
+        "consumer_set": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataConsumer" } }, "content_ref": { "$ref": "#/$defs/DataRef" }, "owner_id": { "$ref": "#/$defs/DataId" }, "produced_at": { "$ref": "#/$defs/DataTime" }
+      }
+    },
+    "DataSyncCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["read", "accepted", "quarantined", "deduplicated", "superseded", "deleted"],
+      "properties": {
+        "read": { "$ref": "#/$defs/DataOptionalCount" }, "accepted": { "$ref": "#/$defs/DataOptionalCount" }, "quarantined": { "$ref": "#/$defs/DataOptionalCount" },
+        "deduplicated": { "$ref": "#/$defs/DataOptionalCount" }, "superseded": { "$ref": "#/$defs/DataOptionalCount" }, "deleted": { "$ref": "#/$defs/DataOptionalCount" }
+      }
+    },
+    "DataSyncResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "sync_job_id", "run_id", "resource_id", "revision", "mode", "source_versions", "partition_key", "cursor_ref", "watermark", "status", "counts", "counts_reconciled", "quality_state", "quality_result_ref", "rejected_records_ref", "affected_scope_ref", "transform_bindings", "lineage_ref", "consumer_set", "started_at", "finished_at", "execute_business_actions", "evidence_refs", "error"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "sync_job_id": { "$ref": "#/$defs/DataId" }, "run_id": { "$ref": "#/$defs/DataId" }, "resource_id": { "$ref": "#/$defs/DataId" }, "revision": { "$ref": "#/$defs/DataVersion" },
+        "mode": { "$ref": "#/$defs/DataSyncInput/properties/mode" }, "source_versions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataSourceVersion" } },
+        "partition_key": { "type": "string", "minLength": 1, "maxLength": 256 }, "cursor_ref": { "$ref": "#/$defs/DataOptionalId" }, "watermark": { "$ref": "#/$defs/DataOptionalTime" },
+        "status": { "$ref": "#/$defs/DataSyncStatus" },
+        "counts": { "oneOf": [{ "$ref": "#/$defs/DataSyncCounts" }, { "type": "null" }] }, "counts_reconciled": { "type": "boolean" }, "quality_state": { "$ref": "#/$defs/DataQualityState" },
+        "quality_result_ref": { "$ref": "#/$defs/DataOptionalRef" }, "rejected_records_ref": { "$ref": "#/$defs/DataOptionalRef" }, "affected_scope_ref": { "$ref": "#/$defs/DataOptionalId" },
+        "transform_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } }, "lineage_ref": { "$ref": "#/$defs/DataOptionalId" },
+        "consumer_set": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataConsumer" } }, "started_at": { "$ref": "#/$defs/DataOptionalTime" }, "finished_at": { "$ref": "#/$defs/DataOptionalTime" },
+        "execute_business_actions": { "const": false }, "evidence_refs": { "$ref": "#/$defs/DataRefs" },
+        "error": { "oneOf": [{ "$ref": "#/$defs/DataError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "Succeeded" } } }, "then": { "properties": {
+          "counts": { "type": "object" }, "counts_reconciled": { "const": true }, "quality_state": { "const": "Passed" }, "quality_result_ref": { "type": "string" },
+          "cursor_ref": { "type": "string" }, "watermark": { "type": "string" }, "lineage_ref": { "type": "string" }, "started_at": { "type": "string" }, "finished_at": { "type": "string" }, "evidence_refs": { "minItems": 1 }, "error": { "type": "null" }
+        } } },
+        { "if": { "properties": { "status": { "enum": ["Partial", "Failed"] } } }, "then": { "properties": { "affected_scope_ref": { "type": "string" }, "error": { "type": "object" }, "finished_at": { "type": "string" } } } },
+        { "if": { "properties": { "status": { "enum": ["Created", "Running"] } } }, "then": { "properties": { "finished_at": { "type": "null" } } } },
+        { "if": { "properties": { "counts": { "type": "null" } } }, "then": { "properties": { "counts_reconciled": { "const": false } } } },
+        { "if": { "properties": { "counts_reconciled": { "const": true } } }, "then": { "properties": { "counts": { "type": "object", "properties": { "read": { "type": "string" }, "accepted": { "type": "string" }, "quarantined": { "type": "string" }, "deduplicated": { "type": "string" }, "superseded": { "type": "string" }, "deleted": { "type": "string" } } } } } },
+        { "if": { "properties": { "counts": { "type": "object", "required": ["quarantined"], "properties": { "quarantined": { "type": "string", "pattern": "^[1-9][0-9]*$" } } } } }, "then": { "properties": { "rejected_records_ref": { "type": "string" } } } }
+      ]
+    },
+    "DataSyncBatchView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "sync_job_id", "connection_id", "version", "result"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "sync_job_id": { "$ref": "#/$defs/DataId" }, "connection_id": { "$ref": "#/$defs/DataId" }, "version": { "$ref": "#/$defs/DataVersion" }, "result": { "$ref": "#/$defs/DataSyncResult" }
+      }
+    },
+    "DataSyncBatchPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/DataSyncBatchView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/DataTime" } }
+    },
+    "BusinessObjectRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "object_id", "object_type_binding", "version", "origin_kind", "origin_ref", "source_id", "external_id", "source_version", "content_ref", "content_schema_ref", "unit_mapping_bindings", "valid_from", "valid_until", "deleted", "row_access_policy_ref", "lineage_ref"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "object_id": { "$ref": "#/$defs/DataId" }, "object_type_binding": { "$ref": "#/$defs/DataDefinitionBinding" }, "version": { "$ref": "#/$defs/DataVersion" },
+        "origin_kind": { "$ref": "#/$defs/ObjectTypeDefinition/properties/origin_kind" }, "origin_ref": { "$ref": "#/$defs/DataId" }, "source_id": { "$ref": "#/$defs/DataOptionalId" }, "external_id": { "$ref": "#/$defs/DataOptionalRef" }, "source_version": { "$ref": "#/$defs/DataOptionalRef" },
+        "content_ref": { "$ref": "#/$defs/DataOptionalRef" }, "content_schema_ref": { "$ref": "#/$defs/DataRef" }, "unit_mapping_bindings": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } },
+        "valid_from": { "$ref": "#/$defs/DataTime" }, "valid_until": { "$ref": "#/$defs/DataOptionalTime" }, "deleted": { "type": "boolean" }, "row_access_policy_ref": { "$ref": "#/$defs/DataId" }, "lineage_ref": { "$ref": "#/$defs/DataId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "origin_kind": { "const": "SOURCE" } } }, "then": { "properties": { "source_id": { "type": "string" }, "external_id": { "type": "string" }, "source_version": { "type": "string" } } } },
+        { "if": { "properties": { "deleted": { "const": true } } }, "then": { "properties": { "content_ref": { "type": "null" } } }, "else": { "properties": { "content_ref": { "type": "string" } } } }
+      ]
+    },
+    "BusinessRelationRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "relation_id", "relation_type_binding", "subject_id", "object_id", "version", "valid_from", "valid_until", "evidence_refs", "scope_ref", "lineage_ref"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "relation_id": { "$ref": "#/$defs/DataId" }, "relation_type_binding": { "$ref": "#/$defs/DataDefinitionBinding" },
+        "subject_id": { "$ref": "#/$defs/DataId" }, "object_id": { "$ref": "#/$defs/DataId" }, "version": { "$ref": "#/$defs/DataVersion" }, "valid_from": { "$ref": "#/$defs/DataTime" }, "valid_until": { "$ref": "#/$defs/DataOptionalTime" },
+        "evidence_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataRef" } }, "scope_ref": { "$ref": "#/$defs/DataId" }, "lineage_ref": { "$ref": "#/$defs/DataId" }
+      }
+    },
+    "RuleComputationResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "rule_id", "rule_revision", "input_bindings", "calculation_mode", "input_watermark", "computed_at", "state", "output_ref", "output_schema_ref", "invalidation_ref", "evidence_refs", "error"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/DataId" }, "organization_id": { "$ref": "#/$defs/DataId" }, "rule_id": { "$ref": "#/$defs/DataId" }, "rule_revision": { "$ref": "#/$defs/DataVersion" },
+        "input_bindings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataDefinitionBinding" } }, "calculation_mode": { "$ref": "#/$defs/ComputationRuleDefinition/properties/calculation_mode" },
+        "input_watermark": { "$ref": "#/$defs/DataOptionalTime" }, "computed_at": { "$ref": "#/$defs/DataOptionalTime" }, "state": { "$ref": "#/$defs/DataComputationState" },
+        "output_ref": { "$ref": "#/$defs/DataOptionalRef" }, "output_schema_ref": { "$ref": "#/$defs/DataRef" }, "invalidation_ref": { "$ref": "#/$defs/DataOptionalId" }, "evidence_refs": { "$ref": "#/$defs/DataRefs" },
+        "error": { "oneOf": [{ "$ref": "#/$defs/DataError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Ready" } } }, "then": { "properties": { "computed_at": { "type": "string" }, "output_ref": { "type": "string" }, "evidence_refs": { "minItems": 1 }, "invalidation_ref": { "type": "null" }, "error": { "type": "null" } } } },
+        { "if": { "properties": { "state": { "const": "Invalidated" } } }, "then": { "properties": { "invalidation_ref": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" } } } }
+      ]
+    }
+  }
+}

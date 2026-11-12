@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:metering:1.0.0",
+  "title": "Senly预算调用与账单计量类型",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "MeteringId": { "type": "string", "format": "uuid" },
+    "MeteringOptionalId": { "type": ["string", "null"], "format": "uuid" },
+    "MeteringTime": { "type": "string", "format": "date-time" },
+    "MeteringOptionalTime": { "type": ["string", "null"], "format": "date-time" },
+    "MeteringVersion": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "MeteringAmount": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$" },
+    "MeteringOptionalAmount": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$" },
+    "MeteringCurrency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "MeteringText": { "type": "string", "minLength": 1 },
+    "MeteringOptionalText": { "type": ["string", "null"], "minLength": 1 },
+    "MeteringEvidence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/MeteringId" } },
+    "MeteringMetadata": {
+      "type": "object",
+      "required": ["schema_version", "environment_id", "organization_id", "version", "created_at", "created_by", "updated_at"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "environment_id": { "$ref": "#/$defs/MeteringId" },
+        "organization_id": { "$ref": "#/$defs/MeteringId" },
+        "version": { "$ref": "#/$defs/MeteringVersion" },
+        "created_at": { "$ref": "#/$defs/MeteringTime" },
+        "created_by": { "$ref": "#/$defs/MeteringId" },
+        "updated_at": { "$ref": "#/$defs/MeteringTime" }
+      }
+    },
+    "BudgetScopeKind": { "enum": ["ENVIRONMENT", "ORGANIZATION", "DEPARTMENT", "COST_CENTER", "EMPLOYEE", "SERVICE", "APPLICATION", "RUN", "CALL_CLASS"] },
+    "BudgetScopeState": { "enum": ["Draft", "Active", "Disabled", "Expired"] },
+    "BudgetScopeInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["parent_scope_id", "scope_kind", "subject_ref", "currency", "requested_limit_amount", "valid_from", "valid_until", "reason", "evidence_refs"],
+      "properties": {
+        "parent_scope_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "scope_kind": { "$ref": "#/$defs/BudgetScopeKind" },
+        "subject_ref": { "$ref": "#/$defs/MeteringId" },
+        "currency": { "$ref": "#/$defs/MeteringCurrency" },
+        "requested_limit_amount": { "$ref": "#/$defs/MeteringAmount" },
+        "valid_from": { "$ref": "#/$defs/MeteringTime" },
+        "valid_until": { "$ref": "#/$defs/MeteringTime" },
+        "reason": { "$ref": "#/$defs/MeteringText" },
+        "evidence_refs": { "$ref": "#/$defs/MeteringEvidence" }
+      }
+    },
+    "BudgetScopeView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["scope_id", "parent_scope_id", "scope_kind", "subject_ref", "currency", "limit_amount", "confirmed_amount", "reserved_amount", "state", "valid_from", "valid_until", "approval_ref", "approved_by", "approved_at", "latest_adjustment_ref"],
+      "properties": {
+        "scope_id": { "$ref": "#/$defs/MeteringId" },
+        "parent_scope_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "scope_kind": { "$ref": "#/$defs/BudgetScopeKind" },
+        "subject_ref": { "$ref": "#/$defs/MeteringId" },
+        "currency": { "$ref": "#/$defs/MeteringCurrency" },
+        "limit_amount": { "$ref": "#/$defs/MeteringOptionalAmount" },
+        "confirmed_amount": { "$ref": "#/$defs/MeteringAmount" },
+        "reserved_amount": { "$ref": "#/$defs/MeteringAmount" },
+        "state": { "$ref": "#/$defs/BudgetScopeState" },
+        "valid_from": { "$ref": "#/$defs/MeteringTime" },
+        "valid_until": { "$ref": "#/$defs/MeteringTime" },
+        "approval_ref": { "$ref": "#/$defs/MeteringOptionalId" },
+        "approved_by": { "$ref": "#/$defs/MeteringOptionalId" },
+        "approved_at": { "$ref": "#/$defs/MeteringOptionalTime" },
+        "latest_adjustment_ref": { "$ref": "#/$defs/MeteringId" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/MeteringMetadata" },
+        { "if": { "properties": { "state": { "const": "Active" } } }, "then": { "properties": { "limit_amount": { "type": "string" }, "approval_ref": { "type": "string" }, "approved_by": { "type": "string" }, "approved_at": { "type": "string" } } } }
+      ]
+    },
+    "BudgetAdjustmentInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "requested_limit_amount", "valid_from", "valid_until", "reason", "evidence_refs"],
+      "properties": {
+        "expected_version": { "$ref": "#/$defs/MeteringVersion" },
+        "requested_limit_amount": { "$ref": "#/$defs/MeteringAmount" },
+        "valid_from": { "$ref": "#/$defs/MeteringTime" },
+        "valid_until": { "$ref": "#/$defs/MeteringTime" },
+        "reason": { "$ref": "#/$defs/MeteringText" },
+        "evidence_refs": { "$ref": "#/$defs/MeteringEvidence" }
+      }
+    },
+    "BudgetApprovalInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "expected_scope_version", "decision", "reason", "evidence_refs"],
+      "properties": {
+        "expected_version": { "$ref": "#/$defs/MeteringVersion" },
+        "expected_scope_version": { "$ref": "#/$defs/MeteringVersion" },
+        "decision": { "enum": ["APPROVE", "REJECT"] },
+        "reason": { "$ref": "#/$defs/MeteringText" },
+        "evidence_refs": { "$ref": "#/$defs/MeteringEvidence" }
+      }
+    },
+    "BudgetAdjustmentState": { "enum": ["Pending", "Approved", "Rejected", "Superseded"] },
+    "BudgetAdjustmentView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["adjustment_id", "scope_id", "expected_scope_version", "requested_limit_amount", "currency", "valid_from", "valid_until", "reason", "evidence_refs", "state", "reviewed_by", "reviewed_at", "approval_ref", "review_reason"],
+      "properties": {
+        "adjustment_id": { "$ref": "#/$defs/MeteringId" },
+        "scope_id": { "$ref": "#/$defs/MeteringId" },
+        "expected_scope_version": { "$ref": "#/$defs/MeteringVersion" },
+        "requested_limit_amount": { "$ref": "#/$defs/MeteringAmount" },
+        "currency": { "$ref": "#/$defs/MeteringCurrency" },
+        "valid_from": { "$ref": "#/$defs/MeteringTime" },
+        "valid_until": { "$ref": "#/$defs/MeteringTime" },
+        "reason": { "$ref": "#/$defs/MeteringText" },
+        "evidence_refs": { "$ref": "#/$defs/MeteringEvidence" },
+        "state": { "$ref": "#/$defs/BudgetAdjustmentState" },
+        "reviewed_by": { "$ref": "#/$defs/MeteringOptionalId" },
+        "reviewed_at": { "$ref": "#/$defs/MeteringOptionalTime" },
+        "approval_ref": { "$ref": "#/$defs/MeteringOptionalId" },
+        "review_reason": { "$ref": "#/$defs/MeteringOptionalText" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/MeteringMetadata" },
+        { "if": { "properties": { "state": { "enum": ["Approved", "Rejected"] } } }, "then": { "properties": { "reviewed_by": { "type": "string" }, "reviewed_at": { "type": "string" }, "approval_ref": { "type": "string" }, "review_reason": { "type": "string" } } } }
+      ]
+    },
+    "MeteringUsageState": { "enum": ["Known", "Unknown", "NotApplicable"] },
+    "MeteringUsageRole": { "enum": ["TOTAL", "SUBSET", "INDEPENDENT", "UNKNOWN", "NOT_APPLICABLE"] },
+    "MeteringUsageCategory": { "enum": ["INPUT", "OUTPUT", "TOTAL", "CACHE_READ", "CACHE_WRITE", "REASONING", "AUDIO", "IMAGE", "CHARACTER", "REQUEST", "OTHER"] },
+    "MeteringNativeUsageEntry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_field", "native_unit", "quantity", "state", "category", "accounting_role", "included_in", "reason", "evidence_ref"],
+      "properties": {
+        "source_field": { "$ref": "#/$defs/MeteringText" },
+        "native_unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "quantity": { "$ref": "#/$defs/MeteringOptionalAmount" },
+        "state": { "$ref": "#/$defs/MeteringUsageState" },
+        "category": { "$ref": "#/$defs/MeteringUsageCategory" },
+        "accounting_role": { "$ref": "#/$defs/MeteringUsageRole" },
+        "included_in": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/MeteringText" } },
+        "reason": { "$ref": "#/$defs/MeteringOptionalText" },
+        "evidence_ref": { "$ref": "#/$defs/MeteringOptionalText" }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Known" } } }, "then": { "properties": { "quantity": { "type": "string" }, "accounting_role": { "enum": ["TOTAL", "SUBSET", "INDEPENDENT", "UNKNOWN"] }, "evidence_ref": { "type": "string" } } }, "else": { "properties": { "quantity": { "type": "null" }, "reason": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "NotApplicable" } } }, "then": { "properties": { "accounting_role": { "const": "NOT_APPLICABLE" }, "included_in": { "maxItems": 0 }, "evidence_ref": { "type": "string" } } } },
+        { "if": { "properties": { "accounting_role": { "const": "SUBSET" } } }, "then": { "properties": { "included_in": { "minItems": 1 } } }, "else": { "properties": { "included_in": { "maxItems": 0 } } } }
+      ]
+    },
+    "ModelCallSendState": { "enum": ["Prepared", "Sending", "Sent", "NotSent", "SendUnknown"] },
+    "ModelCallUsageState": { "enum": ["Pending", "Known", "Unknown", "Reconciled"] },
+    "ModelCallAttribution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["initiator_type", "initiator_id", "executor_id", "initiator_employee_id", "service_principal_id", "owner_org_id", "department_id", "responsible_employee_id", "cost_center_id", "organization_snapshot_ref", "trigger_origin", "schedule_id", "delegation_id"],
+      "properties": {
+        "initiator_type": { "enum": ["EMPLOYEE", "SERVICE"] },
+        "initiator_id": { "$ref": "#/$defs/MeteringId" },
+        "executor_id": { "$ref": "#/$defs/MeteringId" },
+        "initiator_employee_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "service_principal_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "owner_org_id": { "$ref": "#/$defs/MeteringId" },
+        "department_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "responsible_employee_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "cost_center_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "organization_snapshot_ref": { "$ref": "#/$defs/MeteringId" },
+        "trigger_origin": { "enum": ["INTERACTIVE", "PERSONAL_SCHEDULE", "DEPARTMENT_SCHEDULE", "EVALUATION", "KNOWLEDGE_IMPORT", "AGENT", "SYSTEM"] },
+        "schedule_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "delegation_id": { "$ref": "#/$defs/MeteringOptionalId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "initiator_type": { "const": "EMPLOYEE" } } }, "then": { "properties": { "initiator_employee_id": { "type": "string" } } }, "else": { "properties": { "initiator_employee_id": { "type": "null" }, "service_principal_id": { "type": "string" }, "department_id": { "type": "string" }, "responsible_employee_id": { "type": "string" }, "cost_center_id": { "type": "string" } } } },
+        { "if": { "properties": { "trigger_origin": { "enum": ["PERSONAL_SCHEDULE", "DEPARTMENT_SCHEDULE"] } } }, "then": { "properties": { "schedule_id": { "type": "string" }, "service_principal_id": { "type": "string" } } } }
+      ]
+    },
+    "ModelCallConfiguration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["model_id", "model_revision", "model_version", "configuration_ref", "pricing_version", "provider", "endpoint_ref", "region", "credential_ref", "credential_version"],
+      "properties": {
+        "model_id": { "$ref": "#/$defs/MeteringId" },
+        "model_revision": { "$ref": "#/$defs/MeteringVersion" },
+        "model_version": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "configuration_ref": { "$ref": "#/$defs/MeteringId" },
+        "pricing_version": { "$ref": "#/$defs/MeteringId" },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "endpoint_ref": { "$ref": "#/$defs/MeteringId" },
+        "region": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "credential_ref": { "$ref": "#/$defs/MeteringId" },
+        "credential_version": { "$ref": "#/$defs/MeteringId" }
+      }
+    },
+    "BudgetReservationState": { "enum": ["Open", "Settled", "Released"] },
+    "BudgetReservationView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope_id", "call_id", "amount", "currency", "status", "version", "estimate_basis_ref", "settled_amount", "resolution_ref"],
+      "properties": {
+        "scope_id": { "$ref": "#/$defs/MeteringId" },
+        "call_id": { "$ref": "#/$defs/MeteringId" },
+        "amount": { "$ref": "#/$defs/MeteringAmount" },
+        "currency": { "$ref": "#/$defs/MeteringCurrency" },
+        "status": { "$ref": "#/$defs/BudgetReservationState" },
+        "version": { "$ref": "#/$defs/MeteringVersion" },
+        "estimate_basis_ref": { "$ref": "#/$defs/MeteringId" },
+        "settled_amount": { "$ref": "#/$defs/MeteringOptionalAmount" },
+        "resolution_ref": { "$ref": "#/$defs/MeteringOptionalId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "Open" } } }, "then": { "properties": { "settled_amount": { "type": "null" }, "resolution_ref": { "type": "null" } } }, "else": { "properties": { "settled_amount": { "type": "string" }, "resolution_ref": { "type": "string" } } } }
+      ]
+    },
+    "ModelCallView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["call_id", "run_id", "step_id", "parent_call_id", "application_id", "execution_manifest_id", "attribution", "configuration", "purpose", "request_id", "trace_id", "span_id", "provider_request_id", "send_state", "usage_state", "sent_at", "finished_at", "request_ref", "response_ref", "raw_usage_ref", "usage_definition_ref", "native_usage", "actual_amount", "currency", "cost_source_ref", "reservations", "reconciliation_ref", "correction_refs", "error"],
+      "properties": {
+        "call_id": { "$ref": "#/$defs/MeteringId" },
+        "run_id": { "$ref": "#/$defs/MeteringId" },
+        "step_id": { "$ref": "#/$defs/MeteringId" },
+        "parent_call_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "application_id": { "$ref": "#/$defs/MeteringId" },
+        "execution_manifest_id": { "$ref": "#/$defs/MeteringId" },
+        "attribution": { "$ref": "#/$defs/ModelCallAttribution" },
+        "configuration": { "$ref": "#/$defs/ModelCallConfiguration" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "request_id": { "$ref": "#/$defs/MeteringId" },
+        "trace_id": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+        "span_id": { "type": "string", "pattern": "^[a-f0-9]{16}$" },
+        "provider_request_id": { "type": ["string", "null"], "minLength": 1, "maxLength": 256 },
+        "send_state": { "$ref": "#/$defs/ModelCallSendState" },
+        "usage_state": { "$ref": "#/$defs/ModelCallUsageState" },
+        "sent_at": { "$ref": "#/$defs/MeteringOptionalTime" },
+        "finished_at": { "$ref": "#/$defs/MeteringOptionalTime" },
+        "request_ref": { "$ref": "#/$defs/MeteringText" },
+        "response_ref": { "$ref": "#/$defs/MeteringOptionalText" },
+        "raw_usage_ref": { "$ref": "#/$defs/MeteringOptionalText" },
+        "usage_definition_ref": { "$ref": "#/$defs/MeteringId" },
+        "native_usage": { "type": "array", "items": { "$ref": "#/$defs/MeteringNativeUsageEntry" } },
+        "actual_amount": { "$ref": "#/$defs/MeteringOptionalAmount" },
+        "currency": { "$ref": "#/$defs/MeteringCurrency" },
+        "cost_source_ref": { "$ref": "#/$defs/MeteringOptionalText" },
+        "reservations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/BudgetReservationView" } },
+        "reconciliation_ref": { "$ref": "#/$defs/MeteringOptionalId" },
+        "correction_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/MeteringId" } },
+        "error": { "oneOf": [{ "type": "null" }, { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" }] }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/MeteringMetadata" },
+        { "if": { "properties": { "usage_state": { "const": "Unknown" } } }, "then": { "properties": { "actual_amount": { "type": "null" } } } },
+        { "if": { "properties": { "usage_state": { "const": "Reconciled" } } }, "then": { "properties": { "actual_amount": { "type": "string" }, "cost_source_ref": { "type": "string" }, "reconciliation_ref": { "type": "string" } } } },
+        { "if": { "properties": { "send_state": { "const": "Sent" } } }, "then": { "properties": { "sent_at": { "type": "string" } } } }
+      ]
+    },
+    "MeteringCostKind": { "enum": ["PROVIDER_USAGE", "RESOURCE_ALLOCATION"] },
+    "PricingRate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_field", "native_unit", "unit_amount", "units_per_rate", "cost_kind", "allocation_rule_ref"],
+      "properties": {
+        "source_field": { "$ref": "#/$defs/MeteringText" },
+        "native_unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "unit_amount": { "$ref": "#/$defs/MeteringAmount" },
+        "units_per_rate": { "type": "string", "pattern": "^([1-9][0-9]{0,15}(\\.[0-9]{1,8})?|0\\.(?=[0-9]{0,7}[1-9])[0-9]{1,8})$" },
+        "cost_kind": { "$ref": "#/$defs/MeteringCostKind" },
+        "allocation_rule_ref": { "$ref": "#/$defs/MeteringOptionalId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "cost_kind": { "const": "RESOURCE_ALLOCATION" } } }, "then": { "properties": { "allocation_rule_ref": { "type": "string" } } }, "else": { "properties": { "allocation_rule_ref": { "type": "null" } } } }
+      ]
+    },
+    "PricingVersionView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["pricing_version", "model_id", "currency", "rates", "valid_from", "valid_until", "source_ref", "approval_ref"],
+      "properties": {
+        "pricing_version": { "$ref": "#/$defs/MeteringId" },
+        "model_id": { "$ref": "#/$defs/MeteringId" },
+        "currency": { "$ref": "#/$defs/MeteringCurrency" },
+        "rates": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/PricingRate" } },
+        "valid_from": { "$ref": "#/$defs/MeteringTime" },
+        "valid_until": { "$ref": "#/$defs/MeteringOptionalTime" },
+        "source_ref": { "$ref": "#/$defs/MeteringText" },
+        "approval_ref": { "$ref": "#/$defs/MeteringId" }
+      },
+      "allOf": [{ "$ref": "#/$defs/MeteringMetadata" }]
+    },
+    "BillLineState": { "enum": ["Matched", "Unmatched", "Disputed"] },
+    "BillLineView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["bill_line_id", "bill_id", "call_id", "provider_request_id", "pricing_version", "currency", "amount", "native_usage", "cost_kind", "allocation_rule_ref", "period_start", "period_end", "source_ref", "source_version", "received_at", "state"],
+      "properties": {
+        "bill_line_id": { "$ref": "#/$defs/MeteringId" },
+        "bill_id": { "$ref": "#/$defs/MeteringId" },
+        "call_id": { "$ref": "#/$defs/MeteringOptionalId" },
+        "provider_request_id": { "type": ["string", "null"], "minLength": 1, "maxLength": 256 },
+        "pricing_version": { "$ref": "#/$defs/MeteringId" },
+        "currency": { "$ref": "#/$defs/MeteringCurrency" },
+        "amount": { "$ref": "#/$defs/MeteringAmount" },
+        "native_usage": { "type": "array", "items": { "$ref": "#/$defs/MeteringNativeUsageEntry" } },
+        "cost_kind": { "$ref": "#/$defs/MeteringCostKind" },
+        "allocation_rule_ref": { "$ref": "#/$defs/MeteringOptionalId" },
+        "period_start": { "$ref": "#/$defs/MeteringTime" },
+        "period_end": { "$ref": "#/$defs/MeteringTime" },
+        "source_ref": { "$ref": "#/$defs/MeteringText" },
+        "source_version": { "$ref": "#/$defs/MeteringText" },
+        "received_at": { "$ref": "#/$defs/MeteringTime" },
+        "state": { "$ref": "#/$defs/BillLineState" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/MeteringMetadata" },
+        { "if": { "properties": { "state": { "const": "Matched" } } }, "then": { "properties": { "call_id": { "type": "string" } } } },
+        { "if": { "properties": { "cost_kind": { "const": "RESOURCE_ALLOCATION" } } }, "then": { "properties": { "allocation_rule_ref": { "type": "string" } } }, "else": { "properties": { "allocation_rule_ref": { "type": "null" } } } }
+      ]
+    },
+    "UsageReconciliationState": { "enum": ["Pending", "Matched", "CorrectionRequired", "Unknown", "NotApplicable"] },
+    "UsageReconciliationView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["reconciliation_id", "call_id", "call_version", "pricing_version", "bill_line_refs", "original_usage_ref", "assessed_usage", "assessed_amount", "currency", "state", "reason", "evidence_refs", "correction_refs", "reviewed_by", "reviewed_at", "review_ref"],
+      "properties": {
+        "reconciliation_id": { "$ref": "#/$defs/MeteringId" },
+        "call_id": { "$ref": "#/$defs/MeteringId" },
+        "call_version": { "$ref": "#/$defs/MeteringVersion" },
+        "pricing_version": { "$ref": "#/$defs/MeteringId" },
+        "bill_line_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/MeteringId" } },
+        "original_usage_ref": { "$ref": "#/$defs/MeteringOptionalText" },
+        "assessed_usage": { "type": "array", "items": { "$ref": "#/$defs/MeteringNativeUsageEntry" } },
+        "assessed_amount": { "$ref": "#/$defs/MeteringOptionalAmount" },
+        "currency": { "$ref": "#/$defs/MeteringCurrency" },
+        "state": { "$ref": "#/$defs/UsageReconciliationState" },
+        "reason": { "$ref": "#/$defs/MeteringText" },
+        "evidence_refs": { "$ref": "#/$defs/MeteringEvidence" },
+        "correction_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/MeteringId" } },
+        "reviewed_by": { "$ref": "#/$defs/MeteringOptionalId" },
+        "reviewed_at": { "$ref": "#/$defs/MeteringOptionalTime" },
+        "review_ref": { "$ref": "#/$defs/MeteringOptionalId" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/MeteringMetadata" },
+        { "if": { "properties": { "state": { "enum": ["Matched", "CorrectionRequired", "NotApplicable"] } } }, "then": { "properties": { "assessed_amount": { "type": "string" }, "reviewed_by": { "type": "string" }, "reviewed_at": { "type": "string" }, "review_ref": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "Unknown" } } }, "then": { "properties": { "assessed_amount": { "type": "null" } } } }
+      ]
+    },
+    "BudgetScopePage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/BudgetScopeView" } }, "next_cursor": { "$ref": "#/$defs/MeteringOptionalText" }, "as_of": { "$ref": "#/$defs/MeteringTime" } }
+    },
+    "BudgetAdjustmentPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/BudgetAdjustmentView" } }, "next_cursor": { "$ref": "#/$defs/MeteringOptionalText" }, "as_of": { "$ref": "#/$defs/MeteringTime" } }
+    },
+    "ModelCallPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ModelCallView" } }, "next_cursor": { "$ref": "#/$defs/MeteringOptionalText" }, "as_of": { "$ref": "#/$defs/MeteringTime" } }
+    },
+    "PricingVersionPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/PricingVersionView" } }, "next_cursor": { "$ref": "#/$defs/MeteringOptionalText" }, "as_of": { "$ref": "#/$defs/MeteringTime" } }
+    },
+    "BillLinePage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/BillLineView" } }, "next_cursor": { "$ref": "#/$defs/MeteringOptionalText" }, "as_of": { "$ref": "#/$defs/MeteringTime" } }
+    },
+    "UsageReconciliationPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/UsageReconciliationView" } }, "next_cursor": { "$ref": "#/$defs/MeteringOptionalText" }, "as_of": { "$ref": "#/$defs/MeteringTime" } }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly事项与交接接口",
+  "resources": [
+    {
+      "name": "cases", "singular": "Case", "plural": "Cases", "permission_prefix": "case",
+      "view_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseView",
+      "page_schema": "urn:senly:lld:cases:1.0.0#/$defs/CasePage",
+      "create_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseCreateInput",
+      "query_parameters": [
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:cases:1.0.0#/$defs/Status" }
+      ],
+      "commands": [
+        { "name": "assign", "permission": "case.assign", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/AssignResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseView", "success_status": 200 },
+        { "name": "accept", "permission": "case.accept", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/AcceptResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseView", "success_status": 200 },
+        { "name": "return", "permission": "case.return", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/ReturnResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseView", "success_status": 200 },
+        { "name": "complete", "permission": "case.complete", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/CompleteResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseView", "success_status": 200 },
+        { "name": "reopen", "permission": "case.reopen", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/ReopenResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "work-items", "singular": "WorkItem", "plural": "WorkItems", "permission_prefix": "work_item",
+      "view_schema": "urn:senly:lld:cases:1.0.0#/$defs/WorkItemView",
+      "page_schema": "urn:senly:lld:cases:1.0.0#/$defs/WorkItemPage",
+      "create_schema": "urn:senly:lld:cases:1.0.0#/$defs/WorkItemCreateInput",
+      "query_parameters": [
+        { "name": "case_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:cases:1.0.0#/$defs/Status" }
+      ],
+      "commands": [
+        { "name": "assign", "permission": "work_item.assign", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/AssignResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/WorkItemView", "success_status": 200 },
+        { "name": "accept", "permission": "work_item.accept", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/AcceptResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/WorkItemView", "success_status": 200 },
+        { "name": "return", "permission": "work_item.return", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/ReturnResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/WorkItemView", "success_status": 200 },
+        { "name": "complete", "permission": "work_item.complete", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/CompleteResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/WorkItemView", "success_status": 200 },
+        { "name": "reopen", "permission": "work_item.reopen", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/ReopenResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/WorkItemView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "handoffs", "singular": "Handoff", "plural": "Handoffs", "permission_prefix": "handoff",
+      "view_schema": "urn:senly:lld:cases:1.0.0#/$defs/HandoffView",
+      "page_schema": "urn:senly:lld:cases:1.0.0#/$defs/HandoffPage",
+      "create_schema": "urn:senly:lld:cases:1.0.0#/$defs/HandoffCreateInput",
+      "query_parameters": [
+        { "name": "case_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "receiver_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:cases:1.0.0#/$defs/Status" }
+      ],
+      "commands": [
+        { "name": "assign", "permission": "handoff.assign", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/AssignResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/HandoffView", "success_status": 200 },
+        { "name": "accept", "permission": "handoff.accept", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/AcceptResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/HandoffView", "success_status": 200 },
+        { "name": "return", "permission": "handoff.return", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/ReturnResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/HandoffView", "success_status": 200 },
+        { "name": "complete", "permission": "handoff.complete", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/CompleteResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/HandoffView", "success_status": 200 },
+        { "name": "reopen", "permission": "handoff.reopen", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/ReopenResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/HandoffView", "success_status": 200 }
+      ]
+    }
+  ]
+}

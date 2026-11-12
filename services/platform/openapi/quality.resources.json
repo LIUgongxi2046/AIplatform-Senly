@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly评估验收与移交接口",
+  "resources": [
+    {
+      "name": "evaluations", "singular": "Evaluation", "plural": "Evaluations", "permission_prefix": "evaluation",
+      "view_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationView", "page_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationPage",
+      "query_parameters": [
+        { "name": "project_id", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationState" },
+        { "name": "verdict", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationVerdict" },
+        { "name": "dataset_version", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId" },
+        { "name": "evaluator_version", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId" }
+      ],
+      "commands": [
+        { "name": "start", "operation_id": "startEvaluationInstance", "permission": "evaluation.run", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationStartInput", "output_schema": "urn:senly:lld:core:1.0.0#/$defs/StartEvaluationResult", "success_status": 202 },
+        { "name": "review", "permission": "evaluation.review", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationReviewInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationView", "success_status": 200 },
+        { "name": "record", "permission": "evaluation.annotate", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationAnnotationInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationAnnotation", "success_status": 201 },
+        { "name": "receive", "permission": "evaluation.receive", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationReceiveInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationView", "success_status": 200 }
+      ],
+      "reads": [
+        { "name": "samples", "operation_id": "listEvaluationSamples", "permission": "evaluation.read_samples", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationSamplePage", "query_parameters": [
+          { "name": "state", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/VerificationItemState" }
+        ] },
+        { "name": "snapshot", "operation_id": "getEvaluationSnapshot", "permission": "evaluation.read_snapshot", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationConfigurationSnapshot", "paginated": false },
+        { "name": "annotations", "operation_id": "listEvaluationAnnotations", "permission": "evaluation.read_annotations", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationAnnotationPage", "query_parameters": [
+          { "name": "sample_id", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId" }
+        ] },
+        { "name": "comparison", "operation_id": "compareEvaluation", "permission": "evaluation.compare", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/EvaluationComparisonPage", "query_parameters": [
+          { "name": "baseline_id", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId", "required": true }
+        ] }
+      ]
+    },
+    {
+      "name": "acceptances", "singular": "Acceptance", "plural": "Acceptances", "permission_prefix": "acceptance",
+      "view_schema": "urn:senly:lld:quality:1.0.0#/$defs/AcceptanceView", "page_schema": "urn:senly:lld:quality:1.0.0#/$defs/AcceptancePage",
+      "create_schema": "urn:senly:lld:quality:1.0.0#/$defs/AcceptanceCreateInput", "patch_schema": "urn:senly:lld:quality:1.0.0#/$defs/AcceptancePatchInput",
+      "query_parameters": [
+        { "name": "use_case_id", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/AcceptanceState" },
+        { "name": "responsible_employee_id", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId" }
+      ],
+      "commands": [
+        { "name": "start", "permission": "acceptance.start", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationStartInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/AcceptanceView", "success_status": 202 },
+        { "name": "review", "permission": "acceptance.review", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationReviewInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/AcceptanceView", "success_status": 200 },
+        { "name": "record", "permission": "acceptance.record", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationRecordInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/AcceptanceView", "success_status": 202 },
+        { "name": "receive", "permission": "acceptance.receive", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationReceiveInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/AcceptanceView", "success_status": 200 }
+      ],
+      "reads": [
+        { "name": "items", "operation_id": "listAcceptanceItems", "permission": "acceptance.read_items", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationItemPage" },
+        { "name": "decisions", "operation_id": "listAcceptanceDecisions", "permission": "acceptance.read_decisions", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationDecisionPage" }
+      ]
+    },
+    {
+      "name": "handovers", "singular": "Handover", "plural": "Handovers", "permission_prefix": "handover",
+      "view_schema": "urn:senly:lld:quality:1.0.0#/$defs/HandoverView", "page_schema": "urn:senly:lld:quality:1.0.0#/$defs/HandoverPage",
+      "create_schema": "urn:senly:lld:quality:1.0.0#/$defs/HandoverCreateInput", "patch_schema": "urn:senly:lld:quality:1.0.0#/$defs/HandoverPatchInput",
+      "query_parameters": [
+        { "name": "acceptance_id", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/HandoverState" },
+        { "name": "receiver_team_id", "schema_ref": "urn:senly:lld:quality:1.0.0#/$defs/QualityId" }
+      ],
+      "commands": [
+        { "name": "start", "permission": "handover.start", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationStartInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/HandoverView", "success_status": 202 },
+        { "name": "review", "permission": "handover.review", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationReviewInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/HandoverView", "success_status": 200 },
+        { "name": "record", "permission": "handover.record", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationRecordInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/HandoverView", "success_status": 202 },
+        { "name": "receive", "permission": "handover.receive", "input_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationReceiveInput", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/HandoverView", "success_status": 200 }
+      ],
+      "reads": [
+        { "name": "items", "operation_id": "listHandoverItems", "permission": "handover.read_items", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationItemPage" },
+        { "name": "receipts", "operation_id": "listHandoverReceipts", "permission": "handover.read_receipts", "output_schema": "urn:senly:lld:quality:1.0.0#/$defs/VerificationReceiptPage" }
+      ]
+    }
+  ]
+}

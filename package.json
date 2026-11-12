@@ -1,0 +1,31 @@
+{
+  "name": "senly-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0 <25",
+    "npm": ">=11.6.2 <12"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "format:check": "prettier --check package.json tsconfig.base.json apps packages tests/engineering",
+    "lint": "eslint apps packages tests/engineering/*.mjs tests/engineering/*.ts",
+    "typecheck": "npm run typecheck --workspaces && tsc --noEmit --project tests/engineering/tsconfig.json",
+    "build": "npm run build --workspaces",
+    "test": "node --test tests/engineering/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "prettier": "3.6.2",
+    "eslint": "9.39.1",
+    "@eslint/js": "9.39.1",
+    "typescript-eslint": "8.48.0",
+    "@types/node": "24.10.1",
+    "json-schema-to-typescript": "16.0.0",
+    "@apidevtools/json-schema-ref-parser": "11.9.3"
+  }
+}

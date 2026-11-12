@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:knowledge:1.0.0",
+  "title": "Senly知识版本审核与传播类型",
+  "$defs": {
+    "KnowledgeStatus": { "enum": ["Draft", "Submitted", "Approved", "Indexing", "Published", "Rejected", "Revoked", "Deleted", "Failed"] },
+    "KnowledgeContentStatus": { "enum": ["Draft", "Submitted", "Approved", "Indexing", "Published", "Rejected", "Revoked", "Failed"] },
+    "KnowledgeScope": { "enum": ["PERSONAL", "ENTERPRISE"] },
+    "KnowledgeProcessingState": { "enum": ["Pending", "Ready", "Failed", "Unknown"] },
+    "KnowledgeIndexState": { "enum": ["NotStarted", "Building", "Ready", "Failed", "Unknown"] },
+    "KnowledgeReviewState": { "enum": ["Draft", "PendingReview", "Approved", "Rejected"] },
+    "KnowledgeRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "KnowledgeConsumers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } },
+    "KnowledgeReason": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S" },
+    "KnowledgeError": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" },
+    "KnowledgeDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "scope", "scope_ref", "department_id", "category", "classification_ref", "folder_ref", "tags", "source_id", "source_version", "original_object_ref", "license_ref", "retention_policy_id", "acl_policy_ref", "valid_from", "valid_until"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "scope": { "$ref": "#/$defs/KnowledgeScope" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "department_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classification_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "folder_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 128 } },
+        "source_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "source_version": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "original_object_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "license_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "retention_policy_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "acl_policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "valid_from": { "type": ["string", "null"], "format": "date-time" },
+        "valid_until": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "KnowledgeDocumentDataView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "doc_id", "doc_version", "version", "created_at", "created_by", "updated_at", "owner_id", "definition", "checksum", "acl_version", "status", "parse_state", "parsed_content_ref", "index_state", "index_manifest_id", "review_state", "review_ref", "submission_id", "snapshot_version", "active_doc_version", "processing_result_ref", "propagation_result_ref"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "doc_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "doc_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "created_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "definition": { "$ref": "#/$defs/KnowledgeDefinition" },
+        "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "acl_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "status": { "$ref": "#/$defs/KnowledgeContentStatus" },
+        "parse_state": { "$ref": "#/$defs/KnowledgeProcessingState" },
+        "parsed_content_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "index_state": { "$ref": "#/$defs/KnowledgeIndexState" },
+        "index_manifest_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "review_state": { "$ref": "#/$defs/KnowledgeReviewState" },
+        "review_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "submission_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "snapshot_version": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }, { "type": "null" }] },
+        "active_doc_version": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }, { "type": "null" }] },
+        "processing_result_ref": { "type": ["string", "null"], "minLength": 1 },
+        "propagation_result_ref": { "type": ["string", "null"], "minLength": 1 }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "Published" } } }, "then": { "properties": { "definition": { "properties": { "scope": { "const": "ENTERPRISE" } } }, "parse_state": { "const": "Ready" }, "parsed_content_ref": { "type": "string" }, "review_state": { "const": "Approved" }, "review_ref": { "type": "string" }, "index_state": { "const": "Ready" }, "index_manifest_id": { "type": "string" }, "active_doc_version": { "type": "string" } } } },
+        { "if": { "properties": { "status": { "const": "Revoked" } } }, "then": { "properties": { "propagation_result_ref": { "type": "string" } } } }
+      ]
+    },
+    "KnowledgeDocumentDeletedView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "doc_id", "doc_version", "version", "status", "tombstone_id", "deleted_at", "deleted_by", "policy_ref", "propagation_result_ref"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "doc_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "doc_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "status": { "const": "Deleted" },
+        "tombstone_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "deleted_at": { "type": "string", "format": "date-time" },
+        "deleted_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "propagation_result_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "KnowledgeDocumentView": { "oneOf": [{ "$ref": "#/$defs/KnowledgeDocumentDataView" }, { "$ref": "#/$defs/KnowledgeDocumentDeletedView" }] },
+    "KnowledgeSubmissionDataView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "submission_id", "version", "doc_id", "doc_version", "snapshot_version", "snapshot_ref", "definition", "checksum", "submitted_by", "submitted_at", "scope_ref", "policy_ref", "status", "review_state", "review_ref", "index_state", "index_manifest_id", "published_doc_id", "published_doc_version", "processing_result_ref", "propagation_result_ref"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "submission_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "doc_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "doc_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "snapshot_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "snapshot_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "definition": { "$ref": "#/$defs/KnowledgeDefinition" },
+        "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "submitted_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "submitted_at": { "type": ["string", "null"], "format": "date-time" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "status": { "$ref": "#/$defs/KnowledgeContentStatus" },
+        "review_state": { "$ref": "#/$defs/KnowledgeReviewState" },
+        "review_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "index_state": { "$ref": "#/$defs/KnowledgeIndexState" },
+        "index_manifest_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "published_doc_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "published_doc_version": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }, { "type": "null" }] },
+        "processing_result_ref": { "type": ["string", "null"], "minLength": 1 },
+        "propagation_result_ref": { "type": ["string", "null"], "minLength": 1 }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "enum": ["Submitted", "Approved", "Indexing", "Published", "Rejected"] } } }, "then": { "properties": { "submitted_at": { "type": "string" } } } },
+        { "if": { "properties": { "status": { "const": "Published" } } }, "then": { "properties": { "submitted_at": { "type": "string" }, "review_state": { "const": "Approved" }, "review_ref": { "type": "string" }, "index_state": { "const": "Ready" }, "index_manifest_id": { "type": "string" }, "published_doc_id": { "type": "string" }, "published_doc_version": { "type": "string" } } } },
+        { "if": { "properties": { "status": { "const": "Revoked" } } }, "then": { "properties": { "propagation_result_ref": { "type": "string" } } } }
+      ]
+    },
+    "KnowledgeSubmissionDeletedView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "submission_id", "snapshot_version", "version", "status", "tombstone_id", "deleted_at", "deleted_by", "policy_ref", "propagation_result_ref"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "submission_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "snapshot_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "status": { "const": "Deleted" },
+        "tombstone_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "deleted_at": { "type": "string", "format": "date-time" },
+        "deleted_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "propagation_result_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "KnowledgeSubmissionView": { "oneOf": [{ "$ref": "#/$defs/KnowledgeSubmissionDataView" }, { "$ref": "#/$defs/KnowledgeSubmissionDeletedView" }] },
+    "KnowledgeDocumentCreateInput": {
+      "type": "object", "additionalProperties": false, "required": ["doc_id", "definition"],
+      "properties": {
+        "doc_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "definition": { "$ref": "#/$defs/KnowledgeDefinition" }
+      }
+    },
+    "KnowledgeDocumentPatchInput": {
+      "type": "object", "additionalProperties": false, "required": ["definition"],
+      "properties": { "definition": { "$ref": "#/$defs/KnowledgeDefinition" } }
+    },
+    "KnowledgeSubmissionCreateInput": {
+      "type": "object", "additionalProperties": false, "required": ["doc_id", "doc_version", "scope_ref", "policy_ref", "reason"],
+      "properties": {
+        "doc_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "doc_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/KnowledgeReason" }
+      }
+    },
+    "KnowledgeDocumentSubmitInput": {
+      "type": "object", "additionalProperties": false, "required": ["doc_version", "scope_ref", "policy_ref", "reason"],
+      "properties": {
+        "doc_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/KnowledgeReason" }
+      }
+    },
+    "KnowledgeSubmissionSubmitInput": {
+      "type": "object", "additionalProperties": false, "required": ["snapshot_version", "scope_ref", "policy_ref", "reason"],
+      "properties": {
+        "snapshot_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/KnowledgeReason" }
+      }
+    },
+    "KnowledgeReviewInput": {
+      "type": "object", "additionalProperties": false, "required": ["submission_id", "snapshot_version", "scope_ref", "decision", "policy_ref", "reason", "evidence_refs"],
+      "properties": {
+        "submission_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "snapshot_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "decision": { "enum": ["APPROVE", "REJECT"] },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/KnowledgeReason" },
+        "evidence_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "KnowledgePublishInput": {
+      "type": "object", "additionalProperties": false, "required": ["submission_id", "snapshot_version", "scope_ref", "review_ref", "policy_ref", "index_profile_ref", "consumer_set"],
+      "properties": {
+        "submission_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "snapshot_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "review_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "index_profile_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "consumer_set": { "$ref": "#/$defs/KnowledgeConsumers" }
+      }
+    },
+    "KnowledgeDocumentRemovalInput": {
+      "type": "object", "additionalProperties": false, "required": ["doc_version", "scope_ref", "policy_ref", "reason", "consumer_set"],
+      "properties": {
+        "doc_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/KnowledgeReason" },
+        "consumer_set": { "$ref": "#/$defs/KnowledgeConsumers" }
+      }
+    },
+    "KnowledgeSubmissionRemovalInput": {
+      "type": "object", "additionalProperties": false, "required": ["snapshot_version", "scope_ref", "policy_ref", "reason", "consumer_set"],
+      "properties": {
+        "snapshot_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/KnowledgeReason" },
+        "consumer_set": { "$ref": "#/$defs/KnowledgeConsumers" }
+      }
+    },
+    "KnowledgeConsumerReceipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["consumer_ref", "status", "confirmed_at", "evidence_refs", "retention_decision_ref", "error"],
+      "properties": {
+        "consumer_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "status": { "enum": ["Pending", "Restricted", "Deleted", "Retained", "Failed", "Unknown"] },
+        "confirmed_at": { "type": ["string", "null"], "format": "date-time" },
+        "evidence_refs": { "$ref": "#/$defs/KnowledgeRefs" },
+        "retention_decision_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "error": { "oneOf": [{ "$ref": "#/$defs/KnowledgeError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "enum": ["Restricted", "Deleted", "Retained"] } } }, "then": { "properties": { "confirmed_at": { "type": "string" }, "evidence_refs": { "minItems": 1 }, "error": { "type": "null" } } } },
+        { "if": { "properties": { "status": { "const": "Retained" } } }, "then": { "properties": { "retention_decision_ref": { "type": "string" } } } },
+        { "if": { "properties": { "status": { "enum": ["Pending", "Unknown"] } } }, "then": { "properties": { "confirmed_at": { "type": "null" } } } },
+        { "if": { "properties": { "status": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" } } } }
+      ]
+    },
+    "KnowledgePropagationResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "propagation_id", "resource_id", "resource_version", "kind", "policy_ref", "consumer_set", "status", "receipts", "result_ref", "error"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "propagation_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "resource_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "resource_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "kind": { "enum": ["REVOCATION", "DELETION"] },
+        "policy_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "consumer_set": { "$ref": "#/$defs/KnowledgeConsumers" },
+        "status": { "enum": ["Pending", "Complete", "Failed", "Unknown"] },
+        "receipts": { "type": "array", "items": { "$ref": "#/$defs/KnowledgeConsumerReceipt" } },
+        "result_ref": { "type": "string", "minLength": 1 },
+        "error": { "oneOf": [{ "$ref": "#/$defs/KnowledgeError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "Complete" } } }, "then": { "properties": { "error": { "type": "null" }, "receipts": { "minItems": 1, "items": { "properties": { "status": { "enum": ["Restricted", "Deleted", "Retained"] } } } } } } },
+        { "if": { "properties": { "status": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" } } } },
+        { "if": { "properties": { "status": { "const": "Complete" }, "kind": { "const": "DELETION" } } }, "then": { "properties": { "receipts": { "items": { "properties": { "status": { "enum": ["Deleted", "Retained"] } } } } } } }
+      ]
+    },
+    "KnowledgeDocumentPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/KnowledgeDocumentView" } },
+        "next_cursor": { "type": ["string", "null"], "minLength": 1 },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    },
+    "KnowledgeSubmissionPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/KnowledgeSubmissionView" } },
+        "next_cursor": { "type": ["string", "null"], "minLength": 1 },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

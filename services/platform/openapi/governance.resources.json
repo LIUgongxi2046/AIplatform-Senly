@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly审计告警与费用更正接口",
+  "resources": [
+    {
+      "name": "audit", "singular": "AuditEvent", "plural": "AuditEvents", "permission_prefix": "audit",
+      "view_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditEventView", "page_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage",
+      "query_parameters": [
+        { "name": "run_id", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceId" },
+        { "name": "actor_id", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceId" },
+        { "name": "object_ref", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceText" },
+        { "name": "event_type", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceText" },
+        { "name": "start_at", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceTime" },
+        { "name": "end_at", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceTime" }
+      ],
+      "commands": [
+        { "name": "export", "permission": "audit.export", "input_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 },
+        { "name": "correct", "permission": "audit.correct", "input_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditCorrectionInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditEventView", "success_status": 201 }
+      ]
+    },
+    {
+      "name": "incidents", "singular": "Incident", "plural": "Incidents", "permission_prefix": "incident",
+      "view_schema": "urn:senly:lld:governance:1.0.0#/$defs/IncidentView", "page_schema": "urn:senly:lld:governance:1.0.0#/$defs/IncidentPage",
+      "query_parameters": [
+        { "name": "run_id", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceId" },
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/IncidentState" }
+      ],
+      "commands": [
+        { "name": "acknowledge", "permission": "incident.acknowledge", "input_schema": "urn:senly:lld:governance:1.0.0#/$defs/IncidentAcknowledgeInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/IncidentView", "success_status": 200 },
+        { "name": "resolve", "permission": "incident.resolve", "input_schema": "urn:senly:lld:governance:1.0.0#/$defs/IncidentResolveInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/IncidentView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "usage-corrections", "singular": "UsageCorrection", "plural": "UsageCorrections", "permission_prefix": "usage_correction",
+      "view_schema": "urn:senly:lld:governance:1.0.0#/$defs/UsageCorrectionView", "page_schema": "urn:senly:lld:governance:1.0.0#/$defs/UsageCorrectionPage",
+      "create_schema": "urn:senly:lld:governance:1.0.0#/$defs/UsageCorrectionInput",
+      "query_parameters": [
+        { "name": "call_id", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:governance:1.0.0#/$defs/UsageCorrectionState" }
+      ],
+      "commands": [
+        { "name": "correct", "permission": "usage_correction.correct", "input_schema": "urn:senly:lld:governance:1.0.0#/$defs/UsageCorrectionInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/UsageCorrectionView", "success_status": 201 },
+        { "name": "verify", "permission": "usage_correction.verify", "input_schema": "urn:senly:lld:governance:1.0.0#/$defs/UsageCorrectionReviewInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/UsageCorrectionView", "success_status": 200 }
+      ]
+    }
+  ]
+}

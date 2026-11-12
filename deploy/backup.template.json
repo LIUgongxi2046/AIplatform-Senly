@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "environment_id": null,
+  "data_mode": "REAL",
+  "backup_policy_ref": null,
+  "operator_identity_ref": null,
+  "database_ref": null,
+  "archive_destination_ref": null,
+  "archive_encryption_key_ref": null,
+  "retention_policy_ref": null,
+  "deletion_policy_ref": null,
+  "target_status": "NOT_RUN",
+  "coverage": [
+    { "name": "identity_and_current_authorization", "snapshot_ref": null, "sha256": null },
+    { "name": "runtime_jobs_events_and_pending_actions", "snapshot_ref": null, "sha256": null },
+    { "name": "budget_model_calls_reservations_and_corrections", "snapshot_ref": null, "sha256": null },
+    { "name": "object_versions_and_original_content", "snapshot_ref": null, "sha256": null },
+    { "name": "acl_tombstones_and_retention_decisions", "snapshot_ref": null, "sha256": null },
+    { "name": "release_manifests_configuration_and_signatures", "snapshot_ref": null, "sha256": null },
+    { "name": "audit_and_source_receipt_references", "snapshot_ref": null, "sha256": null },
+    { "name": "secret_recovery_authority", "snapshot_ref": null, "sha256": null }
+  ],
+  "recovery_order": [
+    "ISOLATE_NEW_WRITES",
+    "RESTORE_SECRET_ACCESS_AND_IDENTITY",
+    "RESTORE_TRANSACTIONS_AND_OBJECT_VERSIONS",
+    "APPLY_CURRENT_AUTHORIZATION_MODEL_STATE_AND_DELETION",
+    "RECONCILE_ORIGINAL_BUSINESS_KEYS_AND_MODEL_CALLS",
+    "REBUILD_INDEXES_AND_PROJECTIONS",
+    "VERIFY_ALLOWED_AND_DENIED_PATHS",
+    "RESTORE_VERIFIED_CAPABILITIES"
+  ],
+  "recovery_targets": {
+    "proposed_rto_seconds": 7200,
+    "proposed_rpo_seconds": 900,
+    "target_status": "PROPOSED",
+    "approved_target_ref": null,
+    "measured_rto_seconds": null,
+    "measured_rpo_seconds": null,
+    "independent_restore_evidence_ref": null
+  },
+  "restore_replays_business_actions": false,
+  "restore_replays_model_calls": false,
+  "restore_replays_native_input": false
+}

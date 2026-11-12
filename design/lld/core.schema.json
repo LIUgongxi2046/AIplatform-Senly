@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:core:1.0.0",
+  "title": "Senly核心接口类型",
+  "$defs": {
+    "PrincipalView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["principal_id", "kind", "display_name", "status"],
+      "properties": {
+        "principal_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "kind": { "enum": ["EMPLOYEE", "SERVICE"] },
+        "display_name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "status": { "type": "string", "minLength": 1 }
+      }
+    },
+    "MembershipView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["organization_id", "valid_from", "valid_until"],
+      "properties": {
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_until": { "type": ["string", "null"], "format": "date-time" },
+        "membership_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "position_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "role_ids": { "type": ["array", "null"], "uniqueItems": true, "items": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } }
+      }
+    },
+    "CapabilityView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "resource_id", "action", "purpose"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "resource_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "SessionView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["principal", "memberships", "capabilities", "policy_version"],
+      "properties": {
+        "principal": { "$ref": "#/$defs/PrincipalView" },
+        "memberships": { "type": "array", "items": { "$ref": "#/$defs/MembershipView" } },
+        "capabilities": { "type": "array", "items": { "$ref": "#/$defs/CapabilityView" } },
+        "policy_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "current_scope": { "oneOf": [{ "$ref": "#/$defs/SessionScope" }, { "type": "null" }] }
+      }
+    },
+    "SessionScope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope_id", "scope_version", "environment_id", "organization_id", "membership_id", "position_id", "purpose", "policy_version", "selected_at", "expires_at"],
+      "properties": {
+        "scope_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, "scope_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "membership_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, "position_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S" }, "policy_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "selected_at": { "type": "string", "format": "date-time" }, "expires_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SessionScopeSelectionInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "membership_id", "position_id", "purpose", "policy_version", "expected_scope_version"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "membership_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, "position_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S" }, "policy_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "expected_scope_version": { "type": ["string", "null"], "pattern": "^[1-9][0-9]*$" }
+      }
+    },
+    "WaitDecision": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "enum": ["APPROVE", "REJECT"] } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "answer"], "properties": { "kind": { "const": "ANSWER" }, "answer": {} } }
+      ]
+    },
+    "WaitDecisionInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision", "parameter_hash", "expected_version", "evidence_refs"],
+      "properties": {
+        "decision": { "$ref": "#/$defs/WaitDecision" },
+        "parameter_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "evidence_refs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "WaitDecisionResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision_id", "version"],
+      "properties": {
+        "decision_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "KnowledgeQueryInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["query", "resource_ids", "profile_id", "run_id", "step_id"],
+      "properties": {
+        "query": { "type": "string", "minLength": 1, "maxLength": 32000, "pattern": "\\S" },
+        "resource_ids": { "type": "array", "maxItems": 100, "uniqueItems": true, "items": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } },
+        "profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      }
+    },
+    "ReferenceResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reference", "source_access_ref"],
+      "properties": {
+        "reference": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ContextReference" },
+        "source_access_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ControlledResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["result_ref", "schema_id", "schema_version", "content"],
+      "properties": {
+        "result_ref": { "type": "string", "minLength": 1 },
+        "schema_id": { "type": "string", "format": "uri" },
+        "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "content": {}
+      }
+    },
+    "CreateUploadInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "media_type", "size", "checksum", "purpose"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "media_type": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "size": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "CreateUploadResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["upload_id", "write_url", "expires_at"],
+      "properties": {
+        "upload_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "write_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "expires_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "CompleteUploadInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["checksum"],
+      "properties": { "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+    },
+    "CompleteUploadResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["document_id", "version", "job_id"],
+      "properties": {
+        "document_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "job_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      }
+    },
+    "ExecuteActionRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "parameter_hash"],
+      "properties": {
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "parameter_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "DependencyVersion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["resource_id", "version"],
+      "properties": {
+        "resource_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "PublishReleaseInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_id", "revision", "evaluation_id", "dependency_versions"],
+      "properties": {
+        "application_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "evaluation_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "dependency_versions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DependencyVersion" } }
+      }
+    },
+    "PublishReleaseResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_id"],
+      "properties": { "manifest_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } }
+    },
+    "StartEvaluationInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_id", "dataset_version", "evaluator_version"],
+      "properties": {
+        "manifest_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "dataset_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "evaluator_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      }
+    },
+    "StartEvaluationResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evaluation_id", "run_id"],
+      "properties": {
+        "evaluation_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      }
+    },
+    "CreateContextGrantInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["device_session_id", "types", "targets", "purpose", "expires_at"],
+      "properties": {
+        "device_session_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "types": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "targets": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "expires_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "CreateContextGrantResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["grant_id", "version"],
+      "properties": {
+        "grant_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "StopDeviceActionInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "reason"],
+      "properties": {
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "StopDeviceActionResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stop_request_id", "cloud_delivery_state", "local_input_stopped"],
+      "properties": {
+        "stop_request_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "cloud_delivery_state": { "enum": ["Pending", "Delivered", "Failed"] },
+        "local_input_stopped": { "type": ["boolean", "null"] }
+      }
+    },
+    "NativeUsageEntry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_field", "native_unit", "quantity", "state"],
+      "properties": {
+        "source_field": { "type": "string", "minLength": 1 },
+        "native_unit": { "type": "string", "minLength": 1 },
+        "quantity": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$" },
+        "state": { "enum": ["Known", "Unknown", "NotApplicable"] },
+        "category": { "anyOf": [{ "enum": ["INPUT", "OUTPUT", "TOTAL", "CACHE_READ", "CACHE_WRITE", "REASONING", "AUDIO", "IMAGE", "CHARACTER", "REQUEST", "OTHER"] }, { "type": "null" }] },
+        "accounting_role": { "anyOf": [{ "enum": ["TOTAL", "SUBSET", "INDEPENDENT", "UNKNOWN", "NOT_APPLICABLE"] }, { "type": "null" }] },
+        "included_in": { "type": ["array", "null"], "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "reason": { "type": ["string", "null"], "minLength": 1 },
+        "evidence_ref": { "type": ["string", "null"], "minLength": 1 }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Known" } } }, "then": { "properties": { "quantity": { "type": "string" } } }, "else": { "properties": { "quantity": { "type": "null" } } } },
+        { "if": { "properties": { "state": { "const": "NotApplicable" } } }, "then": { "required": ["category", "accounting_role", "included_in", "reason", "evidence_ref"], "properties": { "accounting_role": { "const": "NOT_APPLICABLE" }, "included_in": { "maxItems": 0 }, "reason": { "type": "string" }, "evidence_ref": { "type": "string" } } } },
+        { "if": { "required": ["accounting_role"], "properties": { "accounting_role": { "const": "SUBSET" } } }, "then": { "required": ["included_in"], "properties": { "included_in": { "minItems": 1 } } } }
+      ]
+    },
+    "UsageItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["call_id", "initiator_id", "run_id", "step_id", "native_usage", "native_usage_ref", "actual_amount", "currency", "pricing_version", "usage_state", "created_at"],
+      "properties": {
+        "call_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "initiator_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "native_usage": { "type": "array", "items": { "$ref": "#/$defs/NativeUsageEntry" } },
+        "native_usage_ref": { "type": ["string", "null"], "minLength": 1 },
+        "actual_amount": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "pricing_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "usage_state": { "enum": ["Pending", "Known", "Unknown", "Reconciled"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "allOf": [
+        { "if": { "properties": { "usage_state": { "const": "Unknown" } } }, "then": { "properties": { "actual_amount": { "type": "null" } } } },
+        { "if": { "properties": { "usage_state": { "const": "Reconciled" } } }, "then": { "properties": { "actual_amount": { "type": "string" } } } }
+      ]
+    },
+    "UsagePage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["items", "next_cursor", "as_of"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/UsageItem" } },
+        "next_cursor": { "type": ["string", "null"], "minLength": 1 },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

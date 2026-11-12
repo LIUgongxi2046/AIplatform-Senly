@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly预算调用与账单读取接口",
+  "resources": [
+    {
+      "name": "budget-scopes", "singular": "BudgetScope", "plural": "BudgetScopes", "permission_prefix": "budget_scope",
+      "view_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetScopeView", "page_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetScopePage", "create_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetScopeInput",
+      "query_parameters": [
+        { "name": "parent_scope_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "scope_kind", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/BudgetScopeKind" },
+        { "name": "subject_ref", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/BudgetScopeState" }
+      ],
+      "commands": [
+        { "name": "request", "permission": "budget_scope.request", "input_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetAdjustmentInput", "output_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetAdjustmentView", "success_status": 201 }
+      ]
+    },
+    {
+      "name": "budget-adjustments", "singular": "BudgetAdjustment", "plural": "BudgetAdjustments", "permission_prefix": "budget_adjustment",
+      "view_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetAdjustmentView", "page_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetAdjustmentPage",
+      "query_parameters": [
+        { "name": "scope_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/BudgetAdjustmentState" }
+      ],
+      "commands": [
+        { "name": "approve", "permission": "budget_adjustment.approve", "input_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetApprovalInput", "output_schema": "urn:senly:lld:metering:1.0.0#/$defs/BudgetScopeView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "model-calls", "singular": "ModelCall", "plural": "ModelCalls", "permission_prefix": "model_call",
+      "view_schema": "urn:senly:lld:metering:1.0.0#/$defs/ModelCallView", "page_schema": "urn:senly:lld:metering:1.0.0#/$defs/ModelCallPage",
+      "query_parameters": [
+        { "name": "run_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "step_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "initiator_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "application_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "start_at", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringTime" },
+        { "name": "end_at", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringTime" },
+        { "name": "send_state", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/ModelCallSendState" },
+        { "name": "usage_state", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/ModelCallUsageState" }
+      ]
+    },
+    {
+      "name": "pricing-versions", "singular": "PricingVersion", "plural": "PricingVersions", "permission_prefix": "pricing_version",
+      "view_schema": "urn:senly:lld:metering:1.0.0#/$defs/PricingVersionView", "page_schema": "urn:senly:lld:metering:1.0.0#/$defs/PricingVersionPage",
+      "query_parameters": [{ "name": "model_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" }]
+    },
+    {
+      "name": "bill-lines", "singular": "BillLine", "plural": "BillLines", "permission_prefix": "bill_line",
+      "view_schema": "urn:senly:lld:metering:1.0.0#/$defs/BillLineView", "page_schema": "urn:senly:lld:metering:1.0.0#/$defs/BillLinePage",
+      "query_parameters": [
+        { "name": "call_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "bill_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/BillLineState" }
+      ]
+    },
+    {
+      "name": "usage-reconciliations", "singular": "UsageReconciliation", "plural": "UsageReconciliations", "permission_prefix": "usage_reconciliation",
+      "view_schema": "urn:senly:lld:metering:1.0.0#/$defs/UsageReconciliationView", "page_schema": "urn:senly:lld:metering:1.0.0#/$defs/UsageReconciliationPage",
+      "query_parameters": [
+        { "name": "call_id", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/MeteringId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:metering:1.0.0#/$defs/UsageReconciliationState" }
+      ]
+    }
+  ]
+}

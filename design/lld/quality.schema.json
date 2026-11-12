@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:quality:1.0.0",
+  "title": "Senly评估验收与移交类型",
+  "$defs": {
+    "QualityId": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+    "QualityVersion": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+    "QualityCount": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Sequence" },
+    "QualityOptionalId": { "type": ["string", "null"], "format": "uuid" },
+    "QualityRef": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "QualityOptionalRef": { "type": ["string", "null"], "minLength": 1 },
+    "QualityText": { "type": "string", "minLength": 1, "maxLength": 4000, "pattern": "\\S" },
+    "QualityOptionalText": { "type": ["string", "null"], "minLength": 1, "maxLength": 4000 },
+    "QualityTime": { "type": "string", "format": "date-time" },
+    "QualityOptionalTime": { "type": ["string", "null"], "format": "date-time" },
+    "QualityIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/QualityId" } },
+    "QualityRefs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/QualityRef" } },
+    "QualityError": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" },
+    "QualityAssetKind": { "enum": ["EVALUATION_DATASET", "EVALUATOR", "EVALUATION_FEEDBACK_RULE"] },
+    "DatasetPurpose": { "enum": ["DEBUG", "VALIDATION", "INDEPENDENT_ACCEPTANCE"] },
+    "EvaluatorKind": { "enum": ["RULE", "CODE", "LLM_JUDGE"] },
+    "EvaluationState": { "enum": ["Created", "Running", "Completed", "Failed", "Unknown", "Cancelled"] },
+    "EvaluationVerdict": { "enum": ["NOT_RUN", "Passed", "Failed", "PendingReview", "InsufficientEvidence"] },
+    "EvaluationResponseKind": { "enum": ["ANSWER", "REFUSAL", "UNKNOWN", "NOT_RUN"] },
+    "VerificationItemState": { "enum": ["Passed", "Failed", "NOT_RUN", "PendingReview", "Blocked", "NOT_APPLICABLE"] },
+    "VerificationCategory": { "enum": ["DATA", "LOGIC", "ACTIONS", "RECEIPT", "ACCESS", "OPERATIONS", "RECOVERY", "COST", "SUPPORT"] },
+    "VerificationIndependence": { "enum": ["Independent", "Assisted", "SharedAccount", "Unknown", "NOT_RUN"] },
+    "VerificationReviewDecision": { "enum": ["PASS", "CONDITIONAL", "REQUEST_EVIDENCE", "REJECT", "DEFER"] },
+    "VerificationReviewState": { "enum": ["Pending", "Approved", "Rejected", "NeedsEvidence", "Deferred"] },
+    "VerificationReceiptState": { "enum": ["Pending", "Received", "Returned"] },
+    "AcceptanceState": { "enum": ["Draft", "Running", "ReviewPending", "Passed", "Conditional", "Rejected", "Blocked"] },
+    "HandoverState": { "enum": ["Draft", "Running", "ReviewPending", "Received", "Rejected", "Blocked"] },
+    "EvidenceSupportDecision": { "enum": ["SUPPORTED", "UNSUPPORTED", "INSUFFICIENT"] },
+    "EvaluationBusinessRisk": { "enum": ["NO_SIGNIFICANT_RISK", "REVIEW_REQUIRED", "UNUSABLE"] },
+    "EvaluationFeedbackTrigger": { "enum": ["ANOMALY_OR_FEEDBACK", "EACH_COMPLETION", "COST_ANOMALY"] },
+    "EvaluationComparisonState": { "enum": ["Comparable", "ConfigurationDifference", "InsufficientEvidence"] },
+    "EvaluationSampleMembership": { "enum": ["BOTH", "BASELINE_ONLY", "CANDIDATE_ONLY"] },
+    "HandoverSupportTerm": { "enum": ["FIXED_TERM", "ONGOING"] },
+    "GoldenTaskSample": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "sample_id", "source_ref", "license_ref", "source_version", "input_ref", "expected_evidence_ids", "expected_business_rule", "actor_scope", "risk_class", "annotator_id", "reviewer_id", "evaluation_version", "required", "source_run_id"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/QualityId" }, "organization_id": { "$ref": "#/$defs/QualityId" }, "sample_id": { "$ref": "#/$defs/QualityId" },
+        "source_ref": { "$ref": "#/$defs/QualityId" }, "license_ref": { "$ref": "#/$defs/QualityId" }, "source_version": { "$ref": "#/$defs/QualityRef" }, "input_ref": { "$ref": "#/$defs/QualityId" },
+        "expected_evidence_ids": { "$ref": "#/$defs/QualityIds" }, "expected_business_rule": { "$ref": "#/$defs/QualityText" }, "actor_scope": { "$ref": "#/$defs/QualityId" }, "risk_class": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "annotator_id": { "$ref": "#/$defs/QualityId" }, "reviewer_id": { "$ref": "#/$defs/QualityId" }, "evaluation_version": { "$ref": "#/$defs/QualityId" }, "required": { "type": "boolean" }, "source_run_id": { "$ref": "#/$defs/QualityOptionalId" }
+      }
+    },
+    "EvaluationDatasetDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "project_id", "purpose", "source_set_ref", "purpose_approval_ref", "scope_ref", "retention_policy_id", "passing_threshold", "threshold_basis_ref", "source_time_partition_ref", "leakage_check_ref"],
+      "properties": {
+        "kind": { "const": "EVALUATION_DATASET" }, "name": { "$ref": "#/$defs/QualityText" }, "project_id": { "$ref": "#/$defs/QualityId" }, "purpose": { "$ref": "#/$defs/DatasetPurpose" },
+        "source_set_ref": { "$ref": "#/$defs/QualityId" }, "purpose_approval_ref": { "$ref": "#/$defs/QualityId" }, "scope_ref": { "$ref": "#/$defs/QualityId" }, "retention_policy_id": { "$ref": "#/$defs/QualityId" },
+        "passing_threshold": { "type": "number", "minimum": 0, "maximum": 1 }, "threshold_basis_ref": { "$ref": "#/$defs/QualityId" }, "source_time_partition_ref": { "$ref": "#/$defs/QualityId" }, "leakage_check_ref": { "$ref": "#/$defs/QualityId" }
+      }
+    },
+    "EvaluatorDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "project_id", "evaluator_kind", "rule_version_ref", "code_source_ref", "model_configuration_ref", "prompt_version", "input_schema_ref", "output_schema_ref", "scope_ref", "budget_scope_id", "service_objective_ref"],
+      "properties": {
+        "kind": { "const": "EVALUATOR" }, "name": { "$ref": "#/$defs/QualityText" }, "project_id": { "$ref": "#/$defs/QualityId" }, "evaluator_kind": { "$ref": "#/$defs/EvaluatorKind" },
+        "rule_version_ref": { "$ref": "#/$defs/QualityOptionalId" }, "code_source_ref": { "$ref": "#/$defs/QualityOptionalId" }, "model_configuration_ref": { "$ref": "#/$defs/QualityOptionalId" }, "prompt_version": { "$ref": "#/$defs/QualityOptionalId" },
+        "input_schema_ref": { "$ref": "#/$defs/QualityRef" }, "output_schema_ref": { "$ref": "#/$defs/QualityRef" }, "scope_ref": { "$ref": "#/$defs/QualityId" }, "budget_scope_id": { "$ref": "#/$defs/QualityId" }, "service_objective_ref": { "$ref": "#/$defs/QualityId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "evaluator_kind": { "const": "RULE" } } }, "then": { "properties": { "rule_version_ref": { "type": "string" }, "code_source_ref": { "type": "null" }, "model_configuration_ref": { "type": "null" }, "prompt_version": { "type": "null" } } } },
+        { "if": { "properties": { "evaluator_kind": { "const": "CODE" } } }, "then": { "properties": { "rule_version_ref": { "type": "null" }, "code_source_ref": { "type": "string" }, "model_configuration_ref": { "type": "null" }, "prompt_version": { "type": "null" } } } },
+        { "if": { "properties": { "evaluator_kind": { "const": "LLM_JUDGE" } } }, "then": { "properties": { "rule_version_ref": { "type": "null" }, "code_source_ref": { "type": "null" }, "model_configuration_ref": { "type": "string" }, "prompt_version": { "type": "string" } } } }
+      ]
+    },
+    "EvaluationFeedbackRuleDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "project_id", "sampling_ratio", "trigger", "scope_ref", "purpose_approval_ref", "retention_policy_id", "enqueue_for_triage", "target_dataset_id"],
+      "properties": {
+        "kind": { "const": "EVALUATION_FEEDBACK_RULE" }, "name": { "$ref": "#/$defs/QualityText" }, "project_id": { "$ref": "#/$defs/QualityOptionalId" }, "sampling_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "trigger": { "$ref": "#/$defs/EvaluationFeedbackTrigger" }, "scope_ref": { "$ref": "#/$defs/QualityId" }, "purpose_approval_ref": { "$ref": "#/$defs/QualityId" }, "retention_policy_id": { "$ref": "#/$defs/QualityId" }, "enqueue_for_triage": { "type": "boolean" }, "target_dataset_id": { "$ref": "#/$defs/QualityOptionalId" }
+      }
+    },
+    "QualityVersionContent": { "oneOf": [{ "$ref": "#/$defs/EvaluationDatasetDefinition" }, { "$ref": "#/$defs/EvaluatorDefinition" }, { "$ref": "#/$defs/EvaluationFeedbackRuleDefinition" }] },
+    "VerificationSummary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["original_denominator", "required_count", "passed_count", "failed_count", "not_run_count", "pending_count", "blocked_count", "not_applicable_count", "all_required_passed", "evidence_complete", "passed_ratio"],
+      "properties": {
+        "original_denominator": { "$ref": "#/$defs/QualityVersion" }, "required_count": { "$ref": "#/$defs/QualityCount" }, "passed_count": { "$ref": "#/$defs/QualityCount" }, "failed_count": { "$ref": "#/$defs/QualityCount" },
+        "not_run_count": { "$ref": "#/$defs/QualityCount" }, "pending_count": { "$ref": "#/$defs/QualityCount" }, "blocked_count": { "$ref": "#/$defs/QualityCount" }, "not_applicable_count": { "$ref": "#/$defs/QualityCount" },
+        "all_required_passed": { "type": "boolean" }, "evidence_complete": { "type": "boolean" }, "passed_ratio": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      }
+    },
+    "QualityResourceMetadata": {
+      "type": "object", "required": ["environment_id", "organization_id", "resource_id", "version", "revision", "owner_id", "source_ref", "created_by", "created_at", "updated_at"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/QualityId" }, "organization_id": { "$ref": "#/$defs/QualityId" }, "resource_id": { "$ref": "#/$defs/QualityId" }, "version": { "$ref": "#/$defs/QualityVersion" }, "revision": { "$ref": "#/$defs/QualityVersion" },
+        "owner_id": { "$ref": "#/$defs/QualityId" }, "source_ref": { "$ref": "#/$defs/QualityId" }, "created_by": { "$ref": "#/$defs/QualityId" }, "created_at": { "$ref": "#/$defs/QualityTime" }, "updated_at": { "$ref": "#/$defs/QualityTime" }
+      }
+    },
+    "EvaluationConfigurationSnapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "evaluation_id", "project_id", "manifest_id", "dataset_version", "dataset_definition", "evaluator_version", "evaluator_definition", "fixed_sample_set_ref", "original_denominator", "dependency_snapshot_ref", "snapshot_sha256", "captured_at"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/QualityId" }, "organization_id": { "$ref": "#/$defs/QualityId" }, "evaluation_id": { "$ref": "#/$defs/QualityId" }, "project_id": { "$ref": "#/$defs/QualityId" },
+        "manifest_id": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/StartEvaluationInput/properties/manifest_id" }, "dataset_version": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/StartEvaluationInput/properties/dataset_version" }, "dataset_definition": { "$ref": "#/$defs/EvaluationDatasetDefinition" },
+        "evaluator_version": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/StartEvaluationInput/properties/evaluator_version" }, "evaluator_definition": { "$ref": "#/$defs/EvaluatorDefinition" }, "fixed_sample_set_ref": { "$ref": "#/$defs/QualityId" }, "original_denominator": { "$ref": "#/$defs/QualityVersion" },
+        "dependency_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "snapshot_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "captured_at": { "$ref": "#/$defs/QualityTime" }
+      }
+    },
+    "EvaluationView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["kind", "project_id", "run_id", "configuration_snapshot_ref", "state", "verdict", "summary", "result_snapshot_ref", "review_state", "review_ref", "receipt_state", "receipt_ref", "started_at", "finished_at", "error"],
+      "properties": {
+        "kind": { "const": "EVALUATION" }, "project_id": { "$ref": "#/$defs/QualityId" }, "run_id": { "$ref": "#/$defs/QualityId" }, "configuration_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "state": { "$ref": "#/$defs/EvaluationState" }, "verdict": { "$ref": "#/$defs/EvaluationVerdict" },
+        "summary": { "$ref": "#/$defs/VerificationSummary" }, "result_snapshot_ref": { "$ref": "#/$defs/QualityOptionalId" }, "review_state": { "$ref": "#/$defs/VerificationReviewState" }, "review_ref": { "$ref": "#/$defs/QualityOptionalId" },
+        "receipt_state": { "$ref": "#/$defs/VerificationReceiptState" }, "receipt_ref": { "$ref": "#/$defs/QualityOptionalId" }, "started_at": { "$ref": "#/$defs/QualityOptionalTime" }, "finished_at": { "$ref": "#/$defs/QualityOptionalTime" }, "error": { "oneOf": [{ "$ref": "#/$defs/QualityError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/QualityResourceMetadata" },
+        { "if": { "properties": { "verdict": { "const": "Passed" } } }, "then": { "properties": { "state": { "const": "Completed" }, "summary": { "properties": { "all_required_passed": { "const": true }, "evidence_complete": { "const": true }, "passed_ratio": { "type": "number" } } }, "result_snapshot_ref": { "type": "string" }, "finished_at": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" }, "finished_at": { "type": "string" } } } },
+        { "if": { "properties": { "review_state": { "const": "Approved" } } }, "then": { "properties": { "review_ref": { "type": "string" } } } },
+        { "if": { "properties": { "receipt_state": { "const": "Received" } } }, "then": { "properties": { "receipt_ref": { "type": "string" } } } }
+      ]
+    },
+    "EvaluationStartInput": {
+      "type": "object", "additionalProperties": false, "required": ["version", "manifest_id", "dataset_version", "evaluator_version", "reason"],
+      "properties": { "version": { "$ref": "#/$defs/QualityVersion" }, "manifest_id": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/StartEvaluationInput/properties/manifest_id" }, "dataset_version": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/StartEvaluationInput/properties/dataset_version" }, "evaluator_version": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/StartEvaluationInput/properties/evaluator_version" }, "reason": { "$ref": "#/$defs/QualityText" } }
+    },
+    "EvaluationSampleResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "evaluation_id", "sample", "result_version", "state", "response_kind", "evaluator_kind", "score", "actual_result_ref", "reason_ref", "evidence_refs", "call_ids", "evaluated_at", "error"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/QualityId" }, "organization_id": { "$ref": "#/$defs/QualityId" }, "evaluation_id": { "$ref": "#/$defs/QualityId" }, "sample": { "$ref": "#/$defs/GoldenTaskSample" }, "result_version": { "$ref": "#/$defs/QualityVersion" },
+        "state": { "$ref": "#/$defs/VerificationItemState" }, "response_kind": { "$ref": "#/$defs/EvaluationResponseKind" }, "evaluator_kind": { "$ref": "#/$defs/EvaluatorKind" }, "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "actual_result_ref": { "$ref": "#/$defs/QualityOptionalRef" }, "reason_ref": { "$ref": "#/$defs/QualityOptionalId" }, "evidence_refs": { "$ref": "#/$defs/QualityRefs" }, "call_ids": { "$ref": "#/$defs/QualityIds" }, "evaluated_at": { "$ref": "#/$defs/QualityOptionalTime" }, "error": { "oneOf": [{ "$ref": "#/$defs/QualityError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "enum": ["Passed", "Failed"] } } }, "then": { "properties": { "score": { "type": "number" }, "actual_result_ref": { "type": "string" }, "reason_ref": { "type": "string" }, "evidence_refs": { "minItems": 1 }, "evaluated_at": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "enum": ["NOT_RUN", "PendingReview", "Blocked"] } } }, "then": { "properties": { "score": { "type": "null" } } } },
+        { "if": { "properties": { "evaluator_kind": { "const": "LLM_JUDGE" }, "state": { "enum": ["Passed", "Failed"] } } }, "then": { "properties": { "call_ids": { "minItems": 1 } } } },
+        { "if": { "properties": { "state": { "const": "NOT_RUN" } } }, "then": { "properties": { "evaluated_at": { "type": "null" }, "actual_result_ref": { "type": "null" }, "response_kind": { "const": "NOT_RUN" } } } },
+        { "if": { "properties": { "state": { "const": "NOT_APPLICABLE" } } }, "then": { "properties": { "reason_ref": { "type": "string" } } } }
+      ]
+    },
+    "EvaluationAnnotationInput": {
+      "type": "object", "additionalProperties": false, "required": ["version", "sample_id", "result_version", "evidence_support", "answer_completeness", "business_risk", "reason", "evidence_refs"],
+      "properties": { "version": { "$ref": "#/$defs/QualityVersion" }, "sample_id": { "$ref": "#/$defs/QualityId" }, "result_version": { "$ref": "#/$defs/QualityVersion" }, "evidence_support": { "$ref": "#/$defs/EvidenceSupportDecision" }, "answer_completeness": { "type": "integer", "minimum": 1, "maximum": 5 }, "business_risk": { "$ref": "#/$defs/EvaluationBusinessRisk" }, "reason": { "$ref": "#/$defs/QualityText" }, "evidence_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/QualityRef" } } }
+    },
+    "EvaluationAnnotation": {
+      "type": "object", "additionalProperties": false, "required": ["environment_id", "organization_id", "annotation_id", "evaluation_id", "sample_id", "result_version", "evidence_support", "answer_completeness", "business_risk", "reason_ref", "evidence_refs", "annotated_by", "annotated_at"],
+      "properties": { "environment_id": { "$ref": "#/$defs/QualityId" }, "organization_id": { "$ref": "#/$defs/QualityId" }, "annotation_id": { "$ref": "#/$defs/QualityId" }, "evaluation_id": { "$ref": "#/$defs/QualityId" }, "sample_id": { "$ref": "#/$defs/QualityId" }, "result_version": { "$ref": "#/$defs/QualityVersion" }, "evidence_support": { "$ref": "#/$defs/EvidenceSupportDecision" }, "answer_completeness": { "type": "integer", "minimum": 1, "maximum": 5 }, "business_risk": { "$ref": "#/$defs/EvaluationBusinessRisk" }, "reason_ref": { "$ref": "#/$defs/QualityId" }, "evidence_refs": { "$ref": "#/$defs/QualityRefs" }, "annotated_by": { "$ref": "#/$defs/QualityId" }, "annotated_at": { "$ref": "#/$defs/QualityTime" } }
+    },
+    "VerificationScopeItem": {
+      "type": "object", "additionalProperties": false, "required": ["item_id", "category", "required", "original_assertion_ref", "original_assertion", "expected_result_ref", "source_ref"],
+      "properties": { "item_id": { "$ref": "#/$defs/QualityId" }, "category": { "$ref": "#/$defs/VerificationCategory" }, "required": { "type": "boolean" }, "original_assertion_ref": { "$ref": "#/$defs/QualityId" }, "original_assertion": { "$ref": "#/$defs/QualityText" }, "expected_result_ref": { "$ref": "#/$defs/QualityId" }, "source_ref": { "$ref": "#/$defs/QualityId" } }
+    },
+    "VerificationItemInput": {
+      "type": "object", "additionalProperties": false, "required": ["item_id", "original_assertion_ref", "assertion_text", "requested_result", "actual_result_ref", "execution_ref", "evidence_refs", "notes"],
+      "properties": { "item_id": { "$ref": "#/$defs/QualityId" }, "original_assertion_ref": { "$ref": "#/$defs/QualityId" }, "assertion_text": { "$ref": "#/$defs/QualityText" }, "requested_result": { "$ref": "#/$defs/VerificationItemState" }, "actual_result_ref": { "$ref": "#/$defs/QualityOptionalRef" }, "execution_ref": { "$ref": "#/$defs/QualityOptionalId" }, "evidence_refs": { "$ref": "#/$defs/QualityRefs" }, "notes": { "$ref": "#/$defs/QualityOptionalText" } },
+      "allOf": [
+        { "if": { "properties": { "requested_result": { "enum": ["Passed", "Failed"] } } }, "then": { "properties": { "actual_result_ref": { "type": "string" }, "execution_ref": { "type": "string" }, "evidence_refs": { "minItems": 1 } } } },
+        { "if": { "properties": { "requested_result": { "const": "NOT_APPLICABLE" } } }, "then": { "properties": { "notes": { "type": "string" }, "evidence_refs": { "minItems": 1 } } } }
+      ]
+    },
+    "VerificationItemResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "result_id", "resource_id", "scope_snapshot_ref", "item_id", "result_version", "original_assertion_ref", "assertion_text", "state", "actual_result_ref", "execution_ref", "executed_by", "executed_at", "independence", "independence_evidence_ref", "evidence_refs", "notes_ref", "recorded_by", "recorded_at"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/QualityId" }, "organization_id": { "$ref": "#/$defs/QualityId" }, "result_id": { "$ref": "#/$defs/QualityId" }, "resource_id": { "$ref": "#/$defs/QualityId" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "item_id": { "$ref": "#/$defs/QualityId" }, "result_version": { "$ref": "#/$defs/QualityVersion" },
+        "original_assertion_ref": { "$ref": "#/$defs/QualityId" }, "assertion_text": { "$ref": "#/$defs/QualityText" }, "state": { "$ref": "#/$defs/VerificationItemState" }, "actual_result_ref": { "$ref": "#/$defs/QualityOptionalRef" }, "execution_ref": { "$ref": "#/$defs/QualityOptionalId" }, "executed_by": { "$ref": "#/$defs/QualityOptionalId" }, "executed_at": { "$ref": "#/$defs/QualityOptionalTime" },
+        "independence": { "$ref": "#/$defs/VerificationIndependence" }, "independence_evidence_ref": { "$ref": "#/$defs/QualityOptionalId" }, "evidence_refs": { "$ref": "#/$defs/QualityRefs" }, "notes_ref": { "$ref": "#/$defs/QualityOptionalId" }, "recorded_by": { "$ref": "#/$defs/QualityId" }, "recorded_at": { "$ref": "#/$defs/QualityTime" }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Passed" } } }, "then": { "properties": { "actual_result_ref": { "type": "string" }, "execution_ref": { "type": "string" }, "executed_by": { "type": "string" }, "executed_at": { "type": "string" }, "independence": { "const": "Independent" }, "independence_evidence_ref": { "type": "string" }, "evidence_refs": { "minItems": 1 } } } },
+        { "if": { "properties": { "state": { "const": "NOT_RUN" } } }, "then": { "properties": { "actual_result_ref": { "type": "null" }, "execution_ref": { "type": "null" }, "executed_by": { "type": "null" }, "executed_at": { "type": "null" }, "independence": { "const": "NOT_RUN" } } } },
+        { "if": { "properties": { "state": { "const": "NOT_APPLICABLE" } } }, "then": { "properties": { "notes_ref": { "type": "string" }, "evidence_refs": { "minItems": 1 } } } }
+      ]
+    },
+    "VerificationItemView": { "type": "object", "additionalProperties": false, "required": ["definition", "latest_result"], "properties": { "definition": { "$ref": "#/$defs/VerificationScopeItem" }, "latest_result": { "oneOf": [{ "$ref": "#/$defs/VerificationItemResult" }, { "type": "null" }] } } },
+    "VerificationRecordInput": { "type": "object", "additionalProperties": false, "required": ["version", "scope_snapshot_ref", "items"], "properties": { "version": { "$ref": "#/$defs/QualityVersion" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "items": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/VerificationItemInput" } } } },
+    "VerificationRemainingCondition": { "type": "object", "additionalProperties": false, "required": ["item_id", "owner_id", "condition", "deadline_at", "evidence_refs"], "properties": { "item_id": { "$ref": "#/$defs/QualityId" }, "owner_id": { "$ref": "#/$defs/QualityId" }, "condition": { "$ref": "#/$defs/QualityText" }, "deadline_at": { "$ref": "#/$defs/QualityTime" }, "evidence_refs": { "$ref": "#/$defs/QualityRefs" } } },
+    "VerificationReviewInput": {
+      "type": "object", "additionalProperties": false, "required": ["version", "scope_snapshot_ref", "result_snapshot_ref", "decision", "reason", "evidence_refs", "usable_item_ids", "limitations", "remaining_conditions", "deadline_at"],
+      "properties": { "version": { "$ref": "#/$defs/QualityVersion" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "result_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "decision": { "$ref": "#/$defs/VerificationReviewDecision" }, "reason": { "$ref": "#/$defs/QualityText" }, "evidence_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/QualityRef" } }, "usable_item_ids": { "$ref": "#/$defs/QualityIds" }, "limitations": { "$ref": "#/$defs/QualityOptionalText" }, "remaining_conditions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/VerificationRemainingCondition" } }, "deadline_at": { "$ref": "#/$defs/QualityOptionalTime" } },
+      "allOf": [{ "if": { "properties": { "decision": { "const": "CONDITIONAL" } } }, "then": { "properties": { "usable_item_ids": { "minItems": 1 }, "limitations": { "type": "string" }, "remaining_conditions": { "minItems": 1 }, "deadline_at": { "type": "string" } } } }]
+    },
+    "VerificationDecision": {
+      "type": "object", "additionalProperties": false, "required": ["environment_id", "organization_id", "decision_id", "resource_id", "scope_snapshot_ref", "result_snapshot_ref", "decision", "reason_ref", "evidence_refs", "usable_item_ids", "limitations", "remaining_conditions", "deadline_at", "decided_by", "decided_at"],
+      "properties": { "environment_id": { "$ref": "#/$defs/QualityId" }, "organization_id": { "$ref": "#/$defs/QualityId" }, "decision_id": { "$ref": "#/$defs/QualityId" }, "resource_id": { "$ref": "#/$defs/QualityId" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "result_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "decision": { "$ref": "#/$defs/VerificationReviewDecision" }, "reason_ref": { "$ref": "#/$defs/QualityId" }, "evidence_refs": { "$ref": "#/$defs/QualityRefs" }, "usable_item_ids": { "$ref": "#/$defs/QualityIds" }, "limitations": { "$ref": "#/$defs/QualityOptionalText" }, "remaining_conditions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/VerificationRemainingCondition" } }, "deadline_at": { "$ref": "#/$defs/QualityOptionalTime" }, "decided_by": { "$ref": "#/$defs/QualityId" }, "decided_at": { "$ref": "#/$defs/QualityTime" } },
+      "allOf": [{ "if": { "properties": { "decision": { "const": "CONDITIONAL" } } }, "then": { "properties": { "usable_item_ids": { "minItems": 1 }, "limitations": { "type": "string" }, "remaining_conditions": { "minItems": 1 }, "deadline_at": { "type": "string" } } } }]
+    },
+    "VerificationReceiveInput": { "type": "object", "additionalProperties": false, "required": ["version", "scope_snapshot_ref", "decision_ref", "decision", "notes"], "properties": { "version": { "$ref": "#/$defs/QualityVersion" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "decision_ref": { "$ref": "#/$defs/QualityId" }, "decision": { "enum": ["ACCEPT", "RETURN"] }, "notes": { "$ref": "#/$defs/QualityText" } } },
+    "VerificationReceipt": { "type": "object", "additionalProperties": false, "required": ["environment_id", "organization_id", "receipt_id", "resource_id", "scope_snapshot_ref", "decision_ref", "state", "received_by", "received_at", "evidence_ref", "notes_ref"], "properties": { "environment_id": { "$ref": "#/$defs/QualityId" }, "organization_id": { "$ref": "#/$defs/QualityId" }, "receipt_id": { "$ref": "#/$defs/QualityId" }, "resource_id": { "$ref": "#/$defs/QualityId" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "decision_ref": { "$ref": "#/$defs/QualityId" }, "state": { "enum": ["Received", "Returned"] }, "received_by": { "$ref": "#/$defs/QualityId" }, "received_at": { "$ref": "#/$defs/QualityTime" }, "evidence_ref": { "$ref": "#/$defs/QualityId" }, "notes_ref": { "$ref": "#/$defs/QualityId" } } },
+    "AcceptanceDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "use_case_id", "readiness_revision_id", "approved_scope_ref", "approved_scope_version", "task_set_version", "independent_dataset_version", "configuration_manifest_id", "target_environment_id", "purpose_approval_ref", "receiver_role_refs", "responsible_employee_id", "procurement_scope_ref"],
+      "properties": { "name": { "$ref": "#/$defs/QualityText" }, "use_case_id": { "$ref": "#/$defs/QualityId" }, "readiness_revision_id": { "$ref": "#/$defs/QualityId" }, "approved_scope_ref": { "$ref": "#/$defs/QualityId" }, "approved_scope_version": { "$ref": "#/$defs/QualityVersion" }, "task_set_version": { "$ref": "#/$defs/QualityId" }, "independent_dataset_version": { "$ref": "#/$defs/QualityId" }, "configuration_manifest_id": { "$ref": "#/$defs/QualityId" }, "target_environment_id": { "$ref": "#/$defs/QualityId" }, "purpose_approval_ref": { "$ref": "#/$defs/QualityId" }, "receiver_role_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/QualityId" } }, "responsible_employee_id": { "$ref": "#/$defs/QualityId" }, "procurement_scope_ref": { "$ref": "#/$defs/QualityOptionalId" } }
+    },
+    "AcceptanceView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["kind", "definition", "state", "scope_snapshot_ref", "summary", "result_snapshot_ref", "review_state", "decision_ref", "receipt_state", "receipt_ref", "full_scope_received", "conditional_scope_ref", "remaining_conditions_ref", "deadline_at"],
+      "properties": { "kind": { "const": "ACCEPTANCE" }, "definition": { "$ref": "#/$defs/AcceptanceDefinition" }, "state": { "$ref": "#/$defs/AcceptanceState" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityOptionalId" }, "summary": { "oneOf": [{ "$ref": "#/$defs/VerificationSummary" }, { "type": "null" }] }, "result_snapshot_ref": { "$ref": "#/$defs/QualityOptionalId" }, "review_state": { "$ref": "#/$defs/VerificationReviewState" }, "decision_ref": { "$ref": "#/$defs/QualityOptionalId" }, "receipt_state": { "$ref": "#/$defs/VerificationReceiptState" }, "receipt_ref": { "$ref": "#/$defs/QualityOptionalId" }, "full_scope_received": { "type": "boolean" }, "conditional_scope_ref": { "$ref": "#/$defs/QualityOptionalId" }, "remaining_conditions_ref": { "$ref": "#/$defs/QualityOptionalId" }, "deadline_at": { "$ref": "#/$defs/QualityOptionalTime" } },
+      "allOf": [
+        { "$ref": "#/$defs/QualityResourceMetadata" },
+        { "if": { "properties": { "state": { "const": "Passed" } } }, "then": { "properties": { "scope_snapshot_ref": { "type": "string" }, "summary": { "type": "object", "properties": { "all_required_passed": { "const": true }, "evidence_complete": { "const": true }, "required_count": { "pattern": "^[1-9][0-9]*$" } } }, "result_snapshot_ref": { "type": "string" }, "review_state": { "const": "Approved" }, "decision_ref": { "type": "string" }, "receipt_state": { "const": "Received" }, "receipt_ref": { "type": "string" }, "full_scope_received": { "const": true } } } },
+        { "if": { "properties": { "state": { "const": "Conditional" } } }, "then": { "properties": { "scope_snapshot_ref": { "type": "string" }, "summary": { "type": "object" }, "result_snapshot_ref": { "type": "string" }, "review_state": { "const": "Approved" }, "decision_ref": { "type": "string" }, "receipt_state": { "const": "Received" }, "receipt_ref": { "type": "string" }, "full_scope_received": { "const": false }, "conditional_scope_ref": { "type": "string" }, "remaining_conditions_ref": { "type": "string" }, "deadline_at": { "type": "string" } } } }
+      ]
+    },
+    "AcceptanceCreateInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/AcceptanceDefinition" } } },
+    "AcceptancePatchInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/AcceptanceCreateInput/properties/definition" } } },
+    "VerificationStartInput": { "type": "object", "additionalProperties": false, "required": ["version", "revision", "source_ref", "reason"], "properties": { "version": { "$ref": "#/$defs/QualityVersion" }, "revision": { "$ref": "#/$defs/QualityVersion" }, "source_ref": { "$ref": "#/$defs/QualityId" }, "reason": { "$ref": "#/$defs/QualityText" } } },
+    "HandoverDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["acceptance_id", "acceptance_scope_ref", "acceptance_version", "receiver_team_id", "receiver_ids", "asset_package_refs", "required_operations_set_ref", "account_control_policy_ref", "credential_control_policy_ref", "supplier_access_policy_ref", "procurement_ref", "support_agreement_ref", "support_owner_ids", "support_term", "support_starts_at", "support_ends_at", "cost_terms_ref"],
+      "properties": { "acceptance_id": { "$ref": "#/$defs/QualityId" }, "acceptance_scope_ref": { "$ref": "#/$defs/QualityId" }, "acceptance_version": { "$ref": "#/$defs/QualityVersion" }, "receiver_team_id": { "$ref": "#/$defs/QualityId" }, "receiver_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/QualityId" } }, "asset_package_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/QualityId" } }, "required_operations_set_ref": { "$ref": "#/$defs/QualityId" }, "account_control_policy_ref": { "$ref": "#/$defs/QualityId" }, "credential_control_policy_ref": { "$ref": "#/$defs/QualityId" }, "supplier_access_policy_ref": { "$ref": "#/$defs/QualityId" }, "procurement_ref": { "$ref": "#/$defs/QualityOptionalId" }, "support_agreement_ref": { "$ref": "#/$defs/QualityId" }, "support_owner_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/QualityId" } }, "support_term": { "$ref": "#/$defs/HandoverSupportTerm" }, "support_starts_at": { "$ref": "#/$defs/QualityTime" }, "support_ends_at": { "$ref": "#/$defs/QualityOptionalTime" }, "cost_terms_ref": { "$ref": "#/$defs/QualityId" } },
+      "allOf": [{ "if": { "properties": { "support_term": { "const": "FIXED_TERM" } } }, "then": { "properties": { "support_ends_at": { "type": "string" } } }, "else": { "properties": { "support_ends_at": { "type": "null" } } } }]
+    },
+    "HandoverView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["kind", "definition", "state", "scope_snapshot_ref", "summary", "result_snapshot_ref", "review_state", "decision_ref", "receipt_state", "receipt_ref", "full_scope_received", "account_control_result_ref", "credential_control_result_ref", "supplier_access_result_ref", "support_confirmation_ref"],
+      "properties": { "kind": { "const": "HANDOVER" }, "definition": { "$ref": "#/$defs/HandoverDefinition" }, "state": { "$ref": "#/$defs/HandoverState" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityOptionalId" }, "summary": { "oneOf": [{ "$ref": "#/$defs/VerificationSummary" }, { "type": "null" }] }, "result_snapshot_ref": { "$ref": "#/$defs/QualityOptionalId" }, "review_state": { "$ref": "#/$defs/VerificationReviewState" }, "decision_ref": { "$ref": "#/$defs/QualityOptionalId" }, "receipt_state": { "$ref": "#/$defs/VerificationReceiptState" }, "receipt_ref": { "$ref": "#/$defs/QualityOptionalId" }, "full_scope_received": { "type": "boolean" }, "account_control_result_ref": { "$ref": "#/$defs/QualityOptionalId" }, "credential_control_result_ref": { "$ref": "#/$defs/QualityOptionalId" }, "supplier_access_result_ref": { "$ref": "#/$defs/QualityOptionalId" }, "support_confirmation_ref": { "$ref": "#/$defs/QualityOptionalId" } },
+      "allOf": [
+        { "$ref": "#/$defs/QualityResourceMetadata" },
+        { "if": { "properties": { "state": { "const": "Received" } } }, "then": { "properties": { "scope_snapshot_ref": { "type": "string" }, "summary": { "type": "object", "properties": { "all_required_passed": { "const": true }, "evidence_complete": { "const": true }, "required_count": { "pattern": "^[1-9][0-9]*$" } } }, "result_snapshot_ref": { "type": "string" }, "review_state": { "const": "Approved" }, "decision_ref": { "type": "string" }, "receipt_state": { "const": "Received" }, "receipt_ref": { "type": "string" }, "full_scope_received": { "const": true }, "account_control_result_ref": { "type": "string" }, "credential_control_result_ref": { "type": "string" }, "supplier_access_result_ref": { "type": "string" }, "support_confirmation_ref": { "type": "string" } } } }
+      ]
+    },
+    "HandoverCreateInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/HandoverDefinition" } } },
+    "HandoverPatchInput": { "type": "object", "additionalProperties": false, "required": ["definition"], "properties": { "definition": { "$ref": "#/$defs/HandoverCreateInput/properties/definition" } } },
+    "EvaluationComparisonItem": {
+      "type": "object", "additionalProperties": false, "required": ["sample_id", "membership", "baseline_result_ref", "candidate_result_ref", "baseline_score", "candidate_score", "comparison_state", "same_dataset_version", "same_evaluator_version", "score_delta"],
+      "properties": { "sample_id": { "$ref": "#/$defs/QualityId" }, "membership": { "$ref": "#/$defs/EvaluationSampleMembership" }, "baseline_result_ref": { "$ref": "#/$defs/QualityOptionalRef" }, "candidate_result_ref": { "$ref": "#/$defs/QualityOptionalRef" }, "baseline_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }, "candidate_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }, "comparison_state": { "$ref": "#/$defs/EvaluationComparisonState" }, "same_dataset_version": { "type": "boolean" }, "same_evaluator_version": { "type": "boolean" }, "score_delta": { "type": ["number", "null"], "minimum": -1, "maximum": 1 } },
+      "allOf": [
+        { "if": { "properties": { "comparison_state": { "const": "Comparable" } } }, "then": { "properties": { "membership": { "const": "BOTH" }, "baseline_result_ref": { "type": "string" }, "candidate_result_ref": { "type": "string" }, "baseline_score": { "type": "number" }, "candidate_score": { "type": "number" }, "same_dataset_version": { "const": true }, "same_evaluator_version": { "const": true }, "score_delta": { "type": "number" } } }, "else": { "properties": { "score_delta": { "type": "null" } } } },
+        { "if": { "properties": { "membership": { "const": "BASELINE_ONLY" } } }, "then": { "properties": { "candidate_result_ref": { "type": "null" }, "candidate_score": { "type": "null" } } } },
+        { "if": { "properties": { "membership": { "const": "CANDIDATE_ONLY" } } }, "then": { "properties": { "baseline_result_ref": { "type": "null" }, "baseline_score": { "type": "null" } } } }
+      ]
+    },
+    "EvaluationPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/EvaluationView" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" } } },
+    "AcceptancePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/AcceptanceView" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" } } },
+    "HandoverPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/HandoverView" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" } } },
+    "EvaluationSamplePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "original_denominator", "result_snapshot_ref"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/EvaluationSampleResult" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" }, "original_denominator": { "$ref": "#/$defs/QualityVersion" }, "result_snapshot_ref": { "$ref": "#/$defs/QualityId" } } },
+    "EvaluationAnnotationPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/EvaluationAnnotation" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" } } },
+    "VerificationItemPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "scope_snapshot_ref", "original_denominator"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/VerificationItemView" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" }, "scope_snapshot_ref": { "$ref": "#/$defs/QualityId" }, "original_denominator": { "$ref": "#/$defs/QualityVersion" } } },
+    "VerificationDecisionPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/VerificationDecision" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" } } },
+    "VerificationReceiptPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/VerificationReceipt" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" } } },
+    "EvaluationComparisonPage": { "type": "object", "additionalProperties": false, "required": ["project_id", "baseline_evaluation_id", "candidate_evaluation_id", "baseline_denominator", "candidate_denominator", "items", "next_cursor"], "properties": { "project_id": { "$ref": "#/$defs/QualityId" }, "baseline_evaluation_id": { "$ref": "#/$defs/QualityId" }, "candidate_evaluation_id": { "$ref": "#/$defs/QualityId" }, "baseline_denominator": { "$ref": "#/$defs/QualityVersion" }, "candidate_denominator": { "$ref": "#/$defs/QualityVersion" }, "items": { "type": "array", "items": { "$ref": "#/$defs/EvaluationComparisonItem" } }, "next_cursor": { "$ref": "#/$defs/QualityOptionalRef" } } }
+  }
+}

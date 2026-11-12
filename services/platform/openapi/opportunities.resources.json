@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly机会、用例与就绪接口",
+  "resources": [
+    {
+      "name": "opportunities", "singular": "Opportunity", "plural": "Opportunities", "permission_prefix": "opportunity",
+      "view_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/OpportunityView",
+      "page_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/OpportunityPage",
+      "create_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/OpportunityCreateInput",
+      "patch_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/OpportunityPatchInput",
+      "detail_query_parameters": [
+        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "query_parameters": [
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningStatus" }
+      ],
+      "commands": [
+        { "name": "review", "permission": "opportunity.review", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningReviewInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/OpportunityView", "success_status": 200 },
+        { "name": "approve", "permission": "opportunity.approve", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningApproveInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/OpportunityView", "success_status": 200 },
+        { "name": "exit", "permission": "opportunity.exit", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningExitInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/OpportunityView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "use-cases", "singular": "UseCase", "plural": "UseCases", "permission_prefix": "use_case",
+      "view_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/UseCaseView",
+      "page_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/UseCasePage",
+      "create_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/UseCaseCreateInput",
+      "patch_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/UseCasePatchInput",
+      "detail_query_parameters": [
+        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "query_parameters": [
+        { "name": "opportunity_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningStatus" }
+      ],
+      "commands": [
+        { "name": "review", "permission": "use_case.review", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningReviewInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/UseCaseView", "success_status": 200 },
+        { "name": "approve", "permission": "use_case.approve", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningApproveInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/UseCaseView", "success_status": 200 },
+        { "name": "exit", "permission": "use_case.exit", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningExitInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/UseCaseView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "readiness", "singular": "Readiness", "plural": "ReadinessRecords", "permission_prefix": "readiness",
+      "view_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/ReadinessView",
+      "page_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/ReadinessPage",
+      "create_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/ReadinessCreateInput",
+      "patch_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/ReadinessPatchInput",
+      "detail_query_parameters": [
+        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "query_parameters": [
+        { "name": "use_case_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "decision", "schema_ref": "urn:senly:lld:opportunities:1.0.0#/$defs/ReadinessDecision" }
+      ],
+      "commands": [
+        { "name": "review", "permission": "readiness.review", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningReviewInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/ReadinessView", "success_status": 200 },
+        { "name": "approve", "permission": "readiness.approve", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningApproveInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/ReadinessView", "success_status": 200 },
+        { "name": "exit", "permission": "readiness.exit", "input_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/PlanningExitInput", "output_schema": "urn:senly:lld:opportunities:1.0.0#/$defs/ReadinessView", "success_status": 200 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly身份组织授权与凭证管理接口",
+  "resources": [
+    {
+      "name": "organizations", "singular": "Organization", "plural": "Organizations", "permission_prefix": "organization",
+      "view_schema": "urn:senly:lld:identity:1.0.0#/$defs/OrganizationView", "page_schema": "urn:senly:lld:identity:1.0.0#/$defs/OrganizationPage",
+      "create_schema": "urn:senly:lld:identity:1.0.0#/$defs/OrganizationDefinition", "patch_schema": "urn:senly:lld:identity:1.0.0#/$defs/OrganizationDefinition", "patch_permission_action": "update",
+      "query_parameters": [
+        { "name": "search", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityText" },
+        { "name": "parent_organization_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "kind", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/OrganizationKind" },
+        { "name": "status", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityLifecycle" }
+      ],
+      "commands": [
+        { "name": "verify", "permission": "organization.verify", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityVerifyInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/OrganizationView", "success_status": 202 },
+        { "name": "disable", "permission": "organization.disable", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/OrganizationView", "success_status": 200 }
+      ],
+      "collection_commands": [{ "name": "export", "operation_id": "exportOrganizations", "permission": "organization.export", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }],
+      "reads": [{ "name": "history", "operation_id": "listOrganizationHistory", "permission": "organization.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
+    },
+    {
+      "name": "identity-mappings", "singular": "IdentityMapping", "plural": "IdentityMappings", "permission_prefix": "identity_mapping",
+      "view_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityMappingView", "page_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityMappingPage",
+      "create_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityMappingDefinition", "patch_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityMappingPatchInput", "patch_permission_action": "update",
+      "query_parameters": [
+        { "name": "search", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityText" },
+        { "name": "organization_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "position_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "employment_state", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/EmploymentState" },
+        { "name": "region_ref", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" }
+      ],
+      "commands": [
+        { "name": "verify", "permission": "identity_mapping.verify", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityVerifyInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityMappingView", "success_status": 202 },
+        { "name": "correct", "permission": "identity_mapping.correct", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityCorrectionInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityMappingView", "success_status": 200 },
+        { "name": "disable", "permission": "identity_mapping.disable", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityMappingView", "success_status": 200 }
+      ],
+      "collection_commands": [{ "name": "export", "operation_id": "exportIdentityMappings", "permission": "identity_mapping.export", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }],
+      "reads": [{ "name": "history", "operation_id": "listIdentityMappingHistory", "permission": "identity_mapping.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
+    },
+    {
+      "name": "authorization-roles", "singular": "AuthorizationRole", "plural": "AuthorizationRoles", "permission_prefix": "authorization_role",
+      "dependency_schemas": ["urn:senly:lld:identity:1.0.0#/$defs/IdentityPolicyVersionContent"],
+      "view_schema": "urn:senly:lld:identity:1.0.0#/$defs/AuthorizationRoleView", "page_schema": "urn:senly:lld:identity:1.0.0#/$defs/AuthorizationRolePage",
+      "create_schema": "urn:senly:lld:identity:1.0.0#/$defs/AuthorizationRoleDefinition", "patch_schema": "urn:senly:lld:identity:1.0.0#/$defs/AuthorizationRoleDefinition",
+      "query_parameters": [{ "name": "status", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityLifecycle" }],
+      "commands": [
+        { "name": "approve", "permission": "authorization_role.approve", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/AuthorizationRoleView", "success_status": 200 },
+        { "name": "disable", "permission": "authorization_role.disable", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/AuthorizationRoleView", "success_status": 200 }
+      ],
+      "reads": [{ "name": "history", "operation_id": "listAuthorizationRoleHistory", "permission": "authorization_role.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
+    },
+    {
+      "name": "service-identities", "singular": "ServiceIdentity", "plural": "ServiceIdentities", "permission_prefix": "service_identity",
+      "view_schema": "urn:senly:lld:identity:1.0.0#/$defs/ServiceIdentityView", "page_schema": "urn:senly:lld:identity:1.0.0#/$defs/ServiceIdentityPage",
+      "create_schema": "urn:senly:lld:identity:1.0.0#/$defs/ServiceIdentityDefinition", "patch_schema": "urn:senly:lld:identity:1.0.0#/$defs/ServiceIdentityDefinition", "patch_permission_action": "update",
+      "query_parameters": [
+        { "name": "department_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "responsible_employee_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "status", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityLifecycle" }
+      ],
+      "commands": [
+        { "name": "verify", "permission": "service_identity.verify", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityVerifyInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/ServiceIdentityView", "success_status": 202 },
+        { "name": "delegate", "permission": "service_identity.delegate", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/ServiceDelegationInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/ServiceIdentityView", "success_status": 200 },
+        { "name": "revoke", "permission": "service_identity.revoke", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/ServiceIdentityView", "success_status": 200 }
+      ],
+      "reads": [{ "name": "history", "operation_id": "listServiceIdentityHistory", "permission": "service_identity.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
+    },
+    {
+      "name": "workspaces", "singular": "Workspace", "plural": "Workspaces", "permission_prefix": "workspace",
+      "view_schema": "urn:senly:lld:identity:1.0.0#/$defs/WorkspaceView", "page_schema": "urn:senly:lld:identity:1.0.0#/$defs/WorkspacePage",
+      "create_schema": "urn:senly:lld:identity:1.0.0#/$defs/WorkspaceDefinition", "patch_schema": "urn:senly:lld:identity:1.0.0#/$defs/WorkspaceDefinition", "patch_permission_action": "update",
+      "query_parameters": [
+        { "name": "search", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityText" },
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "status", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityLifecycle" }
+      ],
+      "commands": [
+        { "name": "verify", "permission": "workspace.verify", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityVerifyInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/WorkspaceView", "success_status": 202 },
+        { "name": "disable", "permission": "workspace.disable", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/WorkspaceView", "success_status": 200 }
+      ],
+      "collection_commands": [{ "name": "export", "operation_id": "exportWorkspaces", "permission": "workspace.export", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }],
+      "reads": [{ "name": "history", "operation_id": "listWorkspaceHistory", "permission": "workspace.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
+    },
+    {
+      "name": "resource-authorizations", "singular": "ResourceAuthorization", "plural": "ResourceAuthorizations", "permission_prefix": "resource_authorization",
+      "dependency_schemas": ["urn:senly:lld:identity:1.0.0#/$defs/IdentityPolicyVersionContent"],
+      "view_schema": "urn:senly:lld:identity:1.0.0#/$defs/ResourceAuthorizationView", "page_schema": "urn:senly:lld:identity:1.0.0#/$defs/ResourceAuthorizationPage",
+      "create_schema": "urn:senly:lld:identity:1.0.0#/$defs/ResourceAuthorizationInput",
+      "query_parameters": [
+        { "name": "subject_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "resource_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "status", "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStatus" },
+        { "name": "approver_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" }
+      ],
+      "commands": [
+        { "name": "approve", "permission": "resource_authorization.approve", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/ResourceAuthorizationView", "success_status": 200 },
+        { "name": "verify", "permission": "resource_authorization.verify", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantVerificationInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/ResourceAuthorizationView", "success_status": 202 },
+        { "name": "enable", "permission": "resource_authorization.enable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantEnableInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/ResourceAuthorizationView", "success_status": 200 },
+        { "name": "disable", "permission": "resource_authorization.disable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/ResourceAuthorizationView", "success_status": 200 },
+        { "name": "revoke", "permission": "resource_authorization.revoke", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/ResourceAuthorizationView", "success_status": 200 }
+      ],
+      "reads": [{ "name": "history", "operation_id": "listResourceAuthorizationHistory", "permission": "resource_authorization.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
+    },
+    {
+      "name": "credential-references", "singular": "CredentialReference", "plural": "CredentialReferences", "permission_prefix": "credential_reference",
+      "view_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceView", "page_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferencePage",
+      "create_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceDefinition", "patch_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceDefinition", "patch_permission_action": "update",
+      "query_parameters": [
+        { "name": "search", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityText" },
+        { "name": "consumer_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityId" },
+        { "name": "state", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceView/properties/state" },
+        { "name": "rotation_due_before", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityTime" }
+      ],
+      "commands": [
+        { "name": "rotate", "permission": "credential_reference.rotate", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialRotationInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceView", "success_status": 202 },
+        { "name": "verify", "permission": "credential_reference.verify", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialVerificationInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceView", "success_status": 202 },
+        { "name": "recover", "permission": "credential_reference.recover", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialRotationInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceView", "success_status": 200 },
+        { "name": "revoke", "permission": "credential_reference.revoke", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceView", "success_status": 200 }
+      ],
+      "collection_commands": [{ "name": "export", "operation_id": "exportCredentialReferences", "permission": "credential_reference.export", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }],
+      "reads": [{ "name": "history", "operation_id": "listCredentialReferenceHistory", "permission": "credential_reference.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": null,
+  "source_digest": null,
+  "sbom_ref": null,
+  "engineering_evidence_ref": null,
+  "release_decision_ref": null,
+  "environments": [
+    {
+      "environment_class": "DEVELOPMENT",
+      "data_mode": "SIMULATED",
+      "environment_id": null,
+      "service_identity_ref": null,
+      "database_ref": null,
+      "retrieval_database_ref": null,
+      "object_namespace_ref": null,
+      "secret_provider_ref": null,
+      "secret_namespace_ref": null,
+      "model_budget_ref": null,
+      "device_registry_ref": null,
+      "network_policy_ref": null,
+      "current_authorization_ref": null,
+      "retention_policy_ref": null,
+      "dependency_verification_ref": null
+    },
+    {
+      "environment_class": "VERIFICATION",
+      "data_mode": "SIMULATED",
+      "environment_id": null,
+      "service_identity_ref": null,
+      "database_ref": null,
+      "retrieval_database_ref": null,
+      "object_namespace_ref": null,
+      "secret_provider_ref": null,
+      "secret_namespace_ref": null,
+      "model_budget_ref": null,
+      "device_registry_ref": null,
+      "network_policy_ref": null,
+      "current_authorization_ref": null,
+      "retention_policy_ref": null,
+      "dependency_verification_ref": null
+    },
+    {
+      "environment_class": "PRODUCTION",
+      "data_mode": "REAL",
+      "environment_id": null,
+      "service_identity_ref": null,
+      "database_ref": null,
+      "retrieval_database_ref": null,
+      "object_namespace_ref": null,
+      "secret_provider_ref": null,
+      "secret_namespace_ref": null,
+      "model_budget_ref": null,
+      "device_registry_ref": null,
+      "network_policy_ref": null,
+      "current_authorization_ref": null,
+      "retention_policy_ref": null,
+      "dependency_verification_ref": null
+    }
+  ],
+  "units": [
+    {
+      "name": "api", "artifact_sha256": null, "artifact_signature_ref": null,
+      "target_ref": null, "configuration_version_ref": null,
+      "compatibility_evidence_ref": null, "previous_compatible_artifact_ref": null,
+      "cpu_limit": null, "memory_limit": null, "replicas": null,
+      "readiness_probe_ref": null, "shutdown_policy_ref": null, "observed_status": "NOT_RUN"
+    },
+    {
+      "name": "worker", "artifact_sha256": null, "artifact_signature_ref": null,
+      "target_ref": null, "configuration_version_ref": null,
+      "compatibility_evidence_ref": null, "previous_compatible_artifact_ref": null,
+      "cpu_limit": null, "memory_limit": null, "replicas": null,
+      "readiness_probe_ref": null, "shutdown_policy_ref": null, "observed_status": "NOT_RUN"
+    },
+    {
+      "name": "connector", "artifact_sha256": null, "artifact_signature_ref": null,
+      "target_ref": null, "configuration_version_ref": null,
+      "compatibility_evidence_ref": null, "previous_compatible_artifact_ref": null,
+      "cpu_limit": null, "memory_limit": null, "replicas": null,
+      "readiness_probe_ref": null, "shutdown_policy_ref": null, "observed_status": "NOT_RUN"
+    },
+    {
+      "name": "web", "artifact_sha256": null, "artifact_signature_ref": null,
+      "target_ref": null, "configuration_version_ref": null,
+      "compatibility_evidence_ref": null, "previous_compatible_artifact_ref": null,
+      "cpu_limit": null, "memory_limit": null, "replicas": null,
+      "readiness_probe_ref": null, "shutdown_policy_ref": null, "observed_status": "NOT_RUN"
+    },
+    {
+      "name": "desktop", "artifact_sha256": null, "artifact_signature_ref": null,
+      "target_ref": null, "configuration_version_ref": null,
+      "compatibility_evidence_ref": null, "previous_compatible_artifact_ref": null,
+      "cpu_limit": null, "memory_limit": null, "replicas": null,
+      "readiness_probe_ref": null, "shutdown_policy_ref": null, "observed_status": "NOT_RUN"
+    },
+    {
+      "name": "browser-extension", "artifact_sha256": null, "artifact_signature_ref": null,
+      "target_ref": null, "configuration_version_ref": null,
+      "compatibility_evidence_ref": null, "previous_compatible_artifact_ref": null,
+      "cpu_limit": null, "memory_limit": null, "replicas": null,
+      "readiness_probe_ref": null, "shutdown_policy_ref": null, "observed_status": "NOT_RUN"
+    }
+  ],
+  "production_verification": "NOT_RUN"
+}

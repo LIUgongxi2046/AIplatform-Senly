@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:native:1.0.0",
+  "title": "HeySenly原生消息与执行许可",
+  "$defs": {
+    "EmptyParameters": { "type": "object", "additionalProperties": false, "properties": {}, "tsType": "Record<string, never>" },
+    "CaptureParameters": {
+      "type": "object", "additionalProperties": false,
+      "required": ["context_grant_id", "target_ref"],
+      "properties": {
+        "context_grant_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "target_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      }
+    },
+    "StopParameters": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reason"],
+      "properties": { "reason": { "type": "string", "minLength": 1, "maxLength": 2000 } }
+    },
+    "SubscribeParameters": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cursor"],
+      "properties": { "cursor": { "type": ["string", "null"], "minLength": 1 } }
+    },
+    "NativeRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["protocol_version", "message_id", "device_session_id", "action_id", "deadline", "method", "parameters"],
+      "properties": {
+        "protocol_version": { "const": "1.0.0" },
+        "message_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "device_session_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "action_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "method": { "enum": ["getSessionStatus", "requestCapture", "stopCapture", "requestDictation", "stopSpeech", "stopInput", "subscribeDeviceEvents"] },
+        "parameters": {
+          "oneOf": [
+            { "$ref": "#/$defs/EmptyParameters" },
+            { "$ref": "#/$defs/CaptureParameters" },
+            { "$ref": "#/$defs/StopParameters" },
+            { "$ref": "#/$defs/SubscribeParameters" }
+          ]
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "method": { "const": "getSessionStatus" } } }, "then": { "properties": { "parameters": { "$ref": "#/$defs/EmptyParameters" } } } },
+        { "if": { "properties": { "method": { "enum": ["requestCapture", "requestDictation"] } } }, "then": { "properties": { "parameters": { "$ref": "#/$defs/CaptureParameters" } } } },
+        { "if": { "properties": { "method": { "enum": ["stopCapture", "stopSpeech", "stopInput"] } } }, "then": { "properties": { "parameters": { "$ref": "#/$defs/StopParameters" } } } },
+        { "if": { "properties": { "method": { "const": "subscribeDeviceEvents" } } }, "then": { "properties": { "parameters": { "$ref": "#/$defs/SubscribeParameters" } } } }
+      ]
+    },
+    "NativeResponse": {
+      "type": "object", "additionalProperties": false,
+      "required": ["protocol_version", "message_id", "device_session_id", "action_id", "deadline", "status", "result_schema_ref", "result_ref", "error"],
+      "properties": {
+        "protocol_version": { "const": "1.0.0" },
+        "message_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "device_session_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "action_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "status": { "enum": ["Accepted", "Succeeded", "Rejected", "Failed", "Unknown"] },
+        "result_schema_ref": { "type": ["string", "null"], "format": "uri" },
+        "result_ref": { "type": ["string", "null"], "minLength": 1 },
+        "error": { "oneOf": [{ "type": "null" }, { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "enum": ["Rejected", "Failed"] } } }, "then": { "properties": { "error": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" } } } },
+        { "if": { "properties": { "status": { "enum": ["Accepted", "Succeeded"] } } }, "then": { "properties": { "error": { "type": "null" } } } },
+        { "if": { "properties": { "status": { "const": "Succeeded" } } }, "then": { "properties": { "result_schema_ref": { "type": "string" }, "result_ref": { "type": "string" } } } },
+        { "if": { "properties": { "result_ref": { "type": "string" } } }, "then": { "properties": { "result_schema_ref": { "type": "string" } } } }
+      ]
+    },
+    "NativeEvent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["protocol_version", "message_id", "device_session_id", "action_id", "deadline", "event_type", "sequence", "cursor", "result_schema_ref", "result_ref"],
+      "properties": {
+        "protocol_version": { "const": "1.0.0" },
+        "message_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "device_session_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "action_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "event_type": { "enum": ["session.changed", "grant.revoked", "capture.updated", "speech.updated", "input.stopped", "command.updated"] },
+        "sequence": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "cursor": { "type": "string", "minLength": 1 },
+        "result_schema_ref": { "type": "string", "format": "uri" },
+        "result_ref": { "type": "string", "minLength": 1 }
+      }
+    },
+    "SessionStatusResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["device_session_id", "principal_id", "os_session_id", "status", "certification_ref", "lease_id"],
+      "properties": {
+        "device_session_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "principal_id": { "type": ["string", "null"], "format": "uuid" },
+        "os_session_id": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["Authenticated", "Locked", "SignedOut", "Revoked"] },
+        "certification_ref": { "type": ["string", "null"], "format": "uuid" },
+        "lease_id": { "type": ["string", "null"], "format": "uuid" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "Authenticated" } } }, "then": { "properties": { "principal_id": { "type": "string" } } } }
+      ]
+    },
+    "CaptureResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["context_grant_id", "target_ref", "resource_versions"],
+      "properties": {
+        "context_grant_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "target_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "resource_versions": { "type": "array", "minItems": 1, "items": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" } }
+      }
+    },
+    "DictationDraftResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["draft_id", "version", "target_ref", "content_ref", "confirmed"],
+      "properties": {
+        "draft_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "target_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "content_ref": { "type": "string", "minLength": 1 },
+        "confirmed": { "const": false }
+      }
+    },
+    "SubscriptionResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["subscription_id", "cursor"],
+      "properties": {
+        "subscription_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "cursor": { "type": "string", "minLength": 1 }
+      }
+    },
+    "LocalStopResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["device_session_id", "action_id", "stopped_capabilities", "stopped_at", "cloud_delivery_state"],
+      "properties": {
+        "device_session_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "action_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "stopped_capabilities": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["capture", "speech", "input"] } },
+        "stopped_at": { "type": "string", "format": "date-time" },
+        "cloud_delivery_state": { "enum": ["Pending", "Delivered", "Failed"] }
+      }
+    },
+    "ExecutionLease": {
+      "type": "object", "additionalProperties": false,
+      "required": ["lease_id", "version", "environment_id", "organization_id", "principal_id", "device_session_id", "os_session_id", "action_id", "parameter_hash", "target_ref", "definition_version", "fence", "issued_at", "expires_at", "revoked_at"],
+      "properties": {
+        "lease_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "principal_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "device_session_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "os_session_id": { "type": "string", "minLength": 1 },
+        "action_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "parameter_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "target_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "definition_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "fence": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "issued_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "revoked_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "FleetId": { "type": "string", "format": "uuid" },
+    "FleetOptionalId": { "type": ["string", "null"], "format": "uuid" },
+    "FleetText": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "FleetTime": { "type": "string", "format": "date-time" },
+    "FleetVersion": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "FleetEvidence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "FleetMetadata": {
+      "type": "object", "required": ["environment_id", "organization_id", "resource_id", "version", "created_by", "created_at"],
+      "properties": { "environment_id": { "$ref": "#/$defs/FleetId" }, "organization_id": { "$ref": "#/$defs/FleetId" }, "resource_id": { "$ref": "#/$defs/FleetId" }, "version": { "$ref": "#/$defs/FleetVersion" }, "created_by": { "$ref": "#/$defs/FleetId" }, "created_at": { "$ref": "#/$defs/FleetTime" } }
+    },
+    "EndpointCombination": {
+      "type": "object", "additionalProperties": false,
+      "required": ["os_name", "os_version", "architecture", "client_version", "extension_version", "executor_version", "browser_name", "browser_version", "vdi_ref", "multi_display_ref", "scaling_ref", "input_method_ref", "network_profile_ref", "endpoint_protection_ref", "shared_session_policy_ref", "target_system_version_ref"],
+      "properties": {
+        "os_name": { "$ref": "#/$defs/FleetText" }, "os_version": { "$ref": "#/$defs/FleetText" }, "architecture": { "$ref": "#/$defs/FleetText" }, "client_version": { "$ref": "#/$defs/FleetText" }, "extension_version": { "type": ["string", "null"], "minLength": 1 }, "executor_version": { "type": ["string", "null"], "minLength": 1 }, "browser_name": { "type": ["string", "null"], "minLength": 1 }, "browser_version": { "type": ["string", "null"], "minLength": 1 }, "vdi_ref": { "$ref": "#/$defs/FleetOptionalId" },
+        "multi_display_ref": { "$ref": "#/$defs/FleetId" }, "scaling_ref": { "$ref": "#/$defs/FleetId" }, "input_method_ref": { "$ref": "#/$defs/FleetId" }, "network_profile_ref": { "$ref": "#/$defs/FleetId" }, "endpoint_protection_ref": { "$ref": "#/$defs/FleetId" }, "shared_session_policy_ref": { "$ref": "#/$defs/FleetId" }, "target_system_version_ref": { "$ref": "#/$defs/FleetOptionalId" }
+      }
+    },
+    "EndpointCapability": { "enum": ["GLOBAL_ENTRY", "CONTENT_GUIDANCE", "DICTATION_INPUT", "AUTOMATIC_ACTION"] },
+    "EndpointCertificationInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "combination", "capability", "decision", "reason", "evidence_refs", "test_environment_ref"],
+      "properties": { "expected_version": { "$ref": "#/$defs/FleetVersion" }, "combination": { "$ref": "#/$defs/EndpointCombination" }, "capability": { "$ref": "#/$defs/EndpointCapability" }, "decision": { "enum": ["PASS", "FAIL", "NEED_EVIDENCE"] }, "reason": { "$ref": "#/$defs/FleetText" }, "evidence_refs": { "$ref": "#/$defs/FleetEvidence" }, "test_environment_ref": { "$ref": "#/$defs/FleetId" } }
+    },
+    "EndpointCertification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["certification_id", "resource_id", "combination", "capability", "state", "test_environment_ref", "evidence_refs", "checked_by", "checked_at"],
+      "properties": { "certification_id": { "$ref": "#/$defs/FleetId" }, "resource_id": { "$ref": "#/$defs/FleetId" }, "combination": { "$ref": "#/$defs/EndpointCombination" }, "capability": { "$ref": "#/$defs/EndpointCapability" }, "state": { "enum": ["Passed", "Failed", "NOT_RUN"] }, "test_environment_ref": { "$ref": "#/$defs/FleetId" }, "evidence_refs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }, "checked_by": { "$ref": "#/$defs/FleetOptionalId" }, "checked_at": { "type": ["string", "null"], "format": "date-time" } },
+      "allOf": [{ "if": { "properties": { "state": { "enum": ["Passed", "Failed"] } } }, "then": { "properties": { "evidence_refs": { "minItems": 1 }, "checked_by": { "type": "string" }, "checked_at": { "type": "string" } } } }]
+    },
+    "EndpointCertificationPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/EndpointCertification" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/FleetTime" } } },
+    "InstallReceipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["receipt_id", "deployment_id", "device_id", "release_id", "package_checksum", "state", "signature_verification_ref", "safe_stop_receipt_ref", "installed_combination", "capability_verification_ref", "received_at", "error"],
+      "properties": { "receipt_id": { "$ref": "#/$defs/FleetId" }, "deployment_id": { "$ref": "#/$defs/FleetId" }, "device_id": { "$ref": "#/$defs/FleetId" }, "release_id": { "$ref": "#/$defs/FleetId" }, "package_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "state": { "enum": ["Pending", "Installed", "Verified", "Failed", "Unknown"] }, "signature_verification_ref": { "$ref": "#/$defs/FleetOptionalId" }, "safe_stop_receipt_ref": { "$ref": "#/$defs/FleetOptionalId" }, "installed_combination": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/EndpointCombination" }] }, "capability_verification_ref": { "$ref": "#/$defs/FleetOptionalId" }, "received_at": { "type": ["string", "null"], "format": "date-time" }, "error": { "oneOf": [{ "type": "null" }, { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" }] } },
+      "allOf": [
+        { "if": { "properties": { "state": { "enum": ["Installed", "Verified"] } } }, "then": { "properties": { "signature_verification_ref": { "type": "string" }, "safe_stop_receipt_ref": { "type": "string" }, "installed_combination": { "type": "object" }, "received_at": { "type": "string" }, "error": { "type": "null" } } } },
+        { "if": { "properties": { "state": { "const": "Verified" } } }, "then": { "properties": { "capability_verification_ref": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" } } } }
+      ]
+    },
+    "InstallReceiptPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/InstallReceipt" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/FleetTime" } } },
+    "ClientDeploymentResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["deployment_id", "release_id", "device_set_snapshot_ref", "run_id", "job_id", "state", "receipt_set_ref", "remaining_device_set_ref"],
+      "properties": { "deployment_id": { "$ref": "#/$defs/FleetId" }, "release_id": { "$ref": "#/$defs/FleetId" }, "device_set_snapshot_ref": { "$ref": "#/$defs/FleetId" }, "run_id": { "$ref": "#/$defs/FleetId" }, "job_id": { "$ref": "#/$defs/FleetId" }, "state": { "enum": ["Pending", "Running", "Partial", "Verified", "Failed", "Unknown"] }, "receipt_set_ref": { "$ref": "#/$defs/FleetOptionalId" }, "remaining_device_set_ref": { "$ref": "#/$defs/FleetOptionalId" } },
+      "allOf": [{ "if": { "properties": { "state": { "const": "Verified" } } }, "then": { "properties": { "receipt_set_ref": { "type": "string" }, "remaining_device_set_ref": { "type": "null" } } } }]
+    },
+    "DesktopSessionReviewInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "decision", "reason", "evidence_refs"],
+      "properties": { "expected_version": { "$ref": "#/$defs/FleetVersion" }, "decision": { "enum": ["UNREVIEWED", "FOLLOW_UP", "CHECKED"] }, "reason": { "$ref": "#/$defs/FleetText" }, "evidence_refs": { "$ref": "#/$defs/FleetEvidence" } }
+    },
+    "DeviceEnrollmentInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["asset_ref", "device_key_ref", "attestation_ref", "management_policy_ref", "combination", "scope_ref"],
+      "properties": { "asset_ref": { "$ref": "#/$defs/FleetId" }, "device_key_ref": { "$ref": "#/$defs/FleetId" }, "attestation_ref": { "$ref": "#/$defs/FleetId" }, "management_policy_ref": { "$ref": "#/$defs/FleetId" }, "combination": { "$ref": "#/$defs/EndpointCombination" }, "scope_ref": { "$ref": "#/$defs/FleetId" } }
+    },
+    "FleetRevokeInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "reason", "scope_ref", "policy_ref"],
+      "properties": { "expected_version": { "$ref": "#/$defs/FleetVersion" }, "reason": { "$ref": "#/$defs/FleetText" }, "scope_ref": { "$ref": "#/$defs/FleetId" }, "policy_ref": { "$ref": "#/$defs/FleetId" } }
+    },
+    "FleetReconcileInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "original_request_ref", "evidence_refs"],
+      "properties": { "expected_version": { "$ref": "#/$defs/FleetVersion" }, "original_request_ref": { "$ref": "#/$defs/FleetId" }, "evidence_refs": { "$ref": "#/$defs/FleetEvidence" } }
+    },
+    "DeviceView": {
+      "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/FleetMetadata" }],
+      "required": ["asset_ref", "device_key_ref", "management_policy_ref", "combination", "scope_ref", "trust_state", "connection_state", "certification_refs", "current_session_id", "revocation_request_ref", "revocation_delivery_state", "cleanup_receipt_ref"],
+      "properties": { "asset_ref": { "$ref": "#/$defs/FleetId" }, "device_key_ref": { "$ref": "#/$defs/FleetId" }, "management_policy_ref": { "$ref": "#/$defs/FleetId" }, "combination": { "$ref": "#/$defs/EndpointCombination" }, "scope_ref": { "$ref": "#/$defs/FleetId" }, "trust_state": { "enum": ["Pending", "Trusted", "Revoked", "Retired"] }, "connection_state": { "enum": ["Online", "Offline", "Unknown"] }, "certification_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/FleetId" } }, "current_session_id": { "$ref": "#/$defs/FleetOptionalId" }, "revocation_request_ref": { "$ref": "#/$defs/FleetOptionalId" }, "revocation_delivery_state": { "enum": ["NotRequested", "Pending", "Delivered", "Failed", "Unknown"] }, "cleanup_receipt_ref": { "$ref": "#/$defs/FleetOptionalId" } }
+    },
+    "DesktopSessionCreateInput": {
+      "type": "object", "additionalProperties": false, "required": ["device_id", "os_session_id", "attestation_ref", "target_account_ref", "scope_ref"],
+      "properties": { "device_id": { "$ref": "#/$defs/FleetId" }, "os_session_id": { "$ref": "#/$defs/FleetText" }, "attestation_ref": { "$ref": "#/$defs/FleetId" }, "target_account_ref": { "$ref": "#/$defs/FleetOptionalId" }, "scope_ref": { "$ref": "#/$defs/FleetId" } }
+    },
+    "DesktopSessionView": {
+      "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/FleetMetadata" }],
+      "required": ["device_id", "principal_id", "os_session_id", "target_account_ref", "scope_ref", "state", "started_at", "ended_at", "run_ids", "review_ref", "retention_policy_id"],
+      "properties": {
+        "device_id": { "$ref": "#/$defs/FleetId" }, "principal_id": { "$ref": "#/$defs/FleetId" }, "os_session_id": { "$ref": "#/$defs/FleetText" }, "target_account_ref": { "$ref": "#/$defs/FleetOptionalId" }, "scope_ref": { "$ref": "#/$defs/FleetId" }, "state": { "enum": ["Authenticated", "Locked", "SignedOut", "Revoked"] }, "started_at": { "$ref": "#/$defs/FleetTime" }, "ended_at": { "type": ["string", "null"], "format": "date-time" }, "run_ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/FleetId" } }, "review_ref": { "$ref": "#/$defs/FleetOptionalId" }, "retention_policy_id": { "$ref": "#/$defs/FleetId" },
+        "target_application_ref": { "$ref": "#/$defs/FleetOptionalId" },
+        "outcome": { "oneOf": [{ "enum": ["Active", "Ended", "DraftSaved", "Interrupted"] }, { "type": "null" }] },
+        "review_state": { "oneOf": [{ "enum": ["UNREVIEWED", "FOLLOW_UP", "CHECKED"] }, { "type": "null" }] },
+        "draft_state": { "oneOf": [{ "enum": ["NONE", "SAVED", "INSERTED", "REJECTED"] }, { "type": "null" }] },
+        "question_ref": { "type": ["string", "null"], "minLength": 1 },
+        "guidance_timeline_ref": { "type": ["string", "null"], "minLength": 1 },
+        "draft_snapshot_ref": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "ClientReleaseDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["client_version", "protocol_version", "package_ref", "checksum", "signature_ref", "signing_identity_ref", "compatibility_manifest_ref", "upgrade_policy_ref", "recovery_package_ref", "retention_policy_id"],
+      "properties": { "client_version": { "$ref": "#/$defs/FleetText" }, "protocol_version": { "const": "1.0.0" }, "package_ref": { "$ref": "#/$defs/FleetId" }, "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "signature_ref": { "$ref": "#/$defs/FleetId" }, "signing_identity_ref": { "$ref": "#/$defs/FleetId" }, "compatibility_manifest_ref": { "$ref": "#/$defs/FleetId" }, "upgrade_policy_ref": { "$ref": "#/$defs/FleetId" }, "recovery_package_ref": { "$ref": "#/$defs/FleetOptionalId" }, "retention_policy_id": { "$ref": "#/$defs/FleetId" } }
+    },
+    "ClientDeployInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "release_id", "device_set_snapshot_ref", "scope_ref", "schedule_at", "owner_id", "approval_ref", "safe_stop_policy_ref"],
+      "properties": { "expected_version": { "$ref": "#/$defs/FleetVersion" }, "release_id": { "$ref": "#/$defs/FleetId" }, "device_set_snapshot_ref": { "$ref": "#/$defs/FleetId" }, "scope_ref": { "$ref": "#/$defs/FleetId" }, "schedule_at": { "$ref": "#/$defs/FleetTime" }, "owner_id": { "$ref": "#/$defs/FleetId" }, "approval_ref": { "$ref": "#/$defs/FleetId" }, "safe_stop_policy_ref": { "$ref": "#/$defs/FleetId" } }
+    },
+    "ClientReleaseView": {
+      "type": "object", "unevaluatedProperties": false,
+      "allOf": [
+        { "$ref": "#/$defs/FleetMetadata" },
+        { "if": { "properties": { "state": { "enum": ["Verified", "Available"] } } }, "then": { "properties": { "signature_verification_ref": { "type": "string" }, "certification_refs": { "minItems": 1 } } } }
+      ],
+      "required": ["definition", "state", "signature_verification_ref", "certification_refs", "deployment_refs"],
+      "properties": { "definition": { "$ref": "#/$defs/ClientReleaseDefinition" }, "state": { "enum": ["Registered", "Verified", "Available", "Revoked"] }, "signature_verification_ref": { "$ref": "#/$defs/FleetOptionalId" }, "certification_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/FleetId" } }, "deployment_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/FleetId" } } }
+    },
+    "ContextGrantView": {
+      "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/FleetMetadata" }],
+      "required": ["device_session_id", "principal_id", "types", "targets", "purpose", "expires_at", "scope_ref", "processing_region_ref", "retention_policy_id", "state", "revocation_ref", "capture_stopped_receipt_ref"],
+      "properties": { "device_session_id": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/CreateContextGrantInput/properties/device_session_id" }, "principal_id": { "$ref": "#/$defs/FleetId" }, "types": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/CreateContextGrantInput/properties/types" }, "targets": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/CreateContextGrantInput/properties/targets" }, "purpose": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/CreateContextGrantInput/properties/purpose" }, "expires_at": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/CreateContextGrantInput/properties/expires_at" }, "scope_ref": { "$ref": "#/$defs/FleetId" }, "processing_region_ref": { "$ref": "#/$defs/FleetId" }, "retention_policy_id": { "$ref": "#/$defs/FleetId" }, "state": { "enum": ["Active", "Expired", "Revoked"] }, "revocation_ref": { "$ref": "#/$defs/FleetOptionalId" }, "capture_stopped_receipt_ref": { "$ref": "#/$defs/FleetOptionalId" } }
+    },
+    "DeviceActionView": {
+      "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/FleetMetadata" }],
+      "required": ["action_id", "run_id", "step_id", "device_session_id", "lease_id", "definition_version", "parameter_hash", "command_ref", "state", "result_ref", "source_receipt_ref", "stop_request_ref", "local_stop_receipt_ref", "cloud_delivery_state"],
+      "properties": { "action_id": { "$ref": "#/$defs/FleetId" }, "run_id": { "$ref": "#/$defs/FleetId" }, "step_id": { "$ref": "#/$defs/FleetId" }, "device_session_id": { "$ref": "#/$defs/FleetId" }, "lease_id": { "$ref": "#/$defs/FleetId" }, "definition_version": { "$ref": "#/$defs/FleetId" }, "parameter_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "command_ref": { "$ref": "#/$defs/FleetId" }, "state": { "enum": ["Prepared", "Dispatching", "Accepted", "Verified", "Rejected", "Unknown", "NotExecuted"] }, "result_ref": { "type": ["string", "null"], "minLength": 1 }, "source_receipt_ref": { "$ref": "#/$defs/FleetOptionalId" }, "stop_request_ref": { "$ref": "#/$defs/FleetOptionalId" }, "local_stop_receipt_ref": { "$ref": "#/$defs/FleetOptionalId" }, "cloud_delivery_state": { "enum": ["Pending", "Delivered", "Failed", "Unknown"] } }
+    },
+    "DevicePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/DeviceView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/FleetTime" } } },
+    "DesktopSessionPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/DesktopSessionView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/FleetTime" } } },
+    "ClientReleasePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ClientReleaseView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/FleetTime" } } },
+    "ContextGrantPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ContextGrantView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/FleetTime" } } },
+    "ExecutionLeasePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ExecutionLease" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/FleetTime" } } },
+    "DeviceActionPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/DeviceActionView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/FleetTime" } } },
+    "DeviceCommand": {
+      "type": "object", "additionalProperties": false,
+      "required": ["protocol_version", "message_id", "device_session_id", "action_id", "deadline", "run_id", "step_id", "lease_id", "definition_version", "parameter_hash", "parameters"],
+      "properties": {
+        "protocol_version": { "const": "1.0.0" },
+        "message_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "device_session_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "action_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "lease_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "definition_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "parameter_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "parameters": { "type": "object" }
+      }
+    }
+  }
+}

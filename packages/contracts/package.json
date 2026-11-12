@@ -1,0 +1,86 @@
+{
+  "name": "@senly/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./src/core.ts",
+      "import": "./dist/core.js"
+    },
+    "./native": {
+      "types": "./src/native.ts",
+      "import": "./dist/native.js"
+    },
+    "./tools": {
+      "types": "./src/tools.ts",
+      "import": "./dist/tools.js"
+    },
+    "./runtime": {
+      "types": "./src/runtime.ts",
+      "import": "./dist/runtime.js"
+    },
+    "./cases": {
+      "types": "./src/cases.ts",
+      "import": "./dist/cases.js"
+    },
+    "./opportunities": {
+      "types": "./src/opportunities.ts",
+      "import": "./dist/opportunities.js"
+    },
+    "./assets": {
+      "types": "./src/assets.ts",
+      "import": "./dist/assets.js"
+    },
+    "./catalog": {
+      "types": "./src/catalog.ts",
+      "import": "./dist/catalog.js"
+    },
+    "./knowledge": {
+      "types": "./src/knowledge.ts",
+      "import": "./dist/knowledge.js"
+    },
+    "./capabilities": {
+      "types": "./src/capabilities.ts",
+      "import": "./dist/capabilities.js"
+    },
+    "./data": {
+      "types": "./src/data.ts",
+      "import": "./dist/data.js"
+    },
+    "./personal": {
+      "types": "./src/personal.ts",
+      "import": "./dist/personal.js"
+    },
+    "./quality": {
+      "types": "./src/quality.ts",
+      "import": "./dist/quality.js"
+    },
+    "./governance": {
+      "types": "./src/governance.ts",
+      "import": "./dist/governance.js"
+    },
+    "./identity": {
+      "types": "./src/identity.ts",
+      "import": "./dist/identity.js"
+    },
+    "./value": {
+      "types": "./src/value.ts",
+      "import": "./dist/value.js"
+    },
+    "./metering": {
+      "types": "./src/metering.ts",
+      "import": "./dist/metering.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "preview": "node scripts/preview.mjs"
+  }
+}

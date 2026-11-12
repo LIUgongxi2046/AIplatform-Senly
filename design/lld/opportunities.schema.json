@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:opportunities:1.0.0",
+  "title": "Senly机会与就绪类型",
+  "$defs": {
+    "PlanningReason": { "type": "string", "minLength": 1, "maxLength": 4000, "pattern": "\\S" },
+    "PlanningStatus": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "PlanningRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "Hypothesis": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "ScoreDimension": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rating", "state", "evidence_refs", "reason"],
+      "properties": {
+        "rating": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+        "state": { "enum": ["Known", "Unknown"] },
+        "evidence_refs": { "$ref": "#/$defs/PlanningRefs" },
+        "reason": { "type": ["string", "null"], "minLength": 1, "maxLength": 4000 }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Known" } } }, "then": { "properties": { "rating": { "type": "integer" }, "evidence_refs": { "minItems": 1 }, "reason": { "type": "string" } } }, "else": { "properties": { "rating": { "type": "null" } } } }
+      ]
+    },
+    "OpportunityScores": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "frequency_coverage", "data_readiness", "feasibility", "reusability", "measurability"],
+      "properties": {
+        "value": { "$ref": "#/$defs/ScoreDimension" },
+        "frequency_coverage": { "$ref": "#/$defs/ScoreDimension" },
+        "data_readiness": { "$ref": "#/$defs/ScoreDimension" },
+        "feasibility": { "$ref": "#/$defs/ScoreDimension" },
+        "reusability": { "$ref": "#/$defs/ScoreDimension" },
+        "measurability": { "$ref": "#/$defs/ScoreDimension" }
+      }
+    },
+    "OpportunityDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["problem", "hypotheses", "process_ref", "baseline_ref", "interview_refs", "expected_result", "success_criteria_ref", "scores"],
+      "properties": {
+        "problem": { "$ref": "#/$defs/PlanningReason" },
+        "hypotheses": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Hypothesis" } },
+        "process_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "baseline_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "interview_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } },
+        "expected_result": { "$ref": "#/$defs/PlanningReason" },
+        "success_criteria_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "scores": { "oneOf": [{ "$ref": "#/$defs/OpportunityScores" }, { "type": "null" }] }
+      }
+    },
+    "FiveElements": {
+      "type": "object", "additionalProperties": false,
+      "required": ["user_type", "interface", "decision", "decision_inputs", "action"],
+      "properties": {
+        "user_type": { "type": ["string", "null"], "minLength": 1, "maxLength": 2000 },
+        "interface": { "type": ["string", "null"], "minLength": 1, "maxLength": 2000 },
+        "decision": { "type": ["string", "null"], "minLength": 1, "maxLength": 2000 },
+        "decision_inputs": { "type": ["array", "null"], "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 2000 } },
+        "action": { "type": ["string", "null"], "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "DiagnosticFinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "finding", "evidence_refs"],
+      "properties": {
+        "state": { "enum": ["Known", "Unknown"] },
+        "finding": { "type": ["string", "null"], "minLength": 1, "maxLength": 4000 },
+        "evidence_refs": { "$ref": "#/$defs/PlanningRefs" }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Known" } } }, "then": { "properties": { "finding": { "type": "string" }, "evidence_refs": { "minItems": 1 } } }, "else": { "properties": { "finding": { "type": "null" } } } }
+      ]
+    },
+    "UseCaseDiagnosis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["personnel", "collaboration", "technology"],
+      "properties": {
+        "personnel": { "$ref": "#/$defs/DiagnosticFinding" },
+        "collaboration": { "$ref": "#/$defs/DiagnosticFinding" },
+        "technology": { "$ref": "#/$defs/DiagnosticFinding" }
+      }
+    },
+    "UseCaseDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["five_elements", "trigger", "process_ref", "exception_rules_ref", "final_receiver_id", "business_completion_ref", "diagnosis", "baseline_ref", "sample_dataset_ref", "acceptance_scope_ref", "responsibility_ref", "resource_plan_ref"],
+      "properties": {
+        "five_elements": { "$ref": "#/$defs/FiveElements" },
+        "trigger": { "$ref": "#/$defs/PlanningReason" },
+        "process_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "exception_rules_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "final_receiver_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "business_completion_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "diagnosis": { "oneOf": [{ "$ref": "#/$defs/UseCaseDiagnosis" }, { "type": "null" }] },
+        "baseline_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "sample_dataset_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "acceptance_scope_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "responsibility_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "resource_plan_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] }
+      }
+    },
+    "ReadinessCheckKind": { "enum": ["ACCOUNT_ENVIRONMENT", "DATA_LICENSE", "INTERFACE", "BUSINESS_BASELINE", "REAL_SAMPLES", "ACCEPTANCE_THRESHOLDS", "SUPPORT_PERSONNEL", "BUSINESS_RECEIVER", "COMMITTED_RESOURCES"] },
+    "ReadinessDecision": { "enum": ["PENDING_EVIDENCE", "PENDING_REVIEW", "APPROVED", "REJECTED"] },
+    "ReadinessCheckInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "evidence_refs", "owner_id"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/ReadinessCheckKind" },
+        "evidence_refs": { "$ref": "#/$defs/PlanningRefs" },
+        "owner_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] }
+      }
+    },
+    "ReadinessCheckResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "status", "evidence_refs", "owner_id", "checked_at", "expires_at", "reason"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/ReadinessCheckKind" },
+        "status": { "enum": ["MISSING", "VERIFYING", "SATISFIED", "FAILED", "STALE"] },
+        "evidence_refs": { "$ref": "#/$defs/PlanningRefs" },
+        "owner_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "checked_at": { "type": ["string", "null"], "format": "date-time" },
+        "expires_at": { "type": ["string", "null"], "format": "date-time" },
+        "reason": { "$ref": "#/$defs/PlanningReason" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "SATISFIED" } } }, "then": { "properties": { "evidence_refs": { "minItems": 1 }, "owner_id": { "type": "string" }, "checked_at": { "type": "string" } } } }
+      ]
+    },
+    "ReadinessCheckInputs": {
+      "type": "array", "maxItems": 9, "items": { "$ref": "#/$defs/ReadinessCheckInput" },
+      "not": { "anyOf": [
+        { "contains": { "properties": { "kind": { "const": "ACCOUNT_ENVIRONMENT" } } }, "minContains": 2 },
+        { "contains": { "properties": { "kind": { "const": "DATA_LICENSE" } } }, "minContains": 2 },
+        { "contains": { "properties": { "kind": { "const": "INTERFACE" } } }, "minContains": 2 },
+        { "contains": { "properties": { "kind": { "const": "BUSINESS_BASELINE" } } }, "minContains": 2 },
+        { "contains": { "properties": { "kind": { "const": "REAL_SAMPLES" } } }, "minContains": 2 },
+        { "contains": { "properties": { "kind": { "const": "ACCEPTANCE_THRESHOLDS" } } }, "minContains": 2 },
+        { "contains": { "properties": { "kind": { "const": "SUPPORT_PERSONNEL" } } }, "minContains": 2 },
+        { "contains": { "properties": { "kind": { "const": "BUSINESS_RECEIVER" } } }, "minContains": 2 },
+        { "contains": { "properties": { "kind": { "const": "COMMITTED_RESOURCES" } } }, "minContains": 2 }
+      ] }
+    },
+    "OpportunityView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "opportunity_id", "version", "created_at", "created_by", "updated_at", "domain", "source_ref", "title", "owner_id", "scope_ref", "status", "definition", "weighted_score", "score_state", "readiness_ref", "value_record_ref", "decision_ref", "next_receiver_id", "exit_request_ref"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "opportunity_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "created_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "domain": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "source_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "status": { "$ref": "#/$defs/PlanningStatus" },
+        "definition": { "$ref": "#/$defs/OpportunityDefinition" },
+        "weighted_score": { "type": ["string", "null"], "pattern": "^(100(\\.0{1,2})?|([0-9]|[1-9][0-9])(\\.[0-9]{1,2})?)$" },
+        "score_state": { "enum": ["Known", "Unknown"] },
+        "readiness_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "value_record_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "decision_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "next_receiver_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "exit_request_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "score_state": { "const": "Known" } } }, "then": { "properties": { "weighted_score": { "type": "string" }, "definition": { "properties": { "scores": { "type": "object", "properties": {
+          "value": { "properties": { "state": { "const": "Known" } } },
+          "frequency_coverage": { "properties": { "state": { "const": "Known" } } },
+          "data_readiness": { "properties": { "state": { "const": "Known" } } },
+          "feasibility": { "properties": { "state": { "const": "Known" } } },
+          "reusability": { "properties": { "state": { "const": "Known" } } },
+          "measurability": { "properties": { "state": { "const": "Known" } } }
+        } } } } } }, "else": { "properties": { "weighted_score": { "type": "null" } } } }
+      ]
+    },
+    "UseCaseView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "use_case_id", "version", "created_at", "created_by", "updated_at", "opportunity_id", "title", "owner_id", "scope_ref", "status", "definition", "readiness_ref", "decision_ref", "exit_request_ref"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "use_case_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "created_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "opportunity_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "status": { "$ref": "#/$defs/PlanningStatus" },
+        "definition": { "$ref": "#/$defs/UseCaseDefinition" },
+        "readiness_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "decision_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "exit_request_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] }
+      }
+    },
+    "ReadinessView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "readiness_id", "version", "created_at", "created_by", "updated_at", "use_case_id", "revision", "owner_id", "scope_ref", "evidence_ref", "checks", "decision", "decision_ref", "effective", "exit_request_ref"],
+      "properties": {
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "readiness_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "created_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "use_case_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "evidence_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "checks": { "type": "array", "minItems": 9, "maxItems": 9, "items": { "$ref": "#/$defs/ReadinessCheckResult" } },
+        "decision": { "$ref": "#/$defs/ReadinessDecision" },
+        "decision_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "effective": { "type": "boolean" },
+        "exit_request_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "effective": { "const": true } } }, "then": { "properties": { "decision": { "const": "APPROVED" }, "decision_ref": { "type": "string" }, "checks": { "items": { "properties": { "status": { "const": "SATISFIED" } } } } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "ACCOUNT_ENVIRONMENT" } } }, "minContains": 1, "maxContains": 1 } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "DATA_LICENSE" } } }, "minContains": 1, "maxContains": 1 } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "INTERFACE" } } }, "minContains": 1, "maxContains": 1 } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "BUSINESS_BASELINE" } } }, "minContains": 1, "maxContains": 1 } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "REAL_SAMPLES" } } }, "minContains": 1, "maxContains": 1 } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "ACCEPTANCE_THRESHOLDS" } } }, "minContains": 1, "maxContains": 1 } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "SUPPORT_PERSONNEL" } } }, "minContains": 1, "maxContains": 1 } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "BUSINESS_RECEIVER" } } }, "minContains": 1, "maxContains": 1 } } } },
+        { "if": { "required": ["checks"] }, "then": { "properties": { "checks": { "contains": { "properties": { "kind": { "const": "COMMITTED_RESOURCES" } } }, "minContains": 1, "maxContains": 1 } } } }
+      ]
+    },
+    "OpportunityCreateInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["domain", "source_ref", "title", "owner_id", "scope_ref", "definition"],
+      "properties": {
+        "domain": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "source_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "definition": { "$ref": "#/$defs/OpportunityDefinition" }
+      }
+    },
+    "OpportunityPatchInput": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "definition": { "$ref": "#/$defs/OpportunityDefinition" }
+      }
+    },
+    "UseCaseCreateInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["opportunity_id", "title", "owner_id", "scope_ref", "definition"],
+      "properties": {
+        "opportunity_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "definition": { "$ref": "#/$defs/UseCaseDefinition" }
+      }
+    },
+    "UseCasePatchInput": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "definition": { "$ref": "#/$defs/UseCaseDefinition" }
+      }
+    },
+    "ReadinessCreateInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["use_case_id", "revision", "owner_id", "scope_ref", "evidence_ref", "checks"],
+      "properties": {
+        "use_case_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "evidence_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "checks": { "$ref": "#/$defs/ReadinessCheckInputs" }
+      }
+    },
+    "ReadinessPatchInput": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "evidence_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "checks": { "$ref": "#/$defs/ReadinessCheckInputs" }
+      }
+    },
+    "PlanningReviewInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision", "evidence_refs", "owner_id", "scope_ref", "reason"],
+      "properties": {
+        "decision": { "enum": ["CONTINUE", "REQUEST_CHANGES", "DEFER", "REJECT"] },
+        "evidence_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/PlanningReason" }
+      }
+    },
+    "PlanningApproveInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["readiness_ref", "readiness_revision", "evidence_refs", "owner_id", "scope_ref", "reason"],
+      "properties": {
+        "readiness_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "readiness_revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "evidence_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/PlanningReason" }
+      }
+    },
+    "PlanningExitInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["effective_at", "open_items_snapshot_ref", "handoff_refs", "readiness_ref", "value_record_ref", "evidence_refs", "owner_id", "scope_ref", "reason"],
+      "properties": {
+        "effective_at": { "type": "string", "format": "date-time" },
+        "open_items_snapshot_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "handoff_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } },
+        "readiness_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "value_record_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "evidence_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reason": { "$ref": "#/$defs/PlanningReason" }
+      }
+    },
+    "OpportunityPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/OpportunityView" } },
+        "next_cursor": { "type": ["string", "null"], "minLength": 1 },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    },
+    "UseCasePage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/UseCaseView" } },
+        "next_cursor": { "type": ["string", "null"], "minLength": 1 },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ReadinessPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/ReadinessView" } },
+        "next_cursor": { "type": ["string", "null"], "minLength": 1 },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

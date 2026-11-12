@@ -1,0 +1,49 @@
+name: Senly工程检查
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: senly-engineering-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  engineering:
+    runs-on: [self-hosted, senly-simulated]
+    env:
+      TMPDIR: ${{ github.workspace }}/source-${{ github.run_id }}-${{ github.run_attempt }}/.research_work/ci-tmp
+      SENLY_C08_SOURCE: source-${{ github.run_id }}-${{ github.run_attempt }}
+      SENLY_C08_OUTPUT: .research_work/verification/S008-C08/ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: 建立项目专用中间目录
+        run: mkdir -p "$SENLY_C08_SOURCE/.research_work/ci-tmp"
+      - name: 读取本次源码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          clean: false
+          persist-credentials: false
+          path: ${{ env.SENLY_C08_SOURCE }}
+      - name: 安装固定Python依赖
+        working-directory: ${{ env.SENLY_C08_SOURCE }}
+        run: uv sync --frozen
+      - name: 安装固定Node依赖
+        working-directory: ${{ env.SENLY_C08_SOURCE }}
+        run: npm ci
+      - name: 验证完整工程链
+        working-directory: ${{ env.SENLY_C08_SOURCE }}
+        run: uv run --frozen python -m deploy.verify --output "$SENLY_C08_OUTPUT" --data-version "SIMULATED-C08-ci-$GITHUB_SHA"
+      - name: 保存公开工程证据
+        working-directory: ${{ env.SENLY_C08_SOURCE }}
+        if: always()
+        run: uv run --frozen python -m deploy.archive --output "$SENLY_C08_OUTPUT"
+      - name: 接收公开工程归档
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.SENLY_C08_SOURCE }}/${{ env.SENLY_C08_OUTPUT }}/evidence.tar.gz
+          archive: false
+          include-hidden-files: true
+          if-no-files-found: error

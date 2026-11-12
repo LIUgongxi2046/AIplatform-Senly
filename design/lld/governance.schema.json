@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:governance:1.0.0",
+  "title": "Senly审计事件告警与费用更正类型",
+  "$defs": {
+    "GovernanceId": { "type": "string", "format": "uuid" },
+    "GovernanceOptionalId": { "type": ["string", "null"], "format": "uuid" },
+    "GovernanceText": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "GovernanceTime": { "type": "string", "format": "date-time" },
+    "GovernanceOptionalTime": { "type": ["string", "null"], "format": "date-time" },
+    "GovernanceVersion": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "GovernanceEvidence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "GovernanceMetadata": {
+      "type": "object", "required": ["environment_id", "organization_id", "resource_id", "version", "created_by", "created_at"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/GovernanceId" }, "organization_id": { "$ref": "#/$defs/GovernanceId" }, "resource_id": { "$ref": "#/$defs/GovernanceId" }, "version": { "$ref": "#/$defs/GovernanceVersion" }, "created_by": { "$ref": "#/$defs/GovernanceId" }, "created_at": { "$ref": "#/$defs/GovernanceTime" }
+      }
+    },
+    "AuditEventView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["event_id", "event_type", "run_id", "step_id", "trace_id", "span_id", "parent_span_id", "actor_id", "occurred_at", "sequence", "object_ref", "object_version", "outcome", "evidence_refs", "retention_policy_id", "correction_of", "correction_reason", "integrity_state"],
+      "properties": {
+        "event_id": { "$ref": "#/$defs/GovernanceId" }, "event_type": { "$ref": "#/$defs/GovernanceText" }, "run_id": { "$ref": "#/$defs/GovernanceOptionalId" }, "step_id": { "$ref": "#/$defs/GovernanceOptionalId" },
+        "trace_id": { "type": ["string", "null"], "pattern": "^[a-f0-9]{32}$" }, "span_id": { "type": ["string", "null"], "pattern": "^[a-f0-9]{16}$" }, "parent_span_id": { "type": ["string", "null"], "pattern": "^[a-f0-9]{16}$" },
+        "actor_id": { "$ref": "#/$defs/GovernanceId" }, "occurred_at": { "$ref": "#/$defs/GovernanceTime" }, "sequence": { "$ref": "#/$defs/GovernanceVersion" }, "object_ref": { "$ref": "#/$defs/GovernanceText" }, "object_version": { "$ref": "#/$defs/GovernanceVersion" },
+        "outcome": { "enum": ["Accepted", "Succeeded", "Rejected", "Failed", "Unknown"] }, "evidence_refs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }, "retention_policy_id": { "$ref": "#/$defs/GovernanceId" },
+        "correction_of": { "$ref": "#/$defs/GovernanceOptionalId" }, "correction_reason": { "type": ["string", "null"], "minLength": 1 }, "integrity_state": { "enum": ["Pending", "Complete", "Gap"] }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/GovernanceMetadata" },
+        { "if": { "properties": { "correction_of": { "type": "string" } } }, "then": { "properties": { "correction_reason": { "type": "string" }, "evidence_refs": { "minItems": 1 } } }, "else": { "properties": { "correction_reason": { "type": "null" } } } },
+        { "if": { "properties": { "step_id": { "type": "string" } } }, "then": { "properties": { "run_id": { "type": "string" } } } }
+      ]
+    },
+    "AuditCorrectionInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "reason", "evidence_refs", "corrected_result_ref", "policy_ref"],
+      "properties": { "expected_version": { "$ref": "#/$defs/GovernanceVersion" }, "reason": { "$ref": "#/$defs/GovernanceText" }, "evidence_refs": { "$ref": "#/$defs/GovernanceEvidence" }, "corrected_result_ref": { "$ref": "#/$defs/GovernanceText" }, "policy_ref": { "$ref": "#/$defs/GovernanceId" } }
+    },
+    "AuditExportInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "scope_ref", "purpose", "field_policy_ref", "retention_policy_id"],
+      "properties": { "expected_version": { "$ref": "#/$defs/GovernanceVersion" }, "scope_ref": { "$ref": "#/$defs/GovernanceId" }, "purpose": { "$ref": "#/$defs/GovernanceText" }, "field_policy_ref": { "$ref": "#/$defs/GovernanceId" }, "retention_policy_id": { "$ref": "#/$defs/GovernanceId" } }
+    },
+    "AuditPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/AuditEventView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/GovernanceTime" } }
+    },
+    "IncidentState": { "enum": ["Open", "Acknowledged", "Investigating", "Recovered", "Resolved"] },
+    "IncidentView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["state", "category", "severity", "run_id", "step_id", "scope_ref", "condition_version", "owner_id", "response_deadline", "escalation_policy_ref", "acknowledged_by", "acknowledged_at", "recovered_at", "resolved_by", "resolved_at", "recovery_evidence_refs", "verification_ref", "unresolved_item_refs"],
+      "properties": {
+        "state": { "$ref": "#/$defs/IncidentState" }, "category": { "$ref": "#/$defs/GovernanceText" }, "severity": { "enum": ["INFO", "WARNING", "ERROR", "CRITICAL"] }, "run_id": { "$ref": "#/$defs/GovernanceOptionalId" }, "step_id": { "$ref": "#/$defs/GovernanceOptionalId" }, "scope_ref": { "$ref": "#/$defs/GovernanceId" },
+        "condition_version": { "$ref": "#/$defs/GovernanceId" }, "owner_id": { "$ref": "#/$defs/GovernanceId" }, "response_deadline": { "$ref": "#/$defs/GovernanceTime" }, "escalation_policy_ref": { "$ref": "#/$defs/GovernanceId" },
+        "acknowledged_by": { "$ref": "#/$defs/GovernanceOptionalId" }, "acknowledged_at": { "$ref": "#/$defs/GovernanceOptionalTime" }, "recovered_at": { "$ref": "#/$defs/GovernanceOptionalTime" }, "resolved_by": { "$ref": "#/$defs/GovernanceOptionalId" }, "resolved_at": { "$ref": "#/$defs/GovernanceOptionalTime" },
+        "recovery_evidence_refs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }, "verification_ref": { "$ref": "#/$defs/GovernanceOptionalId" }, "unresolved_item_refs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/GovernanceId" } }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/GovernanceMetadata" },
+        { "if": { "properties": { "state": { "enum": ["Acknowledged", "Investigating", "Recovered", "Resolved"] } } }, "then": { "properties": { "acknowledged_by": { "type": "string" }, "acknowledged_at": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "enum": ["Recovered", "Resolved"] } } }, "then": { "properties": { "recovered_at": { "type": "string" }, "recovery_evidence_refs": { "minItems": 1 } } } },
+        { "if": { "properties": { "state": { "const": "Resolved" } } }, "then": { "properties": { "resolved_by": { "type": "string" }, "resolved_at": { "type": "string" }, "verification_ref": { "type": "string" }, "unresolved_item_refs": { "maxItems": 0 } } } }
+      ]
+    },
+    "IncidentAcknowledgeInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "reason", "response_plan_ref"],
+      "properties": { "expected_version": { "$ref": "#/$defs/GovernanceVersion" }, "reason": { "$ref": "#/$defs/GovernanceText" }, "response_plan_ref": { "$ref": "#/$defs/GovernanceId" } }
+    },
+    "IncidentResolveInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "reason", "recovery_evidence_refs", "verification_ref", "unresolved_items_snapshot_ref"],
+      "properties": { "expected_version": { "$ref": "#/$defs/GovernanceVersion" }, "reason": { "$ref": "#/$defs/GovernanceText" }, "recovery_evidence_refs": { "$ref": "#/$defs/GovernanceEvidence" }, "verification_ref": { "$ref": "#/$defs/GovernanceId" }, "unresolved_items_snapshot_ref": { "$ref": "#/$defs/GovernanceId" } }
+    },
+    "IncidentPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/IncidentView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/GovernanceTime" } }
+    },
+    "GovernanceExportResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["export_id", "run_id", "job_id", "scope_snapshot_ref", "state", "result_ref", "checksum", "error"],
+      "properties": {
+        "export_id": { "$ref": "#/$defs/GovernanceId" }, "run_id": { "$ref": "#/$defs/GovernanceId" }, "job_id": { "$ref": "#/$defs/GovernanceId" }, "scope_snapshot_ref": { "$ref": "#/$defs/GovernanceId" }, "state": { "enum": ["Pending", "Ready", "Failed", "Unknown"] },
+        "result_ref": { "type": ["string", "null"], "minLength": 1 }, "checksum": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }, "error": { "oneOf": [{ "type": "null" }, { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "Ready" } } }, "then": { "properties": { "result_ref": { "type": "string" }, "checksum": { "type": "string" }, "error": { "type": "null" } } } },
+        { "if": { "properties": { "state": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" } } } }
+      ]
+    },
+    "UsageCorrectionReviewInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "decision", "reason", "evidence_refs"],
+      "properties": { "expected_version": { "$ref": "#/$defs/GovernanceVersion" }, "decision": { "enum": ["VERIFY", "REJECT", "NEED_EVIDENCE"] }, "reason": { "$ref": "#/$defs/GovernanceText" }, "evidence_refs": { "$ref": "#/$defs/GovernanceEvidence" } }
+    },
+    "UsageCorrectionState": { "enum": ["Pending", "Verified", "Rejected", "Unknown"] },
+    "UsageCorrectionInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "call_id", "correction_version", "reason", "evidence_refs", "bill_ref", "pricing_version", "corrected_usage", "corrected_amount", "currency"],
+      "properties": {
+        "expected_version": { "$ref": "#/$defs/GovernanceVersion" }, "call_id": { "$ref": "#/$defs/GovernanceId" }, "correction_version": { "$ref": "#/$defs/GovernanceVersion" }, "reason": { "$ref": "#/$defs/GovernanceText" }, "evidence_refs": { "$ref": "#/$defs/GovernanceEvidence" }, "bill_ref": { "$ref": "#/$defs/GovernanceId" }, "pricing_version": { "$ref": "#/$defs/GovernanceId" },
+        "corrected_usage": { "type": "array", "items": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/NativeUsageEntry" } }, "corrected_amount": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    },
+    "UsageCorrectionView": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["call_id", "correction_version", "previous_correction_id", "reason", "evidence_refs", "bill_ref", "original_usage_ref", "pricing_version", "corrected_usage", "corrected_amount", "currency", "state", "reviewed_by", "reviewed_at", "review_ref"],
+      "properties": {
+        "call_id": { "$ref": "#/$defs/GovernanceId" }, "correction_version": { "$ref": "#/$defs/GovernanceVersion" }, "previous_correction_id": { "$ref": "#/$defs/GovernanceOptionalId" }, "reason": { "$ref": "#/$defs/GovernanceText" }, "evidence_refs": { "$ref": "#/$defs/GovernanceEvidence" }, "bill_ref": { "$ref": "#/$defs/GovernanceId" }, "original_usage_ref": { "$ref": "#/$defs/GovernanceText" }, "pricing_version": { "$ref": "#/$defs/GovernanceId" },
+        "corrected_usage": { "type": "array", "items": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/NativeUsageEntry" } }, "corrected_amount": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }, "state": { "$ref": "#/$defs/UsageCorrectionState" }, "reviewed_by": { "$ref": "#/$defs/GovernanceOptionalId" }, "reviewed_at": { "$ref": "#/$defs/GovernanceOptionalTime" }, "review_ref": { "$ref": "#/$defs/GovernanceOptionalId" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/GovernanceMetadata" },
+        { "if": { "properties": { "state": { "enum": ["Verified", "Rejected"] } } }, "then": { "properties": { "reviewed_by": { "type": "string" }, "reviewed_at": { "type": "string" }, "review_ref": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "Verified" } } }, "then": { "properties": { "corrected_amount": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "Unknown" } } }, "then": { "properties": { "corrected_amount": { "type": "null" } } } }
+      ]
+    },
+    "UsageCorrectionPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/UsageCorrectionView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/GovernanceTime" } }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly项目应用与发布接口",
+  "resources": [
+    {
+      "name": "asset-contents", "singular": "AssetContent", "plural": "AssetContents", "permission_prefix": "asset_content",
+      "view_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetContentView",
+      "page_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetContentPage",
+      "create_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetContentInput",
+      "query_parameters": [
+        { "name": "kind", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/AssetContentInput/properties/kind" }
+      ]
+    },
+    {
+      "name": "projects", "singular": "Project", "plural": "Projects", "permission_prefix": "project",
+      "view_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectView",
+      "page_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectPage",
+      "create_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectCreateInput",
+      "patch_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectPatchInput",
+      "detail_query_parameters": [
+        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "query_parameters": [
+        { "name": "search", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogName" },
+        { "name": "business_domain_ref", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "application_kind", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationKind" },
+        { "name": "development_state", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectDevelopmentState" },
+        { "name": "development_blocked", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectView/properties/development_blocked" },
+        { "name": "sort", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectSort" },
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogStatus" }
+      ],
+      "commands": [
+        { "name": "submit", "permission": "project.submit", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogSubmitInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectView", "success_status": 202 },
+        { "name": "review", "permission": "project.review", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogReviewInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectView", "success_status": 200 },
+        { "name": "publish", "permission": "project.publish", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogPublishInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectView", "success_status": 200 },
+        { "name": "disable", "permission": "project.disable", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogDisableInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ProjectView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "applications", "singular": "Application", "plural": "Applications", "permission_prefix": "application",
+      "view_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView",
+      "page_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationPage",
+      "create_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationCreateInput",
+      "patch_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationPatchInput",
+      "detail_query_parameters": [
+        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "query_parameters": [
+        { "name": "project_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogStatus" },
+        { "name": "kind", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationKind" }
+      ],
+      "commands": [
+        { "name": "submit", "permission": "application.submit", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogSubmitInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView", "success_status": 202 },
+        { "name": "review", "permission": "application.review", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogReviewInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView", "success_status": 200 },
+        { "name": "publish", "permission": "application.publish", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogPublishInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView", "success_status": 200 },
+        { "name": "disable", "permission": "application.disable", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogDisableInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "asset-revisions", "singular": "AssetRevision", "plural": "AssetRevisions", "permission_prefix": "asset_revision",
+      "view_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionView",
+      "page_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionPage",
+      "create_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionCreateInput",
+      "query_parameters": [
+        { "name": "asset_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogStatus" },
+        { "name": "kind", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionCreateInput/properties/kind" },
+        { "name": "project_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      ],
+      "commands": [
+        { "name": "validate", "permission": "asset_revision.validate", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetValidationInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetValidationView", "success_status": 200 },
+        { "name": "submit", "permission": "asset_revision.submit", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogSubmitInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionView", "success_status": 202 },
+        { "name": "review", "permission": "asset_revision.review", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogReviewInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionView", "success_status": 200 },
+        { "name": "publish", "permission": "asset_revision.publish", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionPublishInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionView", "success_status": 200 },
+        { "name": "disable", "permission": "asset_revision.disable", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogDisableInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionView", "success_status": 200 }
+      ],
+      "reads": [
+        { "name": "content", "operation_id": "getAssetRevisionContent", "permission": "asset_revision.read", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionContentView", "paginated": false }
+      ]
+    }
+  ]
+}

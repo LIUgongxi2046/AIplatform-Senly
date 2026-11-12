@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0", "title": "Senly跨来源同步批次读取接口",
+  "resources": [{
+    "name": "sync-batches", "singular": "DataSyncBatch", "plural": "DataSyncBatches", "permission_prefix": "data_sync",
+    "view_schema": "urn:senly:lld:data:1.0.0#/$defs/DataSyncBatchView", "page_schema": "urn:senly:lld:data:1.0.0#/$defs/DataSyncBatchPage",
+    "query_parameters": [
+      { "name": "connection_id", "schema_ref": "urn:senly:lld:data:1.0.0#/$defs/DataId" },
+      { "name": "resource_id", "schema_ref": "urn:senly:lld:data:1.0.0#/$defs/DataId" },
+      { "name": "status", "schema_ref": "urn:senly:lld:data:1.0.0#/$defs/DataSyncStatus" },
+      { "name": "quality_state", "schema_ref": "urn:senly:lld:data:1.0.0#/$defs/DataQualityState" },
+      { "name": "started_after", "schema_ref": "urn:senly:lld:data:1.0.0#/$defs/DataTime" }
+    ]
+  }]
+}

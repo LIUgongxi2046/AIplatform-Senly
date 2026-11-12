@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "environment_id": null,
+  "approved_policy_ref": null,
+  "on_call_ref": null,
+  "notification_channel_ref": null,
+  "observation_status": "NOT_RUN",
+  "metrics": [
+    { "name": "api_error_ratio", "unit": "ratio", "aggregation": "RATIO", "source_ref": null, "approved_threshold": null },
+    { "name": "database_lock_wait_seconds", "unit": "second", "aggregation": "P95", "source_ref": null, "approved_threshold": null },
+    { "name": "oldest_ready_job_seconds", "unit": "second", "aggregation": "MAX", "source_ref": "database-health.json#/oldest_ready_job_seconds", "approved_threshold": null },
+    { "name": "pending_outbox_count", "unit": "record", "aggregation": "COUNT", "source_ref": "database-health.json#/pending_outbox_count", "approved_threshold": null },
+    { "name": "full_response_seconds", "unit": "second", "aggregation": "P95", "source_ref": null, "approved_threshold": null },
+    { "name": "model_ttft_seconds", "unit": "second", "aggregation": "P95", "source_ref": null, "approved_threshold": null },
+    { "name": "model_error_ratio", "unit": "ratio", "aggregation": "RATIO", "source_ref": null, "approved_threshold": null },
+    { "name": "unknown_usage_ratio", "unit": "ratio", "aggregation": "RATIO", "source_ref": null, "approved_threshold": null },
+    { "name": "open_reservation_amount", "unit": "currency", "aggregation": "SUM_BY_CURRENCY", "source_ref": null, "approved_threshold": null },
+    { "name": "audit_gap_count", "unit": "record", "aggregation": "COUNT", "source_ref": null, "approved_threshold": null },
+    { "name": "source_watermark_age_seconds", "unit": "second", "aggregation": "MAX", "source_ref": null, "approved_threshold": null },
+    { "name": "revocation_denied_count", "unit": "request", "aggregation": "COUNT", "source_ref": null, "approved_threshold": null },
+    { "name": "unknown_business_action_count", "unit": "record", "aggregation": "COUNT", "source_ref": null, "approved_threshold": null },
+    { "name": "unreceived_work_item_count", "unit": "record", "aggregation": "COUNT", "source_ref": null, "approved_threshold": null },
+    { "name": "local_input_stop_seconds", "unit": "second", "aggregation": "MAX", "source_ref": null, "approved_threshold": null },
+    { "name": "endpoint_capability_coverage", "unit": "ratio", "aggregation": "RATIO", "source_ref": null, "approved_threshold": null }
+  ],
+  "response": {
+    "notification_delivery_ref": null,
+    "human_acknowledgement_ref": null,
+    "resolution_ref": null,
+    "independent_verification_ref": null,
+    "proposed_acknowledgement_seconds": 300,
+    "proposed_disposition_seconds": 900,
+    "threshold_status": "PROPOSED"
+  },
+  "privacy": {
+    "ordinary_logs_allow_raw_content": false,
+    "ordinary_logs_allow_credentials": false,
+    "authoritative_audit_sampled": false,
+    "retention_policy_ref": null,
+    "deletion_policy_ref": null
+  }
+}

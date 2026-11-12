@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "urn:senly:lld:value:1.0.0", "title": "Senly采用价值与支持类型",
+  "$defs": {
+    "ValueId": { "type": "string", "format": "uuid" }, "ValueOptionalId": { "type": ["string", "null"], "format": "uuid" },
+    "ValueText": { "type": "string", "minLength": 1, "maxLength": 4000 }, "ValueTime": { "type": "string", "format": "date-time" },
+    "ValueVersion": { "type": "string", "pattern": "^[1-9][0-9]*$" }, "ValueCount": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]*)$" },
+    "ValueEvidence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "ValueMetadata": {
+      "type": "object", "required": ["environment_id", "organization_id", "resource_id", "version", "created_by", "created_at"],
+      "properties": { "environment_id": { "$ref": "#/$defs/ValueId" }, "organization_id": { "$ref": "#/$defs/ValueId" }, "resource_id": { "$ref": "#/$defs/ValueId" }, "version": { "$ref": "#/$defs/ValueVersion" }, "created_by": { "$ref": "#/$defs/ValueId" }, "created_at": { "$ref": "#/$defs/ValueTime" } }
+    },
+    "AdoptionCohortDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "scope_ref", "use_case_id", "start_at", "end_at", "task_set_snapshot_ref", "eligibility_rule_version", "baseline_ref", "comparison_ref", "measurement_policy_ref"],
+      "properties": { "name": { "$ref": "#/$defs/ValueText" }, "scope_ref": { "$ref": "#/$defs/ValueId" }, "use_case_id": { "$ref": "#/$defs/ValueOptionalId" }, "start_at": { "$ref": "#/$defs/ValueTime" }, "end_at": { "$ref": "#/$defs/ValueTime" }, "task_set_snapshot_ref": { "$ref": "#/$defs/ValueId" }, "eligibility_rule_version": { "$ref": "#/$defs/ValueId" }, "baseline_ref": { "$ref": "#/$defs/ValueOptionalId" }, "comparison_ref": { "$ref": "#/$defs/ValueOptionalId" }, "measurement_policy_ref": { "$ref": "#/$defs/ValueId" } }
+    },
+    "AdoptionTaskInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "business_key", "source_task_ref", "run_id", "eligible", "entered_ai", "adoption", "business_complete", "quality_accepted", "reason", "evidence_refs", "occurred_at", "supersedes_record_id"],
+      "properties": {
+        "expected_version": { "$ref": "#/$defs/ValueVersion" }, "business_key": { "$ref": "#/$defs/ValueText" }, "source_task_ref": { "$ref": "#/$defs/ValueText" }, "run_id": { "$ref": "#/$defs/ValueOptionalId" }, "eligible": { "type": "boolean" }, "entered_ai": { "type": "boolean" }, "adoption": { "enum": ["UNUSED", "ORIGINAL", "MODIFIED", "ABANDONED", "REFUSED", "ASSISTED"] },
+        "business_complete": { "type": "boolean" }, "quality_accepted": { "type": "boolean" }, "reason": { "$ref": "#/$defs/ValueText" }, "evidence_refs": { "$ref": "#/$defs/ValueEvidence" }, "occurred_at": { "$ref": "#/$defs/ValueTime" }, "supersedes_record_id": { "$ref": "#/$defs/ValueOptionalId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "entered_ai": { "const": true } } }, "then": { "properties": { "eligible": { "const": true }, "run_id": { "type": "string" } } } },
+        { "if": { "properties": { "adoption": { "enum": ["ORIGINAL", "MODIFIED"] } } }, "then": { "properties": { "entered_ai": { "const": true } } } },
+        { "if": { "properties": { "quality_accepted": { "const": true } } }, "then": { "properties": { "business_complete": { "const": true } } } }
+      ]
+    },
+    "AdoptionTaskRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_id", "task_cohort_id", "recorded_by", "recorded_at", "observation"],
+      "properties": { "record_id": { "$ref": "#/$defs/ValueId" }, "task_cohort_id": { "$ref": "#/$defs/ValueId" }, "recorded_by": { "$ref": "#/$defs/ValueId" }, "recorded_at": { "$ref": "#/$defs/ValueTime" }, "observation": { "$ref": "#/$defs/AdoptionTaskInput" } }
+    },
+    "AdoptionTaskPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/AdoptionTaskRecord" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/ValueTime" } } },
+    "ValueCheckInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "snapshot_ref", "decision", "reason", "evidence_refs"],
+      "properties": { "expected_version": { "$ref": "#/$defs/ValueVersion" }, "snapshot_ref": { "$ref": "#/$defs/ValueId" }, "decision": { "enum": ["CONFIRM", "NEED_EVIDENCE", "REJECT"] }, "reason": { "$ref": "#/$defs/ValueText" }, "evidence_refs": { "$ref": "#/$defs/ValueEvidence" } }
+    },
+    "AdoptionSummary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_set_snapshot_ref", "all_tasks", "eligible", "entered_ai", "adopted_original", "adopted_modified", "adopted_completed", "completed", "quality_accepted", "unused", "abandoned", "refused", "assisted", "cancelled", "failed", "waiting", "timed_out", "unknown", "metric_result_ref"],
+      "properties": {
+        "task_set_snapshot_ref": { "$ref": "#/$defs/ValueId" }, "all_tasks": { "$ref": "#/$defs/ValueCount" }, "eligible": { "$ref": "#/$defs/ValueCount" }, "entered_ai": { "$ref": "#/$defs/ValueCount" }, "adopted_original": { "$ref": "#/$defs/ValueCount" }, "adopted_modified": { "$ref": "#/$defs/ValueCount" }, "adopted_completed": { "$ref": "#/$defs/ValueCount" }, "completed": { "$ref": "#/$defs/ValueCount" }, "quality_accepted": { "$ref": "#/$defs/ValueCount" }, "unused": { "$ref": "#/$defs/ValueCount" }, "abandoned": { "$ref": "#/$defs/ValueCount" }, "refused": { "$ref": "#/$defs/ValueCount" }, "assisted": { "$ref": "#/$defs/ValueCount" }, "cancelled": { "$ref": "#/$defs/ValueCount" }, "failed": { "$ref": "#/$defs/ValueCount" }, "waiting": { "$ref": "#/$defs/ValueCount" }, "timed_out": { "$ref": "#/$defs/ValueCount" }, "unknown": { "$ref": "#/$defs/ValueCount" }, "metric_result_ref": { "$ref": "#/$defs/ValueOptionalId" }
+      }
+    },
+    "AdoptionView": {
+      "type": "object", "unevaluatedProperties": false, "allOf": [{ "$ref": "#/$defs/ValueMetadata" }],
+      "required": ["definition", "summary", "verification_ref", "business_confirmation_ref"],
+      "properties": { "definition": { "$ref": "#/$defs/AdoptionCohortDefinition" }, "summary": { "$ref": "#/$defs/AdoptionSummary" }, "verification_ref": { "$ref": "#/$defs/ValueOptionalId" }, "business_confirmation_ref": { "$ref": "#/$defs/ValueOptionalId" } }
+    },
+    "ValueRecordDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_cohort_id", "scope_ref", "start_at", "end_at", "measurement_policy_ref", "baseline_ref", "comparison_ref", "full_time_ref", "cost_ref", "cash_benefit_ref", "released_hours_ref", "working_capital_ref", "incremental_revenue_ref", "profit_contribution_ref", "allocation_policy_ref", "attribution_limits", "measurement_kind", "assumptions_ref"],
+      "properties": {
+        "task_cohort_id": { "$ref": "#/$defs/ValueId" }, "scope_ref": { "$ref": "#/$defs/ValueId" }, "start_at": { "$ref": "#/$defs/ValueTime" }, "end_at": { "$ref": "#/$defs/ValueTime" }, "measurement_policy_ref": { "$ref": "#/$defs/ValueId" }, "baseline_ref": { "$ref": "#/$defs/ValueOptionalId" }, "comparison_ref": { "$ref": "#/$defs/ValueOptionalId" }, "full_time_ref": { "$ref": "#/$defs/ValueOptionalId" }, "cost_ref": { "$ref": "#/$defs/ValueOptionalId" }, "cash_benefit_ref": { "$ref": "#/$defs/ValueOptionalId" }, "released_hours_ref": { "$ref": "#/$defs/ValueOptionalId" }, "working_capital_ref": { "$ref": "#/$defs/ValueOptionalId" }, "incremental_revenue_ref": { "$ref": "#/$defs/ValueOptionalId" }, "profit_contribution_ref": { "$ref": "#/$defs/ValueOptionalId" }, "allocation_policy_ref": { "$ref": "#/$defs/ValueId" }, "attribution_limits": { "$ref": "#/$defs/ValueText" }, "measurement_kind": { "enum": ["ACTUAL", "ESTIMATE"] }, "assumptions_ref": { "$ref": "#/$defs/ValueOptionalId" }
+      },
+      "allOf": [{ "if": { "properties": { "measurement_kind": { "const": "ESTIMATE" } } }, "then": { "properties": { "assumptions_ref": { "type": "string" } } } }]
+    },
+    "ValueRecordInput": {
+      "type": "object", "additionalProperties": false, "required": ["expected_version", "definition", "evidence_refs"],
+      "properties": { "expected_version": { "$ref": "#/$defs/ValueVersion" }, "definition": { "$ref": "#/$defs/ValueRecordDefinition" }, "evidence_refs": { "$ref": "#/$defs/ValueEvidence" } }
+    },
+    "ValueRecordView": {
+      "type": "object", "unevaluatedProperties": false, "required": ["definition", "calculation_state", "calculation_result_ref", "verification_ref", "finance_decision_ref", "confirmed_by", "confirmed_at"],
+      "properties": { "definition": { "$ref": "#/$defs/ValueRecordDefinition" }, "calculation_state": { "enum": ["INSUFFICIENT_EVIDENCE", "OBSERVED", "CONFIRMED", "REJECTED"] }, "calculation_result_ref": { "$ref": "#/$defs/ValueOptionalId" }, "verification_ref": { "$ref": "#/$defs/ValueOptionalId" }, "finance_decision_ref": { "$ref": "#/$defs/ValueOptionalId" }, "confirmed_by": { "$ref": "#/$defs/ValueOptionalId" }, "confirmed_at": { "type": ["string", "null"], "format": "date-time" } },
+      "allOf": [
+        { "$ref": "#/$defs/ValueMetadata" },
+        { "if": { "properties": { "calculation_state": { "const": "CONFIRMED" } } }, "then": { "properties": { "calculation_result_ref": { "type": "string" }, "verification_ref": { "type": "string" }, "finance_decision_ref": { "type": "string" }, "confirmed_by": { "type": "string" }, "confirmed_at": { "type": "string" }, "definition": { "properties": { "baseline_ref": { "type": "string" }, "comparison_ref": { "type": "string" }, "full_time_ref": { "type": "string" }, "cost_ref": { "type": "string" }, "measurement_kind": { "const": "ACTUAL" } } } } } }
+      ]
+    },
+    "SupportDefinition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["category", "description", "scope_ref", "run_id", "device_id", "task_cohort_id", "evidence_permission_ref", "contact_ref"],
+      "properties": { "category": { "enum": ["CONTENT", "DATA", "RULE", "INTERFACE", "PERMISSION", "PRODUCT", "DEVICE", "VOICE", "USAGE", "TRAINING"] }, "description": { "$ref": "#/$defs/ValueText" }, "scope_ref": { "$ref": "#/$defs/ValueId" }, "run_id": { "$ref": "#/$defs/ValueOptionalId" }, "device_id": { "$ref": "#/$defs/ValueOptionalId" }, "task_cohort_id": { "$ref": "#/$defs/ValueOptionalId" }, "evidence_permission_ref": { "$ref": "#/$defs/ValueOptionalId" }, "contact_ref": { "$ref": "#/$defs/ValueId" } }
+    },
+    "SupportRecordInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "owner_id", "asset_version_ref", "resolution_ref", "support_effort_ref", "notification_ref", "evidence_refs"],
+      "properties": { "expected_version": { "$ref": "#/$defs/ValueVersion" }, "owner_id": { "$ref": "#/$defs/ValueId" }, "asset_version_ref": { "$ref": "#/$defs/ValueId" }, "resolution_ref": { "$ref": "#/$defs/ValueId" }, "support_effort_ref": { "$ref": "#/$defs/ValueId" }, "notification_ref": { "$ref": "#/$defs/ValueId" }, "evidence_refs": { "$ref": "#/$defs/ValueEvidence" } }
+    },
+    "SupportVerifyInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "run_id", "independent_operation_ref", "business_receipt_ref", "decision", "evidence_refs"],
+      "properties": { "expected_version": { "$ref": "#/$defs/ValueVersion" }, "run_id": { "$ref": "#/$defs/ValueId" }, "independent_operation_ref": { "$ref": "#/$defs/ValueId" }, "business_receipt_ref": { "$ref": "#/$defs/ValueOptionalId" }, "decision": { "enum": ["PASSED", "FAILED", "NEED_EVIDENCE"] }, "evidence_refs": { "$ref": "#/$defs/ValueEvidence" } }
+    },
+    "SupportItemView": {
+      "type": "object", "unevaluatedProperties": false, "required": ["definition", "requester_id", "owner_id", "state", "resolution_ref", "asset_version_ref", "support_effort_ref", "notification_ref", "verification_ref", "confirmation_ref", "confirmed_by"],
+      "properties": { "definition": { "$ref": "#/$defs/SupportDefinition" }, "requester_id": { "$ref": "#/$defs/ValueId" }, "owner_id": { "$ref": "#/$defs/ValueOptionalId" }, "state": { "enum": ["Open", "Assigned", "Resolved", "VerificationFailed", "Verified", "Closed"] }, "resolution_ref": { "$ref": "#/$defs/ValueOptionalId" }, "asset_version_ref": { "$ref": "#/$defs/ValueOptionalId" }, "support_effort_ref": { "$ref": "#/$defs/ValueOptionalId" }, "notification_ref": { "$ref": "#/$defs/ValueOptionalId" }, "verification_ref": { "$ref": "#/$defs/ValueOptionalId" }, "confirmation_ref": { "$ref": "#/$defs/ValueOptionalId" }, "confirmed_by": { "$ref": "#/$defs/ValueOptionalId" } },
+      "allOf": [
+        { "$ref": "#/$defs/ValueMetadata" },
+        { "if": { "properties": { "state": { "enum": ["Verified", "Closed"] } } }, "then": { "properties": { "resolution_ref": { "type": "string" }, "asset_version_ref": { "type": "string" }, "notification_ref": { "type": "string" }, "verification_ref": { "type": "string" } } } },
+        { "if": { "properties": { "state": { "const": "Closed" } } }, "then": { "properties": { "confirmation_ref": { "type": "string" }, "confirmed_by": { "type": "string" } } } }
+      ]
+    },
+    "AdoptionPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/AdoptionView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/ValueTime" } } },
+    "ValueRecordPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ValueRecordView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/ValueTime" } } },
+    "SupportItemPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/SupportItemView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "$ref": "#/$defs/ValueTime" } } }
+  }
+}

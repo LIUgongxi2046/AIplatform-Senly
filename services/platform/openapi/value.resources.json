@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0", "title": "Senly采用价值与支持接口",
+  "resources": [
+    {
+      "name": "adoption", "singular": "AdoptionCohort", "plural": "AdoptionCohorts", "permission_prefix": "adoption",
+      "view_schema": "urn:senly:lld:value:1.0.0#/$defs/AdoptionView", "page_schema": "urn:senly:lld:value:1.0.0#/$defs/AdoptionPage", "create_schema": "urn:senly:lld:value:1.0.0#/$defs/AdoptionCohortDefinition",
+      "query_parameters": [{ "name": "scope_ref", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/ValueId" }, { "name": "start_at", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/ValueTime" }, { "name": "end_at", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/ValueTime" }, { "name": "search", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/ValueText" }],
+      "commands": [
+        { "name": "record", "permission": "adoption.record", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/AdoptionTaskInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/AdoptionView", "success_status": 201 },
+        { "name": "verify", "permission": "adoption.verify", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueCheckInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/AdoptionView", "success_status": 200 },
+        { "name": "confirm", "permission": "adoption.confirm", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueCheckInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/AdoptionView", "success_status": 200 }
+      ],
+      "reads": [{
+        "name": "tasks", "operation_id": "listAdoptionTasks", "permission": "adoption.read_tasks", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/AdoptionTaskPage",
+        "query_parameters": [
+          { "name": "entered_ai", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/AdoptionTaskInput/properties/entered_ai" },
+          { "name": "eligible", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/AdoptionTaskInput/properties/eligible" },
+          { "name": "adoption", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/AdoptionTaskInput/properties/adoption" },
+          { "name": "business_complete", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/AdoptionTaskInput/properties/business_complete" },
+          { "name": "quality_accepted", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/AdoptionTaskInput/properties/quality_accepted" },
+          { "name": "search", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/ValueText" }
+        ]
+      }]
+    },
+    {
+      "name": "value-records", "singular": "ValueRecord", "plural": "ValueRecords", "permission_prefix": "value_record",
+      "view_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueRecordView", "page_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueRecordPage", "create_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueRecordDefinition",
+      "query_parameters": [{ "name": "task_cohort_id", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/ValueId" }],
+      "commands": [
+        { "name": "record", "permission": "value_record.record", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueRecordInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueRecordView", "success_status": 201 },
+        { "name": "verify", "permission": "value_record.verify", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueCheckInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueRecordView", "success_status": 200 },
+        { "name": "confirm", "permission": "value_record.finance_confirm", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueCheckInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueRecordView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "support-items", "singular": "SupportItem", "plural": "SupportItems", "permission_prefix": "support_item",
+      "view_schema": "urn:senly:lld:value:1.0.0#/$defs/SupportItemView", "page_schema": "urn:senly:lld:value:1.0.0#/$defs/SupportItemPage", "create_schema": "urn:senly:lld:value:1.0.0#/$defs/SupportDefinition",
+      "query_parameters": [{ "name": "run_id", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/ValueId" }, { "name": "device_id", "schema_ref": "urn:senly:lld:value:1.0.0#/$defs/ValueId" }],
+      "commands": [
+        { "name": "record", "permission": "support_item.record", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/SupportRecordInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/SupportItemView", "success_status": 200 },
+        { "name": "verify", "permission": "support_item.verify", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/SupportVerifyInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/SupportItemView", "success_status": 200 },
+        { "name": "confirm", "permission": "support_item.confirm", "input_schema": "urn:senly:lld:value:1.0.0#/$defs/ValueCheckInput", "output_schema": "urn:senly:lld:value:1.0.0#/$defs/SupportItemView", "success_status": 200 }
+      ]
+    }
+  ]
+}

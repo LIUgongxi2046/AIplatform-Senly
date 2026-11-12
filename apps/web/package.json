@@ -1,0 +1,40 @@
+{
+  "name": "@senly/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "vite build && vite build --config vite.app.config.ts",
+    "dev": "vite --config vite.app.config.ts",
+    "test": "node --experimental-eventsource --import tsx --test ../../tests/web/*.test.ts ../../tests/web/*.test.tsx ../../tests/web/*.test.mjs"
+  },
+  "dependencies": {
+    "@senly/contracts": "0.1.0",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "papaparse": "5.5.3",
+    "focus-trap": "7.6.6",
+    "react-markdown": "10.1.0",
+    "rehype-sanitize": "6.0.0",
+    "@tanstack/react-virtual": "3.13.12",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "7.9.6",
+    "@tanstack/react-query": "5.90.10",
+    "zustand": "5.0.8",
+    "react-hook-form": "7.66.1"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "@types/papaparse": "5.3.16",
+    "tsx": "4.20.6",
+    "jsdom": "27.2.0",
+    "@types/jsdom": "27.0.0",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "vite": "8.3.7",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3"
+  }
+}

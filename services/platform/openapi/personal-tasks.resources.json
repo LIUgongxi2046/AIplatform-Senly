@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly本人任务汇总读取接口",
+  "resources": [
+    {
+      "name": "personal-tasks", "singular": "PersonalTask", "plural": "PersonalTasks", "permission_prefix": "personal_task",
+      "view_schema": "urn:senly:lld:shared:1.0.0#/$defs/PersonalTaskView", "page_schema": "urn:senly:lld:shared:1.0.0#/$defs/PersonalTaskPage",
+      "query_parameters": [
+        { "name": "search", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/PersonalReason" },
+        { "name": "execution_state", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/RunState" },
+        { "name": "execution_location", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/PersonalTaskStep/properties/execution_location" },
+        { "name": "schedule_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "created_after", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/RunView/properties/created_at" }
+      ]
+    }
+  ]
+}

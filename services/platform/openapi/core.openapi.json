@@ -1,0 +1,315 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Senly核心服务接口", "version": "1.0.0" },
+  "security": [{ "session": [] }, { "delegatedToken": [] }],
+  "paths": {
+    "/api/v1/auth/login": {
+      "get": {
+        "operationId": "startBrowserLogin", "x-permission": "public.browser_login", "security": [],
+        "description": "公开浏览器登录入口。创建一次性state、浏览器关联、nonce及S256 PKCE，固定身份服务地址与回调地址。senly_oidc使用Secure、HttpOnly、SameSite=Lax及限定期限。",
+        "responses": {
+          "302": { "description": "跳转至固定身份提供方", "headers": {
+            "Location": { "required": true, "schema": { "type": "string", "format": "uri" } },
+            "Set-Cookie": { "required": true, "description": "senly_oidc浏览器关联Cookie，Secure、HttpOnly、SameSite=Lax", "schema": { "type": "string" } }
+          } },
+          "400": { "$ref": "#/components/responses/Error" }, "401": { "$ref": "#/components/responses/Error" }, "403": { "$ref": "#/components/responses/Error" }, "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/auth/callback": {
+      "get": {
+        "operationId": "completeBrowserLogin", "x-permission": "public.browser_callback", "security": [],
+        "description": "校验一次性state、senly_oidc浏览器关联、nonce、PKCE、签名、issuer、audience、时间与当前员工映射。成功创建会话后跳转固定web_origin，删除senly_oidc。",
+        "parameters": [
+          { "name": "state", "in": "query", "required": false, "schema": { "type": "string", "minLength": 1 }, "description": "成功回调必需，缺少时返回401" },
+          { "name": "code", "in": "query", "required": false, "schema": { "type": "string", "minLength": 1 }, "description": "成功回调必需，缺少时返回401" },
+          { "name": "error", "in": "query", "required": false, "schema": { "type": "string", "minLength": 1 }, "description": "身份提供方拒绝原因，返回统一错误" }
+        ],
+        "responses": {
+          "303": { "description": "会话建立后跳转至固定Web入口", "headers": {
+            "Location": { "required": true, "schema": { "type": "string", "format": "uri" } },
+            "Set-Cookie": { "required": true, "description": "独立发送senly_session Secure/HttpOnly/SameSite=Lax、senly_csrf Secure/SameSite=Lax，以及senly_oidc删除Cookie", "schema": { "type": "string" } }
+          } },
+          "400": { "$ref": "#/components/responses/Error" }, "401": { "$ref": "#/components/responses/Error" }, "403": { "$ref": "#/components/responses/Error" }, "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "endBrowserSession", "x-permission": "session.end", "security": [{ "session": [] }],
+        "x-csrf-required-for-session": true,
+        "description": "验证当前Cookie会话、Origin及CSRF，撤销当前会话并删除会话与CSRF Cookie。",
+        "parameters": [
+          { "name": "Origin", "in": "header", "required": true, "schema": { "type": "string", "format": "uri" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string", "minLength": 1 } }
+        ],
+        "responses": {
+          "204": { "description": "当前会话已撤销", "headers": { "Set-Cookie": { "required": true, "description": "分别删除senly_session与senly_csrf", "schema": { "type": "string" } } } },
+          "400": { "$ref": "#/components/responses/Error" }, "401": { "$ref": "#/components/responses/Error" }, "403": { "$ref": "#/components/responses/Error" }, "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/session/scope": {
+      "post": {
+        "operationId": "selectSessionScope", "x-permission": "session.select_scope", "security": [{ "session": [] }],
+        "x-csrf-required-for-session": true,
+        "description": "L02从当前可信任职选择环境、组织、岗位及用途。服务端复验当前员工、membership_id、position_id、有效期、用途与policy_version，CAS保存当前Cookie会话的scope_version并返回完整SessionView。选择输入不授予权限。缺少有效选择时需要范围的列表请求拒绝，多组织不得默认选择第一项membership。单Run请求从原Run读取组织及用途并继续验证当前权限。",
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "name": "Origin", "in": "header", "required": true, "schema": { "type": "string", "format": "uri" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string", "minLength": 1 } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "../../../design/lld/core.schema.json#/$defs/SessionScopeSelectionInput" } } } },
+        "responses": {
+          "200": { "description": "当前会话已保存经核验的范围选择", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SessionView" } } } },
+          "400": { "$ref": "#/components/responses/Error" }, "401": { "$ref": "#/components/responses/Error" }, "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "operationId": "getSession", "x-permission": "session.read",
+        "responses": {
+          "200": { "description": "可信入口确认的当前主体和授权范围", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SessionView" } } } },
+          "401": { "$ref": "#/components/responses/Error" }, "403": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/waits/{wait_id}/decisions": {
+      "parameters": [{ "name": "wait_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+      "post": {
+        "operationId": "decideWait", "x-permission": "wait.decide",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WaitDecisionInput" } } } },
+        "responses": {
+          "201": { "description": "当前等待对象的有效决定已保存", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WaitDecisionResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "410": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/retrievals": {
+      "post": {
+        "operationId": "queryKnowledge", "x-permission": "knowledge.read",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/KnowledgeQueryInput" } } } },
+        "responses": {
+          "200": { "description": "当前可使用的引用及证据覆盖", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/tools.schema.json#/$defs/RetrievalResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "429": { "$ref": "#/components/responses/Error" }, "503": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/references/{reference_id}": {
+      "parameters": [{ "name": "reference_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+      "get": {
+        "operationId": "readReference", "x-permission": "knowledge.read",
+        "responses": {
+          "200": { "description": "当前ACL及原件定位复验通过的引用", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReferenceResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "410": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/results/{result_ref}": {
+      "parameters": [{ "name": "result_ref", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1 } }],
+      "get": {
+        "operationId": "readResult", "x-permission": "result.read",
+        "description": "content必须通过schema_id及schema_version固定的已登记结果Schema，关联Run和资源范围均复验",
+        "responses": {
+          "200": { "description": "不可变结果及其Schema身份", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ControlledResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "410": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/uploads": {
+      "post": {
+        "operationId": "createUpload", "x-permission": "content.create",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateUploadInput" } } } },
+        "responses": {
+          "201": { "description": "受限上传会话与HTTPS写入地址", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateUploadResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "429": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/uploads/{id}/content": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "put": {
+        "operationId": "writeUpload", "x-permission": "content.create",
+        "parameters": [{ "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "*/*": { "schema": { "type": "string", "format": "binary" } } } },
+        "responses": {
+          "204": { "description": "当前获准内容已写入隔离对象" },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "410": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/uploads/{id}/reconcile": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "reconcileUpload", "x-permission": "content.create",
+        "parameters": [{ "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "responses": {
+          "204": { "description": "已核查原上传对象" },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "410": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/uploads/{id}/complete": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "completeUpload", "x-permission": "content.complete",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CompleteUploadInput" } } } },
+        "responses": {
+          "202": { "description": "文件校验通过并建立持久加工任务", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CompleteUploadResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "410": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/metrics/query": {
+      "post": {
+        "operationId": "queryMetric", "x-permission": "metric.read",
+        "parameters": [{ "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "../../../design/lld/tools.schema.json#/$defs/QueryMetricInput" } } } },
+        "responses": {
+          "200": { "description": "确定性指标、单位、源水位与引用", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/tools.schema.json#/$defs/MetricQueryResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "503": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/actions": {
+      "post": {
+        "operationId": "prepareAction", "x-permission": "action.prepare",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "../../../design/lld/tools.schema.json#/$defs/PrepareActionInput" } } } },
+        "responses": {
+          "201": { "description": "动作意图与Allow、Ask、Deny决定", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/tools.schema.json#/$defs/PrepareActionResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/actions/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": {
+        "operationId": "getAction", "x-permission": "action.read",
+        "responses": {
+          "200": { "description": "原动作状态、源回执与核查任务", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/tools.schema.json#/$defs/ActionResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/actions/{id}/execute": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "executeAction", "x-permission": "action.execute",
+        "security": [{ "delegatedToken": [] }],
+        "description": "仅受托服务执行身份可调用，重新检查当前授权、参数摘要、原审批和稳定业务唯一键",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ExecuteActionRequest" } } } },
+        "responses": {
+          "202": { "description": "动作已受理，源结果按原请求核验", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/tools.schema.json#/$defs/ActionResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "503": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/releases": {
+      "post": {
+        "operationId": "publishRelease", "x-permission": "release.publish",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PublishReleaseInput" } } } },
+        "responses": {
+          "201": { "description": "通过依赖和当前发布权限检查的不可变manifest", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PublishReleaseResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/evaluations": {
+      "post": {
+        "operationId": "startEvaluation", "x-permission": "evaluation.run",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StartEvaluationInput" } } } },
+        "responses": {
+          "202": { "description": "固定数据与评估器版本的评估任务", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StartEvaluationResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "429": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/context-grants": {
+      "post": {
+        "operationId": "createContextGrant", "x-permission": "context_grant.create",
+        "description": "本人、当前设备会话和当前目标范围复验，内容许可与执行许可分别维护",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateContextGrantInput" } } } },
+        "responses": {
+          "201": { "description": "限用途和期限的内容授权", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateContextGrantResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/device-actions/{id}/stop": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "stopDeviceAction", "x-permission": "desktop.stop",
+        "description": "云端回执报告停止请求的送达状态，本地停止通过独立执行服务确认",
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }, { "$ref": "#/components/parameters/CsrfToken" }, { "$ref": "#/components/parameters/Origin" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StopDeviceActionInput" } } } },
+        "responses": {
+          "202": { "description": "云端停止请求，尚未取得本地回执时保留null", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StopDeviceActionResult" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "409": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/usage": {
+      "get": {
+        "operationId": "getUsage", "x-permission": "usage.read",
+        "parameters": [
+          { "name": "start_at", "in": "query", "required": true, "schema": { "type": "string", "format": "date-time" } },
+          { "name": "end_at", "in": "query", "required": true, "schema": { "type": "string", "format": "date-time" } },
+          { "name": "organization_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "initiator_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "cursor", "in": "query", "schema": { "type": "string", "minLength": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": { "description": "当前字段权限允许读取的原生用量及费用记录", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UsagePage" } } } },
+          "403": { "$ref": "#/components/responses/Error" }, "422": { "$ref": "#/components/responses/Error" }, "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": { "$ref": "runs.openapi.json#/components/securitySchemes/session" },
+      "delegatedToken": { "$ref": "runs.openapi.json#/components/securitySchemes/delegatedToken" }
+    },
+    "parameters": {
+      "Id": { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+      "IdempotencyKey": { "$ref": "runs.openapi.json#/components/parameters/IdempotencyKey" },
+      "CsrfToken": { "$ref": "runs.openapi.json#/components/parameters/CsrfToken" },
+      "Origin": { "$ref": "runs.openapi.json#/components/parameters/Origin" }
+    },
+    "responses": { "Error": { "$ref": "runs.openapi.json#/components/responses/Error" } },
+    "schemas": {
+      "SessionView": { "$ref": "../../../design/lld/core.schema.json#/$defs/SessionView" },
+      "WaitDecisionInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/WaitDecisionInput" },
+      "WaitDecisionResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/WaitDecisionResult" },
+      "KnowledgeQueryInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/KnowledgeQueryInput" },
+      "ReferenceResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/ReferenceResult" },
+      "ControlledResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/ControlledResult" },
+      "CreateUploadInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/CreateUploadInput" },
+      "CreateUploadResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/CreateUploadResult" },
+      "CompleteUploadInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/CompleteUploadInput" },
+      "CompleteUploadResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/CompleteUploadResult" },
+      "ExecuteActionRequest": { "$ref": "../../../design/lld/core.schema.json#/$defs/ExecuteActionRequest" },
+      "PublishReleaseInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/PublishReleaseInput" },
+      "PublishReleaseResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/PublishReleaseResult" },
+      "StartEvaluationInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/StartEvaluationInput" },
+      "StartEvaluationResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/StartEvaluationResult" },
+      "CreateContextGrantInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/CreateContextGrantInput" },
+      "CreateContextGrantResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/CreateContextGrantResult" },
+      "StopDeviceActionInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/StopDeviceActionInput" },
+      "StopDeviceActionResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/StopDeviceActionResult" },
+      "UsagePage": { "$ref": "../../../design/lld/core.schema.json#/$defs/UsagePage" }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0", "title": "HeySenly设备会话授权与发布接口",
+  "resources": [
+    {
+      "name": "devices", "singular": "Device", "plural": "Devices", "permission_prefix": "device",
+      "view_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceView", "page_schema": "urn:senly:lld:native:1.0.0#/$defs/DevicePage", "create_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceEnrollmentInput",
+      "query_parameters": [{ "name": "scope_ref", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" }],
+      "commands": [
+        { "name": "enroll", "permission": "device.enroll", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceEnrollmentInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceView", "success_status": 200 },
+        { "name": "revoke", "permission": "device.revoke", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/FleetRevokeInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceView", "success_status": 202 },
+        { "name": "certify", "permission": "device.certify", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/EndpointCertificationInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/EndpointCertification", "success_status": 201 },
+        { "name": "deploy", "permission": "device.deploy", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/ClientDeployInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/ClientDeploymentResult", "success_status": 202 }
+      ],
+      "reads": [
+        { "name": "certifications", "operation_id": "listDeviceCertifications", "permission": "device.read_certifications", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/EndpointCertificationPage" },
+        { "name": "install-receipts", "operation_id": "listDeviceInstallReceipts", "permission": "device.read_install_receipts", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/InstallReceiptPage" }
+      ]
+    },
+    {
+      "name": "desktop-sessions", "singular": "DesktopSession", "plural": "DesktopSessions", "permission_prefix": "desktop_session",
+      "view_schema": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionView", "page_schema": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionPage", "create_schema": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionCreateInput",
+      "query_parameters": [
+        { "name": "device_id", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" },
+        { "name": "principal_id", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" },
+        { "name": "target_application_ref", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" },
+        { "name": "outcome", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionView/properties/outcome" },
+        { "name": "review_state", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionView/properties/review_state" },
+        { "name": "draft_state", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionView/properties/draft_state" },
+        { "name": "search", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetText" },
+        { "name": "state", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionView/properties/state" }
+      ],
+      "commands": [
+        { "name": "revoke", "permission": "desktop_session.revoke", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/FleetRevokeInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionView", "success_status": 202 },
+        { "name": "review", "permission": "desktop_session.review", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionReviewInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/DesktopSessionView", "success_status": 200 },
+        { "name": "export", "permission": "desktop_session.export", "input_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }
+      ]
+    },
+    {
+      "name": "client-releases", "singular": "ClientRelease", "plural": "ClientReleases", "permission_prefix": "client_release",
+      "view_schema": "urn:senly:lld:native:1.0.0#/$defs/ClientReleaseView", "page_schema": "urn:senly:lld:native:1.0.0#/$defs/ClientReleasePage", "create_schema": "urn:senly:lld:native:1.0.0#/$defs/ClientReleaseDefinition",
+      "commands": [
+        { "name": "certify", "permission": "client_release.certify", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/EndpointCertificationInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/EndpointCertification", "success_status": 201 },
+        { "name": "deploy", "permission": "client_release.deploy", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/ClientDeployInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/ClientDeploymentResult", "success_status": 202 },
+        { "name": "revoke", "permission": "client_release.revoke", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/FleetRevokeInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/ClientReleaseView", "success_status": 200 }
+      ],
+      "reads": [
+        { "name": "certifications", "operation_id": "listReleaseCertifications", "permission": "client_release.read_certifications", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/EndpointCertificationPage" },
+        { "name": "install-receipts", "operation_id": "listReleaseInstallReceipts", "permission": "client_release.read_install_receipts", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/InstallReceiptPage" }
+      ]
+    },
+    {
+      "name": "context-grants", "singular": "ContextGrant", "plural": "ContextGrants", "permission_prefix": "context_grant",
+      "view_schema": "urn:senly:lld:native:1.0.0#/$defs/ContextGrantView", "page_schema": "urn:senly:lld:native:1.0.0#/$defs/ContextGrantPage",
+      "query_parameters": [{ "name": "device_session_id", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" }],
+      "commands": [{ "name": "revoke", "permission": "context_grant.revoke", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/FleetRevokeInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/ContextGrantView", "success_status": 202 }]
+    },
+    {
+      "name": "execution-leases", "singular": "ExecutionLease", "plural": "ExecutionLeases", "permission_prefix": "execution_lease",
+      "view_schema": "urn:senly:lld:native:1.0.0#/$defs/ExecutionLease", "page_schema": "urn:senly:lld:native:1.0.0#/$defs/ExecutionLeasePage",
+      "query_parameters": [{ "name": "device_session_id", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" }, { "name": "action_id", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" }],
+      "commands": [
+        { "name": "revoke", "permission": "execution_lease.revoke", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/FleetRevokeInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/ExecutionLease", "success_status": 202 },
+        { "name": "reconcile", "permission": "execution_lease.reconcile", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/FleetReconcileInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/ExecutionLease", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "device-actions", "singular": "DeviceAction", "plural": "DeviceActions", "permission_prefix": "desktop_action",
+      "view_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceActionView", "page_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceActionPage",
+      "query_parameters": [{ "name": "device_session_id", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" }, { "name": "run_id", "schema_ref": "urn:senly:lld:native:1.0.0#/$defs/FleetId" }],
+      "commands": [
+        { "name": "revoke", "permission": "desktop_action.revoke", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/FleetRevokeInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceActionView", "success_status": 202 },
+        { "name": "reconcile", "permission": "desktop_action.reconcile", "input_schema": "urn:senly:lld:native:1.0.0#/$defs/FleetReconcileInput", "output_schema": "urn:senly:lld:native:1.0.0#/$defs/DeviceActionView", "success_status": 200 }
+      ]
+    }
+  ]
+}

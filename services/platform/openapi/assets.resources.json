@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly岗位资产与交付接口",
+  "resources": [
+    {
+      "name": "skills", "singular": "Skill", "plural": "Skills", "permission_prefix": "skill",
+      "view_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillView",
+      "page_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillPage",
+      "create_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillCreateInput",
+      "patch_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillPatchInput",
+      "detail_query_parameters": [
+        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "query_parameters": [
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:assets:1.0.0#/$defs/AssetStatus" }
+      ],
+      "commands": [
+        { "name": "publish", "permission": "skill.publish", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetPublishInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillView", "success_status": 200 },
+        { "name": "export", "permission": "skill.export", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillExportInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillView", "success_status": 202 },
+        { "name": "deliver", "permission": "skill.deliver", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetDeliverInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillView", "success_status": 202 },
+        { "name": "receive", "permission": "skill.receive", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetReceiveInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/SkillView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "context-profiles", "singular": "ContextProfile", "plural": "ContextProfiles", "permission_prefix": "context_profile",
+      "view_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfileView",
+      "page_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfilePage",
+      "create_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfileCreateInput",
+      "patch_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfilePatchInput",
+      "detail_query_parameters": [
+        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "query_parameters": [
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:assets:1.0.0#/$defs/AssetStatus" }
+      ],
+      "commands": [
+        { "name": "publish", "permission": "context_profile.publish", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetPublishInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfileView", "success_status": 200 },
+        { "name": "export", "permission": "context_profile.export", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfileExportInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfileView", "success_status": 202 },
+        { "name": "deliver", "permission": "context_profile.deliver", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetDeliverInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfileView", "success_status": 202 },
+        { "name": "receive", "permission": "context_profile.receive", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetReceiveInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/ContextProfileView", "success_status": 200 }
+      ]
+    },
+    {
+      "name": "artifacts", "singular": "Artifact", "plural": "Artifacts", "permission_prefix": "artifact",
+      "view_schema": "urn:senly:lld:assets:1.0.0#/$defs/ArtifactView",
+      "page_schema": "urn:senly:lld:assets:1.0.0#/$defs/ArtifactPage",
+      "create_schema": "urn:senly:lld:assets:1.0.0#/$defs/ArtifactCreateInput",
+      "detail_query_parameters": [
+        { "name": "artifact_version", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "query_parameters": [
+        { "name": "source_run_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:assets:1.0.0#/$defs/AssetStatus" }
+      ],
+      "commands": [
+        { "name": "publish", "permission": "artifact.publish", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetPublishInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/ArtifactView", "success_status": 200 },
+        { "name": "export", "permission": "artifact.export", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/ArtifactExportInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/ArtifactView", "success_status": 202 },
+        { "name": "deliver", "permission": "artifact.deliver", "input_schema": "urn:senly:lld:tools:1.0.0#/$defs/DeliverArtifactInput", "output_schema": "urn:senly:lld:tools:1.0.0#/$defs/DeliverArtifactResult", "success_status": 202 },
+        { "name": "receive", "permission": "artifact.receive", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetReceiveInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/ArtifactView", "success_status": 200 }
+      ]
+    }
+  ]
+}

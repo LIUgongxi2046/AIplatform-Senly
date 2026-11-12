@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Senly知识版本审核与传播接口",
+  "resources": [
+    {
+      "name": "knowledge", "singular": "KnowledgeDocument", "plural": "KnowledgeDocuments", "permission_prefix": "knowledge",
+      "view_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentView",
+      "page_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentPage",
+      "create_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentCreateInput",
+      "patch_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentPatchInput",
+      "query_parameters": [
+        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "department_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "category", "schema_ref": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDefinition/properties/category" },
+        { "name": "search", "schema_ref": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDefinition/properties/title" },
+        { "name": "scope", "schema_ref": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeScope" },
+        { "name": "status", "schema_ref": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeStatus" }
+      ],
+      "detail_query_parameters": [
+        { "name": "doc_version", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "commands": [
+        { "name": "submit", "permission": "knowledge.submit", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentSubmitInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentView", "success_status": 202 },
+        { "name": "review", "permission": "knowledge.review", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeReviewInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentView", "success_status": 200 },
+        { "name": "publish", "permission": "knowledge.publish", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgePublishInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentView", "success_status": 202 },
+        { "name": "revoke", "permission": "knowledge.revoke", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentRemovalInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentView", "success_status": 202 },
+        { "name": "delete", "permission": "knowledge.delete", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentRemovalInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeDocumentView", "success_status": 202 }
+      ]
+    },
+    {
+      "name": "knowledge-submissions", "singular": "KnowledgeSubmission", "plural": "KnowledgeSubmissions", "permission_prefix": "knowledge_submission",
+      "view_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionView",
+      "page_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionPage",
+      "create_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionCreateInput",
+      "query_parameters": [
+        { "name": "doc_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "submitted_by", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "status", "schema_ref": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeStatus" }
+      ],
+      "detail_query_parameters": [
+        { "name": "snapshot_version", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      ],
+      "commands": [
+        { "name": "submit", "permission": "knowledge_submission.submit", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionSubmitInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionView", "success_status": 202 },
+        { "name": "review", "permission": "knowledge_submission.review", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeReviewInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionView", "success_status": 200 },
+        { "name": "publish", "permission": "knowledge_submission.publish", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgePublishInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionView", "success_status": 202 },
+        { "name": "revoke", "permission": "knowledge_submission.revoke", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionRemovalInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionView", "success_status": 202 },
+        { "name": "delete", "permission": "knowledge_submission.delete", "input_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionRemovalInput", "output_schema": "urn:senly:lld:knowledge:1.0.0#/$defs/KnowledgeSubmissionView", "success_status": 202 }
+      ]
+    }
+  ]
+}
