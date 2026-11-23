@@ -1,5 +1,9 @@
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
@@ -12,11 +16,18 @@ from senly.contracts.capability_models import (
     ModelDisableInput,
     ModelPatchInput,
 )
+from senly.contracts.metering_models import ModelCallConfiguration
+from senly.contracts.registry import SchemaRegistry
 from senly.identity.models import TrustedExecutionContext
+from senly.identity.secrets import SecretVersion, SimulatedSecretProvider
 from senly.metering.models import PriceDefinition, PriceRate, UsageEvidence
+from senly.model_gateway.bindings import ModelBindings, ModelSelection
 from senly.model_gateway.provider import ProviderInvocation, ProviderTransport
 from senly.model_gateway.registry import ModelRegistry
-from senly.runtime.results import RunScope
+from senly.model_gateway.verification_worker import VERIFICATION_RESULT_SCHEMA
+from senly.runtime.queue import JobLease, RuntimeQueue
+from senly.runtime.results import ResultStore, RunScope
+from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from test_metering_store import accounting_scenario
 from test_provider import SimulatedProvider
@@ -80,9 +91,11 @@ def model_input(endpoint: UUID, price: UUID, owner: UUID) -> ModelCreateInput:
     )
 
 
-def test_model_registration_and_revision_update_are_durable_and_idempotent(engine: Engine) -> None:
+def test_model_registration_and_revision_update_are_durable_and_idempotent(
+    engine: Engine, gateway_engine: Engine
+) -> None:
     _, scope, _, request, _, _ = accounting_scenario(engine)
-    registry = ModelRegistry(engine)
+    registry = ModelRegistry(gateway_engine)
     create = administrator(scope, request.executor_id, scope.organization_id, "model.create")
     definition = model_input(uuid4(), request.pricing_version, request.executor_id)
     first = registry.create(create, definition, "SIMULATED-create-model")
@@ -102,7 +115,7 @@ def test_model_registration_and_revision_update_are_durable_and_idempotent(engin
     )
     assert changed.revision == "2" and changed.version == "2"
     assert changed.verification_state.value == "NOT_RUN" and changed.active_configuration is None
-    engine.dispose()
+    gateway_engine.dispose()
     current = registry.get(
         administrator(scope, request.executor_id, first.model_id, "model.read"), first.model_id
     )
@@ -116,12 +129,14 @@ def test_model_registration_and_revision_update_are_durable_and_idempotent(engin
 
 
 def test_model_verification_actual_http_usage_enables_exact_revision_and_preserves_old_binding(
-    engine: Engine, provider_server: tuple[ProviderTransport, SimulatedProvider]
+    engine: Engine,
+    gateway_engine: Engine,
+    provider_server: tuple[ProviderTransport, SimulatedProvider],
 ) -> None:
     transport, source = provider_server
-    meter, scope, _, prepared, _, _ = accounting_scenario(engine)
+    meter, scope, lease, prepared, _, _ = accounting_scenario(engine)
     tariff = uuid4()
-    registry = ModelRegistry(engine)
+    registry = ModelRegistry(gateway_engine)
     model = registry.create(
         administrator(scope, prepared.executor_id, scope.organization_id, "model.create"),
         model_input(transport.endpoint.endpoint_ref, tariff, prepared.executor_id),
@@ -154,7 +169,7 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
                 }
                 for item in sorted(required)
             ],
-            "result_ref": f"model-verification:{verification_id}",
+            "result_ref": None,
             "error": None,
         }
     )
@@ -172,13 +187,55 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
         registry.enable(
             enable, model.model_id, enable_request, in_progress.version, "SIMULATED-too-early"
         )
+    bindings = ModelBindings(registry, RuntimeQueue(gateway_engine))
+    with engine.connect() as connection:
+        manifest = connection.execute(
+            text("SELECT manifest_id FROM runtime.run WHERE run_id=:run"),
+            {"run": scope.run_id},
+        ).scalar_one()
+    selection = ModelSelection(
+        manifest_id=manifest,
+        node_key="simulation-node",
+        capability="LLM",
+        model_id=model.model_id,
+        revision="1",
+    )
+    with gateway_engine.begin() as connection:
+        candidate = bindings.verification_candidate(connection, lease, selection)
+    definition = candidate.definition
+    credential_version = SecretVersion(
+        credential_ref=definition.credential_ref,
+        version_id=uuid4(),
+        environment_id=scope.environment_id,
+        consumer_ids=frozenset({prepared.executor_id}),
+        purpose=transport.endpoint.credential_purpose,
+        valid_from=datetime.now(UTC) - timedelta(minutes=1),
+        valid_until=datetime.now(UTC) + timedelta(hours=1),
+        revoked_at=None,
+        value=source.credential,
+    )
+    credential = SimulatedSecretProvider(prepared.executor_id, (credential_version,)).resolve(
+        definition.credential_ref, scope.environment_id, transport.endpoint.credential_purpose
+    )
+    configuration = ModelCallConfiguration(
+        model_id=model.model_id,
+        model_revision=selection.revision,
+        model_version=definition.model_version,
+        configuration_ref=candidate.configuration_ref,
+        pricing_version=definition.pricing_version,
+        provider=definition.provider,
+        endpoint_ref=definition.endpoint_ref,
+        region=definition.region,
+        credential_ref=definition.credential_ref,
+        credential_version=credential.version_id,
+    )
     call = prepared.model_copy(
         update={
             "model_id": model.model_id,
             "model_version": model.definition.model_version,
             "pricing_version": tariff,
             "native_unit": "request",
-            "configuration": {"definition": model.definition.model_dump(mode="json")},
+            "configuration": configuration.model_dump(mode="json"),
         }
     )
     with engine.begin() as connection:
@@ -217,13 +274,16 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
         run_id=scope.run_id,
         step_id=prepared.step_id,
     )
-    reply = transport.invoke(invocation, source.credential)
+    reply = transport.invoke(invocation, credential.value)
     assert source.requests == [invocation]
+    assert reply.status == "Completed"
+    assert reply.provider_request_id is not None
+    assert reply.model_version == definition.model_version
     with engine.begin() as connection:
         response_ref = registry.record_response(
             connection, scope.environment_id, scope.organization_id, reply
         )
-        meter.apply_evidence(
+        metered = meter.apply_evidence(
             connection,
             scope,
             call.call_id,
@@ -246,11 +306,15 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
             ),
             0,
         )
+    assert metered["actual_amount"] == Decimal("1")
+    assert metered["usage_state"] == "Known"
+    result_ref = uuid4()
     finished = CapabilityVerificationResult.model_validate(
         {
             **pending.model_dump(mode="json"),
             "call_ids": [str(call.call_id)],
             "status": "Passed",
+            "result_ref": str(result_ref),
             "checks": [
                 {
                     "check_id": item,
@@ -265,6 +329,27 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
             ],
         }
     )
+    root = Path(__file__).parents[3] / "design/lld"
+    documents = [
+        json.loads(path.read_text())
+        for path in root.glob("*.schema.json")
+        if path.name != "sample.schema.json"
+    ]
+    results = ResultStore(
+        SchemaRegistry(documents[0], documents[1:]), {VERIFICATION_RESULT_SCHEMA: "1.0.0"}
+    )
+    with engine.begin() as connection:
+        results.save(
+            connection,
+            scope,
+            result_ref=result_ref,
+            resource_type="step_output",
+            object_id=lease.step_id,
+            version=1,
+            schema_id=VERIFICATION_RESULT_SCHEMA,
+            schema_version="1.0.0",
+            content=finished.model_dump(mode="json"),
+        )
     verified = registry.record_verification(verifier, finished, required)
     assert verified.status.value == "Verified"
     repeated = registry.record_verification(verifier, finished, required)
@@ -274,6 +359,109 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
     )
     assert enabled.status.value == "Enabled" and enabled.active_configuration is not None
     original = enabled.active_configuration
+    with gateway_engine.connect() as connection:
+        transaction = connection.begin()
+        bindings.bind(connection, lease, selection)
+        transaction.rollback()
+    with engine.connect() as connection:
+        assert (
+            connection.scalar(
+                text("SELECT count(*) FROM model_gateway.run_binding WHERE run_id=:run"),
+                {"run": scope.run_id},
+            )
+            == 0
+        )
+    with gateway_engine.begin() as connection:
+        bound = bindings.bind(connection, lease, selection)
+    assert bound.definition == original.definition
+    assert bound.model_id == model.model_id and bound.revision == "1"
+    assert bound.manifest_id == manifest and bound.node_key == "simulation-node"
+
+    def bind_again(_: int) -> object:
+        with gateway_engine.begin() as connection:
+            return bindings.bind(connection, lease, selection)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert list(pool.map(bind_again, range(4))) == [bound] * 4
+    with engine.connect() as connection:
+        assert (
+            connection.scalar(
+                text("SELECT count(*) FROM model_gateway.run_binding WHERE run_id=:run"),
+                {"run": scope.run_id},
+            )
+            == 1
+        )
+    with pytest.raises(ValueError, match="事务"):
+        with gateway_engine.connect() as connection:
+            bindings.bind(connection, lease, selection)
+    for changes in (
+        {"manifest_id": uuid4()},
+        {"node_key": "SIMULATED-other-node"},
+        {"capability": "Vision"},
+        {"revision": "2"},
+        {"model_id": uuid4()},
+    ):
+        with pytest.raises(ValueError):
+            with gateway_engine.begin() as connection:
+                bindings.bind(
+                    connection,
+                    lease,
+                    ModelSelection.model_validate(
+                        {
+                            **selection.model_dump(),
+                            **changes,
+                        }
+                    ),
+                )
+    with pytest.raises(ValueError, match="资格"):
+        with gateway_engine.begin() as connection:
+            bindings.bind(
+                connection, lease.model_copy(update={"fence": lease.fence + 1}), selection
+            )
+    other_leases: list[JobLease] = []
+    for _ in range(2):
+        run_id, step_id, job_id = uuid4(), uuid4(), uuid4()
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "INSERT INTO runtime.run(environment_id,organization_id,run_id,initiator_id,"
+                    "executor_id,application_id,manifest_id,client_key,request_hash,status,"
+                    "deadline_at) "
+                    "SELECT environment_id,organization_id,:new_run,initiator_id,executor_id,"
+                    "application_id,manifest_id,:key,request_hash,'Running',deadline_at "
+                    "FROM runtime.run WHERE environment_id=:environment_id "
+                    "AND organization_id=:organization_id AND run_id=:run_id"
+                ),
+                {**scope.parameters(), "new_run": run_id, "key": str(uuid4())},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO runtime.step(environment_id,organization_id,run_id,step_id,"
+                    "node_key,activation_no,status) VALUES(:environment_id,:organization_id,"
+                    ":new_run,:step,'simulation-node',0,'Ready')"
+                ),
+                {**scope.parameters(), "new_run": run_id, "step": step_id},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO runtime.job(environment_id,organization_id,run_id,step_id,"
+                    "job_id,queue,available_at,status) VALUES(:environment_id,:organization_id,"
+                    ":new_run,:step,:job,'simulation-compute',statement_timestamp(),'Ready')"
+                ),
+                {**scope.parameters(), "new_run": run_id, "step": step_id, "job": job_id},
+            )
+        other = RuntimeQueue(engine).claim(
+            scope.environment_id,
+            scope.organization_id,
+            "simulation-compute",
+            uuid4(),
+            600,
+            run_id=run_id,
+        )
+        assert other is not None
+        other_leases.append(other)
+    with gateway_engine.begin() as connection:
+        bindings.bind(connection, other_leases[0], selection)
     updated = registry.patch(
         administrator(scope, prepared.executor_id, model.model_id, "model.update"),
         model.model_id,
@@ -285,6 +473,8 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
     )
     assert updated.revision == "2" and updated.active_configuration == original
     assert updated.definition.model_version == "SIMULATED-v2"
+    with gateway_engine.begin() as connection:
+        assert bindings.bind(connection, lease, selection) == bound
     exiting = registry.disable(
         administrator(scope, prepared.executor_id, model.model_id, "model.disable"),
         model.model_id,
@@ -295,7 +485,7 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
                 "scope_ref": str(uuid4()),
                 "policy_ref": str(uuid4()),
                 "impact_snapshot_ref": str(uuid4()),
-                "effective_at": (datetime.now(UTC) + timedelta(hours=1)).isoformat(),
+                "effective_at": (datetime.now(UTC) + timedelta(seconds=5)).isoformat(),
                 "existing_run_set_ref": str(uuid4()),
                 "continuation_policy_ref": str(uuid4()),
                 "owner_id": str(prepared.executor_id),
@@ -307,6 +497,18 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
         (scope.run_id,),
     )
     assert exiting.status.value == "Retiring" and exiting.exit_plan is not None
+    with gateway_engine.begin() as connection:
+        assert bindings.bind(connection, lease, selection) == bound
+    with pytest.raises(ValueError, match="退出清单"):
+        with gateway_engine.begin() as connection:
+            bindings.bind(connection, other_leases[0], selection)
+    with pytest.raises(ValueError, match="禁止新增"):
+        with gateway_engine.begin() as connection:
+            bindings.bind(connection, other_leases[1], selection)
+    time.sleep(max(0.0, (exiting.exit_plan.effective_at - datetime.now(UTC)).total_seconds()))
+    with pytest.raises(ValueError, match="退出"):
+        with gateway_engine.begin() as connection:
+            bindings.bind(connection, lease, selection)
     disabled = registry.disable(
         administrator(scope, prepared.executor_id, model.model_id, "model.disable"),
         model.model_id,
@@ -329,3 +531,14 @@ def test_model_verification_actual_http_usage_enables_exact_revision_and_preserv
         (),
     )
     assert disabled.status.value == "Disabled" and disabled.active_configuration == original
+    with pytest.raises(ValueError, match="停用"):
+        with gateway_engine.begin() as connection:
+            bindings.bind(connection, lease, selection)
+    with engine.connect() as connection:
+        assert (
+            connection.scalar(
+                text("SELECT count(*) FROM model_gateway.run_binding WHERE run_id=:run"),
+                {"run": scope.run_id},
+            )
+            == 1
+        )

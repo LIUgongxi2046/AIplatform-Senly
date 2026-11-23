@@ -1,0 +1,6 @@
+from typing import BinaryIO, Protocol
+
+class OfficeDocument(Protocol):
+    def is_encrypted(self) -> bool: ...
+
+def OfficeFile(file: BinaryIO) -> OfficeDocument: ...

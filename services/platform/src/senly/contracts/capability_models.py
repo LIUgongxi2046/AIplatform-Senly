@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, RootModel
@@ -18,6 +18,21 @@ class ModelStatus(Enum):
     Enabled = "Enabled"
     Retiring = "Retiring"
     Disabled = "Disabled"
+
+
+class ModelDirectoryFilter(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    search: Annotated[str | None, Field(max_length=200, min_length=1, pattern="\\S")] = None
+    owner_id: UUID | None = None
+    status: ModelStatus | None = None
+
+
+class ModelDirectoryExportInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    filters: ModelDirectoryFilter
+    as_of: AwareDatetime
+    purpose: Annotated[str, Field(max_length=128, min_length=1)]
+    expected_scope_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
 
 
 class VerificationState(Enum):
@@ -42,6 +57,20 @@ class GrantResourceKind(Enum):
     API = "API"
     TOOL = "TOOL"
     MODEL = "MODEL"
+
+
+class ToolingResourceKind(Enum):
+    API = "API"
+    TOOL = "TOOL"
+
+
+class ToolingResourceIdentity(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    environment_id: UUID
+    organization_id: UUID
+    resource_kind: ToolingResourceKind
+    resource_id: UUID
+    resource_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
 
 
 class CapabilityRef(RootModel[str]):
@@ -413,6 +442,30 @@ class GrantVerificationInput(BaseModel):
     scope_ref: UUID
 
 
+class AccessGrantVerificationProfile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["ACCESS_GRANT_VERIFY_PROFILE"]
+    name: Annotated[str, Field(max_length=200, min_length=1, pattern="\\S")]
+    owner_id: UUID
+    resource_kind: ToolingResourceKind
+    resource_id: UUID
+    resource_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    scope_ref: UUID
+    purpose: Annotated[str, Field(max_length=128, min_length=1)]
+
+
+class AccessGrantVerificationRunInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    verification: GrantVerificationInput
+    grant_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    profile_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    profile_digest: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    definition_digest: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    policy_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    approval_ref: UUID
+    approved_expires_at: AwareDatetime
+
+
 class GrantEnableInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     grant_id: UUID
@@ -611,7 +664,7 @@ class CapabilityVerificationResult(BaseModel):
     call_ids: list[UUID]
     status: VerificationState
     checks: list[CapabilityVerificationCheck]
-    result_ref: Annotated[str, Field(min_length=1)]
+    result_ref: Annotated[str | None, Field(min_length=1)]
     error: CapabilityErrorModel | None
 
 
@@ -627,3 +680,210 @@ class ModelAccessPage(BaseModel):
     items: list[ModelAccessView]
     next_cursor: Annotated[str | None, Field(min_length=1)]
     as_of: AwareDatetime
+
+
+class ModelVerificationEnvironmentMode(Enum):
+    SIMULATED = "SIMULATED"
+    PRODUCTION = "PRODUCTION"
+
+
+class ModelVerificationEncodingName(Enum):
+    cl100k_base = "cl100k_base"
+    o200k_base = "o200k_base"
+
+
+class ModelVerificationPriceRounding(Enum):
+    ROUND_HALF_EVEN = "ROUND_HALF_EVEN"
+    ROUND_HALF_UP = "ROUND_HALF_UP"
+    ROUND_CEILING = "ROUND_CEILING"
+
+
+class ModelVerificationCapacityDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    input_tokens: Annotated[int, Field(ge=0)]
+    output_tokens: Annotated[int, Field(ge=0)]
+    context_tokens: Annotated[int, Field(ge=1)]
+
+
+class ModelVerificationPriceRate(BaseModel):
+    model_config = ConfigDict(extra="forbid", regex_engine="python-re")
+    source_field: Annotated[str, Field(max_length=256, min_length=1)]
+    native_unit: Annotated[str, Field(max_length=32, min_length=1)]
+    unit_amount: Annotated[str, Field(pattern="^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$")]
+    unit_quantity: Annotated[
+        str, Field(pattern="^([1-9][0-9]{0,15}(\\.[0-9]{1,8})?|0\\.(?=[0-9]{0,7}[1-9])[0-9]{1,8})$")
+    ]
+
+
+class ModelVerificationCheckDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    check_id: Annotated[str, Field(max_length=128, min_length=1)]
+    required: bool
+
+
+class SourceRef(RootModel[str]):
+    root: Annotated[str, Field(min_length=1)]
+
+
+class ModelVerificationEndpointDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    environment_id: UUID
+    organization_id: UUID
+    endpoint_ref: UUID
+    mode: ModelVerificationEnvironmentMode
+    provider: Annotated[str, Field(max_length=100, min_length=1)]
+    region: Annotated[str, Field(max_length=100, min_length=1)]
+    base_url: AnyUrl
+    credential_purpose: Annotated[str, Field(max_length=128, min_length=1)]
+    timeout_ms: Annotated[int, Field(ge=1)]
+    max_response_bytes: Annotated[int, Field(ge=1)]
+
+
+class ModelVerificationTokenizerDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tokenizer_ref: UUID
+    encoding_name: ModelVerificationEncodingName
+    library_version: Literal["0.14.0"]
+    source_ref: UUID
+    source_version: Annotated[str, Field(max_length=256, min_length=1, pattern="\\S")]
+
+
+class ModelVerificationPriceDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pricing_version: UUID
+    currency: Annotated[str, Field(pattern="^[A-Z]{3}$")]
+    source_ref: UUID
+    source_version: Annotated[str, Field(max_length=256, min_length=1)]
+    usage_mapping_ref: UUID
+    rates: Annotated[list[ModelVerificationPriceRate], Field(min_length=1)]
+    rounding: ModelVerificationPriceRounding
+
+
+class ModelVerificationProfileDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["MODEL_VERIFICATION_PROFILE"]
+    name: Annotated[str, Field(max_length=200, min_length=1, pattern="\\S")]
+    owner_id: UUID
+    model_id: UUID
+    model_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    configuration: ModelConfiguration
+    capability: Annotated[str, Field(max_length=64, min_length=1)]
+    input_ref: UUID
+    input_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    purpose: Annotated[str, Field(max_length=128, min_length=1)]
+    scope_ref: UUID
+    budget_scope_id: UUID
+    endpoint: ModelVerificationEndpointDefinition
+    tokenizer: ModelVerificationTokenizerDefinition
+    capacity: ModelVerificationCapacityDefinition
+    pricing: ModelVerificationPriceDefinition
+    max_output_tokens: Annotated[int, Field(ge=0)]
+    reservation_amount: Annotated[str, Field(pattern="^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$")]
+    required_checks: Annotated[list[ModelVerificationCheckDefinition], Field(min_length=1)]
+    valid_from: AwareDatetime
+    expires_at: AwareDatetime
+    evidence_refs: Annotated[list[EvidenceRef], Field(min_length=1)]
+
+
+class ModelVerificationSourceBinding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source_policy_ref: UUID
+    source_policy_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    source_id: UUID
+    source_version: Annotated[str, Field(max_length=256, min_length=1)]
+    acl_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    license_ref: UUID
+    retention_policy_id: UUID
+
+
+class ModelVerificationInputDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["MODEL_VERIFICATION_INPUT"]
+    name: Annotated[str, Field(max_length=200, min_length=1, pattern="\\S")]
+    owner_id: UUID
+    purpose: Annotated[str, Field(max_length=128, min_length=1)]
+    input: Any
+    input_schema: dict[str, Any]
+    source_refs: Annotated[list[SourceRef], Field(min_length=1)]
+    source_bindings: Annotated[list[ModelVerificationSourceBinding], Field(min_length=1)]
+    data_policy_ref: UUID
+    retention_policy_id: UUID
+
+
+class QuotaBudgetState(Enum):
+    Known = "Known"
+    Unknown = "Unknown"
+    NotApplicable = "NotApplicable"
+
+
+class QuotaDailyBudget(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    state: QuotaBudgetState
+    limit_amount: Annotated[str | None, Field(pattern="^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$")]
+    currency: Annotated[str | None, Field(pattern="^[A-Z]{3}$")]
+    budget_scope_id: UUID | None
+    timezone: Annotated[str | None, Field(max_length=128, min_length=1)]
+    reason_ref: Annotated[str | None, Field(min_length=1)]
+    evidence_refs: Annotated[list[EvidenceRef], Field(min_length=1)]
+
+
+class AccessQuotaPolicyDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["ACCESS_QUOTA_POLICY"]
+    name: Annotated[str, Field(max_length=200, min_length=1, pattern="\\S")]
+    owner_id: UUID
+    resource_kind: GrantResourceKind
+    resource_id: UUID
+    resource_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    consumer: GrantConsumer
+    scope_ref: UUID
+    actions: Annotated[list[Action], Field(min_length=1)]
+    purpose: Annotated[str, Field(max_length=128, min_length=1)]
+    requests_per_minute: Annotated[str, Field(max_length=19, pattern="^[1-9][0-9]*$")]
+    valid_from: AwareDatetime
+    expires_at: AwareDatetime
+    daily_budget: QuotaDailyBudget
+
+
+class ModelVerificationReviewDecision(Enum):
+    CONFIRM = "CONFIRM"
+    RETURN = "RETURN"
+    DEFER = "DEFER"
+
+
+class ModelVerificationReviewInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    verification_id: UUID
+    decision: ModelVerificationReviewDecision
+    reason: Annotated[str, Field(max_length=2000, min_length=1, pattern="\\S")]
+    confirmed: bool
+    expected_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+
+
+class ModelVerificationReviewView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    environment_id: UUID
+    organization_id: UUID
+    review_id: UUID
+    model_id: UUID
+    revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    run_id: UUID
+    verification_id: UUID
+    decision: ModelVerificationReviewDecision
+    reason: Annotated[str, Field(max_length=2000, min_length=1, pattern="\\S")]
+    confirmed: bool
+    actor_id: UUID
+    created_at: AwareDatetime
+    version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+
+
+class ModelVerificationReviewedEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    event_id: UUID
+    environment_id: UUID
+    organization_id: UUID
+    aggregate_id: UUID
+    aggregate_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    event_type: Literal["model.verification.reviewed"]
+    schema_version: Literal["1.0.0"]
+    payload_ref: UUID

@@ -24,6 +24,73 @@ from senly.contracts.resource_api import ResourceApi, ResourceRead
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def test_notification_export_accepts_filters_and_requires_scope_version() -> None:
+    schema = json.loads((ROOT / "design/lld/personal.schema.json").read_text())
+    shared = json.loads((ROOT / "design/lld/shared.schema.json").read_text())
+    registry = SchemaRegistry(schema, dependencies=[shared])
+    request = {"filters": {"read_state": "UNREAD"}, "purpose": "通知复核",
+               "expected_scope_version": "4"}
+    registry.validate("NotificationExportInput", request)
+    for invalid in (
+        {**request, "expected_scope_version": "0"},
+        {**request, "filters": {"search": " "}},
+        {**request, "filters": {"receiver_id": "00000000-0000-4000-8000-000000000001"}},
+    ):
+        with pytest.raises(ValueError):
+            registry.validate("NotificationExportInput", invalid)
+    assert set(schema["$defs"]["NotificationExportContent"]["required"]) >= {
+        "export_id", "snapshot_id", "run_id", "step_id", "job_id", "scope_id", "scope_version",
+        "as_of", "filters", "items",
+    }
+
+
+def test_delivered_notification_preserves_unknown_send_time() -> None:
+    schema = json.loads((ROOT / "design/lld/personal.schema.json").read_text())
+    condition = next(
+        clause
+        for clause in schema["$defs"]["NotificationMessageView"]["allOf"]
+        if clause.get("if", {}).get("properties", {}).get("delivery_status")
+        == {"const": "Delivered"}
+    )
+    validator = cast(Validator, Draft202012Validator(condition))
+    received = {
+        "delivery_status": "Delivered",
+        "receipt_ref": "00000000-0000-4000-8000-000000000001",
+        "sent_at": None,
+        "delivered_at": "2026-11-18T00:00:00Z",
+    }
+    validator.validate(received)
+    for field in ("receipt_ref", "delivered_at"):
+        with pytest.raises(SchemaValidationError):
+            validator.validate({**received, field: None})
+
+
+def test_ac_c02_notification_source_preserves_original_resource_and_version() -> None:
+    schema = json.loads((ROOT / "design/lld/personal.schema.json").read_text())
+    shared = json.loads((ROOT / "design/lld/shared.schema.json").read_text())
+    registry = SchemaRegistry(schema, dependencies=[shared])
+    message = schema["$defs"]["NotificationMessageView"]
+    assert {
+        "source_kind",
+        "source_resource_id",
+        "source_version",
+        "source_run_id",
+        "title",
+    } <= set(message["required"])
+    assert schema["$defs"]["NotificationSourceKind"]["enum"] == ["RUN", "WAIT", "CASE"]
+    required_run = message["allOf"][1]
+    validator = cast(Validator, Draft202012Validator(required_run))
+    for source_kind in ("RUN", "WAIT"):
+        with pytest.raises(SchemaValidationError):
+            validator.validate({"source_kind": source_kind, "source_run_id": None})
+    validator.validate({"source_kind": "CASE", "source_run_id": None})
+    for name, value in (("source_version", "0"), ("source_resource_id", ""), ("title", " ")):
+        with pytest.raises(ValueError):
+            registry.validate_reference(
+                schema["$id"] + "#/$defs/NotificationMessageView/properties/" + name, value
+            )
+
+
 def test_ac_c02_personal_inputs_separate_configuration_from_trusted_results() -> None:
     schema = json.loads((ROOT / "design/lld/personal.schema.json").read_text())
     shared = json.loads((ROOT / "design/lld/shared.schema.json").read_text())
@@ -161,11 +228,12 @@ def test_ac_c02_personal_reads_have_fixed_parent_scope_pagination_and_permission
         (ROOT / "services/platform/openapi/personal.resources.json").read_text()
     )
     specification = api.to_openapi()
-    assert sum(len(resource.operation_ids()) for resource in api.resources) == 27
+    assert sum(len(resource.operation_ids()) for resource in api.resources) == 30
     assert {read.operation_id for resource in api.resources for read in resource.reads} == {
         "listScheduleOccurrences",
         "listMemoryRevisions",
         "listNotificationReceipts",
+        "readNotificationDeliveryAttempt",
     }
     for resource in api.resources:
         assert resource.patch_permission_action == (
@@ -173,9 +241,24 @@ def test_ac_c02_personal_reads_have_fixed_parent_scope_pagination_and_permission
         )
         assert [parameter.name for parameter in resource.detail_query_parameters] == ["revision"]
         for read in resource.reads:
-            path = specification["paths"]["/api/v1/" + resource.name + "/{id}/" + read.name]
+            read_path = "/api/v1/" + resource.name + "/{id}/" + read.name
+            expected_parameters: list[dict[str, JsonValue]] = [
+                {"$ref": "#/components/parameters/Id"}
+            ]
+            if read.item_parameter is not None:
+                item = read.item_parameter
+                read_path += "/{" + item.name + "}"
+                expected_parameters.append(
+                    {
+                        "name": item.name,
+                        "in": "path",
+                        "required": True,
+                        "schema": {"$ref": item.schema_ref},
+                    }
+                )
+            path = specification["paths"][read_path]
             assert set(path) == {"parameters", "get"}
-            assert path["parameters"] == [{"$ref": "#/components/parameters/Id"}]
+            assert path["parameters"] == expected_parameters
             operation = path["get"]
             assert operation["operationId"] == read.operation_id
             assert operation["x-permission"] == read.permission
@@ -184,10 +267,14 @@ def test_ac_c02_personal_reads_have_fixed_parent_scope_pagination_and_permission
             }
             assert {
                 parameter["$ref"] for parameter in operation["parameters"] if "$ref" in parameter
-            } == {
-                "#/components/parameters/Cursor",
-                "#/components/parameters/Limit",
-            }
+            } == (
+                {
+                    "#/components/parameters/Cursor",
+                    "#/components/parameters/Limit",
+                }
+                if read.paginated
+                else set()
+            )
             assert "requestBody" not in operation
             assert "x-required-readback" not in operation
         commands = {command.name: command for command in resource.commands}
@@ -242,6 +329,23 @@ def test_ac_c02_existing_resources_keep_fixed_paths_and_draft_permissions(
         detail = collection + "/{id}"
         expected_paths.update((collection, detail))
         expected_paths.update(detail + "/" + command.name for command in resource.commands)
+        if catalog_name == "capabilities" and resource.name == "models":
+            expected_paths.update(
+                {
+                    collection + "/export",
+                    collection + "/export/{id}",
+                    collection + "/export/{id}/content",
+                }
+            )
+            assert {command.operation_id for command in resource.collection_commands} == {
+                "exportModels"
+            }
+            assert {read.operation_id for read in resource.collection_reads} == {"readModelExport"}
+            assert specification["paths"][collection + "/export/{id}/content"]["get"]["responses"][
+                "200"
+            ]["content"]["application/json"]["schema"] == {
+                "$ref": "urn:senly:lld:model-export:1.0.0#/$defs/ModelDirectoryExportResult"
+            }
         assert {read.name for read in resource.reads} == expected_reads.get(resource.name, set())
         for read in resource.reads:
             path = detail + "/" + read.name

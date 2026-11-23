@@ -157,6 +157,19 @@ class StreamStore:
         }
         return self.results.registry.decode("RunSnapshot", payload, RunSnapshot)
 
+    def read_view(self, connection: Connection, scope: RunScope) -> RunView:
+        set_scope(connection, scope)
+        row = connection.execute(text("""
+            SELECT r.*,h.sequence,h.cursor FROM runtime.run r
+            JOIN runtime.stream_head h USING(environment_id,organization_id,run_id)
+            WHERE r.environment_id=:environment_id AND r.organization_id=:organization_id
+              AND r.run_id=:run_id
+        """), scope.parameters()).mappings().one_or_none()
+        if row is None:
+            raise LookupError("当前范围没有完整的运行摘要")
+        data = dict(row)
+        return self._view(data, data)
+
     def publish(
         self,
         connection: Connection,
@@ -166,6 +179,9 @@ class StreamStore:
         result_ref: UUID | None = None,
         delta: dict[str, Any] | None = None,
     ) -> StreamEvent:
+        result = self.results.row(connection, scope, result_ref) if result_ref is not None else None
+        if result is not None and result["resource_type"] in {"message_content", "step_output"}:
+            raise ValueError("内部结果不能直接发布为资源事件")
         run = self.locked_run(connection, scope)
         head = self._head(connection, scope)
         run["version"] = connection.execute(
@@ -181,10 +197,7 @@ class StreamStore:
         new_head = {"sequence": sequence, "cursor": cursor}
         data: dict[str, Any]
         aggregate_version = run["version"]
-        if result_ref is not None:
-            result = self.results.row(connection, scope, result_ref)
-            if result["resource_type"] == "message_content":
-                raise ValueError("累计正文通过message资源引用")
+        if result is not None:
             previous = connection.execute(
                 text(
                     "SELECT version FROM runtime.resource_projection "

@@ -4,6 +4,8 @@ export type IdentityText = string;
 export type IdentityTime = string;
 export type IdentityOptionalTime = string | null;
 export type IdentityVersion = string;
+export type IdentityCount = string;
+export type IdentityExportRequestKey = string;
 export type IdentityIds = IdentityId[];
 export type IdentityEvidence = [string, ...string[]];
 export type OrganizationKind =
@@ -71,7 +73,9 @@ export type AuthorizationResourceKind =
   | "CREDENTIAL"
   | "WORKSPACE"
   | "ORGANIZATION"
-  | "API";
+  | "API"
+  | "ASSET_REVISION"
+  | "SERVICE_IDENTITY";
 export type Actions = [string, ...string[]];
 export type AuthorizationRoleView = IdentityMetadata & {
   definition: AuthorizationRoleDefinition;
@@ -144,6 +148,9 @@ export type ResourceAuthorizationView = IdentityMetadata & {
   verification_ref: IdentityOptionalId;
   separation_check_ref: IdentityOptionalId;
   source_check_ref: IdentityOptionalId;
+  verification_run_id?: IdentityOptionalId;
+  verification_step_id?: IdentityOptionalId;
+  verification_job_id?: IdentityOptionalId;
   revocation_ref: IdentityOptionalId;
   revoked_at: IdentityOptionalTime;
   consumer_set_snapshot_ref: IdentityOptionalId;
@@ -379,6 +386,30 @@ export interface IdentityDirectoryExportInput {
   purpose: string;
   expected_scope_version: IdentityVersion;
 }
+export interface IdentityDirectoryExportItem {
+  resource_id: IdentityId;
+  version: IdentityVersion;
+  document: OrganizationView | IdentityMappingView | WorkspaceView | CredentialReferenceView;
+}
+export interface IdentityDirectoryExportResult {
+  schema_version: "1.0.0";
+  environment_id: IdentityId;
+  organization_id: IdentityId;
+  export_id: IdentityId;
+  snapshot_id: IdentityId;
+  run_id: IdentityId;
+  step_id: IdentityId;
+  job_id: IdentityId;
+  scope_version: IdentityVersion;
+  policy_version: IdentityVersion;
+  resource_kind: "organizations" | "identity-mappings" | "workspaces" | "credential-references";
+  filters: IdentityDirectoryFilter;
+  selected_ids: IdentityIds;
+  purpose: string;
+  as_of: IdentityTime;
+  generated_at: IdentityTime;
+  items: IdentityDirectoryExportItem[];
+}
 export interface CredentialVerificationInput {
   expected_version: IdentityVersion;
   target_version_id: IdentityId;
@@ -397,6 +428,7 @@ export interface IdentityMappingPage {
   items: IdentityMappingView[];
   next_cursor: string | null;
   as_of: IdentityTime;
+  total_count?: IdentityCount | null;
 }
 export interface AuthorizationRolePage {
   items: AuthorizationRoleView[];
@@ -422,6 +454,7 @@ export interface CredentialReferencePage {
   items: CredentialReferenceView[];
   next_cursor: string | null;
   as_of: IdentityTime;
+  total_count?: IdentityCount | null;
 }
 export interface PermissionSetEntry {
   resource_kind: AuthorizationResourceKind;

@@ -55,16 +55,35 @@
         { "name": "kind", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/NotificationKind" },
         { "name": "channel", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/NotificationChannel" },
         { "name": "delivery_status", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/NotificationDeliveryState" },
-        { "name": "read_state", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/NotificationReadState" }
+        { "name": "read_state", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/NotificationReadState" },
+        { "name": "search", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/PersonalReason" }
       ],
       "detail_query_parameters": [{ "name": "revision", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/PersonalVersion" }],
       "commands": [
         { "name": "pause", "permission": "notification.pause", "input_schema": "urn:senly:lld:personal:1.0.0#/$defs/PersonalCommandInput", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationView", "success_status": 200 },
         { "name": "resume", "permission": "notification.resume", "input_schema": "urn:senly:lld:personal:1.0.0#/$defs/PersonalCommandInput", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationView", "success_status": 200 },
         { "name": "delete", "permission": "notification.delete", "input_schema": "urn:senly:lld:personal:1.0.0#/$defs/PersonalDeleteInput", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationView", "success_status": 202 },
-        { "name": "acknowledge", "permission": "notification.acknowledge", "input_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationAcknowledgeInput", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationView", "success_status": 200 }
+        { "name": "acknowledge", "permission": "notification.acknowledge", "input_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationAcknowledgeInput", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationView", "success_status": 200 },
+        { "name": "delivery-receipts", "operation_id": "acknowledgeNotificationDelivery", "permission": "notification.acknowledge", "input_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationDeliveryAcknowledgeInput", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationDeliveryReceipt", "success_status": 201, "versioned": false, "readback_operation_id": "listNotificationReceipts" }
       ],
-      "reads": [{ "name": "receipts", "operation_id": "listNotificationReceipts", "permission": "notification.read_receipts", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationReceiptPage" }]
+      "reads": [
+        { "name": "receipts", "operation_id": "listNotificationReceipts", "permission": "notification.read_receipts", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationReceiptPage" },
+        { "name": "delivery-attempts", "operation_id": "readNotificationDeliveryAttempt", "permission": "notification.read_receipts", "output_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationDeliveryAttemptView", "paginated": false, "item_parameter": { "name": "attempt_id", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/PersonalId", "required": true } }
+      ],
+      "streams": [
+        {
+          "name": "stream",
+          "operation_id": "streamNotificationDeliveries",
+          "permission": "notification.read",
+          "event_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationDeliveryEvent",
+          "event_name": "notification.delivery",
+          "last_event_id_schema": "urn:senly:lld:personal:1.0.0#/$defs/PersonalId",
+          "query_parameters": [
+            { "name": "scope_id", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/PersonalId" },
+            { "name": "scope_version", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/PersonalVersion" }
+          ]
+        }
+      ]
     }
   ]
 }

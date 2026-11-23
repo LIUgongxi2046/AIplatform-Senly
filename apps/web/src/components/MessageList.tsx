@@ -22,6 +22,7 @@ export function MessageList({ messages }: { messages: ResourceValue[] }) {
   return (
     <div
       className="messages"
+      tabIndex={0}
       ref={ref}
       aria-label="任务消息"
       onScroll={() => {

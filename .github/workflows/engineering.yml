@@ -15,6 +15,7 @@ jobs:
     runs-on: [self-hosted, senly-simulated]
     env:
       TMPDIR: ${{ github.workspace }}/source-${{ github.run_id }}-${{ github.run_attempt }}/.research_work/ci-tmp
+      TIKTOKEN_CACHE_DIR: ${{ github.workspace }}/source-${{ github.run_id }}-${{ github.run_attempt }}/.research_work/tiktoken-cache
       SENLY_C08_SOURCE: source-${{ github.run_id }}-${{ github.run_attempt }}
       SENLY_C08_OUTPUT: .research_work/verification/S008-C08/ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
@@ -32,6 +33,9 @@ jobs:
       - name: 安装固定Node依赖
         working-directory: ${{ env.SENLY_C08_SOURCE }}
         run: npm ci
+      - name: 准备公共编码资料
+        working-directory: ${{ env.SENLY_C08_SOURCE }}
+        run: uv run --frozen python -m deploy.tokenizer --encoding cl100k_base --encoding o200k_base --output .research_work/tokenizer-preparation.json
       - name: 验证完整工程链
         working-directory: ${{ env.SENLY_C08_SOURCE }}
         run: uv run --frozen python -m deploy.verify --output "$SENLY_C08_OUTPUT" --data-version "SIMULATED-C08-ci-$GITHUB_SHA"

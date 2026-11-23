@@ -160,9 +160,7 @@ test("AC-C05 仓库FR12与PostgreSQL身份的SIMULATED同源浏览器集成", as
       environment_id: dataset.environment_id,
       organization_id: dataset.organization_id,
     });
-    await page.goto(
-      `${dataset.web_origin}/__simulated-c05-runtime#R02?${params}`,
-    );
+    await page.goto(`${dataset.web_origin}/#/L07?${params}`);
     await page
       .getByLabel("任务消息", { exact: true })
       .getByText("SIMULATED同源累计正文", { exact: true })
@@ -392,9 +390,17 @@ test("AC-C05 仓库FR12与PostgreSQL身份的SIMULATED同源浏览器集成", as
   await t.test(
     "持久cursor到期后自动处理410并从新快照接收累计正文",
     async () => {
-      const run = await control("new_short_run");
-      assert.equal(run.cursor_retention_seconds, "5");
+      const run = await control("new_run");
       await openRun(run);
+      const short = await control("append_with_short_cursor", {
+        text: "，SIMULATED短期游标正文",
+      });
+      assert.equal(short.cursor_retention_seconds, 12);
+      const beforeExpiry = "SIMULATED同源累计正文，SIMULATED短期游标正文";
+      await page
+        .getByLabel("任务消息", { exact: true })
+        .getByText(beforeExpiry, { exact: true })
+        .waitFor({ timeout: 20000 });
       await t.waitFor(
         () =>
           assert.ok(
@@ -403,10 +409,10 @@ test("AC-C05 仓库FR12与PostgreSQL身份的SIMULATED同源浏览器集成", as
                 item.path.endsWith("/events/cursor") && item.status === 410,
             ),
           ),
-        { timeout: 15000, interval: 20 },
+        { timeout: 25000, interval: 20 },
       );
       await control("append", { text: "，SIMULATED持久cursor到期后内容" });
-      const expected = "SIMULATED同源累计正文，SIMULATED持久cursor到期后内容";
+      const expected = beforeExpiry + "，SIMULATED持久cursor到期后内容";
       await page
         .getByLabel("任务消息", { exact: true })
         .getByText(expected, { exact: true })
@@ -477,8 +483,7 @@ test("AC-C05 仓库FR12与PostgreSQL身份的SIMULATED同源浏览器集成", as
           { timeout: 15000, interval: 20 },
         );
         await page
-          .locator(".topbar")
-          .getByText("模拟第二员工", { exact: true })
+          .getByRole("button", { name: "模拟第二员工的账户", exact: true })
           .waitFor({ timeout: 10000 });
         const current = await page.evaluate(async (moduleURL) => {
           const { contextStore, queryClient } = await import(moduleURL);

@@ -1,0 +1,238 @@
+import type { ScreenDefinition } from "../../components/screen";
+import { screenDefinition } from "./common";
+
+const documentSections = [
+  { id: "K04", label: "资料详情" },
+  { id: "K11", label: "知识工作空间" },
+  { id: "K06", label: "审核与发布" },
+  { id: "K05", label: "权限与生效" },
+  { id: "K08", label: "历史版本与引用" },
+  { id: "K09", label: "分段与索引" },
+  { id: "K07", label: "停用与删除" },
+];
+
+export const knowledgeScreens: Record<string, ScreenDefinition> = {
+  K01: screenDefinition({
+    screen_id: "K01",
+    title: "我的知识",
+    module: "知识空间",
+    layout: "list",
+    primary_action: "新建知识",
+    role: "业务与开发员工",
+    sections: knowledgeScreensSections(),
+  }),
+  K02: screenDefinition({
+    screen_id: "K02",
+    title: "资料导入",
+    module: "知识管理",
+    layout: "form",
+    primary_action: "创建导入记录",
+    role: "知识管理员",
+    sections: [
+      { id: "K01", label: "返回我的知识" },
+      { id: "K02", label: "资料导入" },
+      { id: "K03", label: "解析与提取" },
+    ],
+  }),
+  K03: screenDefinition({
+    screen_id: "K03",
+    title: "解析与提取",
+    module: "知识管理",
+    layout: "review",
+    primary_action: "保存核查",
+    role: "核查人员",
+    sections: [
+      { id: "K02", label: "资料导入" },
+      { id: "K03", label: "解析与提取" },
+      { id: "K04", label: "资料详情" },
+    ],
+  }),
+  K04: screenDefinition({
+    screen_id: "K04",
+    title: "知识正文",
+    module: "知识管理",
+    layout: "detail",
+    primary_action: "保存草稿版本",
+    role: "知识管理员",
+    sections: documentSections,
+  }),
+  K05: screenDefinition({
+    screen_id: "K05",
+    title: "资料权限与生效",
+    module: "知识管理",
+    layout: "form",
+    primary_action: "保存配置",
+    role: "知识管理员",
+    sections: documentSections,
+  }),
+  K06: screenDefinition({
+    screen_id: "K06",
+    title: "审核发布",
+    module: "知识管理",
+    layout: "review",
+    primary_action: "提交审核",
+    role: "审核人员",
+    sections: documentSections,
+  }),
+  K07: screenDefinition({
+    screen_id: "K07",
+    title: "停用与删除",
+    module: "知识管理",
+    layout: "dialog",
+    primary_action: "确认操作",
+    role: "知识管理员",
+    sections: documentSections,
+  }),
+  K08: screenDefinition({
+    screen_id: "K08",
+    title: "历史版本与引用",
+    module: "知识管理",
+    layout: "detail",
+    primary_action: "查看授权证据",
+    role: "授权核查人员",
+    sections: documentSections,
+  }),
+  K09: screenDefinition({
+    screen_id: "K09",
+    title: "知识分段与索引",
+    module: "知识管理",
+    layout: "list",
+    primary_action: "重建当前版本索引",
+    role: "知识管理员",
+    sections: documentSections,
+  }),
+  K11: screenDefinition({
+    screen_id: "K11",
+    title: "知识工作空间",
+    module: "知识管理",
+    layout: "editor",
+    primary_action: "保存草稿版本",
+    role: "知识管理员",
+    sections: documentSections,
+  }),
+  K12: screenDefinition({
+    screen_id: "K12",
+    title: "知识编译产物",
+    module: "知识管理",
+    layout: "detail",
+    primary_action: "编译当前版本",
+    role: "知识管理员",
+    sections: documentSections,
+  }),
+  K14: screenDefinition({
+    screen_id: "K14",
+    title: "知识处理流水线",
+    module: "知识管理",
+    layout: "form",
+    primary_action: "保存流水线新版本",
+    role: "知识管理员",
+    sections: documentSections,
+  }),
+  L09: screenDefinition({
+    screen_id: "L09",
+    title: "版本冲突处理",
+    module: "知识管理",
+    layout: "dialog",
+    primary_action: "保留草稿并回到编辑",
+    role: "开发人员",
+    sections: [
+      { id: "K01", label: "我的知识" },
+      { id: "L09", label: "资料版本核对" },
+    ],
+  }),
+  L16: screenDefinition({
+    screen_id: "L16",
+    title: "资料索引任务",
+    module: "知识管理",
+    layout: "dialog",
+    primary_action: "查看知识索引版本",
+    role: "开发人员",
+    sections: [
+      { id: "K01", label: "我的知识" },
+      { id: "L16", label: "资料索引状态" },
+    ],
+  }),
+  K15: screenDefinition({
+    screen_id: "K15",
+    title: "我的上报",
+    module: "知识空间",
+    layout: "list",
+    primary_action: "查看记录",
+    role: "业务与开发员工",
+    sections: knowledgeScreensSections(),
+  }),
+  K16: screenDefinition({
+    screen_id: "K16",
+    title: "企业知识",
+    module: "知识空间",
+    layout: "list",
+    primary_action: "查阅",
+    role: "业务与开发员工",
+    sections: knowledgeScreensSections(),
+  }),
+  K17: screenDefinition({
+    screen_id: "K17",
+    title: "个人知识编辑",
+    module: "知识空间",
+    layout: "editor",
+    primary_action: "保存个人修订",
+    role: "业务与开发员工",
+    sections: knowledgeScreensSections(),
+  }),
+  K18: screenDefinition({
+    screen_id: "K18",
+    title: "知识上报详情",
+    module: "知识空间",
+    layout: "detail",
+    primary_action: "查看记录",
+    role: "业务与开发员工",
+    sections: knowledgeScreensSections(),
+  }),
+  K19: screenDefinition({
+    screen_id: "K19",
+    title: "企业知识详情",
+    module: "知识空间",
+    layout: "detail",
+    primary_action: "收藏",
+    role: "业务与开发员工",
+    sections: knowledgeScreensSections(),
+  }),
+  K20: screenDefinition({
+    screen_id: "K20",
+    title: "企业知识审核",
+    module: "企业知识审核",
+    layout: "list",
+    primary_action: "开始审核",
+    role: "知识审核人",
+    sections: [
+      { id: "K20", label: "企业知识审核" },
+      { id: "K16", label: "企业知识" },
+    ],
+  }),
+  K21: screenDefinition({
+    screen_id: "K21",
+    title: "知识审核详情",
+    module: "企业知识审核",
+    layout: "review",
+    primary_action: "提交审核决定",
+    role: "知识审核人",
+    sections: [
+      { id: "K20", label: "企业知识审核" },
+      { id: "K21", label: "知识审核详情" },
+    ],
+  }),
+};
+
+function knowledgeScreensSections() {
+  return [
+    { id: "K01", label: "我的知识" },
+    { id: "K15", label: "我的上报" },
+    { id: "K16", label: "企业知识" },
+  ];
+}
+
+export function screenFor(screen_id: string): ScreenDefinition {
+  const value = knowledgeScreens[screen_id];
+  if (!value) throw new Error(`知识页面未登记：${screen_id}`);
+  return value;
+}

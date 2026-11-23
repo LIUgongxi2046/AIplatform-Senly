@@ -25,6 +25,7 @@ ARTIFACTS = (
     ("value", "JSON_SCHEMA", "design/lld/value.schema.json"),
     ("identity", "JSON_SCHEMA", "design/lld/identity.schema.json"),
     ("metering", "JSON_SCHEMA", "design/lld/metering.schema.json"),
+    ("model-export", "JSON_SCHEMA", "design/lld/model-export.schema.json"),
     ("sample", "JSON_SCHEMA", "design/lld/sample.schema.json"),
     ("tool-catalog", "TOOL_CATALOG", "design/lld/tool-catalog.json"),
     ("runs", "OPENAPI", "services/platform/openapi/runs.openapi.json"),

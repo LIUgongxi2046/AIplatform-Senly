@@ -42,6 +42,7 @@ def declarations(source: str) -> dict[str, str]:
         ("value", "value_models.py", "Senly采用价值与支持类型"),
         ("identity", "identity_models.py", "Senly身份组织授权与凭证管理类型"),
         ("metering", "metering_models.py", "Senly预算调用与账单计量类型"),
+        ("model-export", "model_export_models.py", "Senly模型目录导出内容"),
     ],
 )
 def test_ac_c02_python_models_match_canonical_schema_generator(

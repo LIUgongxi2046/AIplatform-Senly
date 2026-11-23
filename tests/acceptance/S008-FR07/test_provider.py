@@ -33,6 +33,7 @@ class SimulatedProvider:
     query_count: int = 0
     cancel_count: int = 0
     fail_status: int | None = None
+    fail_after_accept: bool = False
     mismatch_call: bool = False
     output_length: int = 0
 
@@ -85,6 +86,8 @@ def provider_server() -> Iterator[tuple[ProviderTransport, SimulatedProvider]]:
             evidence_ref=uuid4(),
         )
         state.replies[request.call_id] = reply
+        if state.fail_after_accept:
+            raise HTTPException(503, "SIMULATED原请求已接收，响应暂时不可用")
         return reply
 
     @app.get("/calls/{call_id}")

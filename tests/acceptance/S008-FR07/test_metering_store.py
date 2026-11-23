@@ -488,6 +488,129 @@ def test_budget_adjustment_preserves_amounts_and_records_approval_version(engine
         )
 
 
+@pytest.mark.parametrize("state", ["Draft", "Disabled", "Expired"])
+def test_inactive_budget_cannot_reserve_or_begin_send(engine: Engine, state: str) -> None:
+    store, scope, _, request, _, leaf = accounting_scenario(engine)
+    with engine.begin() as connection:
+        store.prepare(connection, scope, request)
+        connection.execute(
+            text("UPDATE metering.budget_scope SET state=:state WHERE scope_id=:scope"),
+            {"state": state, "scope": leaf},
+        )
+    with pytest.raises(ValueError, match="预算状态"), engine.begin() as connection:
+        store.begin_send(connection, scope, request.call_id)
+    another = request.model_copy(update={"call_id": uuid4(), "invocation_key": "SIMULATED-other"})
+    with pytest.raises(ValueError, match="预算状态"), engine.begin() as connection:
+        store.prepare(connection, scope, another)
+    with engine.connect() as connection:
+        assert (
+            connection.scalar(
+                text("SELECT count(*) FROM metering.model_call WHERE call_id=:call"),
+                {"call": another.call_id},
+            )
+            == 0
+        )
+
+
+def test_budget_approval_requires_independent_reviewer_and_exact_decision(engine: Engine) -> None:
+    _, scope, _, request, _, _ = accounting_scenario(engine)
+    scope_id, adjustment_id, approval_id, reviewer = (uuid4() for _ in range(4))
+    values = {
+        **scope.parameters(),
+        "scope": scope_id,
+        "adjustment": adjustment_id,
+        "requester": request.executor_id,
+        "reviewer": reviewer,
+        "approval": approval_id,
+    }
+    with engine.begin() as connection:
+        connection.execute(text("SET LOCAL ROLE senly_fr07_gateway"))
+        set_scope(connection, scope)
+        connection.execute(
+            text(
+                "INSERT INTO metering.budget_scope(environment_id,organization_id,scope_id,"
+                "currency,limit_amount,valid_from,valid_until,approval_ref,state,scope_kind,"
+                "subject_ref,created_by,latest_adjustment_ref) VALUES (:environment_id,"
+                ":organization_id,:scope,'CNY',0,now()-interval '1 minute',"
+                "now()+interval '1 hour',NULL,'Draft','EMPLOYEE',:requester,:requester,:adjustment)"
+            ),
+            values,
+        )
+        connection.execute(
+            text(
+                "INSERT INTO metering.budget_adjustment(environment_id,organization_id,"
+                "adjustment_id,scope_id,expected_scope_version,requested_limit_amount,currency,"
+                "valid_from,valid_until,reason,evidence_refs,state,created_by) SELECT "
+                "environment_id,organization_id,:adjustment,scope_id,version,5,currency,"
+                "valid_from,valid_until,'SIMULATED申请','[\"SIMULATED依据\"]'::jsonb,"
+                "'Pending',:requester FROM metering.budget_scope WHERE scope_id=:scope"
+            ),
+            values,
+        )
+    with pytest.raises(DBAPIError), engine.begin() as connection:
+        connection.execute(text("SET LOCAL ROLE senly_fr07_gateway"))
+        set_scope(connection, scope)
+        connection.execute(
+            text("UPDATE metering.budget_scope SET state='Active' WHERE scope_id=:scope"), values
+        )
+    with pytest.raises(DBAPIError), engine.begin() as connection:
+        connection.execute(text("SET LOCAL ROLE senly_fr07_gateway"))
+        set_scope(connection, scope)
+        connection.execute(
+            text(
+                "UPDATE metering.budget_adjustment SET state='Approved',version=2,"
+                "reviewed_by=:requester,reviewed_at=now(),approval_ref=:approval,"
+                "review_reason='SIMULATED审批',review_evidence_refs='[\"SIMULATED依据\"]'::jsonb "
+                "WHERE adjustment_id=:adjustment"
+            ),
+            values,
+        )
+    with pytest.raises(DBAPIError), engine.begin() as connection:
+        connection.execute(text("SET LOCAL ROLE senly_fr07_gateway"))
+        set_scope(connection, scope)
+        connection.execute(
+            text(
+                "UPDATE metering.budget_adjustment SET state='Approved',version=2,"
+                "reviewed_by=:reviewer,reviewed_at=now(),approval_ref=:approval "
+                "WHERE adjustment_id=:adjustment"
+            ),
+            values,
+        )
+    with engine.begin() as connection:
+        connection.execute(text("SET LOCAL ROLE senly_fr07_gateway"))
+        set_scope(connection, scope)
+        connection.execute(
+            text(
+                "UPDATE metering.budget_adjustment SET state='Approved',version=2,"
+                "reviewed_by=:reviewer,reviewed_at=now(),approval_ref=:approval,"
+                "review_reason='SIMULATED审批',review_evidence_refs='[\"SIMULATED依据\"]'::jsonb "
+                "WHERE adjustment_id=:adjustment"
+            ),
+            values,
+        )
+        approved = connection.execute(
+            text(
+                "UPDATE metering.budget_scope b SET state='Active',limit_amount=5,"
+                "version=b.version+1,"
+                "approval_ref=a.approval_ref,approved_by=a.reviewed_by,approved_at=a.reviewed_at "
+                "FROM metering.budget_adjustment a WHERE b.scope_id=:scope "
+                "AND a.adjustment_id=:adjustment RETURNING b.state,b.limit_amount"
+            ),
+            values,
+        ).one()
+        assert approved.state == "Active" and approved.limit_amount == Decimal(5)
+    with pytest.raises(DBAPIError), engine.begin() as connection:
+        connection.execute(text("SET LOCAL ROLE senly_fr07_gateway"))
+        set_scope(connection, scope)
+        connection.execute(
+            text(
+                "UPDATE metering.budget_adjustment SET state='Rejected' "
+                "WHERE adjustment_id=:adjustment"
+            ),
+            values,
+        )
+
+
 def test_historical_attribution_and_fixed_prices_are_immutable(engine: Engine) -> None:
     _, scope, _, _, _, _ = accounting_scenario(engine)
     for statement in (

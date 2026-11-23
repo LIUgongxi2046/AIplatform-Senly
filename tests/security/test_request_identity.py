@@ -1,11 +1,7 @@
-import base64
 import hashlib
-import hmac
 import json
-import os
 import secrets
-from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, cast
@@ -13,79 +9,28 @@ from uuid import uuid4
 
 import httpx2 as httpx
 import pytest
-from authlib.oauth2 import rfc7636
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from joserfc import jwt
 from joserfc.jwk import RSAKey
-from pydantic import HttpUrl, SecretStr, ValidationError
+from pydantic import SecretStr, ValidationError
 from senly.contracts.core_models import Kind, PrincipalView
 from senly.contracts.registry import SchemaRegistry
 from senly.identity.application import bearer, create_application
-from senly.identity.encrypted_authorization import AuthorizationCipher
 from senly.identity.models import (
     AccessRequest,
     IdentityRecord,
     IdentitySettings,
-    ResourceGrant,
-    ScopedMembership,
     ServiceDelegation,
     ServiceOwnership,
     SessionRecord,
     TrustedExecutionContext,
 )
-from senly.identity.postgres import PostgresIdentityStore
-from senly.identity.secrets import SecretVersion, SimulatedSecretProvider
 from senly.identity.service import IdentityService
 from senly.identity.simulation import SimulatedIdentityStore
-from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine
+from senly.identity.simulation_environment import IdentityEnvironment as IdentityEnvironment
+from senly.identity.simulation_environment import create_environment as create_environment
 from starlette.testclient import TestClient
-
-
-@dataclass
-class IdentityEnvironment:
-    settings: IdentitySettings
-    store: SimulatedIdentityStore | PostgresIdentityStore
-    http_client: httpx.Client
-    signing_key: RSAKey
-    identity: IdentityRecord
-    secret_provider: SimulatedSecretProvider
-    client_secret_version: SecretVersion
-    binding_secret_version: SecretVersion
-    expected_client_secret: SecretStr
-    authorization_codes: dict[str, tuple[str, str]] = field(
-        default_factory=lambda: dict[str, tuple[str, str]]()
-    )
-    wrong_nonce: bool = False
-    id_token_changes: dict[str, Any] = field(default_factory=lambda: dict[str, Any]())
-    token_exchanges: int = 0
-
-    def token(self, **changes: Any) -> str:
-        now = datetime.now(UTC).timestamp()
-        claims = {
-            "iss": self.settings.issuer,
-            "sub": self.identity.subject,
-            "aud": self.settings.audience,
-            "client_id": self.settings.client_id,
-            "iat": now - 1,
-            "exp": now + 300,
-            "jti": str(uuid4()),
-            **changes,
-        }
-        return jwt.encode(
-            {"alg": "RS256", "kid": self.signing_key.kid, "typ": "at+jwt"},
-            claims,
-            self.signing_key,
-            algorithms=["RS256"],
-        )
-
-    def client(self) -> TestClient:
-        return TestClient(
-            create_application(self.settings, self.store, self.http_client, self.secret_provider),
-            base_url="https://localhost",
-        )
 
 
 @pytest.fixture
@@ -95,190 +40,6 @@ def environment(
     yield from create_environment(
         signing_key, use_postgres=request.config.getoption("identity_store") == "postgres"
     )
-
-
-def create_environment(
-    signing_key: RSAKey,
-    *,
-    use_postgres: bool,
-    web_origin: str = "https://localhost",
-) -> Iterator[IdentityEnvironment]:
-    now = datetime.now(UTC)
-    environment_id = uuid4()
-    organization_id = uuid4()
-    settings = IdentitySettings(
-        environment_id=environment_id,
-        mode="SIMULATED",
-        issuer="https://iam.localhost",
-        audience="senly-api",
-        jwks_uri=HttpUrl("https://iam.localhost/jwks"),
-        authorization_endpoint=HttpUrl("https://iam.localhost/authorize"),
-        token_endpoint=HttpUrl("https://iam.localhost/token"),
-        allowed_algorithms=("RS256",),
-        web_origin=HttpUrl(web_origin),
-        client_id="senly-web-simulation",
-        client_secret_ref=uuid4(),
-        oidc_session_secret_ref=uuid4(),
-        session_lifetime_seconds=900,
-        authorization_lifetime_seconds=300,
-        max_access_token_lifetime_seconds=600,
-    )
-    identity = IdentityRecord(
-        environment_id=environment_id,
-        issuer=settings.issuer,
-        subject="simulation-employee-001",
-        principal=PrincipalView(
-            principal_id=uuid4(), kind=Kind.EMPLOYEE, display_name="模拟员工", status="Active"
-        ),
-        enabled=True,
-        authentication_version="1",
-        tokens_valid_after=now - timedelta(days=1),
-        allowed_client_ids=(settings.client_id,),
-        memberships=(
-            ScopedMembership(
-                environment_id=environment_id,
-                organization_id=organization_id,
-                membership_id=uuid4(),
-                position_id=uuid4(),
-                role_ids=[uuid4()],
-                valid_from=now - timedelta(days=1),
-                valid_until=now + timedelta(days=1),
-            ),
-        ),
-        grants=(
-            ResourceGrant(
-                environment_id=environment_id,
-                organization_id=organization_id,
-                resource_id=uuid4(),
-                action="knowledge.read",
-                purpose="模拟知识查询",
-                grant_id=uuid4(),
-                valid_from=now - timedelta(days=1),
-                valid_until=now + timedelta(minutes=30),
-                revoked_at=None,
-                approval_ref=uuid4(),
-            ),
-        ),
-        policy_version="1",
-        service_ownership=None,
-        delegations=(),
-    )
-    consumer_ids = frozenset({uuid4()})
-    client_secret_version = SecretVersion(
-        credential_ref=settings.client_secret_ref,
-        version_id=uuid4(),
-        environment_id=environment_id,
-        consumer_ids=consumer_ids,
-        purpose="oidc.client_authentication",
-        valid_from=now - timedelta(minutes=1),
-        valid_until=now + timedelta(days=1),
-        revoked_at=None,
-        value=SecretStr(str(uuid4())),
-    )
-    binding_secret_version = SecretVersion(
-        credential_ref=settings.oidc_session_secret_ref,
-        version_id=uuid4(),
-        environment_id=environment_id,
-        consumer_ids=consumer_ids,
-        purpose="oidc.browser_binding",
-        valid_from=now - timedelta(minutes=1),
-        valid_until=now + timedelta(days=1),
-        revoked_at=None,
-        value=SecretStr(str(uuid4())),
-    )
-    encryption_key = SecretVersion(
-        credential_ref=uuid4(),
-        version_id=uuid4(),
-        environment_id=environment_id,
-        consumer_ids=consumer_ids,
-        purpose="identity.authorization_encryption",
-        valid_from=now - timedelta(minutes=1),
-        valid_until=now + timedelta(days=1),
-        revoked_at=None,
-        value=SecretStr(base64.b64encode(AESGCM.generate_key(bit_length=256)).decode("ascii")),
-    )
-    secret_provider = SimulatedSecretProvider(
-        next(iter(consumer_ids)), (client_secret_version, binding_secret_version, encryption_key)
-    )
-    engine: Engine | None = None
-    store: SimulatedIdentityStore | PostgresIdentityStore
-    if use_postgres:
-        engine = create_engine(os.environ["SENLY_IDENTITY_DATABASE_URL"], hide_parameters=True)
-        cipher = AuthorizationCipher(secret_provider, environment_id, encryption_key.credential_ref)
-        store = PostgresIdentityStore(engine, environment_id, cipher)
-    else:
-        store = SimulatedIdentityStore()
-    store.put_identity(identity)
-
-    def identity_provider(request: httpx.Request) -> httpx.Response:
-        if str(request.url) == str(settings.token_endpoint):
-            body = httpx.QueryParams(request.content.decode())
-            authorization = provider.authorization_codes.pop(body["code"], None)
-            if authorization is None:
-                return httpx.Response(400, json={"error": "invalid_grant"})
-            nonce, challenge = authorization
-            assert body["grant_type"] == "authorization_code"
-            assert (
-                body["redirect_uri"]
-                == str(settings.web_origin).rstrip("/") + "/api/v1/auth/callback"
-            )
-            assert len(body["code_verifier"]) >= 43
-            challenge_api: Any = rfc7636
-            create_challenge = cast(Callable[[str], str], challenge_api.create_s256_code_challenge)
-            assert create_challenge(body["code_verifier"]) == challenge
-            expected = httpx.Request("POST", request.url)
-            authenticated = next(
-                httpx.BasicAuth(
-                    settings.client_id, provider.expected_client_secret.get_secret_value()
-                ).auth_flow(expected)
-            )
-            authorization_matches = hmac.compare_digest(
-                request.headers["authorization"], authenticated.headers["authorization"]
-            )
-            assert authorization_matches
-            provider.token_exchanges += 1
-            timestamp = datetime.now(UTC).timestamp()
-            id_token = jwt.encode(
-                {"alg": "RS256", "kid": signing_key.kid},
-                {
-                    "iss": settings.issuer,
-                    "sub": identity.subject,
-                    "aud": settings.client_id,
-                    "iat": timestamp - 1,
-                    "exp": timestamp + 300,
-                    "nonce": "unmatched" if provider.wrong_nonce else nonce,
-                    **provider.id_token_changes,
-                },
-                signing_key,
-                algorithms=["RS256"],
-            )
-            return httpx.Response(
-                200,
-                json={
-                    "access_token": secrets.token_urlsafe(32),
-                    "token_type": "Bearer",
-                    "expires_in": 300,
-                    "id_token": id_token,
-                },
-            )
-        assert str(request.url) == str(settings.jwks_uri)
-        return httpx.Response(200, json={"keys": [signing_key.as_dict()]})
-
-    with httpx.Client(transport=httpx.MockTransport(identity_provider)) as http_client:
-        provider = IdentityEnvironment(
-            settings,
-            store,
-            http_client,
-            signing_key,
-            identity,
-            secret_provider,
-            client_secret_version,
-            binding_secret_version,
-            client_secret_version.value,
-        )
-        yield provider
-    if engine is not None:
-        engine.dispose()
 
 
 @pytest.fixture(scope="module")

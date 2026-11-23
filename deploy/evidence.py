@@ -19,6 +19,7 @@ INPUT_ROOTS = (
     "services",
     "apps",
     "packages",
+    "typings",
     "tests",
     "deploy",
     ".github",

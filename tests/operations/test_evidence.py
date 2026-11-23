@@ -44,6 +44,15 @@ def test_input_snapshot_detects_modification_addition_and_deletion(tmp_path: Pat
     )
 
 
+def test_default_inputs_include_office_type_declarations() -> None:
+    root = Path(__file__).resolve().parents[2]
+    before = capture_inputs(root)
+    path = "typings/msoffcrypto/__init__.pyi"
+    assert before[path] == digest_file(root / path)
+    after = {**before, path: "0" * 64}
+    assert changed_inputs(before, after) == (path,)
+
+
 def test_missing_registered_input_fails_immediately(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         capture_inputs(tmp_path, ("missing",))

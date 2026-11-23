@@ -6,7 +6,7 @@ from uuid import UUID
 
 from sqlalchemy import MetaData, Table, delete, func, insert, null, select, text, update
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
-from sqlalchemy.engine import Connection, Engine
+from sqlalchemy.engine import Connection, Engine, RowMapping
 
 from senly.contracts.core_models import SessionScope, SessionScopeSelectionInput
 from senly.contracts.models import RecoveryAction
@@ -18,6 +18,7 @@ from senly.identity.models import (
     ResourceGrant,
     ScopedMembership,
     SessionRecord,
+    SessionValidity,
 )
 from senly.identity.scopes import (
     new_scope,
@@ -42,6 +43,7 @@ class PostgresIdentityStore:
                 raise ValueError("身份服务角色必须执行数据库范围限制")
         metadata = MetaData(schema="identity")
         self.principal = Table("principal", metadata, autoload_with=engine)
+        self.external_identity = Table("external_identity", metadata, autoload_with=engine)
         self.membership = Table("membership", metadata, autoload_with=engine)
         self.grant = Table("resource_grant", metadata, autoload_with=engine)
         self.session = Table("session", metadata, autoload_with=engine)
@@ -51,7 +53,7 @@ class PostgresIdentityStore:
         self.command = Table("command", metadata, autoload_with=engine)
 
     @contextmanager
-    def _transaction(self) -> Generator[Connection]:
+    def transaction(self) -> Generator[Connection]:
         with self.engine.begin() as connection:
             connection.execute(
                 text("SELECT set_config('senly.environment_id', :scope, true)"),
@@ -60,6 +62,10 @@ class PostgresIdentityStore:
             yield connection
 
     def put_identity(self, record: IdentityRecord) -> None:
+        with self.transaction() as connection:
+            self.put_identity_in_transaction(connection, record)
+
+    def put_identity_in_transaction(self, connection: Connection, record: IdentityRecord) -> None:
         if (
             record.environment_id != self.environment_id
             or any(
@@ -93,115 +99,177 @@ class PostgresIdentityStore:
             & (self.principal.c.issuer == record.issuer)
             & (self.principal.c.subject == record.subject)
         )
-        with self._transaction() as connection:
-            current = (
-                connection.execute(select(self.principal).where(principal_scope).with_for_update())
-                .mappings()
-                .one_or_none()
+        current = (
+            connection.execute(select(self.principal).where(principal_scope).with_for_update())
+            .mappings()
+            .one_or_none()
+        )
+        if current is None:
+            connection.execute(insert(self.principal).values(**values))
+        else:
+            if current["principal_id"] != principal_id:
+                raise ValueError("已有身份映射的principal_id不能更换")
+            if int(record.policy_version) <= current["policy_version"]:
+                raise ValueError("身份与授权更新必须增加policy_version")
+            connection.execute(update(self.principal).where(principal_scope).values(**values))
+        connection.execute(
+            delete(self.scope).where(
+                self.scope.c.environment_id == self.environment_id,
+                self.scope.c.principal_id == principal_id,
             )
-            if current is None:
-                connection.execute(insert(self.principal).values(**values))
-            else:
-                if current["principal_id"] != principal_id:
-                    raise ValueError("已有身份映射的principal_id不能更换")
-                if int(record.policy_version) <= current["policy_version"]:
-                    raise ValueError("身份与授权更新必须增加policy_version")
-                connection.execute(update(self.principal).where(principal_scope).values(**values))
+        )
+        for table in (self.membership, self.grant):
             connection.execute(
-                delete(self.scope).where(
-                    self.scope.c.environment_id == self.environment_id,
-                    self.scope.c.principal_id == principal_id,
+                delete(table).where(
+                    table.c.environment_id == self.environment_id,
+                    table.c.principal_id == principal_id,
                 )
             )
-            for table in (self.membership, self.grant):
-                connection.execute(
-                    delete(table).where(
-                        table.c.environment_id == self.environment_id,
-                        table.c.principal_id == principal_id,
-                    )
+        for membership in record.memberships:
+            connection.execute(
+                insert(self.membership).values(
+                    **membership.model_dump(exclude_unset=True, exclude_none=True),
+                    principal_id=principal_id,
                 )
-            for membership in record.memberships:
-                connection.execute(
-                    insert(self.membership).values(
-                        **membership.model_dump(exclude_unset=True, exclude_none=True),
-                        principal_id=principal_id,
-                    )
-                )
-            for grant in record.grants:
-                connection.execute(
-                    insert(self.grant).values(**grant.model_dump(), principal_id=principal_id)
-                )
+            )
+        for grant in record.grants:
+            connection.execute(
+                insert(self.grant).values(**grant.model_dump(), principal_id=principal_id)
+            )
 
     def read_identity(self, issuer: str, subject: str) -> IdentityRecord | None:
-        with self._transaction() as connection:
-            row = (
-                connection.execute(
-                    select(self.principal)
-                    .where(
-                        self.principal.c.environment_id == self.environment_id,
-                        self.principal.c.issuer == issuer,
-                        self.principal.c.subject == subject,
-                    )
-                    .with_for_update(read=True)
-                )
-                .mappings()
-                .one_or_none()
-            )
-            if row is None:
+        with self.transaction() as connection:
+            return self.read_identity_in_transaction(connection, issuer, subject)
+
+    def read_identity_in_transaction(
+        self,
+        connection: Connection,
+        issuer: str,
+        subject: str,
+        *,
+        restricted_locks: bool = False,
+    ) -> IdentityRecord | None:
+        if restricted_locks:
+            found = connection.execute(
+                text("SELECT identity.lock_external_identity(:environment, :issuer, :subject)"),
+                {"environment": self.environment_id, "issuer": issuer, "subject": subject},
+            ).scalar_one()
+            if not found:
                 return None
-            memberships = (
-                connection.execute(
-                    select(self.membership)
-                    .where(
-                        self.membership.c.environment_id == self.environment_id,
-                        self.membership.c.principal_id == row["principal_id"],
-                    )
-                    .order_by(self.membership.c.organization_id, self.membership.c.valid_from)
+        statement = (
+            select(
+                self.principal,
+                self.external_identity.c.enabled.label("external_enabled"),
+            )
+            .join(
+                self.external_identity,
+                (self.external_identity.c.environment_id == self.principal.c.environment_id)
+                & (self.external_identity.c.principal_id == self.principal.c.principal_id),
+            )
+            .where(
+                self.principal.c.environment_id == self.environment_id,
+                self.external_identity.c.environment_id == self.environment_id,
+                self.external_identity.c.issuer == issuer,
+                self.external_identity.c.external_subject == subject,
+            )
+        )
+        if not restricted_locks:
+            statement = statement.with_for_update(read=True)
+        row = connection.execute(statement).mappings().one_or_none()
+        if row is None:
+            return None
+        record = self.read_record(connection, row)
+        return record.model_copy(
+            update={
+                "issuer": issuer,
+                "subject": subject,
+                "enabled": record.enabled and row["external_enabled"],
+            }
+        )
+
+    def read_principal(self, environment_id: UUID, principal_id: UUID) -> IdentityRecord | None:
+        with self.transaction() as connection:
+            return self.read_principal_in_transaction(connection, environment_id, principal_id)
+
+    def read_principal_in_transaction(
+        self,
+        connection: Connection,
+        environment_id: UUID,
+        principal_id: UUID,
+        *,
+        restricted_locks: bool = False,
+    ) -> IdentityRecord | None:
+        if environment_id != self.environment_id:
+            return None
+        if restricted_locks:
+            found = connection.scalar(
+                text("SELECT identity.lock_principal(:environment, :principal)"),
+                {"environment": environment_id, "principal": principal_id},
+            )
+            if not found:
+                return None
+        statement = select(self.principal).where(
+            self.principal.c.environment_id == self.environment_id,
+            self.principal.c.principal_id == principal_id,
+        )
+        if not restricted_locks:
+            statement = statement.with_for_update(read=True)
+        row = connection.execute(statement).mappings().one_or_none()
+        return None if row is None else self.read_record(connection, row)
+
+    def read_record(self, connection: Connection, row: RowMapping) -> IdentityRecord:
+        memberships = (
+            connection.execute(
+                select(self.membership)
+                .where(
+                    self.membership.c.environment_id == self.environment_id,
+                    self.membership.c.principal_id == row["principal_id"],
                 )
-                .mappings()
-                .all()
+                .order_by(self.membership.c.organization_id, self.membership.c.valid_from)
             )
-            grants = (
-                connection.execute(
-                    select(self.grant)
-                    .where(
-                        self.grant.c.environment_id == self.environment_id,
-                        self.grant.c.principal_id == row["principal_id"],
-                    )
-                    .order_by(self.grant.c.grant_id)
+            .mappings()
+            .all()
+        )
+        grants = (
+            connection.execute(
+                select(self.grant)
+                .where(
+                    self.grant.c.environment_id == self.environment_id,
+                    self.grant.c.principal_id == row["principal_id"],
                 )
-                .mappings()
-                .all()
+                .order_by(self.grant.c.grant_id)
             )
-            return IdentityRecord.model_validate(
-                {
-                    "environment_id": row["environment_id"],
-                    "issuer": row["issuer"],
-                    "subject": row["subject"],
-                    "principal": {
-                        name: row[name]
-                        for name in ("principal_id", "kind", "display_name", "status")
-                    },
-                    "enabled": row["enabled"],
-                    "authentication_version": str(row["authentication_version"]),
-                    "tokens_valid_after": row["tokens_valid_after"],
-                    "allowed_client_ids": row["allowed_client_ids"],
-                    "memberships": [
-                        {name: item[name] for name in ScopedMembership.model_fields if name in item}
-                        for item in memberships
-                    ],
-                    "grants": [
-                        {name: item[name] for name in ResourceGrant.model_fields if name in item}
-                        for item in grants
-                    ],
-                    "policy_version": str(row["policy_version"]),
-                    "service_ownership": row["service_ownership"],
-                    "delegations": row["delegations"],
-                }
-            )
+            .mappings()
+            .all()
+        )
+        return IdentityRecord.model_validate(
+            {
+                "environment_id": row["environment_id"],
+                "issuer": row["issuer"],
+                "subject": row["subject"],
+                "principal": {
+                    name: row[name] for name in ("principal_id", "kind", "display_name", "status")
+                },
+                "enabled": row["enabled"],
+                "authentication_version": str(row["authentication_version"]),
+                "tokens_valid_after": row["tokens_valid_after"],
+                "allowed_client_ids": row["allowed_client_ids"],
+                "memberships": [
+                    {name: item[name] for name in ScopedMembership.model_fields if name in item}
+                    for item in memberships
+                ],
+                "grants": [
+                    {name: item[name] for name in ResourceGrant.model_fields if name in item}
+                    for item in grants
+                ],
+                "policy_version": str(row["policy_version"]),
+                "service_ownership": row["service_ownership"],
+                "delegations": row["delegations"],
+            }
+        )
 
     def is_token_revoked(self, issuer: str, token_id: str) -> bool:
-        with self._transaction() as connection:
+        with self.transaction() as connection:
             return (
                 connection.execute(
                     select(self.revoked_token.c.token_digest).where(
@@ -214,8 +282,35 @@ class PostgresIdentityStore:
                 is not None
             )
 
+    def is_token_revoked_in_transaction(
+        self, connection: Connection, issuer: str, token_id: str
+    ) -> bool:
+        digest = hashlib.sha256(token_id.encode()).hexdigest()
+        connection.execute(
+            text("SELECT identity.lock_token_revocation(:environment, :issuer, :digest)"),
+            {"environment": self.environment_id, "issuer": issuer, "digest": digest},
+        )
+        return (
+            connection.execute(
+                select(self.revoked_token.c.token_digest).where(
+                    self.revoked_token.c.environment_id == self.environment_id,
+                    self.revoked_token.c.issuer == issuer,
+                    self.revoked_token.c.token_digest == digest,
+                )
+            ).first()
+            is not None
+        )
+
     def revoke_token(self, issuer: str, token_id: str) -> None:
-        with self._transaction() as connection:
+        with self.transaction() as connection:
+            connection.execute(
+                text("SELECT identity.lock_token_revocation(:environment, :issuer, :digest)"),
+                {
+                    "environment": self.environment_id,
+                    "issuer": issuer,
+                    "digest": hashlib.sha256(token_id.encode()).hexdigest(),
+                },
+            )
             connection.execute(
                 postgres_insert(self.revoked_token)
                 .values(
@@ -227,7 +322,7 @@ class PostgresIdentityStore:
             )
 
     def read_session(self, digest: str) -> SessionRecord | None:
-        with self._transaction() as connection:
+        with self.transaction() as connection:
             row = (
                 connection.execute(
                     select(*(self.session.c[name] for name in SessionRecord.model_fields)).where(
@@ -244,6 +339,29 @@ class PostgresIdentityStore:
                 {**row, "authentication_version": str(row["authentication_version"])}
             )
 
+    def read_session_in_transaction(
+        self, connection: Connection, digest: str, *, restricted_locks: bool = False
+    ) -> SessionValidity | None:
+        if restricted_locks:
+            found = connection.execute(
+                text("SELECT identity.lock_session(:environment, :digest)"),
+                {"environment": self.environment_id, "digest": digest},
+            ).scalar_one()
+            if not found:
+                return None
+        statement = select(*(self.session.c[name] for name in SessionValidity.model_fields)).where(
+            self.session.c.environment_id == self.environment_id,
+            self.session.c.session_digest == digest,
+        )
+        if not restricted_locks:
+            statement = statement.with_for_update(read=True)
+        row = connection.execute(statement).mappings().one_or_none()
+        if row is None:
+            return None
+        return SessionValidity.model_validate(
+            {**row, "authentication_version": str(row["authentication_version"])}
+        )
+
     def create_session(self, record: SessionRecord) -> None:
         self.rotate_session(record, None)
 
@@ -254,7 +372,7 @@ class PostgresIdentityStore:
             **record.model_dump(),
             "authentication_version": int(record.authentication_version),
         }
-        with self._transaction() as connection:
+        with self.transaction() as connection:
             connection.execute(insert(self.session).values(**values))
             if previous_digest is not None:
                 connection.execute(
@@ -274,7 +392,7 @@ class PostgresIdentityStore:
                 )
 
     def revoke_session(self, digest: str) -> None:
-        with self._transaction() as connection:
+        with self.transaction() as connection:
             connection.execute(
                 update(self.session)
                 .where(
@@ -292,26 +410,29 @@ class PostgresIdentityStore:
             )
 
     def read_scope(self, digest: str) -> SessionScope | None:
-        with self._transaction() as connection:
-            row = (
-                connection.execute(
-                    select(self.scope).where(
-                        self.scope.c.environment_id == self.environment_id,
-                        self.scope.c.session_digest == digest,
-                    )
+        with self.transaction() as connection:
+            return self.read_scope_in_transaction(connection, digest)
+
+    def read_scope_in_transaction(self, connection: Connection, digest: str) -> SessionScope | None:
+        row = (
+            connection.execute(
+                select(self.scope).where(
+                    self.scope.c.environment_id == self.environment_id,
+                    self.scope.c.session_digest == digest,
                 )
-                .mappings()
-                .one_or_none()
             )
-            if row is None:
-                return None
-            return SessionScope.model_validate(
-                {
-                    **{name: row[name] for name in SessionScope.model_fields},
-                    "scope_version": str(row["scope_version"]),
-                    "policy_version": str(row["policy_version"]),
-                }
-            )
+            .mappings()
+            .one_or_none()
+        )
+        if row is None:
+            return None
+        return SessionScope.model_validate(
+            {
+                **{name: row[name] for name in SessionScope.model_fields},
+                "scope_version": str(row["scope_version"]),
+                "policy_version": str(row["policy_version"]),
+            }
+        )
 
     def select_scope(
         self,
@@ -340,7 +461,7 @@ class PostgresIdentityStore:
             & (self.command.c.operation_id == "selectSessionScope")
             & (self.command.c.client_key == key)
         )
-        with self._transaction() as connection:
+        with self.transaction() as connection:
             session_row = (
                 connection.execute(select(self.session).where(session_scope).with_for_update())
                 .mappings()
@@ -430,7 +551,7 @@ class PostgresIdentityStore:
 
     def create_authorization(self, record: AuthorizationRecord) -> None:
         sealed = self.cipher.encrypt(record)
-        with self._transaction() as connection:
+        with self.transaction() as connection:
             connection.execute(
                 insert(self.authorization).values(
                     environment_id=self.environment_id,
@@ -453,7 +574,7 @@ class PostgresIdentityStore:
             & (self.authorization.c.expires_at > now)
             & (self.authorization.c.expires_at > func.statement_timestamp())
         )
-        with self._transaction() as connection:
+        with self.transaction() as connection:
             row = (
                 connection.execute(select(self.authorization).where(scope)).mappings().one_or_none()
             )
@@ -466,7 +587,7 @@ class PostgresIdentityStore:
             row["expires_at"],
             SealedAuthorization(row["key_version"], row["cipher_nonce"], row["ciphertext"]),
         )
-        with self._transaction() as connection:
+        with self.transaction() as connection:
             consumed = connection.execute(
                 delete(self.authorization)
                 .where(

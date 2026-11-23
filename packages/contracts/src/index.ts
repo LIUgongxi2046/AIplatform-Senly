@@ -13,6 +13,29 @@ export type RunState =
   | "Rejected"
   | "Expired"
   | "Cancelled";
+export interface ContinueRunInput {
+  expected_version: Version;
+  reason: string;
+}
+export interface OriginalWriteView {
+  run_id: UUID;
+  run_version: Version;
+  run_state: RunState;
+  business_state: string | null;
+  metering_state: "NotApplicable" | "Pending" | "Unknown" | "Reconciled";
+  audit_state: "Pending" | "Complete" | "Gap";
+  wait_id: UUID;
+  object_id: UUID;
+  object_version: string;
+  parameter_hash: string;
+  source_ref: string;
+  status: "Unknown" | "Succeeded" | "NotExecuted";
+  resolution_ref: string | null;
+  result_ref: string | null;
+  safe_retry_approval_ref: string | null;
+  reason: string | null;
+  late: boolean;
+}
 export type Locator =
   | { kind: "text"; text_start: number; text_end: number }
   | { kind: "pdf"; page: number; bbox: [number, number, number, number] };

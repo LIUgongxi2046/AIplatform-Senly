@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import math
 import secrets
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import cast
 
@@ -31,6 +32,7 @@ from senly.identity.models import (
     IdentitySettings,
     ResourceGrant,
     SessionRecord,
+    SessionValidity,
     TrustedExecutionContext,
 )
 from senly.identity.scopes import scope_is_current, selection_expiry
@@ -53,25 +55,42 @@ class IdentityService:
             raise IdentityFailure(400, "AMBIGUOUS_AUTHENTICATION", "请求包含多种身份凭据")
         if session_cookie is not None:
             digest = hashlib.sha256(session_cookie.encode()).hexdigest()
-            session = self.store.read_session(digest)
-            if session is None or session.revoked_at is not None:
-                raise IdentityFailure(401, "SESSION_REVOKED", "当前会话无效或已经撤销")
-            identity = AuthenticatedIdentity(
-                principal_id=session.principal_id,
-                issuer=session.issuer,
-                subject=session.subject,
-                client_id=session.client_id,
-                transport="SESSION",
-                issued_at=session.created_at,
-                expires_at=session.expires_at,
-                token_id=None,
-                session_digest=digest,
-            )
-            self.read_current(identity)
+            identity = self.authenticate_session_reference(SecretStr(digest))
+            request.state.senly_authenticated_identity = identity
             return identity
         if credentials is None:
             raise IdentityFailure(401, "AUTHENTICATION_REQUIRED", "请求需要有效身份")
-        token = self._verify_access_token(credentials.credentials)
+        identity = self._authenticate_bearer(credentials.credentials)
+        request.state.senly_authenticated_identity = identity
+        return identity
+
+    def authenticate_session_reference(self, session_digest: SecretStr) -> AuthenticatedIdentity:
+        digest = session_digest.get_secret_value()
+        session = self.store.read_session(digest)
+        if session is None or session.revoked_at is not None:
+            raise IdentityFailure(401, "SESSION_REVOKED", "当前会话无效或已经撤销")
+        identity = AuthenticatedIdentity(
+            principal_id=session.principal_id,
+            issuer=session.issuer,
+            subject=session.subject,
+            client_id=session.client_id,
+            transport="SESSION",
+            issued_at=session.created_at,
+            expires_at=session.expires_at,
+            token_id=None,
+            session_digest=digest,
+        )
+        self.read_current(identity)
+        return identity
+
+    def authenticate_service_token(self, token: SecretStr) -> AuthenticatedIdentity:
+        identity = self._authenticate_bearer(token.get_secret_value())
+        if self.read_current(identity).principal.kind != Kind.SERVICE:
+            raise IdentityFailure(403, "SERVICE_IDENTITY_REQUIRED", "后台执行需要可信服务身份")
+        return identity
+
+    def _authenticate_bearer(self, value: str) -> AuthenticatedIdentity:
+        token = self._verify_access_token(value)
         record = self.store.read_identity(
             cast(str, token.claims["iss"]), cast(str, token.claims["sub"])
         )
@@ -184,31 +203,58 @@ class IdentityService:
             raise IdentityFailure(403, "CSRF_DENIED", "CSRF验证未通过")
 
     def read_current(self, identity: AuthenticatedIdentity) -> IdentityRecord:
+        return self.validate_current(
+            identity,
+            self.store.read_identity,
+            self.store.is_token_revoked,
+            self.store.read_session,
+        )
+
+    def validate_current(
+        self,
+        identity: AuthenticatedIdentity,
+        read_identity: Callable[[str, str], IdentityRecord | None],
+        is_token_revoked: Callable[[str, str], bool],
+        read_session: Callable[[str], SessionRecord | SessionValidity | None],
+    ) -> IdentityRecord:
+        decision = self.check_current(identity, read_identity, is_token_revoked, read_session)
+        if isinstance(decision, IdentityFailure):
+            raise decision
+        return decision
+
+    def check_current(
+        self,
+        identity: AuthenticatedIdentity,
+        read_identity: Callable[[str, str], IdentityRecord | None],
+        is_token_revoked: Callable[[str, str], bool],
+        read_session: Callable[[str], SessionRecord | SessionValidity | None],
+    ) -> IdentityRecord | IdentityFailure:
         now = datetime.now(UTC)
         if now >= identity.expires_at:
-            raise IdentityFailure(401, "AUTHENTICATION_EXPIRED", "当前身份凭据已经到期")
-        record = self.store.read_identity(identity.issuer, identity.subject)
+            return IdentityFailure(401, "AUTHENTICATION_EXPIRED", "当前身份凭据已经到期")
+        record = read_identity(identity.issuer, identity.subject)
         if record is None or record.principal.principal_id != identity.principal_id:
-            raise IdentityFailure(401, "IDENTITY_CHANGED", "当前身份映射已经变化")
+            return IdentityFailure(401, "IDENTITY_CHANGED", "当前身份映射已经变化")
         if record.environment_id != self.settings.environment_id:
-            raise IdentityFailure(403, "ENVIRONMENT_DENIED", "当前身份没有环境访问权限")
+            return IdentityFailure(403, "ENVIRONMENT_DENIED", "当前身份没有环境访问权限")
         if not record.enabled:
-            raise IdentityFailure(
+            return IdentityFailure(
                 403, "IDENTITY_DISABLED", "当前身份已经停用", RecoveryAction.REQUEST_ACCESS
             )
         if identity.client_id not in record.allowed_client_ids:
-            raise IdentityFailure(403, "CLIENT_DENIED", "当前应用没有身份访问权限")
+            return IdentityFailure(403, "CLIENT_DENIED", "当前应用没有身份访问权限")
         if identity.issued_at < record.tokens_valid_after:
-            raise IdentityFailure(401, "AUTHENTICATION_REVOKED", "原身份凭据已经失效")
+            return IdentityFailure(401, "AUTHENTICATION_REVOKED", "原身份凭据已经失效")
         if identity.transport == "BEARER":
             if identity.token_id is None:
-                raise IdentityFailure(401, "INVALID_TOKEN", "令牌身份缺少必要关联")
-            if self.store.is_token_revoked(identity.issuer, identity.token_id):
-                raise IdentityFailure(401, "TOKEN_REVOKED", "原令牌已经撤销")
+                return IdentityFailure(401, "INVALID_TOKEN", "令牌身份缺少必要关联")
+            if is_token_revoked(identity.issuer, identity.token_id):
+                return IdentityFailure(401, "TOKEN_REVOKED", "原令牌已经撤销")
         else:
             if identity.session_digest is None:
-                raise IdentityFailure(401, "INVALID_SESSION", "会话身份缺少必要关联")
-            session = self.store.read_session(identity.session_digest)
+                return IdentityFailure(401, "INVALID_SESSION", "会话身份缺少必要关联")
+            session = read_session(identity.session_digest)
+            now = datetime.now(UTC)
             if (
                 session is None
                 or session.environment_id != self.settings.environment_id
@@ -217,7 +263,9 @@ class IdentityService:
                 or session.expires_at <= now
                 or session.authentication_version != record.authentication_version
             ):
-                raise IdentityFailure(401, "SESSION_REVOKED", "当前会话已经失效")
+                return IdentityFailure(401, "SESSION_REVOKED", "当前会话已经失效")
+        if datetime.now(UTC) >= identity.expires_at:
+            return IdentityFailure(401, "AUTHENTICATION_EXPIRED", "当前身份凭据已经到期")
         return record
 
     def session_view(self, identity: AuthenticatedIdentity) -> SessionView:
@@ -300,10 +348,31 @@ class IdentityService:
     ) -> TrustedExecutionContext:
         # 每次消费读取当前授权，历史归属继续使用经过验证的身份关联。
         record = self.read_current(identity)
+        return self.authorize_record(record, access, self.store.read_identity)
+
+    def authorize_record(
+        self,
+        record: IdentityRecord,
+        access: AccessRequest,
+        resolve_identity: Callable[[str, str], IdentityRecord | None],
+    ) -> TrustedExecutionContext:
+        decision = self.check_authorization(record, access, resolve_identity)
+        if isinstance(decision, IdentityFailure):
+            raise decision
+        return decision
+
+    def check_authorization(
+        self,
+        record: IdentityRecord,
+        access: AccessRequest,
+        resolve_identity: Callable[[str, str], IdentityRecord | None],
+    ) -> TrustedExecutionContext | IdentityFailure:
         now = datetime.now(UTC)
         if access.environment_id != self.settings.environment_id:
-            raise IdentityFailure(403, "ENVIRONMENT_DENIED", "请求超出当前环境")
-        grant = self._require_grant(record, access, now)
+            return IdentityFailure(403, "ENVIRONMENT_DENIED", "请求超出当前环境")
+        grant = self._check_grant(record, access, now)
+        if isinstance(grant, IdentityFailure):
+            return grant
         initiator = record
         department_id = None
         responsible_employee_id = None
@@ -312,13 +381,8 @@ class IdentityService:
         delegation_approval_ref = None
         if record.principal.kind == Kind.SERVICE:
             owner = record.service_ownership
-            if (
-                owner is None
-                or owner.organization_id != access.organization_id
-                or owner.purpose != access.purpose
-                or not owner.valid_from <= now < owner.valid_until
-            ):
-                raise IdentityFailure(403, "SERVICE_OWNERSHIP_DENIED", "服务身份责任或用途无效")
+            if owner is None:
+                return IdentityFailure(403, "SERVICE_OWNERSHIP_DENIED", "服务身份责任或用途无效")
             department_id = owner.department_id
             responsible_employee_id = owner.responsible_employee_id
             cost_center_id = owner.cost_center_id
@@ -344,8 +408,8 @@ class IdentityService:
                     or delegation.revoked_at is not None
                     or not delegation.valid_from <= now < delegation.valid_until
                 ):
-                    raise IdentityFailure(403, "DELEGATION_DENIED", "服务委托无效或超出范围")
-                original = self.store.read_identity(
+                    return IdentityFailure(403, "DELEGATION_DENIED", "服务委托无效或超出范围")
+                original = resolve_identity(
                     delegation.initiator_issuer, delegation.initiator_subject
                 )
                 if (
@@ -356,8 +420,10 @@ class IdentityService:
                     or original.authentication_version
                     != delegation.initiator_authentication_version
                 ):
-                    raise IdentityFailure(403, "INITIATOR_DENIED", "原发起人当前身份无效")
-                self._require_grant(original, access, now)
+                    return IdentityFailure(403, "INITIATOR_DENIED", "原发起人当前身份无效")
+                original_grant = self._check_grant(original, access, now)
+                if isinstance(original_grant, IdentityFailure):
+                    return original_grant
                 initiator = original
                 department_id = delegation.department_id
                 responsible_employee_id = delegation.responsible_employee_id
@@ -365,7 +431,7 @@ class IdentityService:
                 budget_scope_id = delegation.budget_scope_id
                 delegation_approval_ref = delegation.approval_ref
         elif access.delegation_id is not None:
-            raise IdentityFailure(403, "DELEGATION_DENIED", "当前身份不能声明服务委托")
+            return IdentityFailure(403, "DELEGATION_DENIED", "当前身份不能声明服务委托")
         return TrustedExecutionContext(
             environment_id=access.environment_id,
             organization_id=access.organization_id,
@@ -387,17 +453,26 @@ class IdentityService:
             checked_at=now,
         )
 
-    def _require_grant(
+    def _check_grant(
         self, record: IdentityRecord, access: AccessRequest, now: datetime
-    ) -> ResourceGrant:
-        if not any(
+    ) -> ResourceGrant | IdentityFailure:
+        if record.principal.kind == Kind.SERVICE:
+            owner = record.service_ownership
+            if (
+                owner is None
+                or owner.organization_id != access.organization_id
+                or owner.purpose != access.purpose
+                or not owner.valid_from <= now < owner.valid_until
+            ):
+                return IdentityFailure(403, "SERVICE_OWNERSHIP_DENIED", "服务身份责任或用途无效")
+        elif not any(
             item.environment_id == access.environment_id
             and item.organization_id == access.organization_id
             and item.valid_from <= now
             and (item.valid_until is None or now < item.valid_until)
             for item in record.memberships
         ):
-            raise IdentityFailure(403, "MEMBERSHIP_DENIED", "当前组织成员关系无效")
+            return IdentityFailure(403, "MEMBERSHIP_DENIED", "当前组织成员关系无效")
         for grant in record.grants:
             if (
                 grant.environment_id == access.environment_id
@@ -409,6 +484,6 @@ class IdentityService:
                 and grant.revoked_at is None
             ):
                 return grant
-        raise IdentityFailure(
+        return IdentityFailure(
             403, "RESOURCE_ACCESS_DENIED", "当前资源访问未经授权", RecoveryAction.REQUEST_ACCESS
         )

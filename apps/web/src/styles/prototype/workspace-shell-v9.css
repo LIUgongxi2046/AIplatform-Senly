@@ -1,0 +1,45 @@
+/* The existing compact H01 hero rules also apply to sibling workspace sections. */
+#content[data-workspace-shell-v9]{padding-top:22px;}
+#content[data-workspace-shell-v9] .home-hero{
+  position:relative;isolation:isolate;overflow:visible;
+  height:168px;min-height:168px;margin:28px 0 24px;
+}
+#content[data-workspace-shell-v9] .home-hero .hero-character{
+  width:208px;height:208px;right:18px;bottom:-4px;
+  object-fit:contain;object-position:center;z-index:3;pointer-events:none;opacity:1;
+  filter:drop-shadow(0 10px 10px rgba(19,83,54,.14));
+}
+#content[data-workspace-shell-v9] .home-hero .hero-content{
+  position:relative;z-index:2;max-width:calc(100% - 236px);
+}
+#content[data-workspace-shell-v9] .home-hero .hero-orbit{
+  z-index:0;pointer-events:none;right:28px;bottom:10px;
+  width:182px;height:94px;border-radius:50%;
+}
+#content[data-workspace-shell-v9] .home-hero h1{overflow-wrap:normal;max-width:100%;margin-top:8px;margin-right:0;}
+#content[data-workspace-shell-v9] .home-hero .hero-content p{max-width:100%;margin:8px 0 0;}
+#content[data-workspace-shell-v9] .home-hero .dev4-buttons{margin-top:12px;gap:8px;}
+#content[data-workspace-shell-v9] .nav7-secondary{margin-top:0;margin-bottom:20px;}
+#content[data-workspace-shell-v9] .work9-section-head{margin:0 0 20px;}
+#content[data-workspace-shell-v9] .work9-section-title{font-size:20px;line-height:1.5;font-weight:600;letter-spacing:0;margin:0;color:var(--text,#183329);}
+#content[data-workspace-shell-v9] .work9-section-head .heading-with-path{align-items:baseline;}
+@media(max-width:1100px){
+  #content[data-workspace-shell-v9] .home-hero{height:168px;min-height:168px;margin-top:24px;}
+  #content[data-workspace-shell-v9] .home-hero .hero-character{width:196px;height:196px;right:8px;bottom:-2px;}
+  #content[data-workspace-shell-v9] .home-hero .hero-content{max-width:calc(100% - 212px);}
+}
+@media(max-width:760px){
+  #content[data-workspace-shell-v9] .home-hero{height:auto;min-height:156px;margin-top:20px;padding:14px 0;}
+  #content[data-workspace-shell-v9] .home-hero .hero-character{width:176px;height:176px;right:0;bottom:auto;top:-18px;}
+  #content[data-workspace-shell-v9] .home-hero .hero-content{max-width:calc(100% - 176px);padding:0;}
+  #content[data-workspace-shell-v9] .home-hero h1{font-size:24px;}
+  #content[data-workspace-shell-v9] .home-hero .hero-caption{font-size:12px;line-height:1.75;}
+  #content[data-workspace-shell-v9] .home-hero .hero-orbit{width:148px;height:86px;right:10px;}
+  #content[data-workspace-shell-v9] .work9-section-title{font-size:18px;}
+}
+@media(max-width:600px){
+  #content[data-workspace-shell-v9] .home-hero .hero-character{width:128px;height:128px;bottom:auto;top:-18px;right:0;}
+  #content[data-workspace-shell-v9] .home-hero .hero-content{max-width:calc(100% - 140px);}
+  #content[data-workspace-shell-v9] .home-hero .hero-orbit{width:126px;height:72px;top:62px;right:3px;}
+  #content[data-workspace-shell-v9] .home-hero .dev4-buttons{flex-direction:column;align-items:flex-start;gap:6px;}
+}

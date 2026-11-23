@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import datetime
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -55,10 +56,14 @@ class RuntimeQueue:
         lease_seconds: int,
         *,
         run_id: UUID | None = None,
+        job_id: UUID | None = None,
+        connection: Connection | None = None,
     ) -> JobLease | None:
         if lease_seconds <= 0 or not 1 <= len(queue) <= 32:
             raise ValueError("作业队列或租约期限无效")
-        with self.engine.begin() as connection:
+        if connection is not None and not connection.in_transaction():
+            raise ValueError("领取作业需要调用方当前事务")
+        with self.engine.begin() if connection is None else nullcontext(connection) as connection:
             self._set_scope(connection, environment_id, organization_id)
             selected_run = connection.execute(
                 text(
@@ -71,6 +76,7 @@ class RuntimeQueue:
                     "WHERE j.environment_id=r.environment_id "
                     "AND j.organization_id=r.organization_id "
                     "AND j.run_id=r.run_id AND j.queue=:queue AND "
+                    "(CAST(:job_id AS uuid) IS NULL OR j.job_id=:job_id) AND "
                     "((j.status='Ready' AND s.status='Ready' "
                     "AND j.available_at<=statement_timestamp()) "
                     "OR (j.status='Leased' AND s.status='Running' "
@@ -82,6 +88,7 @@ class RuntimeQueue:
                     "organization_id": organization_id,
                     "queue": queue,
                     "run_id": run_id,
+                    "job_id": job_id,
                 },
             ).scalar_one_or_none()
             if selected_run is None:
@@ -95,6 +102,7 @@ class RuntimeQueue:
                 "WHERE j.environment_id = :environment_id "
                 "AND j.organization_id = :organization_id AND j.queue = :queue "
                 "AND r.run_id=:selected_run "
+                "AND (CAST(:job_id AS uuid) IS NULL OR j.job_id=:job_id) "
                 "AND r.status = 'Running' AND r.deadline_at > statement_timestamp() "
                 "AND ((j.status = 'Ready' AND s.status = 'Ready' "
                 "AND j.available_at <= statement_timestamp()) OR "
@@ -117,6 +125,7 @@ class RuntimeQueue:
                 "owner": owner,
                 "lease_seconds": lease_seconds,
                 "selected_run": selected_run,
+                "job_id": job_id,
             }
             row = connection.execute(statement, parameters).mappings().one_or_none()
             if row is None:
@@ -167,6 +176,12 @@ class RuntimeQueue:
     def _require_current(
         self, connection: Connection, lease: JobLease, observation: bool = False
     ) -> None:
+        if not self.has_current(connection, lease, observation):
+            raise ValueError("作业执行资格已经失效")
+
+    def has_current(
+        self, connection: Connection, lease: JobLease, observation: bool = False,
+    ) -> bool:
         self._set_scope(connection, lease.environment_id, lease.organization_id)
         connection.execute(
             text(
@@ -190,28 +205,34 @@ class RuntimeQueue:
             ),
             {**lease.model_dump(), "observation": observation},
         ).scalar_one_or_none()
-        if current is None:
-            raise ValueError("作业执行资格已经失效")
+        return current is not None
 
     def renew(self, lease: JobLease, lease_seconds: int) -> JobLease:
+        with self.engine.begin() as connection:
+            return self.renew_in_transaction(connection, lease, lease_seconds)
+
+    def renew_in_transaction(
+        self, connection: Connection, lease: JobLease, lease_seconds: int,
+    ) -> JobLease:
+        if not connection.in_transaction():
+            raise ValueError("续租需要调用方当前事务")
         if lease_seconds <= 0:
             raise ValueError("租约期限必须大于零")
-        with self.engine.begin() as connection:
-            self._require_current(connection, lease)
-            expiry = connection.execute(
-                text(
-                    "UPDATE runtime.job j SET lease_until = LEAST(r.deadline_at, "
-                    "statement_timestamp() + make_interval(secs => :lease_seconds)) "
-                    "FROM runtime.run r WHERE j.job_id = :job_id "
-                    "AND r.environment_id = j.environment_id "
-                    "AND r.organization_id = j.organization_id AND r.run_id = j.run_id "
-                    "RETURNING j.lease_until"
-                ),
-                {"job_id": lease.job_id, "lease_seconds": lease_seconds},
-            ).scalar_one()
-            if not isinstance(expiry, datetime):
-                raise TypeError("数据库租约时点无效")
-            return lease.model_copy(update={"lease_until": expiry})
+        self._require_current(connection, lease)
+        expiry = connection.execute(
+            text(
+                "UPDATE runtime.job j SET lease_until = LEAST(r.deadline_at, "
+                "statement_timestamp() + make_interval(secs => :lease_seconds)) "
+                "FROM runtime.run r WHERE j.job_id = :job_id "
+                "AND r.environment_id = j.environment_id "
+                "AND r.organization_id = j.organization_id AND r.run_id = j.run_id "
+                "RETURNING j.lease_until"
+            ),
+            {"job_id": lease.job_id, "lease_seconds": lease_seconds},
+        ).scalar_one()
+        if not isinstance(expiry, datetime):
+            raise TypeError("数据库租约时点无效")
+        return lease.model_copy(update={"lease_until": expiry})
 
     def complete(self, lease: JobLease, result_ref: UUID, expected_run_version: int) -> UUID:
         with self.engine.begin() as connection:

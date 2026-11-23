@@ -45,7 +45,10 @@ const objectFamilies: ReadonlyArray<readonly [readonly string[], string]> = [
   [["N05"], "batch"],
   [["N08", "N09", "N10", "N11", "N13", "N14"], "definition"],
   [["N16"], "table"],
-  [["R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09"], "run"],
+  [
+    ["R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09", "L07", "L17"],
+    "run",
+  ],
   [["V04"], "alert"],
   [
     ["K04", "K05", "K06", "K07", "K08", "K09", "K11", "K12", "K14", "K19"],

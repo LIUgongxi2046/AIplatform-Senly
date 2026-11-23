@@ -6,6 +6,14 @@ class IdempotencyConflict(ValueError):
     pass
 
 
+class DebugContinuationEvidenceUnavailable(ValueError):
+    pass
+
+
+class DebugContinuationReceiptRequired(ValueError):
+    pass
+
+
 class CursorUnavailable(LookupError):
     pass
 

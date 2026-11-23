@@ -197,9 +197,19 @@ test("AX-FR14 Given SIMULATED多组织与岗位 When 通过L02正常入口选择
       modules={modules}
     />,
   );
-  await waitFor(() => assert.ok(screen.getByText("SIMULATED多岗位员工")));
+  const account = () =>
+    screen.getByRole("button", { name: "SIMULATED多岗位员工的账户" });
+  await waitFor(() => assert.ok(account()), { timeout: 15000 });
+  const selectScope = async () => {
+    let entry = screen.queryByRole("link", { name: "选择组织与岗位" });
+    if (!entry) {
+      fireEvent.click(account());
+      entry = await screen.findByRole("link", { name: "选择组织与岗位" });
+    }
+    fireEvent.click(entry);
+  };
   assert.equal(screen.queryByText("SIMULATED范围业务内容"), null);
-  fireEvent.click(screen.getByRole("link", { name: "选择组织与岗位" }));
+  await selectScope();
   await waitFor(() =>
     assert.ok(screen.getByRole("button", { name: "进入工作空间" })),
   );
@@ -254,7 +264,7 @@ test("AX-FR14 Given SIMULATED多组织与岗位 When 通过L02正常入口选择
     queryClient.getQueryData(["scope", principal, "SIMULATED-old-cache"]),
     undefined,
   );
-  fireEvent.click(screen.getByRole("link", { name: "选择组织与岗位" }));
+  await selectScope();
   await waitFor(() =>
     assert.equal(
       (screen.getByLabelText("当前任职") as HTMLSelectElement).value,
@@ -282,7 +292,7 @@ test("AX-FR14 Given SIMULATED多组织与岗位 When 通过L02正常入口选择
   assert.equal(session.current_scope?.scope_version, "2");
   assert.equal(session.current_scope?.purpose, "export");
   assert.equal(session.current_scope?.position_id, positions[0]);
-  fireEvent.click(screen.getByRole("link", { name: "选择组织与岗位" }));
+  await selectScope();
   await waitFor(() => assert.ok(screen.getByLabelText("授权组织")));
   fireEvent.change(screen.getByLabelText("授权组织"), {
     target: { value: organizations[1] },

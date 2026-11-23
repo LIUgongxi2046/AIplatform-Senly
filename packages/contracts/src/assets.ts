@@ -270,6 +270,7 @@ export interface AssetDeliverInput {
   revision: string;
   artifact_id: string;
   version: string;
+  run_id: string;
   receiver_id: string;
   purpose: string;
 }
@@ -306,7 +307,7 @@ export interface AssetExportResult {
   error: AssetError | null;
 }
 
-export interface AssetDeliveryReceipt {
+export type AssetDeliveryReceipt = {
   environment_id: string;
   organization_id: string;
   delivery_id: string;
@@ -328,7 +329,7 @@ export interface AssetDeliveryReceipt {
   evidence_refs: AssetRefs;
   result_ref: string;
   error: AssetError | null;
-}
+};
 
 export interface SkillPage {
   items: SkillView[];
@@ -346,4 +347,32 @@ export interface ArtifactPage {
   items: ArtifactView[];
   next_cursor: string | null;
   as_of: string;
+}
+
+export interface AssetDeliveryReceiptPage {
+  items: AssetDeliveryReceipt[];
+  next_cursor: string | null;
+  as_of: string;
+}
+
+export interface ArtifactSourceBinding {
+  result_ref: string;
+  schema_id: string;
+  schema_version: string;
+  content_checksum: string;
+}
+
+export interface ArtifactDefinition {
+  artifact_id: string;
+  artifact_version: string;
+  object_ref: string;
+  source_run_id: string;
+  template_ref: string | null;
+  source_refs: AssetIds;
+  source_bindings: ArtifactSourceBinding[];
+  purpose: string;
+  retention_policy_id: string;
+  license_ref: string;
+  media_type: string;
+  checksum: string;
 }

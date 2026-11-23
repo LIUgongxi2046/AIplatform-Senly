@@ -125,22 +125,69 @@ def create_runtime_roles(engine: Engine, expected_database: str) -> None:
         "CREATE ROLE senly_c03_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS",
         "CREATE ROLE senly_c08_identity LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS",
         "GRANT USAGE ON SCHEMA runtime TO senly_c03_runtime",
+        "GRANT USAGE ON SCHEMA content TO senly_c03_runtime",
+        "GRANT EXECUTE ON FUNCTION content.lock_run_original(uuid,uuid,uuid,uuid,uuid,text) "
+        "TO senly_c03_runtime",
+        "GRANT SELECT ON content.source_current, content.source_license, content.source_acl, "
+        "content.retention_rule TO senly_c03_runtime",
+        "GRANT UPDATE (source_id) ON content.source_current, content.source_license, "
+        "content.source_acl TO senly_c03_runtime",
+        "GRANT UPDATE (retention_policy_id) ON content.retention_rule TO senly_c03_runtime",
         "GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA runtime TO senly_c03_runtime",
+        "REVOKE UPDATE, DELETE ON runtime.trigger_event FROM senly_c03_runtime",
+        "REVOKE UPDATE, DELETE ON runtime.cron_schedule, runtime.cron_occurrence "
+        "FROM senly_c03_runtime",
+        "REVOKE UPDATE, DELETE ON runtime.catalog_cron_binding FROM senly_c03_runtime",
+        "GRANT UPDATE (next_run_at) ON runtime.cron_schedule TO senly_c03_runtime",
+        "GRANT USAGE ON SCHEMA metering TO senly_c03_runtime",
+        "GRANT EXECUTE ON FUNCTION metering.cron_budget_allows(uuid,uuid,uuid,text,numeric) "
+        "TO senly_c03_runtime",
         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA runtime TO senly_c03_runtime",
+        "GRANT USAGE ON SCHEMA governance TO senly_c03_runtime",
+        "GRANT SELECT ON governance.audit_event TO senly_c03_runtime",
+        "GRANT USAGE ON SCHEMA integration TO senly_c03_runtime",
+        "GRANT SELECT (environment_id, organization_id, action_id, run_id, step_id, "
+        "status, version) ON integration.action_intent TO senly_c03_runtime",
+        "GRANT SELECT (environment_id, organization_id, action_id, source_event_id, "
+        "source_version, source_state, received_at) "
+        "ON integration.action_receipt TO senly_c03_runtime",
         "GRANT USAGE ON SCHEMA identity TO senly_c08_identity",
         "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES "
         "IN SCHEMA identity TO senly_c08_identity",
         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA identity TO senly_c08_identity",
+        "GRANT EXECUTE ON FUNCTION identity.lock_token_revocation(uuid, text, text) "
+        "TO senly_c08_identity",
         "CREATE ROLE senly_fr12_identity LOGIN NOSUPERUSER NOCREATEDB "
         "NOCREATEROLE NOINHERIT NOBYPASSRLS",
         "GRANT USAGE ON SCHEMA identity TO senly_fr12_identity",
         "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES "
         "IN SCHEMA identity TO senly_fr12_identity",
+        "GRANT EXECUTE ON FUNCTION identity.lock_token_revocation(uuid, text, text) "
+        "TO senly_fr12_identity",
+        "GRANT EXECUTE ON FUNCTION identity.lock_principal(uuid, uuid), "
+        "identity.lock_external_identity(uuid, text, text), "
+        "identity.lock_session(uuid, text) TO senly_fr12_identity",
         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA identity TO senly_fr12_identity",
         "CREATE ROLE senly_fr07_gateway LOGIN NOSUPERUSER NOCREATEDB "
         "NOCREATEROLE NOINHERIT NOBYPASSRLS",
         "GRANT USAGE ON SCHEMA runtime,metering,model_gateway TO senly_fr07_gateway",
         "GRANT SELECT ON ALL TABLES IN SCHEMA runtime TO senly_fr07_gateway",
+        "DO $$ BEGIN IF to_regclass('runtime.workflow_model_identity') IS NOT NULL THEN "
+        "REVOKE ALL ON runtime.workflow_model_identity FROM senly_fr07_gateway; "
+        "REVOKE UPDATE, DELETE ON runtime.workflow_model_identity FROM senly_c03_runtime; "
+        "END IF; END $$",
+        "DO $$ BEGIN IF to_regclass('runtime.workflow_tool_observation') IS NOT NULL THEN "
+        "REVOKE ALL ON runtime.workflow_tool_observation FROM senly_fr07_gateway; "
+        "REVOKE UPDATE, DELETE ON runtime.workflow_tool_observation FROM senly_c03_runtime; "
+        "END IF; END $$",
+        "DO $$ BEGIN IF to_regclass('runtime.workflow_session_variables') IS NOT NULL THEN "
+        "REVOKE ALL ON runtime.workflow_session_variables, runtime.workflow_session_snapshot "
+        "FROM senly_fr07_gateway; "
+        "REVOKE UPDATE ON runtime.workflow_session_variables, runtime.workflow_session_snapshot "
+        "FROM senly_c03_runtime; "
+        "GRANT UPDATE(version,variables,updated_at) ON runtime.workflow_session_variables, "
+        "runtime.workflow_session_snapshot TO senly_c03_runtime; "
+        "END IF; END $$",
         "GRANT UPDATE(version) ON runtime.run TO senly_fr07_gateway",
         "GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA metering TO senly_fr07_gateway",
         "GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA model_gateway TO senly_fr07_gateway",
@@ -148,8 +195,55 @@ def create_runtime_roles(engine: Engine, expected_database: str) -> None:
     with engine.begin() as connection:
         if connection.scalar(text("SELECT current_database()")) != expected_database:
             raise ValueError("当前数据库不属于登记的独立验证实例")
+        connection.exec_driver_sql(
+            (Path(__file__).resolve().parent / "roles" / "fr30-cases.sql").read_text(
+                encoding="utf-8"
+            )
+        )
         for statement in statements:
             connection.execute(text(statement))
+        for name in (
+            "fr07-identity-read",
+            "fr31-content",
+            "fr31-source-read",
+            "fr31-identity-read",
+            "fr31-runtime",
+            "fr08-knowledge",
+            "fr01-conversation",
+            "fr11-catalog",
+            "fr26-opportunities",
+            "fr31-assets",
+            "fr31-artifacts",
+            "fr02-operations",
+            "fr06-fulfillment",
+            "fr07-management",
+            "fr07-runtime",
+            "fr07-export-authority",
+            "fr07-model-export-worker",
+            "fr07-verification-reader",
+            "fr07-verification-reconcile",
+            "quality",
+            "context",
+            "desktop",
+            "data",
+            "fr14-audit",
+            "fr14-export",
+            "semantics",
+            "training",
+            "ontology",
+            "support",
+            "acceptance",
+            "pharmacy",
+            "suppliers",
+            "adoption",
+            "tooling",
+            "personal-notification",
+        ):
+            connection.exec_driver_sql(
+                (Path(__file__).resolve().parent / "roles" / (name + ".sql")).read_text(
+                    encoding="utf-8"
+                )
+            )
 
 
 def health_report(engine: Engine, root: Path, expected_database: str) -> dict[str, Any]:

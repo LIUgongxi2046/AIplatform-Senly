@@ -289,6 +289,42 @@
         { "if": { "properties": { "state": { "const": "NOT_RUN" } } }, "then": { "properties": { "validated_at": { "type": "null" } } } }
       ]
     },
+    "RuleValidationSampleSet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "rule_id", "rule_revision", "purpose", "scope_ref", "sample_refs", "source_versions"],
+      "properties": {
+        "kind": { "const": "RULE_VALIDATION_SAMPLE_SET" },
+        "rule_id": { "$ref": "#/$defs/DataId" }, "rule_revision": { "$ref": "#/$defs/DataVersion" },
+        "purpose": { "$ref": "#/$defs/DataRef" }, "scope_ref": { "$ref": "#/$defs/DataId" },
+        "sample_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataRef" } },
+        "source_versions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataSourceVersion" } }
+      }
+    },
+    "RuleValidationProfile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "rule_id", "rule_revision", "definition_sha256", "purpose", "scope_ref", "sample_set_ref", "sample_set_checksum", "required_checks"],
+      "properties": {
+        "kind": { "const": "RULE_VALIDATION_PROFILE" },
+        "rule_id": { "$ref": "#/$defs/DataId" }, "rule_revision": { "$ref": "#/$defs/DataVersion" },
+        "definition_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "purpose": { "$ref": "#/$defs/DataRef" }, "scope_ref": { "$ref": "#/$defs/DataId" },
+        "sample_set_ref": { "$ref": "#/$defs/DataId" },
+        "sample_set_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "required_checks": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/DataRef" } }
+      }
+    },
+    "RuleValidationWorkInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rule_id", "request", "definition_sha256", "profile_revision", "profile_checksum", "sample_set_revision", "sample_set_checksum"],
+      "properties": {
+        "rule_id": { "$ref": "#/$defs/DataId" }, "request": { "$ref": "#/$defs/DataValidateInput" },
+        "definition_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "profile_revision": { "$ref": "#/$defs/DataVersion" },
+        "profile_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "sample_set_revision": { "$ref": "#/$defs/DataVersion" },
+        "sample_set_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
     "DataSyncCheckpoint": {
       "type": "object", "additionalProperties": false,
       "required": ["environment_id", "organization_id", "connection_id", "partition_key", "version", "cursor_ref", "source_version", "sync_job_id", "watermark", "verification_ref", "verified_at"],

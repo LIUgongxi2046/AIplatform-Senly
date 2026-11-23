@@ -59,6 +59,38 @@
         "context_grant_id": {"$ref": "#/$defs/UUID"}
       }
     },
+    "ContinueRunInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["expected_version", "reason"],
+      "properties": {
+        "expected_version": {"$ref": "#/$defs/Version"},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S"}
+      }
+    },
+    "OriginalWriteView": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "run_id", "run_version", "run_state", "business_state", "metering_state", "audit_state",
+        "wait_id", "object_id", "object_version", "parameter_hash", "source_ref", "status",
+        "resolution_ref", "result_ref", "safe_retry_approval_ref", "reason", "late"
+      ],
+      "properties": {
+        "run_id": {"$ref": "#/$defs/UUID"}, "run_version": {"$ref": "#/$defs/Version"},
+        "run_state": {"$ref": "#/$defs/RunState"}, "business_state": {"type": ["string", "null"]},
+        "metering_state": {"$ref": "#/$defs/RunView/properties/metering_state"},
+        "audit_state": {"$ref": "#/$defs/RunView/properties/audit_state"},
+        "wait_id": {"$ref": "#/$defs/UUID"}, "object_id": {"$ref": "#/$defs/UUID"},
+        "object_version": {"type": "string", "minLength": 1},
+        "parameter_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "source_ref": {"type": "string", "minLength": 1},
+        "status": {"enum": ["Unknown", "Succeeded", "NotExecuted"]},
+        "resolution_ref": {"type": ["string", "null"], "minLength": 1},
+        "result_ref": {"type": ["string", "null"], "format": "uuid"},
+        "safe_retry_approval_ref": {"type": ["string", "null"], "format": "uuid"},
+        "reason": {"type": ["string", "null"], "minLength": 1, "maxLength": 2000},
+        "late": {"type": "boolean"}
+      }
+    },
     "BusinessState": {
       "type": "object", "additionalProperties": false,
       "required": ["authority", "object_id", "state", "version", "evidence_refs", "not_applicable_reason"],

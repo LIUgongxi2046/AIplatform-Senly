@@ -8,6 +8,11 @@ Senly面向大药业集团，按业务、开发、管理三个工作台组织智
 |---|---|
 | 产品功能说明书 | [HTML说明书](docs/Senly_产品功能说明书.html) |
 | 产品需求 | [PRD V1.7.0](design/PRD.md) |
+| 架构设计 | [HLD与ADR V1.0.0](design/HLD.md) · [设计验证记录](design/HLD验证记录.md) |
+| 详细设计 | [数据、后端、Agent、前端与终端LLD](design/LLD索引.md) · [验证记录](design/LLD验证记录.md) |
+| 架构评审 | [TRB文档与架构评审](design/TRB评审报告.md) |
+| 完成目标与实施任务 | [完成目标](planning/完成目标.md) · [59项任务](planning/implementation-tasks.md) · [验收映射](planning/验收映射.md) · [规划验证](planning/规划验证记录.md) |
+| 开发规则与记录 | [AGENTS.md](AGENTS.md) · [逐任务开发记录索引](docs/development/index.md) |
 | 新版UI | [Senly v10源码入口](design/ui/new/Senly_AIplatform_v10/index.html) |
 | 单文件UI | [Senly v10 HTML](design/ui/new/Senly_AIplatform_v10_2026-11-08.html) |
 | 页面、角色与截图 | [截图记录](design/ui-v10-capture.json) |

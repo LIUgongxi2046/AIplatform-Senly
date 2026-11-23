@@ -68,6 +68,7 @@ for (const [name, rootName] of [
   ["value", "Senly"],
   ["identity", "Senly"],
   ["metering", "Senly"],
+  ["model-export", "Senly"],
 ]) {
   test(`AC-C02 ${name}类型与跨文件Schema生成结果一致`, () => {
     const generated = execFileSync(

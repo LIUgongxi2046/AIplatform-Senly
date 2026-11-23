@@ -48,6 +48,19 @@ class SimulatedIdentityStore:
         record = self._identities.get((issuer, subject))
         return None if record is None else record.model_copy(deep=True)
 
+    def read_principal(self, environment_id: UUID, principal_id: UUID) -> IdentityRecord | None:
+        with self._lock:
+            record = next(
+                (
+                    item
+                    for item in self._identities.values()
+                    if item.environment_id == environment_id
+                    and item.principal.principal_id == principal_id
+                ),
+                None,
+            )
+            return None if record is None else record.model_copy(deep=True)
+
     def revoke_token(self, issuer: str, token_id: str) -> None:
         self._revoked_tokens.add((issuer, token_id))
 

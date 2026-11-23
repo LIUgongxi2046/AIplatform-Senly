@@ -68,6 +68,14 @@ export type MemoryChangeKind =
   | "DELETED"
   | "RESTRICTED";
 export type NotificationKind = "NOTIFICATION_SETTINGS" | "NOTIFICATION";
+export type NotificationSourceKind = "RUN" | "WAIT" | "CASE";
+export type NotificationConsumptionState =
+  | "QUEUED"
+  | "RUNNING"
+  | "SUCCEEDED"
+  | "FAILED"
+  | "REJECTED"
+  | "UNKNOWN";
 export type NotificationChannel = "WORKBENCH" | "HEYSENLY";
 export type NotificationEventType =
   | "TASK_COMPLETED"
@@ -94,6 +102,30 @@ export type NotificationAttemptState =
   | "Failed"
   | "Unknown";
 export type NotificationReadState = "UNREAD" | "READ";
+export type NotificationDeliveryOutcome = "Sent" | "Failed" | "Unknown";
+export type NotificationStateEventType =
+  | "notification.message.create"
+  | "notification.read"
+  | "notification.sent"
+  | "notification.send_unknown"
+  | "notification.delivered";
+
+export interface NotificationStateEvent {
+  schema_version: "1.0.0";
+  environment_id: PersonalId;
+  organization_id: PersonalId;
+  event_id: PersonalId;
+  notification_id: PersonalId;
+  attempt_id: PersonalOptionalId;
+  receiver_id: PersonalId;
+  channel: NotificationChannel;
+  message_version: PersonalVersion;
+  event_type: NotificationStateEventType;
+  delivery_status: NotificationDeliveryState;
+  occurred_at: PersonalTime;
+  audit_ref: PersonalId;
+}
+
 export type NotificationPresentation = "FULL" | "PRESENCE_ONLY";
 export type ScheduleTrigger =
   | ScheduleDailyTrigger
@@ -272,6 +304,11 @@ export type NotificationMessageView = PersonalResourceMetadata & {
   event_id: PersonalId;
   event_type: NotificationEventType;
   source_occurred_at: PersonalTime;
+  source_kind: NotificationSourceKind;
+  source_resource_id: PersonalId;
+  source_version: PersonalVersion;
+  source_run_id: PersonalOptionalId;
+  title: string;
   settings_id: PersonalId;
   settings_revision: PersonalVersion;
   deduplication_hash: string;
@@ -511,6 +548,8 @@ export interface MemoryPage {
 export interface NotificationPage {
   items: NotificationView[];
   next_cursor: PersonalOptionalRef;
+  total_count?: string | null;
+  as_of?: string | null;
 }
 export interface ScheduleOccurrencePage {
   items: ScheduleOccurrence[];
@@ -523,4 +562,116 @@ export interface MemoryRevisionPage {
 export interface NotificationReceiptPage {
   items: (NotificationDeliveryReceipt | NotificationReadReceipt)[];
   next_cursor: PersonalOptionalRef;
+}
+export interface NotificationDeliveryInput {
+  notification_id: PersonalId;
+  attempt_id: PersonalId;
+  channel: "WORKBENCH";
+}
+export interface NotificationDeliveryResult {
+  schema_version: "1.0.0";
+  environment_id: PersonalId;
+  organization_id: PersonalId;
+  run_id: PersonalId;
+  step_id: PersonalId;
+  job_id: PersonalId;
+  notification_id: PersonalId;
+  receiver_id: PersonalId;
+  attempt_id: PersonalId;
+  channel: "WORKBENCH";
+  status: NotificationDeliveryOutcome;
+  sent_at: PersonalOptionalTime;
+  error: PersonalError | null;
+}
+export interface NotificationDeliveryEvent {
+  schema_version: "1.0.0";
+  environment_id: PersonalId;
+  organization_id: PersonalId;
+  notification_id: PersonalId;
+  receiver_id: PersonalId;
+  attempt_id: PersonalId;
+  channel: "WORKBENCH";
+  displayed_revision: PersonalVersion;
+  source_request_ref: PersonalId;
+}
+export interface NotificationDeliveryAcknowledgeInput {
+  attempt_id: PersonalId;
+  displayed_revision: PersonalVersion;
+  source_request_ref: PersonalId;
+}
+export interface NotificationDeliveryAttemptView {
+  environment_id: PersonalId;
+  organization_id: PersonalId;
+  notification_id: PersonalId;
+  receiver_id: PersonalId;
+  attempt_id: PersonalId;
+  channel: NotificationChannel;
+  status: NotificationAttemptState;
+  started_at: PersonalTime;
+  finished_at: PersonalOptionalTime;
+  source_request_ref: PersonalOptionalRef;
+  error: PersonalError | null;
+}
+export interface NotificationConsumptionInput {
+  source_kind: NotificationSourceKind;
+  event_id: PersonalId;
+  source_resource_id: PersonalId;
+  source_version: PersonalVersion;
+  receiver_id: PersonalId;
+}
+export interface NotificationConsumptionResult {
+  schema_version: "1.0.0";
+  environment_id: PersonalId;
+  organization_id: PersonalId;
+  source_kind: NotificationSourceKind;
+  event_id: PersonalId;
+  source_resource_id: PersonalId;
+  source_version: PersonalVersion;
+  receiver_id: PersonalId;
+  run_id: PersonalId;
+  step_id: PersonalId;
+  job_id: PersonalId;
+  state: NotificationConsumptionState;
+  notification_ids: PersonalId[];
+  error: PersonalError | null;
+}
+
+export type NotificationExportRequestKey = string;
+
+export interface NotificationExportFilter {
+  channel?: NotificationChannel;
+  delivery_status?: NotificationDeliveryState;
+  read_state?: NotificationReadState;
+  search?: string;
+}
+
+export interface NotificationExportInput {
+  filters: NotificationExportFilter;
+  purpose: string;
+  expected_scope_version: PersonalVersion;
+}
+
+export interface NotificationExportItem {
+  notification_id: PersonalId;
+  version: PersonalVersion;
+  document: NotificationMessageView;
+}
+
+export interface NotificationExportContent {
+  schema_version: "1.0.0";
+  environment_id: PersonalId;
+  organization_id: PersonalId;
+  export_id: PersonalId;
+  snapshot_id: PersonalId;
+  run_id: PersonalId;
+  step_id: PersonalId;
+  job_id: PersonalId;
+  principal_id: PersonalId;
+  scope_id: PersonalId;
+  scope_version: PersonalVersion;
+  as_of: string;
+  generated_at: string;
+  filters: NotificationExportFilter;
+  purpose: string;
+  items: NotificationExportItem[];
 }

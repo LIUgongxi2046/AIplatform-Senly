@@ -7,7 +7,7 @@
     "typecheck": "tsc --noEmit",
     "build": "vite build && vite build --config vite.app.config.ts",
     "dev": "vite --config vite.app.config.ts",
-    "test": "node --experimental-eventsource --import tsx --test ../../tests/web/*.test.ts ../../tests/web/*.test.tsx ../../tests/web/*.test.mjs"
+    "test": "TSX_TSCONFIG_PATH=./tsconfig.json node --experimental-eventsource --import tsx --test ../../tests/web/*.test.ts ../../tests/web/*.test.tsx ../../tests/web/*.test.mjs"
   },
   "dependencies": {
     "@senly/contracts": "0.1.0",

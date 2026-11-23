@@ -46,6 +46,110 @@
         "annotator_id": { "$ref": "#/$defs/QualityId" }, "reviewer_id": { "$ref": "#/$defs/QualityId" }, "evaluation_version": { "$ref": "#/$defs/QualityId" }, "required": { "type": "boolean" }, "source_run_id": { "$ref": "#/$defs/QualityOptionalId" }
       }
     },
+    "EvaluationSampleInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "project_id", "source_ref", "source_version", "license_ref", "retention_policy_id", "input"],
+      "properties": {
+        "kind": { "const": "EVALUATION_SAMPLE_INPUT" },
+        "project_id": { "$ref": "#/$defs/QualityId" },
+        "source_ref": { "$ref": "#/$defs/QualityId" },
+        "source_version": { "$ref": "#/$defs/QualityRef" },
+        "license_ref": { "$ref": "#/$defs/QualityId" },
+        "retention_policy_id": { "$ref": "#/$defs/QualityId" },
+        "input": {
+          "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput",
+          "not": { "required": ["source_event_id"] }
+        }
+      }
+    },
+    "EvaluationSampleSet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "project_id", "purpose", "scope_ref", "purpose_approval_ref", "retention_policy_id", "source_time_partition_ref", "leakage_check_ref", "samples"],
+      "properties": {
+        "kind": { "const": "EVALUATION_SAMPLE_SET" },
+        "project_id": { "$ref": "#/$defs/QualityId" },
+        "purpose": { "$ref": "#/$defs/DatasetPurpose" },
+        "scope_ref": { "$ref": "#/$defs/QualityId" },
+        "purpose_approval_ref": { "$ref": "#/$defs/QualityId" },
+        "retention_policy_id": { "$ref": "#/$defs/QualityId" },
+        "source_time_partition_ref": { "$ref": "#/$defs/QualityId" },
+        "leakage_check_ref": { "$ref": "#/$defs/QualityId" },
+        "samples": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/GoldenTaskSample" } }
+      }
+    },
+    "EvaluationSchemaExpectation": {
+      "type": "object", "additionalProperties": false, "required": ["sample_id", "valid"],
+      "properties": { "sample_id": { "$ref": "#/$defs/QualityId" }, "valid": { "type": "boolean" } }
+    },
+    "EvaluationSchemaRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "project_id", "expectations"],
+      "properties": {
+        "kind": { "const": "EVALUATION_SCHEMA_RULE" },
+        "project_id": { "$ref": "#/$defs/QualityId" },
+        "expectations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/EvaluationSchemaExpectation" } }
+      }
+    },
+    "EvaluationWorkflowExpectation": {
+      "type": "object", "additionalProperties": false, "required": ["sample_id", "output"],
+      "properties": { "sample_id": { "$ref": "#/$defs/QualityId" }, "output": { "type": "object" } }
+    },
+    "EvaluationWorkflowRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "project_id", "expectations"],
+      "properties": {
+        "kind": { "const": "EVALUATION_WORKFLOW_RULE" },
+        "project_id": { "$ref": "#/$defs/QualityId" },
+        "expectations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/EvaluationWorkflowExpectation" } }
+      }
+    },
+    "EvaluationWorkflowObservation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sample_id", "input_ref", "input_checksum", "case_run_id", "case_result_ref", "run_state", "expected_sha256", "output_sha256"],
+      "properties": {
+        "sample_id": { "$ref": "#/$defs/QualityId" }, "input_ref": { "$ref": "#/$defs/QualityId" },
+        "input_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "case_run_id": { "$ref": "#/$defs/QualityId" }, "case_result_ref": { "$ref": "#/$defs/QualityId" },
+        "run_state": { "enum": ["Succeeded", "Failed", "Rejected", "Cancelled", "Expired"] },
+        "expected_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "output_sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "EvaluationSchemaIssue": {
+      "type": "object", "additionalProperties": false, "required": ["path", "keyword"],
+      "properties": { "path": { "type": "array", "items": { "type": "string" } }, "keyword": { "type": "string", "minLength": 1 } }
+    },
+    "EvaluationSchemaObservation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sample_id", "input_ref", "input_checksum", "schema_ref", "schema_checksum", "expected_valid", "actual_valid", "issues", "truncated"],
+      "properties": {
+        "sample_id": { "$ref": "#/$defs/QualityId" }, "input_ref": { "$ref": "#/$defs/QualityId" }, "schema_ref": { "$ref": "#/$defs/QualityId" },
+        "input_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "schema_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "expected_valid": { "type": "boolean" }, "actual_valid": { "type": "boolean" },
+        "issues": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/EvaluationSchemaIssue" } }, "truncated": { "type": "boolean" }
+      }
+    },
+    "EvaluationExecutionReceipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evaluation_id", "snapshot_sha256", "report_sha256"],
+      "properties": {
+        "evaluation_id": { "$ref": "#/$defs/QualityId" },
+        "snapshot_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "report_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "EvaluationExecutionReport": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evaluation_id", "snapshot_sha256", "rule_ref", "rule_checksum", "executor_id", "delegation_id", "delegation_approval_ref", "completed_at", "verdict", "summary", "samples"],
+      "properties": {
+        "evaluation_id": { "$ref": "#/$defs/QualityId" }, "rule_ref": { "$ref": "#/$defs/QualityId" },
+        "executor_id": { "$ref": "#/$defs/QualityId" }, "delegation_id": { "$ref": "#/$defs/QualityId" }, "delegation_approval_ref": { "$ref": "#/$defs/QualityId" },
+        "snapshot_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "rule_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "completed_at": { "$ref": "#/$defs/QualityTime" }, "verdict": { "enum": ["Passed", "Failed"] },
+        "summary": { "$ref": "#/$defs/VerificationSummary" },
+        "samples": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/EvaluationSampleResult" } }
+      }
+    },
     "EvaluationDatasetDefinition": {
       "type": "object", "additionalProperties": false,
       "required": ["kind", "name", "project_id", "purpose", "source_set_ref", "purpose_approval_ref", "scope_ref", "retention_policy_id", "passing_threshold", "threshold_basis_ref", "source_time_partition_ref", "leakage_check_ref"],

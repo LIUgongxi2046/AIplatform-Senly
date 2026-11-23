@@ -212,6 +212,29 @@
         }
       }
     },
+    "/api/v1/fulfillment/submissions/{request_id}/query": {
+      "post": {
+        "operationId": "queryBusinessDocument", "x-permission": "fulfillment.submission.query",
+        "parameters": [
+          { "name": "request_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "additionalProperties": false, "required": ["reason"],
+          "properties": { "reason": { "type": "string", "minLength": 1, "maxLength": 2000 } }
+        } } } },
+        "responses": {
+          "200": {
+            "description": "原建单请求及当前来源回执",
+            "headers": { "ETag": { "schema": { "type": "string" } } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SubmissionView" } } }
+          },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
     "/api/v1/releases": {
       "post": {
         "operationId": "publishRelease", "x-permission": "release.publish",
@@ -290,6 +313,71 @@
     },
     "responses": { "Error": { "$ref": "runs.openapi.json#/components/responses/Error" } },
     "schemas": {
+      "SubmissionCheck": {
+        "type": "object", "additionalProperties": false, "required": ["name", "detail", "passed"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "detail": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "passed": { "type": "boolean" }
+        }
+      },
+      "SubmissionSourceDocument": {
+        "type": "object", "additionalProperties": false,
+        "required": ["document_id", "document_number", "source_system", "source_event_id", "source_version", "state", "state_label", "quantity", "unit", "issued_at"],
+        "properties": {
+          "document_id": { "type": "string" }, "document_number": { "type": "string" },
+          "source_system": { "type": "string" }, "source_event_id": { "type": "string" },
+          "source_version": { "type": "string" },
+          "state": { "type": "string", "enum": ["PendingOutbound", "Shipped", "PartiallyReceived", "Received", "Completed", "Cancelled"] },
+          "state_label": { "type": "string" }, "quantity": { "type": "string" },
+          "unit": { "type": "string" }, "issued_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "SubmissionReceiptEvidence": {
+        "type": "object", "additionalProperties": false,
+        "required": ["evidence_id", "request_id", "document_id", "source_event_id", "request_number", "input_summary", "output_summary", "result_at", "checks", "passed_count", "total_count", "integrity_state", "integrity_label", "evidence_ref"],
+        "properties": {
+          "evidence_id": { "type": "string" }, "request_id": { "type": "string" },
+          "document_id": { "type": ["string", "null"] }, "source_event_id": { "type": "string" },
+          "request_number": { "type": "string" }, "input_summary": { "type": "string" },
+          "output_summary": { "type": "string" }, "result_at": { "type": "string", "format": "date-time" },
+          "checks": { "type": "array", "items": { "$ref": "#/components/schemas/SubmissionCheck" } },
+          "passed_count": { "type": "integer" }, "total_count": { "type": "integer" },
+          "integrity_state": { "type": "string" }, "integrity_label": { "type": "string" },
+          "evidence_ref": { "type": "string" }
+        }
+      },
+      "SubmissionView": {
+        "type": "object", "additionalProperties": false,
+        "required": ["environment_id", "organization_id", "request_id", "request_number", "version", "created_at", "created_by", "updated_at", "state", "state_label", "case_id", "case_number", "approval_id", "approval_number", "approval_status", "approval_status_label", "approval_parameter_digest", "approval_valid_until", "approval_decided_at", "approver_id", "approver_name", "sku", "product_name", "store_id", "store_name", "quantity", "unit", "unit_price", "amount", "current_stock", "current_stock_unit", "stock_source_version", "idempotency_key", "parameter_digest", "attempt_count", "run_ref", "submitted_at", "last_error_code", "last_error_message", "checks", "can_submit", "duplicate", "document", "latest_receipt"],
+        "properties": {
+          "environment_id": { "type": "string" }, "organization_id": { "type": "string" },
+          "request_id": { "type": ["string", "null"] }, "request_number": { "type": "string" },
+          "version": { "type": "string" }, "created_at": { "type": ["string", "null"], "format": "date-time" },
+          "created_by": { "type": ["string", "null"] }, "updated_at": { "type": ["string", "null"], "format": "date-time" },
+          "state": { "type": "string", "enum": ["Prepared", "Submitting", "Accepted", "Unknown", "Rejected", "Failed"] },
+          "state_label": { "type": "string" }, "case_id": { "type": "string" },
+          "case_number": { "type": "string" }, "approval_id": { "type": "string" },
+          "approval_number": { "type": "string" }, "approval_status": { "type": "string" },
+          "approval_status_label": { "type": "string" }, "approval_parameter_digest": { "type": "string" },
+          "approval_valid_until": { "type": "string", "format": "date-time" },
+          "approval_decided_at": { "type": "string", "format": "date-time" },
+          "approver_id": { "type": "string" }, "approver_name": { "type": "string" },
+          "sku": { "type": "string" }, "product_name": { "type": "string" },
+          "store_id": { "type": "string" }, "store_name": { "type": "string" },
+          "quantity": { "type": "string" }, "unit": { "type": "string" },
+          "unit_price": { "type": "string" }, "amount": { "type": "string" },
+          "current_stock": { "type": "string" }, "current_stock_unit": { "type": "string" },
+          "stock_source_version": { "type": "string" }, "idempotency_key": { "type": "string" },
+          "parameter_digest": { "type": "string" }, "attempt_count": { "type": "integer" },
+          "run_ref": { "type": ["string", "null"] }, "submitted_at": { "type": ["string", "null"], "format": "date-time" },
+          "last_error_code": { "type": ["string", "null"] }, "last_error_message": { "type": ["string", "null"] },
+          "checks": { "type": "array", "items": { "$ref": "#/components/schemas/SubmissionCheck" } },
+          "can_submit": { "type": "boolean" }, "duplicate": { "type": "boolean" },
+          "document": { "anyOf": [{ "$ref": "#/components/schemas/SubmissionSourceDocument" }, { "type": "null" }] },
+          "latest_receipt": { "anyOf": [{ "$ref": "#/components/schemas/SubmissionReceiptEvidence" }, { "type": "null" }] }
+        }
+      },
       "SessionView": { "$ref": "../../../design/lld/core.schema.json#/$defs/SessionView" },
       "WaitDecisionInput": { "$ref": "../../../design/lld/core.schema.json#/$defs/WaitDecisionInput" },
       "WaitDecisionResult": { "$ref": "../../../design/lld/core.schema.json#/$defs/WaitDecisionResult" },

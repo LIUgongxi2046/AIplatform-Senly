@@ -1,0 +1,90 @@
+/* v6: original artwork stays intact; a compact hero reserves a small visible rise above the card. */
+#content[data-page="H01"]{padding-top:22px;}
+#content[data-page="H01"] .home-hero{
+  position:relative;isolation:isolate;overflow:visible;
+  height:168px;min-height:168px;margin:28px 0 24px;
+}
+#content[data-page="H01"] .home-hero .hero-character{
+  width:208px;height:208px;right:18px;bottom:-4px;
+  object-fit:contain;object-position:center;z-index:3;pointer-events:none;opacity:1;
+  filter:drop-shadow(0 10px 10px rgba(19,83,54,.14));
+}
+#content[data-page="H01"] .home-hero .hero-content{
+  position:relative;z-index:2;max-width:calc(100% - 236px);
+}
+#content[data-page="H01"] .home-hero .hero-orbit{
+  z-index:0;pointer-events:none;right:28px;bottom:10px;
+  width:182px;height:94px;border-radius:50%;
+}
+#content[data-page="H01"] .home-hero h1{overflow-wrap:normal;max-width:100%;margin-top:8px;margin-right:0;}
+#content[data-page="H01"] .home-hero .hero-content p{max-width:100%;margin:8px 0 0;}
+#content[data-page="H01"] .home-hero .dev4-buttons{margin-top:12px;gap:8px;}
+/* Chat uses the available workspace width; history, messages and composer share one grid. */
+#content[data-page="W02"],#content[data-page="W03"]{
+  max-width:none;width:100%;padding:16px 20px 20px 12px;
+  height:calc(100dvh - 64px);min-height:600px;
+  display:flex;flex-direction:column;
+}
+#content[data-page="W02"]>.page-head,#content[data-page="W03"]>.page-head{
+  flex:none;margin-bottom:14px;
+}
+#content[data-page="W02"] .conversation-shell,#content[data-page="W03"] .conversation-shell{
+  display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;
+  width:100%;max-width:none;flex:1;height:auto;min-height:0;
+  margin:0;overflow:visible;
+}
+#content[data-page="W02"] .conversation-history,#content[data-page="W03"] .conversation-history{
+  min-width:0;margin:0;padding:10px 6px;overflow:auto;
+}
+#content[data-page="W02"] .conversation-main,#content[data-page="W03"] .conversation-main{
+  width:100%;max-width:none;padding:0;min-width:0;min-height:0;
+}
+#content[data-page="W02"] .messages,#content[data-page="W03"] .messages{
+  width:100%;max-width:none;padding:8px 4px 18px 0;min-height:0;
+}
+#content[data-page="W02"] .composer,#content[data-page="W03"] .composer{
+  width:100%;max-width:none;margin:0;flex:none;
+}
+#content[data-page="W02"] .answer-card,#content[data-page="W02"] .product-embedded-result,
+#content[data-page="W03"] .answer-card,#content[data-page="W03"] .product-embedded-result{
+  max-width:none;width:100%;
+}
+#content[data-page="W02"] .conversation-welcome,#content[data-page="W03"] .conversation-welcome{
+  max-width:none;width:100%;
+}
+@media(min-width:1600px){
+  #content[data-page="W02"] .conversation-shell,#content[data-page="W03"] .conversation-shell{grid-template-columns:200px minmax(0,1fr);gap:16px;}
+}
+@media(max-width:1100px){
+  #content[data-page="H01"] .home-hero{height:168px;min-height:168px;margin-top:24px;}
+  #content[data-page="H01"] .home-hero .hero-character{width:196px;height:196px;right:8px;bottom:-2px;}
+  #content[data-page="H01"] .home-hero .hero-content{max-width:calc(100% - 212px);}
+  #content[data-page="W02"],#content[data-page="W03"]{padding:16px 16px 20px 10px;}
+  #content[data-page="W02"] .conversation-shell,#content[data-page="W03"] .conversation-shell{grid-template-columns:174px minmax(0,1fr);gap:12px;}
+}
+@media(max-width:760px){
+  #content[data-page="H01"] .home-hero{height:auto;min-height:156px;margin-top:20px;padding:14px 0;}
+  #content[data-page="H01"] .home-hero .hero-character{width:176px;height:176px;right:0;bottom:auto;top:-18px;}
+  #content[data-page="H01"] .home-hero .hero-content{max-width:calc(100% - 176px);padding:0;}
+  #content[data-page="H01"] .home-hero h1{font-size:24px;}
+  #content[data-page="H01"] .home-hero .hero-caption{font-size:12px;line-height:1.75;}
+  #content[data-page="H01"] .home-hero .hero-orbit{width:148px;height:86px;right:10px;}
+  #content[data-page="W02"],#content[data-page="W03"]{padding:14px 14px 18px 8px;}
+}
+@media(max-width:600px){
+  #content[data-page="W02"],#content[data-page="W03"]{height:calc(100dvh - 104px);min-height:620px;padding:14px 12px;}
+  #content[data-page="W02"] .conversation-shell,#content[data-page="W03"] .conversation-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;}
+  #content[data-page="W02"] .conversation-history,#content[data-page="W03"] .conversation-history{display:block;max-height:116px;padding:8px;border-right:0;}
+  #content[data-page="W02"] .conversation-history .history-item,#content[data-page="W03"] .conversation-history .history-item{display:inline-block;width:auto;max-width:180px;margin:3px;}
+  #content[data-page="W02"] .conversation-history>p,#content[data-page="W02"] .conversation-history>.button,
+  #content[data-page="W03"] .conversation-history>p,#content[data-page="W03"] .conversation-history>.button{display:none;}
+  #content[data-page="H01"] .home-hero .hero-character{width:128px;height:128px;bottom:auto;top:-18px;right:0;}
+  #content[data-page="H01"] .home-hero .hero-content{max-width:calc(100% - 140px);}
+  #content[data-page="H01"] .home-hero .hero-orbit{width:126px;height:72px;top:62px;right:3px;}
+  #content[data-page="H01"] .home-hero .dev4-buttons{flex-direction:column;align-items:flex-start;gap:6px;}
+}
+
+#content[data-page="W02"] .conversation-history>p:first-child,#content[data-page="W03"] .conversation-history>p:first-child{margin:0 0 10px;padding:0 8px;font-size:12px;color:var(--muted);}
+#content[data-page="W02"] .conversation-history .history-item,#content[data-page="W03"] .conversation-history .history-item{text-align:left;padding:10px 8px;overflow-wrap:anywhere;}
+#content[data-page="W02"]>.page-head,#content[data-page="W03"]>.page-head{padding-left:8px;}
+#content[data-page="W02"] .product-conversation-output,#content[data-page="W03"] .product-conversation-output{width:100%;max-width:none;}

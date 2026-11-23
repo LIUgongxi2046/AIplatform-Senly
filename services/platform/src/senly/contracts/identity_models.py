@@ -7,6 +7,14 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel
 
 
+class IdentityCount(RootModel[str]):
+    root: Annotated[str, Field(pattern="^(0|[1-9][0-9]*)$")]
+
+
+class IdentityExportRequestKey(RootModel[str]):
+    root: Annotated[str, Field(max_length=128, min_length=1, pattern="\\S")]
+
+
 class IdentityEvidenceItem(RootModel[str]):
     root: Annotated[str, Field(min_length=1)]
 
@@ -158,6 +166,8 @@ class AuthorizationResourceKind(Enum):
     WORKSPACE = "WORKSPACE"
     ORGANIZATION = "ORGANIZATION"
     API = "API"
+    ASSET_REVISION = "ASSET_REVISION"
+    SERVICE_IDENTITY = "SERVICE_IDENTITY"
 
 
 class Action(RootModel[str]):
@@ -311,6 +321,9 @@ class ResourceAuthorizationView(IdentityMetadata):
     verification_ref: UUID | None
     separation_check_ref: UUID | None
     source_check_ref: UUID | None
+    verification_run_id: UUID | None = None
+    verification_step_id: UUID | None = None
+    verification_job_id: UUID | None = None
     revocation_ref: UUID | None
     revoked_at: AwareDatetime | None
     consumer_set_snapshot_ref: UUID | None
@@ -410,6 +423,41 @@ class IdentityDirectoryExportInput(BaseModel):
     expected_scope_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
 
 
+class IdentityDirectoryExportItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    resource_id: UUID
+    version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    document: OrganizationView | IdentityMappingView | WorkspaceView | CredentialReferenceView
+
+
+class ResourceKind(Enum):
+    organizations = "organizations"
+    identity_mappings = "identity-mappings"
+    workspaces = "workspaces"
+    credential_references = "credential-references"
+
+
+class IdentityDirectoryExportResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal["1.0.0"]
+    environment_id: UUID
+    organization_id: UUID
+    export_id: UUID
+    snapshot_id: UUID
+    run_id: UUID
+    step_id: UUID
+    job_id: UUID
+    scope_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    policy_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    resource_kind: ResourceKind
+    filters: IdentityDirectoryFilter
+    selected_ids: list[UUID]
+    purpose: Annotated[str, Field(max_length=128, min_length=1)]
+    as_of: AwareDatetime
+    generated_at: AwareDatetime
+    items: list[IdentityDirectoryExportItem]
+
+
 class CredentialVerificationInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     expected_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
@@ -433,6 +481,7 @@ class IdentityMappingPage(BaseModel):
     items: list[IdentityMappingView]
     next_cursor: str | None
     as_of: AwareDatetime
+    total_count: IdentityCount | None = None
 
 
 class AuthorizationRolePage(BaseModel):
@@ -461,6 +510,7 @@ class CredentialReferencePage(BaseModel):
     items: list[CredentialReferenceView]
     next_cursor: str | None
     as_of: AwareDatetime
+    total_count: IdentityCount | None = None
 
 
 class IdentityMappingPatchInput(BaseModel):

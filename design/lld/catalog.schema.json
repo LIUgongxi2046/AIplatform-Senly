@@ -3,6 +3,336 @@
   "$id": "urn:senly:lld:catalog:1.0.0",
   "title": "Senly项目应用与发布类型",
   "$defs": {
+    "ApplicationSchemaDocument": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema"],
+      "properties": { "schema": { "type": ["object", "boolean"] } }
+    },
+    "WorkflowElementId": { "type": "string", "pattern": "^[A-Za-z0-9_:-]{1,120}$" },
+    "WorkflowNodeKind": {
+      "enum": [
+        "start", "trigger-schedule", "trigger-webhook", "trigger-plugin", "llm",
+        "knowledge-retrieval", "knowledge-retrieval-v2", "agent", "agent-v2",
+        "question-classifier", "parameter-extractor", "if-else", "iteration", "loop",
+        "variable-aggregator", "variable-assigner", "assigner", "list-operator", "code",
+        "template-transform", "document-extractor", "http-request", "tool", "human-input",
+        "human-input-v2", "answer", "end", "datasource", "knowledge-index"
+      ]
+    },
+    "WorkflowNode": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "title", "x", "y"],
+      "properties": {
+        "id": { "$ref": "#/$defs/WorkflowElementId" },
+        "kind": { "$ref": "#/$defs/WorkflowNodeKind" },
+        "title": { "$ref": "#/$defs/CatalogName" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "configuration": { "type": "object" },
+        "parent_id": { "anyOf": [{ "$ref": "#/$defs/WorkflowElementId" }, { "type": "null" }] },
+        "failure_route": { "enum": ["STOP", "ERROR_EDGE"] },
+        "timeout_seconds": { "type": "integer", "minimum": 1 },
+        "max_iterations": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "concurrency": { "type": "integer", "minimum": 1, "maximum": 20 }
+      }
+    },
+    "WorkflowEdge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "source_id", "target_id", "condition"],
+      "properties": {
+        "id": { "$ref": "#/$defs/WorkflowElementId" },
+        "source_id": { "$ref": "#/$defs/WorkflowElementId" },
+        "target_id": { "$ref": "#/$defs/WorkflowElementId" },
+        "condition": { "$ref": "#/$defs/CatalogName" }
+      }
+    },
+    "WorkflowNodes": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/WorkflowNode" } },
+    "WorkflowEdges": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/WorkflowEdge" } },
+    "WorkflowNotes": { "type": "array", "items": { "$ref": "#/$defs/CatalogReason" } },
+    "WorkflowVariable": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "scope", "type", "required", "purpose"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 64, "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)*$" },
+        "scope": { "enum": ["INPUT", "ENVIRONMENT", "SESSION", "SYSTEM"] },
+        "type": { "enum": ["string", "number", "integer", "boolean", "object", "array", "array[string]", "secret", "llm"] },
+        "required": { "type": "boolean" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "\\S" },
+        "default_value": {},
+        "credential_ref": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$" }
+      }
+    },
+    "WorkflowVariables": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/WorkflowVariable" } },
+    "WorkflowGraph": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": { "$ref": "#/$defs/WorkflowNodes" },
+        "edges": { "$ref": "#/$defs/WorkflowEdges" },
+        "notes": { "$ref": "#/$defs/WorkflowNotes" },
+        "variables": { "$ref": "#/$defs/WorkflowVariables" }
+      }
+    },
+    "WorkflowMode": { "enum": ["Workflow", "Chatflow"] },
+    "ApplicationWorkflowInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": { "$ref": "#/$defs/WorkflowNodes" },
+        "edges": { "$ref": "#/$defs/WorkflowEdges" },
+        "notes": { "$ref": "#/$defs/WorkflowNotes" },
+        "variables": { "$ref": "#/$defs/WorkflowVariables" },
+        "mode": { "anyOf": [{ "$ref": "#/$defs/WorkflowMode" }, { "type": "null" }] }
+      }
+    },
+    "ApplicationWorkflowView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_id", "application_revision", "mode", "workflow_revision_ref", "asset_revision", "checksum", "workflow", "system_variables"],
+      "properties": {
+        "application_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "application_revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "mode": { "$ref": "#/$defs/WorkflowMode" },
+        "workflow_revision_ref": { "type": ["string", "null"], "format": "uuid" },
+        "asset_revision": { "type": ["string", "null"], "pattern": "^[1-9][0-9]*$" },
+        "checksum": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "workflow": { "anyOf": [{ "$ref": "#/$defs/WorkflowGraph" }, { "type": "null" }] },
+        "system_variables": { "$ref": "#/$defs/WorkflowVariables" }
+      }
+    },
+    "WorkflowPackageApplication": {
+      "type": "object", "additionalProperties": false, "required": ["name", "mode"],
+      "properties": {
+        "id": { "type": ["string", "null"], "format": "uuid" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "mode": { "$ref": "#/$defs/WorkflowMode" }
+      }
+    },
+    "ChatflowFeatures": {
+      "type": "object", "additionalProperties": false,
+      "required": ["opening_message", "suggested_questions", "follow_up_questions", "voice_input", "voice_output", "file_upload", "file_types", "max_files", "show_citations", "moderation", "moderation_notice", "annotated_replies", "match_threshold", "alternative_answers"],
+      "properties": {
+        "opening_message": { "type": "string", "pattern": "\\S" },
+        "suggested_questions": { "type": "array", "items": { "type": "string", "pattern": "\\S" } },
+        "follow_up_questions": { "type": "boolean" },
+        "voice_input": { "type": "boolean" },
+        "voice_output": { "type": "boolean" },
+        "file_upload": { "type": "boolean" },
+        "file_types": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z0-9]+(?:\\.[A-Z0-9]+)*$" } },
+        "max_files": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "show_citations": { "type": "boolean" },
+        "moderation": { "enum": ["KEYWORDS", "CUSTOM_API", "MODERATION"] },
+        "moderation_notice": { "type": "string", "pattern": "\\S" },
+        "annotated_replies": { "type": "boolean" },
+        "match_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "alternative_answers": { "type": "boolean" }
+      }
+    },
+    "EmptyPackageFeatures": {
+      "type": "object", "additionalProperties": false, "properties": {}, "tsType": "Record<string, never>"
+    },
+    "ScheduleTriggerDraft": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "enabled", "kind", "cron", "timezone"],
+      "properties": {
+        "name": { "$ref": "#/$defs/WorkflowPackageApplication/properties/name" },
+        "enabled": { "type": "boolean" },
+        "kind": { "const": "SCHEDULE" },
+        "cron": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "timezone": { "type": "string", "maxLength": 64, "pattern": "^[A-Za-z][A-Za-z0-9+_-]*(?:/[A-Za-z0-9+_-]+)*$" }
+      }
+    },
+    "WebhookTriggerDraft": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "enabled", "kind", "path", "credential_variable"],
+      "properties": {
+        "name": { "$ref": "#/$defs/WorkflowPackageApplication/properties/name" },
+        "enabled": { "type": "boolean" },
+        "kind": { "const": "WEBHOOK" },
+        "path": { "type": "string", "maxLength": 256, "pattern": "^/[-A-Za-z0-9_]+(?:/[-A-Za-z0-9_]+)*$" },
+        "credential_variable": { "$ref": "#/$defs/WorkflowVariable/properties/name" }
+      }
+    },
+    "PluginTriggerDraft": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "enabled", "kind", "plugin", "event", "credential_variable"],
+      "properties": {
+        "name": { "$ref": "#/$defs/WorkflowPackageApplication/properties/name" },
+        "enabled": { "type": "boolean" },
+        "kind": { "const": "PLUGIN" },
+        "plugin": { "enum": ["企业微信", "飞书", "GitHub"] },
+        "event": { "$ref": "#/$defs/WorkflowPackageApplication/properties/name" },
+        "credential_variable": { "$ref": "#/$defs/WorkflowVariable/properties/name" }
+      }
+    },
+    "WorkflowTriggerDraft": {
+      "oneOf": [{ "$ref": "#/$defs/ScheduleTriggerDraft" }, { "$ref": "#/$defs/WebhookTriggerDraft" }, { "$ref": "#/$defs/PluginTriggerDraft" }]
+    },
+    "WorkflowTriggerDrafts": {
+      "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/WorkflowTriggerDraft" }
+    },
+    "WorkflowPackageContent": {
+      "type": "object", "additionalProperties": false, "required": ["graph", "dependencies"],
+      "properties": {
+        "graph": { "$ref": "#/$defs/WorkflowGraph" },
+        "input_variables": { "$ref": "#/$defs/WorkflowVariables" },
+        "environment_variables": { "$ref": "#/$defs/WorkflowVariables" },
+        "conversation_variables": { "$ref": "#/$defs/WorkflowVariables" },
+        "system_variables": { "$ref": "#/$defs/WorkflowVariables" },
+        "dependencies": { "type": "array", "items": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" } },
+        "triggers": { "$ref": "#/$defs/WorkflowTriggerDrafts" },
+        "observability": { "type": "object" },
+        "features": { "anyOf": [{ "$ref": "#/$defs/ChatflowFeatures" }, { "$ref": "#/$defs/EmptyPackageFeatures" }] },
+        "settings": { "type": "object" }
+      }
+    },
+    "WorkflowPackage": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "version", "app", "workflow"],
+      "properties": {
+        "kind": { "const": "senly-workflow" },
+        "version": { "enum": ["1.0", "2.0"] },
+        "app": { "$ref": "#/$defs/WorkflowPackageApplication" },
+        "workflow": { "$ref": "#/$defs/WorkflowPackageContent" }
+      }
+    },
+    "LegacyGraphText": {
+      "type": "object", "required": ["value"],
+      "properties": { "value": { "$ref": "#/$defs/CatalogName" } }
+    },
+    "LegacyNodeProperties": {
+      "type": "object", "required": ["kind"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/WorkflowNodeKind" },
+        "config": { "type": "object" },
+        "parentNode": { "anyOf": [{ "$ref": "#/$defs/WorkflowElementId" }, { "enum": ["", null] }] },
+        "errorStrategy": { "enum": ["终止运行", "返回默认值", "进入异常分支", null] },
+        "timeout": { "type": ["integer", "null"], "minimum": 1 },
+        "retry": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "defaultValue": { "type": ["string", "null"] }
+      }
+    },
+    "LegacyWorkflowNode": {
+      "type": "object", "required": ["id", "type", "x", "y", "text", "properties"],
+      "properties": {
+        "id": { "$ref": "#/$defs/WorkflowElementId" },
+        "type": { "enum": ["rect", "diamond"] },
+        "x": { "type": "number" }, "y": { "type": "number" },
+        "text": { "anyOf": [{ "$ref": "#/$defs/CatalogName" }, { "$ref": "#/$defs/LegacyGraphText" }] },
+        "properties": { "$ref": "#/$defs/LegacyNodeProperties" }
+      }
+    },
+    "LegacyWorkflowEdge": {
+      "type": "object", "required": ["id", "type", "sourceNodeId", "targetNodeId"],
+      "properties": {
+        "id": { "$ref": "#/$defs/WorkflowElementId" },
+        "type": { "const": "polyline" },
+        "sourceNodeId": { "$ref": "#/$defs/WorkflowElementId" },
+        "targetNodeId": { "$ref": "#/$defs/WorkflowElementId" },
+        "text": { "anyOf": [{ "$ref": "#/$defs/CatalogName" }, { "$ref": "#/$defs/LegacyGraphText" }, { "type": "null" }] }
+      }
+    },
+    "LegacyWorkflowGraph": {
+      "type": "object", "additionalProperties": false, "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": { "type": "array", "minItems": 1, "maxItems": 500, "items": { "$ref": "#/$defs/LegacyWorkflowNode" } },
+        "edges": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/LegacyWorkflowEdge" } },
+        "notes": { "$ref": "#/$defs/WorkflowNotes" }
+      }
+    },
+    "LegacyWorkflowVariable": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/WorkflowVariable/properties/name" },
+        "scope": { "enum": ["输入变量", "环境变量", "会话变量", "系统变量", null] },
+        "type": { "anyOf": [{ "$ref": "#/$defs/WorkflowVariable/properties/type" }, { "type": "null" }] },
+        "required": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "value": {},
+        "credential_ref": { "anyOf": [{ "$ref": "#/$defs/CatalogName" }, { "type": "null" }] }
+      }
+    },
+    "LegacyWorkflowVariables": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/LegacyWorkflowVariable" } },
+    "LegacyWorkflowDependency": {
+      "type": "object", "additionalProperties": false, "required": ["id", "type", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/CatalogName" },
+        "type": { "enum": ["tool", "model", "knowledge", "skill", "credential"] },
+        "version": { "$ref": "#/$defs/CatalogName" },
+        "status": { "anyOf": [{ "$ref": "#/$defs/CatalogName" }, { "type": "null" }] }
+      }
+    },
+    "LegacyWorkflowApplication": {
+      "type": "object", "additionalProperties": false, "required": ["name", "mode"],
+      "properties": {
+        "id": { "anyOf": [{ "$ref": "#/$defs/CatalogName" }, { "type": "null" }] },
+        "name": { "$ref": "#/$defs/CatalogName" },
+        "mode": { "$ref": "#/$defs/WorkflowMode" }
+      }
+    },
+    "LegacyWorkflowContent": {
+      "type": "object", "additionalProperties": false, "required": ["graph"],
+      "properties": {
+        "graph": { "$ref": "#/$defs/LegacyWorkflowGraph" },
+        "input_variables": { "$ref": "#/$defs/LegacyWorkflowVariables" },
+        "environment_variables": { "$ref": "#/$defs/LegacyWorkflowVariables" },
+        "conversation_variables": { "$ref": "#/$defs/LegacyWorkflowVariables" },
+        "system_variables": { "$ref": "#/$defs/LegacyWorkflowVariables" },
+        "dependencies": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/LegacyWorkflowDependency" } },
+        "triggers": { "type": "array", "maxItems": 100, "items": {} },
+        "observability": { "$ref": "#/$defs/WorkflowPackageContent/properties/observability" },
+        "features": { "type": "object" },
+        "settings": { "$ref": "#/$defs/WorkflowPackageContent/properties/settings" }
+      }
+    },
+    "LegacyWorkflowPackage": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "version", "app", "workflow"],
+      "properties": {
+        "kind": { "const": "senly-workflow" },
+        "version": { "enum": ["1.0", "2.0", 1, 2] },
+        "app": { "$ref": "#/$defs/LegacyWorkflowApplication" },
+        "workflow": { "$ref": "#/$defs/LegacyWorkflowContent" }
+      }
+    },
+    "LegacyDependencyReview": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "name", "source_version", "binding"],
+      "properties": {
+        "kind": { "enum": ["tool", "model", "knowledge", "skill"] },
+        "name": { "$ref": "#/$defs/CatalogName" },
+        "source_version": { "$ref": "#/$defs/CatalogName" },
+        "binding": { "anyOf": [{ "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" }, { "type": "null" }] }
+      }
+    },
+    "LegacyWorkflowPreview": {
+      "type": "object", "additionalProperties": false,
+      "required": ["format", "package", "dependency_review", "issues"],
+      "properties": {
+        "format": { "const": "logicflow" },
+        "package": { "anyOf": [{ "$ref": "#/$defs/WorkflowPackage" }, { "type": "null" }] },
+        "dependency_review": { "type": "array", "items": { "$ref": "#/$defs/LegacyDependencyReview" } },
+        "issues": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "WorkflowPackagePreviewInput": { "anyOf": [{ "$ref": "#/$defs/WorkflowPackage" }, { "$ref": "#/$defs/LegacyWorkflowPackage" }] },
+    "WorkflowPackagePreview": { "anyOf": [{ "$ref": "#/$defs/WorkflowPackage" }, { "$ref": "#/$defs/LegacyWorkflowPreview" }] },
+    "WorkflowPackageReplacement": {
+      "type": "object", "additionalProperties": false, "required": ["package", "reviewed", "credential_bindings"],
+      "properties": {
+        "package": { "$ref": "#/$defs/WorkflowPackage" },
+        "reviewed": { "const": true },
+        "credential_bindings": { "type": "object", "maxProperties": 100, "additionalProperties": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } }
+      }
+    },
+    "WorkflowPackageCopy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_id", "name", "package", "reviewed", "credential_bindings"],
+      "properties": {
+        "application_id": { "type": "string", "format": "uuid", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
+        "package": { "$ref": "#/$defs/WorkflowPackage" },
+        "reviewed": { "const": true },
+        "credential_bindings": { "type": "object", "maxProperties": 100, "additionalProperties": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" } }
+      }
+    },
     "AssetContentInput": {
       "type": "object", "additionalProperties": false,
       "required": ["kind", "schema_version", "content"],
@@ -81,12 +411,37 @@
       "required": ["purpose", "scope_ref", "processing_region", "budget_scope_id", "service_objective_ref", "onboarding_ref"],
       "properties": {
         "business_domain_ref": { "type": ["string", "null"], "format": "uuid" },
+        "business_domain_label": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+        "development_team": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+        "description": { "type": ["string", "null"], "minLength": 1, "maxLength": 2000 },
         "purpose": { "$ref": "#/$defs/CatalogPurpose" },
         "scope_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "processing_region": { "type": "string", "minLength": 1, "maxLength": 128 },
         "budget_scope_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "service_objective_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "onboarding_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] }
+      }
+    },
+    "ApplicationInferencePolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["primary_model", "standby_model", "temperature", "max_output_tokens", "timeout_seconds", "max_cost_cny"],
+      "properties": {
+        "primary_model": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" },
+        "standby_model": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" },
+        "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+        "max_output_tokens": { "type": "integer", "minimum": 256, "maximum": 131072 },
+        "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 600 },
+        "max_cost_cny": { "type": "string", "pattern": "^(?:0\\.(?:0[1-9]|[1-9][0-9])|[1-9][0-9]?\\.[0-9]{2}|100\\.00)$" }
+      }
+    },
+    "ApplicationDependencyBindings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["skill", "knowledge", "read_tool", "tool_credential_ref"],
+      "properties": {
+        "skill": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" },
+        "knowledge": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" },
+        "read_tool": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" },
+        "tool_credential_ref": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[A-Za-z][A-Za-z0-9._:/-]+$" }
       }
     },
     "ApplicationDefinition": {
@@ -104,7 +459,12 @@
         "processing_region": { "type": "string", "minLength": 1, "maxLength": 128 },
         "service_objective_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "channel_config_refs": { "$ref": "#/$defs/CatalogIds" },
-        "sdk_compatibility_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+        "sdk_compatibility_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "inference_policy": { "anyOf": [{ "$ref": "#/$defs/ApplicationInferencePolicy" }, { "type": "null" }] },
+        "dependency_bindings": { "anyOf": [{ "$ref": "#/$defs/ApplicationDependencyBindings" }, { "type": "null" }] },
+        "workflow_revision_ref": { "anyOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "chatflow_features": { "anyOf": [{ "$ref": "#/$defs/ChatflowFeatures" }, { "type": "null" }] },
+        "workflow_triggers": { "anyOf": [{ "$ref": "#/$defs/WorkflowTriggerDrafts" }, { "type": "null" }] }
       }
     },
     "ReleaseManifestView": {
@@ -152,6 +512,8 @@
         "updated_at": { "type": "string", "format": "date-time" },
         "name": { "$ref": "#/$defs/CatalogName" },
         "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "owner_display_name": { "type": ["string", "null"] },
+        "creator_display_name": { "type": ["string", "null"] },
         "revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
         "definition": { "$ref": "#/$defs/ProjectDefinition" },
         "status": { "$ref": "#/$defs/CatalogStatus" },
@@ -181,6 +543,8 @@
         "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
         "definition": { "$ref": "#/$defs/ApplicationDefinition" },
+        "configuration_checksum": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "evaluation_manifest_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
         "status": { "$ref": "#/$defs/CatalogStatus" },
         "review_state": { "$ref": "#/$defs/CatalogReviewState" },
         "review_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
@@ -214,12 +578,23 @@
       },
       "allOf": [{ "if": { "properties": { "status": { "const": "Published" } } }, "then": { "properties": { "review_state": { "const": "Approved" }, "review_ref": { "type": "string" }, "evaluation_ref": { "type": "string" }, "manifest_ref": { "type": "string" } } } }]
     },
+    "ProjectTemplateBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["project_id", "project_revision", "application_id", "application_revision"],
+      "properties": {
+        "project_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "project_revision": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" },
+        "application_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "application_revision": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" }
+      }
+    },
     "ProjectCreateInput": {
       "type": "object", "additionalProperties": false, "required": ["name", "owner_id", "definition"],
       "properties": {
         "name": { "$ref": "#/$defs/CatalogName" },
         "owner_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        "definition": { "$ref": "#/$defs/ProjectDefinition" }
+        "definition": { "$ref": "#/$defs/ProjectDefinition" },
+        "template": { "anyOf": [{ "$ref": "#/$defs/ProjectTemplateBinding" }, { "type": "null" }] }
       }
     },
     "ProjectPatchInput": {

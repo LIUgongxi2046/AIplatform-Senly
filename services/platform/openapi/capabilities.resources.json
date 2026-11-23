@@ -3,86 +3,306 @@
   "title": "Senly工具模型与访问授权接口",
   "resources": [
     {
-      "name": "tools", "singular": "Tool", "plural": "Tools", "permission_prefix": "tool",
+      "name": "tools",
+      "singular": "Tool",
+      "plural": "Tools",
+      "permission_prefix": "tool",
       "view_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView",
       "page_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolPage",
       "create_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolCreateInput",
       "patch_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolPatchInput",
       "detail_query_parameters": [
-        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+        {
+          "name": "revision",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version"
+        }
       ],
       "query_parameters": [
-        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        { "name": "api_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        { "name": "status", "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolStatus" }
+        {
+          "name": "owner_id",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID"
+        },
+        {
+          "name": "api_id",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID"
+        },
+        {
+          "name": "status",
+          "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolStatus"
+        }
       ],
       "commands": [
-        { "name": "verify", "permission": "tool.verify", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolVerificationInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView", "success_status": 202 },
-        { "name": "enable", "permission": "tool.enable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/CapabilityEnableInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView", "success_status": 200 },
-        { "name": "disable", "permission": "tool.disable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolDisableInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView", "success_status": 200 },
-        { "name": "request", "permission": "tool.request", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantRequestInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView", "success_status": 200 },
-        { "name": "approve", "permission": "tool.approve", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView", "success_status": 200 },
-        { "name": "revoke", "permission": "tool.revoke", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView", "success_status": 200 }
+        {
+          "name": "verify",
+          "permission": "tool.verify",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolVerificationInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView",
+          "success_status": 202
+        },
+        {
+          "name": "enable",
+          "permission": "tool.enable",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/CapabilityEnableInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView",
+          "success_status": 200
+        },
+        {
+          "name": "disable",
+          "permission": "tool.disable",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolDisableInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView",
+          "success_status": 200
+        },
+        {
+          "name": "request",
+          "permission": "tool.request",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantRequestInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView",
+          "success_status": 200
+        },
+        {
+          "name": "approve",
+          "permission": "tool.approve",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView",
+          "success_status": 200
+        },
+        {
+          "name": "revoke",
+          "permission": "tool.revoke",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ToolView",
+          "success_status": 200
+        }
       ]
     },
     {
-      "name": "access-grants", "singular": "AccessGrant", "plural": "AccessGrants", "permission_prefix": "access_grant",
+      "name": "access-grants",
+      "singular": "AccessGrant",
+      "plural": "AccessGrants",
+      "permission_prefix": "access_grant",
       "view_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView",
       "page_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantPage",
       "create_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantRequestInput",
       "query_parameters": [
-        { "name": "resource_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        { "name": "consumer_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        { "name": "status", "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStatus" }
+        {
+          "name": "resource_id",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID"
+        },
+        {
+          "name": "consumer_id",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID"
+        },
+        {
+          "name": "status",
+          "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStatus"
+        }
       ],
       "commands": [
-        { "name": "verify", "permission": "access_grant.verify", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantVerificationInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView", "success_status": 202 },
-        { "name": "enable", "permission": "access_grant.enable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantEnableInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView", "success_status": 200 },
-        { "name": "disable", "permission": "access_grant.disable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView", "success_status": 200 },
-        { "name": "request", "permission": "access_grant.request", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView", "success_status": 200 },
-        { "name": "approve", "permission": "access_grant.approve", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView", "success_status": 200 },
-        { "name": "revoke", "permission": "access_grant.revoke", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView", "success_status": 200 }
+        {
+          "name": "verify",
+          "permission": "access_grant.verify",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantVerificationInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView",
+          "success_status": 202
+        },
+        {
+          "name": "enable",
+          "permission": "access_grant.enable",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantEnableInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView",
+          "success_status": 200
+        },
+        {
+          "name": "disable",
+          "permission": "access_grant.disable",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView",
+          "success_status": 200
+        },
+        {
+          "name": "request",
+          "permission": "access_grant.request",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView",
+          "success_status": 200
+        },
+        {
+          "name": "approve",
+          "permission": "access_grant.approve",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView",
+          "success_status": 200
+        },
+        {
+          "name": "revoke",
+          "permission": "access_grant.revoke",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/AccessGrantView",
+          "success_status": 200
+        }
       ]
     },
     {
-      "name": "models", "singular": "Model", "plural": "Models", "permission_prefix": "model",
+      "name": "models",
+      "singular": "Model",
+      "plural": "Models",
+      "permission_prefix": "model",
       "view_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView",
       "page_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelPage",
       "create_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelCreateInput",
       "patch_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelPatchInput",
       "detail_query_parameters": [
-        { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+        {
+          "name": "revision",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version"
+        }
       ],
       "query_parameters": [
-        { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        { "name": "status", "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelStatus" }
+        {
+          "name": "search",
+          "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/CapabilityName"
+        },
+        {
+          "name": "owner_id",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID"
+        },
+        {
+          "name": "status",
+          "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelStatus"
+        }
+      ],
+      "collection_commands": [
+        {
+          "name": "export",
+          "operation_id": "exportModels",
+          "permission": "model.export",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelDirectoryExportInput",
+          "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult",
+          "success_status": 202
+        }
+      ],
+      "collection_reads": [
+        {
+          "name": "export",
+          "operation_id": "readModelExport",
+          "permission": "model.export",
+          "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult",
+          "content_operation_id": "readModelExportContent",
+          "content_permission": "model.export",
+          "content_schema": "urn:senly:lld:model-export:1.0.0#/$defs/ModelDirectoryExportResult"
+        }
       ],
       "commands": [
-        { "name": "verify", "permission": "model.verify", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelVerificationInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView", "success_status": 202 },
-        { "name": "enable", "permission": "model.enable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/CapabilityEnableInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView", "success_status": 200 },
-        { "name": "disable", "permission": "model.disable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelDisableInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView", "success_status": 200 },
-        { "name": "request", "permission": "model.request", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessRequestInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView", "success_status": 200 },
-        { "name": "approve", "permission": "model.approve", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView", "success_status": 200 },
-        { "name": "revoke", "permission": "model.revoke", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView", "success_status": 200 }
+        {
+          "name": "verify",
+          "permission": "model.verify",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelVerificationInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView",
+          "success_status": 202
+        },
+        {
+          "name": "enable",
+          "permission": "model.enable",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/CapabilityEnableInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView",
+          "success_status": 200
+        },
+        {
+          "name": "disable",
+          "permission": "model.disable",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelDisableInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView",
+          "success_status": 200
+        },
+        {
+          "name": "request",
+          "permission": "model.request",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessRequestInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView",
+          "success_status": 200
+        },
+        {
+          "name": "approve",
+          "permission": "model.approve",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView",
+          "success_status": 200
+        },
+        {
+          "name": "revoke",
+          "permission": "model.revoke",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView",
+          "success_status": 200
+        }
       ]
     },
     {
-      "name": "model-access", "singular": "ModelAccess", "plural": "ModelAccessRecords", "permission_prefix": "model_access",
+      "name": "model-access",
+      "singular": "ModelAccess",
+      "plural": "ModelAccessRecords",
+      "permission_prefix": "model_access",
       "view_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView",
       "page_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessPage",
       "create_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessRequestInput",
       "query_parameters": [
-        { "name": "resource_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        { "name": "consumer_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        { "name": "status", "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStatus" }
+        {
+          "name": "resource_id",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID"
+        },
+        {
+          "name": "consumer_id",
+          "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID"
+        },
+        {
+          "name": "status",
+          "schema_ref": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStatus"
+        }
       ],
       "commands": [
-        { "name": "verify", "permission": "model_access.verify", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantVerificationInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView", "success_status": 202 },
-        { "name": "enable", "permission": "model_access.enable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantEnableInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView", "success_status": 200 },
-        { "name": "disable", "permission": "model_access.disable", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView", "success_status": 200 },
-        { "name": "request", "permission": "model_access.request", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView", "success_status": 200 },
-        { "name": "approve", "permission": "model_access.approve", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView", "success_status": 200 },
-        { "name": "revoke", "permission": "model_access.revoke", "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput", "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView", "success_status": 200 }
+        {
+          "name": "verify",
+          "permission": "model_access.verify",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantVerificationInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView",
+          "success_status": 202
+        },
+        {
+          "name": "enable",
+          "permission": "model_access.enable",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantEnableInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView",
+          "success_status": 200
+        },
+        {
+          "name": "disable",
+          "permission": "model_access.disable",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView",
+          "success_status": 200
+        },
+        {
+          "name": "request",
+          "permission": "model_access.request",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView",
+          "success_status": 200
+        },
+        {
+          "name": "approve",
+          "permission": "model_access.approve",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantDecisionInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView",
+          "success_status": 200
+        },
+        {
+          "name": "revoke",
+          "permission": "model_access.revoke",
+          "input_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/GrantStateInput",
+          "output_schema": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelAccessView",
+          "success_status": 200
+        }
       ]
     }
   ]

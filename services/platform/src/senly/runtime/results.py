@@ -95,6 +95,7 @@ class ResultStore:
         self._validate(scope, object_id, version, schema_id, schema_version, content)
         if version <= 0 or resource_type not in {
             "step",
+            "step_output",
             "message",
             "message_content",
             "reference",
@@ -104,6 +105,16 @@ class ResultStore:
         }:
             raise ValueError("结果资源或版本无效")
         set_scope(connection, scope)
+        if resource_type == "step_output":
+            step = connection.scalar(
+                text(
+                    "SELECT step_id FROM runtime.step WHERE environment_id=:environment_id "
+                    "AND organization_id=:organization_id AND run_id=:run_id AND step_id=:step_id"
+                ),
+                {**scope.parameters(), "step_id": object_id},
+            )
+            if step is None:
+                raise ValueError("步骤输出必须关联同一范围的原Run与Step")
         if resource_type == "message":
             if not isinstance(content, dict):
                 raise ValueError("消息结果内容无效")

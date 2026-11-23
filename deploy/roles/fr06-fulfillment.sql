@@ -1,0 +1,16 @@
+CREATE ROLE senly_fr06_fulfillment LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+GRANT USAGE ON SCHEMA fulfillment TO senly_fr06_fulfillment;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA fulfillment TO senly_fr06_fulfillment;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA fulfillment TO senly_fr06_fulfillment;
+GRANT USAGE ON SCHEMA governance TO senly_fr06_fulfillment;
+GRANT SELECT, INSERT ON governance.audit_event TO senly_fr06_fulfillment;
+GRANT SELECT, INSERT, UPDATE ON governance.audit_sequence TO senly_fr06_fulfillment;
+GRANT USAGE ON SCHEMA operations TO senly_fr06_fulfillment;
+GRANT SELECT ON ALL TABLES IN SCHEMA operations TO senly_fr06_fulfillment;
+GRANT EXECUTE ON FUNCTION operations.lock_fulfillment_approval(text) TO senly_fr06_fulfillment;
+GRANT USAGE ON SCHEMA runtime TO senly_fr06_fulfillment;
+GRANT SELECT ON runtime.run TO senly_fr06_fulfillment;
+GRANT USAGE ON SCHEMA integration TO senly_fr06_fulfillment;
+GRANT SELECT, INSERT ON integration.action_intent TO senly_fr06_fulfillment;
+GRANT UPDATE(status,version) ON integration.action_intent TO senly_fr06_fulfillment;
+GRANT SELECT, INSERT ON integration.action_receipt TO senly_fr06_fulfillment;

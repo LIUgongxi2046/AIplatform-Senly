@@ -35,11 +35,41 @@
     "MemoryContentStatus": { "enum": ["PendingConfirmation", "Active", "Paused", "Expired"] },
     "MemoryChangeKind": { "enum": ["CREATED", "UPDATED", "PAUSED", "RESUMED", "ACKNOWLEDGED", "DELETED", "RESTRICTED"] },
     "NotificationKind": { "enum": ["NOTIFICATION_SETTINGS", "NOTIFICATION"] },
+    "NotificationSourceKind": { "enum": ["RUN", "WAIT", "CASE"] },
+    "NotificationConsumptionState": { "enum": ["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "REJECTED", "UNKNOWN"] },
     "NotificationChannel": { "enum": ["WORKBENCH", "HEYSENLY"] },
     "NotificationEventType": { "enum": ["TASK_COMPLETED", "HUMAN_REQUIRED", "BUDGET_WARNING", "OVERDUE", "HANDOFF_RECEIVED", "HANDOFF_RETURNED", "HANDOFF_CLOSED", "CHANNEL_RECEIPT_EXCEPTION"] },
     "NotificationDispatchState": { "enum": ["Enabled", "Paused"] },
     "NotificationDeliveryState": { "enum": ["Pending", "Deferred", "Sent", "Delivered", "Failed", "Unknown", "Suppressed"] },
     "NotificationAttemptState": { "enum": ["Sending", "Sent", "Delivered", "Failed", "Unknown"] },
+    "NotificationDeliveryOutcome": { "enum": ["Sent", "Failed", "Unknown"] },
+    "NotificationStateEventType": { "enum": ["notification.message.create", "notification.read", "notification.sent", "notification.send_unknown", "notification.delivered"] },
+    "NotificationStateEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "environment_id", "organization_id", "event_id", "notification_id", "attempt_id", "receiver_id", "channel", "message_version", "event_type", "delivery_status", "occurred_at", "audit_ref"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "environment_id": { "$ref": "#/$defs/PersonalId" },
+        "organization_id": { "$ref": "#/$defs/PersonalId" },
+        "event_id": { "$ref": "#/$defs/PersonalId" },
+        "notification_id": { "$ref": "#/$defs/PersonalId" },
+        "attempt_id": { "$ref": "#/$defs/PersonalOptionalId" },
+        "receiver_id": { "$ref": "#/$defs/PersonalId" },
+        "channel": { "$ref": "#/$defs/NotificationChannel" },
+        "message_version": { "$ref": "#/$defs/PersonalVersion" },
+        "event_type": { "$ref": "#/$defs/NotificationStateEventType" },
+        "delivery_status": { "$ref": "#/$defs/NotificationDeliveryState" },
+        "occurred_at": { "$ref": "#/$defs/PersonalTime" },
+        "audit_ref": { "$ref": "#/$defs/PersonalId" }
+      },
+      "allOf": [
+        { "if": { "properties": { "event_type": { "enum": ["notification.message.create", "notification.read"] } } }, "then": { "properties": { "attempt_id": { "type": "null" } } }, "else": { "properties": { "attempt_id": { "type": "string" } } } },
+        { "if": { "properties": { "event_type": { "const": "notification.sent" } } }, "then": { "properties": { "delivery_status": { "const": "Sent" } } } },
+        { "if": { "properties": { "event_type": { "const": "notification.send_unknown" } } }, "then": { "properties": { "delivery_status": { "const": "Unknown" } } } },
+        { "if": { "properties": { "event_type": { "const": "notification.delivered" } } }, "then": { "properties": { "delivery_status": { "const": "Delivered" } } } }
+      ]
+    },
     "NotificationReadState": { "enum": ["UNREAD", "READ"] },
     "NotificationPresentation": { "enum": ["FULL", "PRESENCE_ONLY"] },
     "PersonalExecutionBudget": {
@@ -219,9 +249,10 @@
     },
     "NotificationMessageView": {
       "type": "object", "unevaluatedProperties": false,
-      "required": ["kind", "receiver_id", "event_id", "event_type", "source_occurred_at", "settings_id", "settings_revision", "deduplication_hash", "channel", "dispatch_state", "delivery_status", "receipt_ref", "send_after", "sent_at", "delivered_at", "presentation", "content_ref", "read_state", "read_receipt_ref", "read_at", "read_by", "error"],
+      "required": ["kind", "receiver_id", "event_id", "event_type", "source_kind", "source_resource_id", "source_version", "source_run_id", "source_occurred_at", "title", "settings_id", "settings_revision", "deduplication_hash", "channel", "dispatch_state", "delivery_status", "receipt_ref", "send_after", "sent_at", "delivered_at", "presentation", "content_ref", "read_state", "read_receipt_ref", "read_at", "read_by", "error"],
       "properties": {
         "kind": { "const": "NOTIFICATION" }, "receiver_id": { "$ref": "#/$defs/PersonalId" }, "event_id": { "$ref": "#/$defs/PersonalId" }, "event_type": { "$ref": "#/$defs/NotificationEventType" }, "source_occurred_at": { "$ref": "#/$defs/PersonalTime" },
+        "source_kind": { "$ref": "#/$defs/NotificationSourceKind" }, "source_resource_id": { "$ref": "#/$defs/PersonalId" }, "source_version": { "$ref": "#/$defs/PersonalVersion" }, "source_run_id": { "$ref": "#/$defs/PersonalOptionalId" }, "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
         "settings_id": { "$ref": "#/$defs/PersonalId" }, "settings_revision": { "$ref": "#/$defs/PersonalVersion" }, "deduplication_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "channel": { "$ref": "#/$defs/NotificationChannel" },
         "dispatch_state": { "$ref": "#/$defs/NotificationDispatchState" }, "delivery_status": { "$ref": "#/$defs/NotificationDeliveryState" }, "receipt_ref": { "$ref": "#/$defs/PersonalOptionalRef" },
         "send_after": { "$ref": "#/$defs/PersonalOptionalTime" }, "sent_at": { "$ref": "#/$defs/PersonalOptionalTime" }, "delivered_at": { "$ref": "#/$defs/PersonalOptionalTime" }, "presentation": { "$ref": "#/$defs/NotificationPresentation" }, "content_ref": { "$ref": "#/$defs/PersonalOptionalRef" },
@@ -229,8 +260,9 @@
       },
       "allOf": [
         { "$ref": "#/$defs/PersonalResourceMetadata" },
+        { "if": { "properties": { "source_kind": { "enum": ["RUN", "WAIT"] } } }, "then": { "properties": { "source_run_id": { "type": "string" } } } },
         { "if": { "properties": { "presentation": { "const": "PRESENCE_ONLY" } } }, "then": { "properties": { "content_ref": { "type": "null" } } }, "else": { "properties": { "content_ref": { "type": "string" } } } },
-        { "if": { "properties": { "delivery_status": { "const": "Delivered" } } }, "then": { "properties": { "receipt_ref": { "type": "string" }, "sent_at": { "type": "string" }, "delivered_at": { "type": "string" } } }, "else": { "properties": { "delivered_at": { "type": "null" } } } },
+        { "if": { "properties": { "delivery_status": { "const": "Delivered" } } }, "then": { "properties": { "receipt_ref": { "type": "string" }, "delivered_at": { "type": "string" } } }, "else": { "properties": { "delivered_at": { "type": "null" } } } },
         { "if": { "properties": { "delivery_status": { "const": "Sent" } } }, "then": { "properties": { "sent_at": { "type": "string" } } } },
         { "if": { "properties": { "delivery_status": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" } } } },
         { "if": { "properties": { "read_state": { "const": "READ" } } }, "then": { "properties": { "read_receipt_ref": { "type": "string" }, "read_at": { "type": "string" }, "read_by": { "type": "string" } } }, "else": { "properties": { "read_receipt_ref": { "type": "null" }, "read_at": { "type": "null" }, "read_by": { "type": "null" } } } }
@@ -257,9 +289,108 @@
     "NotificationReadReceipt": { "type": "object", "additionalProperties": false, "required": ["environment_id", "organization_id", "receipt_id", "kind", "notification_id", "displayed_revision", "read_by", "read_at", "evidence_ref"], "properties": { "environment_id": { "$ref": "#/$defs/PersonalId" }, "organization_id": { "$ref": "#/$defs/PersonalId" }, "receipt_id": { "$ref": "#/$defs/PersonalId" }, "kind": { "const": "READ" }, "notification_id": { "$ref": "#/$defs/PersonalId" }, "displayed_revision": { "$ref": "#/$defs/PersonalVersion" }, "read_by": { "$ref": "#/$defs/PersonalId" }, "read_at": { "$ref": "#/$defs/PersonalTime" }, "evidence_ref": { "$ref": "#/$defs/PersonalId" } } },
     "SchedulePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ScheduleView" } }, "next_cursor": { "$ref": "#/$defs/PersonalOptionalRef" } } },
     "MemoryPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/MemoryView" } }, "next_cursor": { "$ref": "#/$defs/PersonalOptionalRef" } } },
-    "NotificationPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/NotificationView" } }, "next_cursor": { "$ref": "#/$defs/PersonalOptionalRef" } } },
+    "NotificationPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/NotificationView" } }, "next_cursor": { "$ref": "#/$defs/PersonalOptionalRef" }, "total_count": { "type": ["string", "null"], "pattern": "^(0|[1-9][0-9]*)$" }, "as_of": { "type": ["string", "null"], "format": "date-time" } } },
     "ScheduleOccurrencePage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ScheduleOccurrence" } }, "next_cursor": { "$ref": "#/$defs/PersonalOptionalRef" } } },
     "MemoryRevisionPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/MemoryRevisionRecord" } }, "next_cursor": { "$ref": "#/$defs/PersonalOptionalRef" } } },
-    "NotificationReceiptPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/NotificationDeliveryReceipt" }, { "$ref": "#/$defs/NotificationReadReceipt" }] } }, "next_cursor": { "$ref": "#/$defs/PersonalOptionalRef" } } }
+    "NotificationReceiptPage": { "type": "object", "additionalProperties": false, "required": ["items", "next_cursor"], "properties": { "items": { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/NotificationDeliveryReceipt" }, { "$ref": "#/$defs/NotificationReadReceipt" }] } }, "next_cursor": { "$ref": "#/$defs/PersonalOptionalRef" } } },
+    "NotificationDeliveryInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["notification_id", "attempt_id", "channel"],
+      "properties": { "notification_id": { "$ref": "#/$defs/PersonalId" }, "attempt_id": { "$ref": "#/$defs/PersonalId" }, "channel": { "const": "WORKBENCH" } }
+    },
+    "NotificationDeliveryResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "environment_id", "organization_id", "run_id", "step_id", "job_id", "notification_id", "receiver_id", "attempt_id", "channel", "status", "sent_at", "error"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" }, "environment_id": { "$ref": "#/$defs/PersonalId" }, "organization_id": { "$ref": "#/$defs/PersonalId" }, "run_id": { "$ref": "#/$defs/PersonalId" }, "step_id": { "$ref": "#/$defs/PersonalId" }, "job_id": { "$ref": "#/$defs/PersonalId" }, "notification_id": { "$ref": "#/$defs/PersonalId" }, "receiver_id": { "$ref": "#/$defs/PersonalId" }, "attempt_id": { "$ref": "#/$defs/PersonalId" }, "channel": { "const": "WORKBENCH" }, "status": { "$ref": "#/$defs/NotificationDeliveryOutcome" }, "sent_at": { "$ref": "#/$defs/PersonalOptionalTime" }, "error": { "oneOf": [{ "$ref": "#/$defs/PersonalError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "Sent" } } }, "then": { "properties": { "sent_at": { "type": "string" }, "error": { "type": "null" } } } },
+        { "if": { "properties": { "status": { "const": "Failed" } } }, "then": { "properties": { "error": { "type": "object" } } } }
+      ]
+    },
+    "NotificationDeliveryEvent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "environment_id", "organization_id", "notification_id", "receiver_id", "attempt_id", "channel", "displayed_revision", "source_request_ref"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" }, "environment_id": { "$ref": "#/$defs/PersonalId" }, "organization_id": { "$ref": "#/$defs/PersonalId" }, "notification_id": { "$ref": "#/$defs/PersonalId" }, "receiver_id": { "$ref": "#/$defs/PersonalId" }, "attempt_id": { "$ref": "#/$defs/PersonalId" }, "channel": { "const": "WORKBENCH" }, "displayed_revision": { "$ref": "#/$defs/PersonalVersion" }, "source_request_ref": { "$ref": "#/$defs/PersonalId" }
+      }
+    },
+    "NotificationDeliveryAcknowledgeInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["attempt_id", "displayed_revision", "source_request_ref"],
+      "properties": { "attempt_id": { "$ref": "#/$defs/PersonalId" }, "displayed_revision": { "$ref": "#/$defs/PersonalVersion" }, "source_request_ref": { "$ref": "#/$defs/PersonalId" } }
+    },
+    "NotificationDeliveryAttemptView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "organization_id", "notification_id", "receiver_id", "attempt_id", "channel", "status", "started_at", "finished_at", "source_request_ref", "error"],
+      "properties": {
+        "environment_id": { "$ref": "#/$defs/PersonalId" }, "organization_id": { "$ref": "#/$defs/PersonalId" }, "notification_id": { "$ref": "#/$defs/PersonalId" }, "receiver_id": { "$ref": "#/$defs/PersonalId" }, "attempt_id": { "$ref": "#/$defs/PersonalId" }, "channel": { "$ref": "#/$defs/NotificationChannel" }, "status": { "$ref": "#/$defs/NotificationAttemptState" }, "started_at": { "$ref": "#/$defs/PersonalTime" }, "finished_at": { "$ref": "#/$defs/PersonalOptionalTime" }, "source_request_ref": { "$ref": "#/$defs/PersonalOptionalRef" }, "error": { "oneOf": [{ "$ref": "#/$defs/PersonalError" }, { "type": "null" }] }
+      }
+    },
+    "NotificationConsumptionInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_kind", "event_id", "source_resource_id", "source_version", "receiver_id"],
+      "properties": {
+        "source_kind": { "$ref": "#/$defs/NotificationSourceKind" }, "event_id": { "$ref": "#/$defs/PersonalId" }, "source_resource_id": { "$ref": "#/$defs/PersonalId" }, "source_version": { "$ref": "#/$defs/PersonalVersion" }, "receiver_id": { "$ref": "#/$defs/PersonalId" }
+      }
+    },
+    "NotificationConsumptionResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "environment_id", "organization_id", "source_kind", "event_id", "source_resource_id", "source_version", "receiver_id", "run_id", "step_id", "job_id", "state", "notification_ids", "error"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" }, "environment_id": { "$ref": "#/$defs/PersonalId" }, "organization_id": { "$ref": "#/$defs/PersonalId" },
+        "source_kind": { "$ref": "#/$defs/NotificationSourceKind" }, "event_id": { "$ref": "#/$defs/PersonalId" }, "source_resource_id": { "$ref": "#/$defs/PersonalId" }, "source_version": { "$ref": "#/$defs/PersonalVersion" }, "receiver_id": { "$ref": "#/$defs/PersonalId" },
+        "run_id": { "$ref": "#/$defs/PersonalId" }, "step_id": { "$ref": "#/$defs/PersonalId" }, "job_id": { "$ref": "#/$defs/PersonalId" }, "state": { "$ref": "#/$defs/NotificationConsumptionState" },
+        "notification_ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/PersonalId" } }, "error": { "oneOf": [{ "$ref": "#/$defs/PersonalError" }, { "type": "null" }] }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "enum": ["FAILED", "REJECTED"] } } }, "then": { "properties": { "error": { "type": "object" } } } },
+        { "if": { "properties": { "state": { "const": "SUCCEEDED" } } }, "then": { "properties": { "error": { "type": "null" } } } }
+      ]
+    },
+    "NotificationExportRequestKey": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S" },
+    "NotificationExportFilter": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "channel": { "$ref": "#/$defs/NotificationChannel" },
+        "delivery_status": { "$ref": "#/$defs/NotificationDeliveryState" },
+        "read_state": { "$ref": "#/$defs/NotificationReadState" },
+        "search": { "$ref": "#/$defs/PersonalReason" }
+      }
+    },
+    "NotificationExportInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["filters", "purpose", "expected_scope_version"],
+      "properties": {
+        "filters": { "$ref": "#/$defs/NotificationExportFilter" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S" },
+        "expected_scope_version": { "$ref": "#/$defs/PersonalVersion" }
+      }
+    },
+    "NotificationExportItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["notification_id", "version", "document"],
+      "properties": {
+        "notification_id": { "$ref": "#/$defs/PersonalId" },
+        "version": { "$ref": "#/$defs/PersonalVersion" },
+        "document": { "$ref": "#/$defs/NotificationMessageView" }
+      }
+    },
+    "NotificationExportContent": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "environment_id", "organization_id", "export_id", "snapshot_id", "run_id", "step_id", "job_id", "principal_id", "scope_id", "scope_version", "as_of", "generated_at", "filters", "purpose", "items"],
+      "properties": {
+        "schema_version": { "const": "1.0.0" },
+        "environment_id": { "$ref": "#/$defs/PersonalId" }, "organization_id": { "$ref": "#/$defs/PersonalId" },
+        "export_id": { "$ref": "#/$defs/PersonalId" }, "snapshot_id": { "$ref": "#/$defs/PersonalId" },
+        "run_id": { "$ref": "#/$defs/PersonalId" }, "step_id": { "$ref": "#/$defs/PersonalId" }, "job_id": { "$ref": "#/$defs/PersonalId" },
+        "principal_id": { "$ref": "#/$defs/PersonalId" }, "scope_id": { "$ref": "#/$defs/PersonalId" }, "scope_version": { "$ref": "#/$defs/PersonalVersion" },
+        "as_of": { "$ref": "#/$defs/PersonalTime" }, "generated_at": { "$ref": "#/$defs/PersonalTime" },
+        "filters": { "$ref": "#/$defs/NotificationExportFilter" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/NotificationExportItem" } }
+      }
+    }
   }
 }

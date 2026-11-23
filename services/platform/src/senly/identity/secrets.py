@@ -81,3 +81,7 @@ class SimulatedSecretProvider:
             ):
                 raise ValueError("秘密引用的新版本范围无效")
             self._current[replacement.credential_ref] = replacement.model_copy(deep=True)
+
+    def snapshot(self) -> tuple[SecretVersion, ...]:
+        with self._lock:
+            return tuple(record.model_copy(deep=True) for record in self._current.values())

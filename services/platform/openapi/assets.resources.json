@@ -60,6 +60,20 @@
         { "name": "deliver", "permission": "artifact.deliver", "input_schema": "urn:senly:lld:tools:1.0.0#/$defs/DeliverArtifactInput", "output_schema": "urn:senly:lld:tools:1.0.0#/$defs/DeliverArtifactResult", "success_status": 202 },
         { "name": "receive", "permission": "artifact.receive", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetReceiveInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/ArtifactView", "success_status": 200 }
       ]
+    },
+    {
+      "name": "asset-deliveries", "singular": "AssetDelivery", "plural": "AssetDeliveries", "permission_prefix": "asset_delivery",
+      "view_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetDeliveryReceipt",
+      "page_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetDeliveryReceiptPage",
+      "query_parameters": [
+        { "name": "origin_resource_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "artifact_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "receiver_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        { "name": "run_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      ],
+      "commands": [
+        { "name": "receive", "permission": "asset_delivery.receive", "input_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetReceiveInput", "output_schema": "urn:senly:lld:assets:1.0.0#/$defs/AssetDeliveryReceipt", "success_status": 200 }
+      ]
     }
   ]
 }

@@ -1,0 +1,16 @@
+CREATE ROLE senly_fr30_cases LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+GRANT USAGE ON SCHEMA cases TO senly_fr30_cases;
+GRANT SELECT,INSERT,UPDATE ON cases.business_case,cases.work_item,cases.handoff,cases.notification_outbox TO senly_fr30_cases;
+GRANT SELECT,INSERT ON cases.case_run,cases.resource_revision,cases.command,cases.business_event,cases.work_dependency TO senly_fr30_cases;
+GRANT USAGE ON SCHEMA identity TO senly_fr30_cases;
+GRANT SELECT ON identity.principal,identity.external_identity,identity.membership,identity.resource_grant TO senly_fr30_cases;
+GRANT EXECUTE ON FUNCTION identity.lock_principal(uuid,uuid) TO senly_fr30_cases;
+GRANT EXECUTE ON FUNCTION identity.lock_external_identity(uuid,text,text) TO senly_fr30_cases;
+GRANT SELECT(environment_id,session_digest,principal_id,authentication_version,expires_at,revoked_at) ON identity.session TO senly_fr30_cases;
+GRANT SELECT(environment_id,issuer,token_digest) ON identity.revoked_token TO senly_fr30_cases;
+GRANT SELECT(environment_id,session_digest,principal_id,scope_id,scope_version,organization_id,membership_id,position_id,purpose,policy_version,selected_at,expires_at) ON identity.session_scope TO senly_fr30_cases;
+GRANT EXECUTE ON FUNCTION identity.lock_session(uuid,text) TO senly_fr30_cases;
+GRANT EXECUTE ON FUNCTION identity.lock_token_revocation(uuid,text,text) TO senly_fr30_cases;
+GRANT USAGE ON SCHEMA governance TO senly_fr30_cases;
+GRANT SELECT,INSERT ON governance.audit_event TO senly_fr30_cases;
+GRANT SELECT,INSERT,UPDATE ON governance.audit_sequence TO senly_fr30_cases;

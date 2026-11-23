@@ -6,10 +6,14 @@ export function Dialog({
   title,
   children,
   close,
+  closeLabel = "关闭窗口",
+  closeDisabled = false,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
+  closeLabel?: string;
+  closeDisabled?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -33,15 +37,22 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-label={title}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!closeDisabled) close();
+        }
+      }}
       onCancel={(event) => {
         event.preventDefault();
-        close();
+        if (!closeDisabled) close();
       }}
     >
       <h2>{title}</h2>
       {children}
-      <button type="button" onClick={close}>
-        关闭窗口
+      <button type="button" onClick={close} disabled={closeDisabled}>
+        {closeLabel}
       </button>
     </dialog>
   );

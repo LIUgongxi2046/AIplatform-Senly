@@ -136,6 +136,16 @@ class IdentityRecord(BaseModel):
     delegations: tuple[ServiceDelegation, ...]
 
 
+class SessionValidity(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    environment_id: UUID
+    principal_id: UUID
+    authentication_version: Version
+    expires_at: AwareDatetime
+    revoked_at: AwareDatetime | None
+
+
 class SessionRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 

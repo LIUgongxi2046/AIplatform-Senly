@@ -17,6 +17,7 @@
         { "name": "disable", "permission": "organization.disable", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/OrganizationView", "success_status": 200 }
       ],
       "collection_commands": [{ "name": "export", "operation_id": "exportOrganizations", "permission": "organization.export", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }],
+      "collection_reads": [{ "name": "export", "operation_id": "readOrganizationExport", "permission": "organization.export", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "content_operation_id": "readOrganizationExportContent", "content_permission": "organization.export", "content_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportResult", "lookup_operation_id": "readOrganizationExportRequest", "lookup_permission": "organization.export", "lookup_query_parameter": { "name": "request_key", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityExportRequestKey", "required": true } }],
       "reads": [{ "name": "history", "operation_id": "listOrganizationHistory", "permission": "organization.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
     },
     {
@@ -36,6 +37,7 @@
         { "name": "disable", "permission": "identity_mapping.disable", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityMappingView", "success_status": 200 }
       ],
       "collection_commands": [{ "name": "export", "operation_id": "exportIdentityMappings", "permission": "identity_mapping.export", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }],
+      "collection_reads": [{ "name": "export", "operation_id": "readIdentityMappingExport", "permission": "identity_mapping.export", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "content_operation_id": "readIdentityMappingExportContent", "content_permission": "identity_mapping.export", "content_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportResult", "lookup_operation_id": "readIdentityMappingExportRequest", "lookup_permission": "identity_mapping.export", "lookup_query_parameter": { "name": "request_key", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityExportRequestKey", "required": true } }],
       "reads": [{ "name": "history", "operation_id": "listIdentityMappingHistory", "permission": "identity_mapping.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
     },
     {
@@ -80,6 +82,7 @@
         { "name": "disable", "permission": "workspace.disable", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/WorkspaceView", "success_status": 200 }
       ],
       "collection_commands": [{ "name": "export", "operation_id": "exportWorkspaces", "permission": "workspace.export", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }],
+      "collection_reads": [{ "name": "export", "operation_id": "readWorkspaceExport", "permission": "workspace.export", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "content_operation_id": "readWorkspaceExportContent", "content_permission": "workspace.export", "content_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportResult", "lookup_operation_id": "readWorkspaceExportRequest", "lookup_permission": "workspace.export", "lookup_query_parameter": { "name": "request_key", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityExportRequestKey", "required": true } }],
       "reads": [{ "name": "history", "operation_id": "listWorkspaceHistory", "permission": "workspace.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
     },
     {
@@ -120,6 +123,7 @@
         { "name": "revoke", "permission": "credential_reference.revoke", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityStateInput", "output_schema": "urn:senly:lld:identity:1.0.0#/$defs/CredentialReferenceView", "success_status": 200 }
       ],
       "collection_commands": [{ "name": "export", "operation_id": "exportCredentialReferences", "permission": "credential_reference.export", "input_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }],
+      "collection_reads": [{ "name": "export", "operation_id": "readCredentialReferenceExport", "permission": "credential_reference.export", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "content_operation_id": "readCredentialReferenceExportContent", "content_permission": "credential_reference.export", "content_schema": "urn:senly:lld:identity:1.0.0#/$defs/IdentityDirectoryExportResult", "lookup_operation_id": "readCredentialReferenceExportRequest", "lookup_permission": "credential_reference.export", "lookup_query_parameter": { "name": "request_key", "schema_ref": "urn:senly:lld:identity:1.0.0#/$defs/IdentityExportRequestKey", "required": true } }],
       "reads": [{ "name": "history", "operation_id": "listCredentialReferenceHistory", "permission": "credential_reference.history", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/AuditPage" }]
     }
   ]

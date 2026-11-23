@@ -1,0 +1,29 @@
+/*
+ * 原型页面结构样式入口。
+ * 顺序与 design/ui/new/Senly_AIplatform_v10/index.html 第 8—29 行的 <link rel="stylesheet"> 一致。
+ * assets/vendor/editors.css 属于第三方编辑器资源，不在本目录维护，因此未导入。
+ * scene-governance-v7.css 在原型目录中没有对应的样式文件，原型也未引用。
+ */
+@import "./business.css";
+@import "./features.css";
+@import "./studio.css";
+@import "./workspace-refinement.css";
+@import "./business-contracts.css";
+@import "./experience-v3.css";
+@import "./product-assets-v3.css";
+@import "./conversation-scenarios-v6.css";
+@import "./agent-observability-v3.css";
+@import "./heysenly-v3.css";
+@import "./business-scenarios-v4.css";
+@import "./developer-workspace-v4.css";
+@import "./capability-scenarios-v4.css";
+@import "./employee-usage-v4.css";
+@import "./experience-v4.css";
+@import "./developer-experience-v7.css";
+@import "./knowledge-workspace-v7.css";
+@import "./workspace-v7.css";
+@import "./navigation-v7.css";
+@import "./workspace-shell-v9.css";
+@import "./layout-v9.css";
+
+:root{--text:var(--ink);--text-secondary:var(--muted);--canvas:var(--surface);--border:var(--line)}

@@ -1,20 +1,47 @@
-import subprocess
+import json
 from pathlib import Path
 
 from markdown_it import MarkdownIt
 from senly.contracts.publication import ContractBundle, verify_publication
+from senly.runtime.inspection import ArtifactView, StepView
+from senly.runtime.trigger_events import PluginEvent, WebhookEvent
+from senly.runtime.webhooks import WebhookReceiptView
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_ac_c02_run_openapi_and_external_references_validate() -> None:
-    subprocess.run(
-        ["openapi-spec-validator", "services/platform/openapi/runs.openapi.json"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
+def test_ac_c02_run_openapi_and_external_references_validate(
+    contract_bundle: ContractBundle,
+) -> None:
+    run_bundle = contract_bundle.model_copy(update={
+        "artifacts": tuple(artifact for artifact in contract_bundle.artifacts
+                           if artifact.kind == "JSON_SCHEMA" or artifact.artifact_id == "runs"),
+    })
+    verify_publication(
+        run_bundle, ROOT, {
+            "receiveTriggerEvent", "receiveGitHubPush", "receiveFeishuMessage", "listRunArtifacts",
+            "verifyWeComCallback", "receiveWeComMessage",
+            "getRunTechnical",
+            "startSchemaDebug", "listSchemaDebugRuns", "resumeSchemaDebugRun",
+            "getWorkflowModelCall", "reconcileWorkflowModelCall",
+        }, set(),
     )
+    document = json.loads((ROOT / "services/platform/openapi/runs.openapi.json").read_bytes())
+    schemas = document["components"]["schemas"]
+    path = document["paths"]["/api/v1/triggers/{trigger_id}/events"]["post"]
+    event = path["requestBody"]["content"]["application/json"]["schema"]
+    assert set(event["properties"]) == PluginEvent.model_fields.keys()
+    assert set(event["required"]) == WebhookEvent.model_fields.keys()
+    assert event["dependentRequired"] == {"plugin": ["event"], "event": ["plugin"]}
+    receipt = path["responses"]["202"]["content"]["application/json"]["schema"]
+    assert set(receipt["properties"]) == WebhookReceiptView.model_fields.keys()
+    github = document["paths"]["/api/v1/triggers/{trigger_id}/github"]["post"]
+    event_header = next(parameter for parameter in github["parameters"]
+                        if parameter["name"] == "X-GitHub-Event")
+    assert set(event_header["schema"]["enum"]) == {"push", "ping"}
+    assert "content" not in github["responses"]["204"]
+    assert set(schemas["RunArtifactView"]["properties"]) == ArtifactView.model_fields.keys()
+    assert set(schemas["RunTechnicalStep"]["properties"]) == StepView.model_fields.keys()
 
 
 def test_ac_c02_core_openapi_and_external_references_validate(
@@ -38,5 +65,13 @@ def test_ac_c02_core_openapi_and_external_references_validate(
             tables.append(table)
     core_table = next(values for values in tables if values[0][0] == "operation_id")
     expected = {name for values in core_table[1:] for name in values[0].split(" / ")}
-    assert len(expected) == 29
+    assert {"continueRun", "getRunContinuation", "listRunWaits"} <= expected
+    assert {
+        "getOriginalWrite", "reconcileOriginalWrite", "checkRunStatus", "listRunAuditEvents",
+    } <= expected
+    assert {
+        "listTriggers", "setTriggerState", "listTriggerStateHistory", "receiveTriggerEvent",
+    } <= expected
+    assert {"queryBusinessDocument", "writeUpload", "reconcileUpload"} <= expected
+    assert len(expected) == 47
     verify_publication(contract_bundle, ROOT, expected, set())

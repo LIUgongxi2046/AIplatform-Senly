@@ -178,6 +178,35 @@
       },
       "allOf": [{ "if": { "properties": { "status": { "const": "Published" } } }, "then": { "properties": { "manifest_ref": { "type": "string" }, "evaluation_ref": { "type": "string" } } } }]
     },
+    "ArtifactSourceBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["result_ref", "schema_id", "schema_version", "content_checksum"],
+      "properties": {
+        "result_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "schema_id": { "type": "string", "format": "uri" },
+        "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "content_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "ArtifactDefinition": {
+      "$comment": "source_refs引用原source_run_id中不可变runtime.result.result_ref，逐项复验固定Schema、内容摘要、完整范围及当前来源授权，source_bindings保存服务解析的固定Schema与摘要。",
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_id", "artifact_version", "object_ref", "source_run_id", "template_ref", "source_refs", "source_bindings", "purpose", "retention_policy_id", "license_ref", "media_type", "checksum"],
+      "properties": {
+        "artifact_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "artifact_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "object_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "source_run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "template_ref": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },
+        "source_refs": { "$ref": "#/$defs/AssetIds" },
+        "source_bindings": { "type": "array", "items": { "$ref": "#/$defs/ArtifactSourceBinding" } },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "retention_policy_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "license_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "media_type": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
     "ArtifactView": {
       "type": "object", "additionalProperties": false,
       "required": ["environment_id", "organization_id", "artifact_id", "version", "created_at", "created_by", "updated_at", "owner_id", "artifact_version", "asset_revision_id", "status", "purpose", "object_ref", "source_run_id", "template_ref", "source_refs", "media_type", "checksum", "retention_policy_id", "license_ref", "validation_state", "review_state", "review_ref", "export_result_ref", "delivery_result_ref"],
@@ -295,11 +324,12 @@
       }
     },
     "AssetDeliverInput": {
-      "type": "object", "additionalProperties": false, "required": ["revision", "artifact_id", "version", "receiver_id", "purpose"],
+      "type": "object", "additionalProperties": false, "required": ["revision", "artifact_id", "version", "run_id", "receiver_id", "purpose"],
       "properties": {
         "revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
         "artifact_id": { "$ref": "urn:senly:lld:tools:1.0.0#/$defs/DeliverArtifactInput/properties/artifact_id" },
         "version": { "$ref": "urn:senly:lld:tools:1.0.0#/$defs/DeliverArtifactInput/properties/version" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "receiver_id": { "$ref": "urn:senly:lld:tools:1.0.0#/$defs/DeliverArtifactInput/properties/receiver_id" },
         "purpose": { "$ref": "urn:senly:lld:tools:1.0.0#/$defs/DeliverArtifactInput/properties/purpose" }
       }
@@ -389,6 +419,10 @@
     "ArtifactPage": {
       "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
       "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/ArtifactView" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "type": "string", "format": "date-time" } }
+    },
+    "AssetDeliveryReceiptPage": {
+      "type": "object", "additionalProperties": false, "required": ["items", "next_cursor", "as_of"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/AssetDeliveryReceipt" } }, "next_cursor": { "type": ["string", "null"], "minLength": 1 }, "as_of": { "type": "string", "format": "date-time" } }
     }
   }
 }

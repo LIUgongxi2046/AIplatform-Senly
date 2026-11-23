@@ -85,7 +85,8 @@ function SimulationScreen({ context, api }: ScreenProps) {
   };
   return (
     <>
-      <p>SIMULATED共用组件开发验证</p>
+      <h1>SIMULATED共用组件开发验证</h1>
+      <a href="#/W01">查看我的任务</a>
       <button type="button" onClick={() => setDialog(true)}>
         打开对话框
       </button>
@@ -121,30 +122,36 @@ function SimulationScreen({ context, api }: ScreenProps) {
           </label>
         )}
       </VersionedForm>
-      <section aria-label="SIMULATED长消息区域">
-        <h2>任务消息</h2>
-        <button
-          type="button"
-          onClick={() =>
-            setMessages((current) =>
-              current.map((value, index) =>
-                index === current.length - 1
-                  ? {
-                      ...value,
-                      message: {
-                        ...value.message!,
-                        text: value.message!.text + "新增内容。".repeat(30),
-                      },
-                    }
-                  : value,
-              ),
-            )
-          }
+      <div className="conversation-shell">
+        <section
+          className="conversation-main"
+          style={{ gridColumn: "1 / -1" }}
+          aria-label="SIMULATED长消息区域"
         >
-          追加当前消息
-        </button>
-        <MessageList messages={messages} />
-      </section>
+          <h2>任务消息</h2>
+          <button
+            type="button"
+            onClick={() =>
+              setMessages((current) =>
+                current.map((value, index) =>
+                  index === current.length - 1
+                    ? {
+                        ...value,
+                        message: {
+                          ...value.message!,
+                          text: value.message!.text + "新增内容。".repeat(30),
+                        },
+                      }
+                    : value,
+                ),
+              )
+            }
+          >
+            追加当前消息
+          </button>
+          <MessageList messages={messages} />
+        </section>
+      </div>
     </>
   );
 }

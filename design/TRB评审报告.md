@@ -1,6 +1,6 @@
 # Senly / HeySenly 文档与架构评审报告
 
-日期2026-11-10；模式DESIGN_REVIEW / CONTINUOUS_DELIVERY；能力类型DESIGN。需求依据为PRD V1.7.0，架构依据为HLD V1.0.0，详细设计依据为四份LLD及共享Schema。输入版本与验证命令见[验证记录](LLD验证记录.md)，文件摘要由项目校验脚本输出。
+日期2026-11-17；模式DESIGN_REVIEW / CONTINUOUS_DELIVERY；能力类型DESIGN。需求依据为PRD V1.7.0，架构依据为HLD V1.1.0，详细设计依据为四份LLD V1.1.0及共享Schema。本次复核组件采用、许可、执行控制和跨层消费，工程实现及证据引用开发记录，任务状态引用实施任务。输入版本与验证命令见[验证记录](LLD验证记录.md)，文件摘要由项目校验脚本输出。
 
 ## 1. 前端与后端接口审查
 
@@ -38,6 +38,11 @@ MessageResult.Completed要求verified=true和最终summary；Streaming/Interrupt
 | 时限与预算 | 步骤截止取Run剩余期限、Profile及依赖上限最小值；模型自动重试0；子任务共享父预算 | BACK第4.4节、AGENT第2.3节；设计一致，真实任务时延NOT_RUN |
 | 结果验证与采用 | Verification检查来源、Schema、单位、对象版本及后置条件；接收接口再次检查当前权限 | AGENT第7节、BACK动作目录；文件生成、送达、接收分别记录，业务采用NOT_RUN |
 | 本地停止 | CP21本地服务废止ExecutionLease并停止新增输入，独立报告云端送达；换班、锁屏和目标变化使授权失效 | HLD第5节、FRONT第5节；设计一致，真实设备及停止时延NOT_RUN |
+| MCP组件 | OSS01工具发现进入审核，固定server/工具/Schema版本，CP03在调用前检查当前授权、审批及期限 | BACK第4.5节、AGENT第5.4节；取消、Unknown和零隐含重发运行验证NOT_RUN |
+| 图计算组件 | OSS08只在受限Step内产出规范化提案，平台保存图输入结果、WaitObject、租约和恢复事实 | HLD ADR-010、BACK第5.1节、AGENT第5.3节；框架checkpoint与业务恢复职责已定义，运行适配NOT_RUN |
+| Linux隔离组件 | OSS07由受限启动器启动runsc固定镜像，每种程序分别认证，取消/期限/清理与fence共同约束 | BACK第5.2节；Linux、GPU、Office、浏览器适用证据按Profile待验证 |
+| 桌面组件 | OSS09模型经CP01，动作解析生成提案，Operator消费CP21固定命令；独立停止直接限制输入 | FRONT第5.3节、AGENT第5.4节；SDK循环、重试、日志及模型/OS许可必须逐项验证 |
+| 观测组件 | OSS06以字段白名单采集Trace/指标，OTLP导出在事务外，审计/费用事实独立保存 | BACK第7.1节；导出故障、满队列、期限及敏感内容检查NOT_RUN |
 
 Explore、Plan、Execute、Verification拥有独立权限范围和终止条件，角色名称不授予能力。未知业务效果、未知费用和审计缺口分别维护；任务终态不能关闭尚待核查的原动作或费用事项。FR16独立预测服务保持INACTIVE，FR23按需求保留预测补货流程。
 
@@ -50,6 +55,7 @@ Explore、Plan、Execute、Verification拥有独立权限范围和终止条件�
 | 数据更新与授权 | 知识发布清单固定文档和索引版本；查询前后授权检查；引用读取再次授权；撤权不继续消费缓存正文 | DATA第3/5节、BACK第6节、AGENT第2节、FRONT第6节；设计一致，生产删除传播NOT_RUN |
 | 检索与质量 | 全文、向量、关系及重排保留来源和版本；score允许null，不表示事实正确概率；必要分支失败报告失败 | DATA第5节、AGENT第7节；设计明确，企业召回与专业质量NOT_RUN |
 | 真实样本与许可 | 两条本地HLD原文具有来源、版本、处理许可范围和SHA-256；独立企业Golden Set要求真实任务及审核 | sample_dataset.json、sample.schema.json；原文匹配和SQLite写入后回读PASS，企业Golden Set为BLOCKED |
+| 编辑与索引组件 | OSS03/04保存规范正文或源文及版本，OSS05固定词典/Profile，索引与查询一致 | DATA第3.1/4.3节、FRONT第5.2节；组件文本往返、引用码点及词典重建运行验证NOT_RUN |
 
 引用采用必须同时满足类型检查、原件定位、内容摘要、版本及当前授权。Context压缩保留未完成目标、有效决定、未知动作、费用预占和来源引用；摘要不能增加执行权限。Prompt Cache仅处理已声明稳定部分，业务事实及授权变化仍按当前服务检查。
 
@@ -64,8 +70,9 @@ Explore、Plan、Execute、Verification拥有独立权限范围和终止条件�
 | PRD→HLD→四份LLD | APPLICABLE / PASS，限文档归属 | 39项FR、23项CP、17项NFR和AC01—AC10可定位；LLD领域目录承接完整范围 |
 | 页面、角色、FR与BDD | APPLICABLE / PASS，限映射和当前文件 | 288个唯一页面、428条关系、128条业务BDD及基线源码摘要由脚本核查；不证明页面接入真实服务 |
 | 字段传播及共享能力 | APPLICABLE / PASS，限当前定义 | 本报告第1—3节，共享Schema、四份LLD、SQL语法及引用检查 |
-| SDK或生产实现替换 | NOT_APPLICABLE | 本次变更为设计文档、类型定义和文档校验工具，未迁移业务服务 |
-| 真实接口、模型、原生客户端及业务结果 | APPLICABLE / INSUFFICIENT_EVIDENCE | 正式服务和企业环境未提供，保持NOT_RUN；当前原型不替代这些证据 |
+| 组件采用设计 | APPLICABLE / PASS，限设计一致性 | OSS01—OSS10具备职责、配置产出读取、许可依据、条件及验收映射；具体运行消费保持NOT_RUN |
+| SDK或生产实现替换 | NOT_APPLICABLE，限本次文件更新 | 本轮更新设计及设计核查，运行代码、依赖安装和服务迁移按后续工单执行 |
+| 真实接口、模型、原生客户端及业务结果 | APPLICABLE / INSUFFICIENT_EVIDENCE | 当前工程存在，各任务证据按唯一实施任务核查；本轮新增组件及生产验收保持NOT_RUN |
 | 视觉和真实浏览器验收 | NOT_RUN | 本次仅执行文本、结构、语法和真实本地样本检查 |
 
 ### 4.2 条件、责任与复核入口
@@ -78,6 +85,7 @@ Explore、Plan、Execute、Verification拥有独立权限范围和终止条件�
 | C04 / HLD-U04：资料与保留 | 安全、业务、记录管理；S008/S010 | 生产资料处理前提供许可、保存期限、删除例外及全部消费者删除验证 | DATA-01/04/07、AGENT-03 |
 | C05 / HLD-U05：终端认证 | 终端负责人；S008/S009/S011 | 原生能力启用前提供OS/VDI/软件组合、本地停止、锁屏换班、撤权和签名更新结果 | FRONT-06及HLD NFR14/15 |
 | C06 / HLD-U06：质量与容量 | 业务、质量、运维；S009/S011 | 对应业务验收前提供真实固定样本、专业阈值、失败分母、容量及恢复测量 | DATA-05、AGENT-06、HLD-V01—V12 |
+| C07 / HLD-V13：组件接入 | 平台、内容、终端、安全及运维；C02/C05/C06/C07/C08及所属FR | 引入前固定实际制品、传递依赖及许可，运行验证配置读取、往返、状态恢复、隔离、重试、停止和全部消费者 | DATA-08、BACK-09、AGENT-07/08、FRONT-09/10 |
 
 ### 4.3 实施与复验要求
 

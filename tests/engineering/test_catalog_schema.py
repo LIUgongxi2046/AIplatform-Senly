@@ -37,6 +37,36 @@ def test_ac_c02_catalog_publication_preserves_release_and_asset_inputs() -> None
     assert revision.patch_schema is None
     publish = next(command for command in revision.commands if command.name == "publish")
     assert publish.input_schema == schema["$id"] + "#/$defs/AssetRevisionPublishInput"
+    workflow = api.to_openapi()["paths"]["/api/v1/applications/{id}/workflow"]
+    assert workflow["get"]["operationId"] == "getApplicationWorkflow"
+    assert workflow["put"]["operationId"] == "saveApplicationWorkflow"
+    assert workflow["put"]["requestBody"]["content"]["application/json"]["schema"] == {
+        "$ref": schema["$id"] + "#/$defs/ApplicationWorkflowInput",
+    }
+    paths = api.to_openapi()["paths"]
+    package = paths["/api/v1/applications/{id}/workflow-package"]
+    assert package["get"]["operationId"] == "exportWorkflowPackage"
+    assert package["get"]["x-permission"] == "application.export"
+    assert package["put"]["x-required-readback"] == "getApplicationWorkflow"
+    assert package["put"]["responses"]["200"]["content"]["application/json"]["schema"] == {
+        "$ref": schema["$id"] + "#/$defs/ApplicationWorkflowView",
+    }
+    preview = paths["/api/v1/applications/{id}/preview-workflow-package"]["post"]
+    assert preview["operationId"] == "previewWorkflowPackage"
+    assert preview["x-permission"] == "application.read"
+    assert "x-required-readback" not in preview and "x-idempotency-scope" not in preview
+    assert preview["requestBody"]["content"]["application/json"]["schema"] == {
+        "$ref": schema["$id"] + "#/$defs/WorkflowPackagePreviewInput",
+    }
+    assert preview["responses"]["200"]["content"]["application/json"]["schema"] == {
+        "$ref": schema["$id"] + "#/$defs/WorkflowPackagePreview",
+    }
+    copy = paths["/api/v1/applications/{id}/copy-workflow-package"]["post"]
+    assert copy["operationId"] == "copyWorkflowPackage"
+    assert copy["x-permission"] == "application.create"
+    assert copy["x-required-readback"] == "getApplication"
+    assert "201" in copy["responses"]
+    assert {"$ref": "#/components/parameters/IfMatch"} in copy["parameters"]
 
 
 def test_ac_c02_catalog_inputs_exclude_publication_and_review_results() -> None:

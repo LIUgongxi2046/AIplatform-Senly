@@ -75,9 +75,13 @@
         { "name": "search", "schema_ref": "urn:senly:lld:data:1.0.0#/$defs/DataText" }
       ],
       "detail_query_parameters": [{ "name": "revision", "schema_ref": "urn:senly:lld:data:1.0.0#/$defs/DataVersion" }],
+      "reads": [
+        { "name": "validations", "operation_id": "getRuleValidationResult", "permission": "business_rule.read", "output_schema": "urn:senly:lld:data:1.0.0#/$defs/DataValidationResult", "paginated": false,
+          "item_parameter": { "name": "operation_id", "schema_ref": "urn:senly:lld:data:1.0.0#/$defs/DataId", "required": true } }
+      ],
       "commands": [
         { "name": "sync", "permission": "business_rule.sync", "input_schema": "urn:senly:lld:data:1.0.0#/$defs/DataSyncInput", "output_schema": "urn:senly:lld:data:1.0.0#/$defs/RuleView", "success_status": 202 },
-        { "name": "validate", "permission": "business_rule.validate", "input_schema": "urn:senly:lld:data:1.0.0#/$defs/DataValidateInput", "output_schema": "urn:senly:lld:data:1.0.0#/$defs/RuleView", "success_status": 202 },
+        { "name": "validate", "permission": "business_rule.validate", "input_schema": "urn:senly:lld:data:1.0.0#/$defs/DataValidateInput", "output_schema": "urn:senly:lld:data:1.0.0#/$defs/RuleView", "success_status": 202, "readback_operation_id": "getRuleValidationResult" },
         { "name": "publish", "permission": "business_rule.publish", "input_schema": "urn:senly:lld:data:1.0.0#/$defs/DataPublishInput", "output_schema": "urn:senly:lld:data:1.0.0#/$defs/RuleView", "success_status": 202 },
         { "name": "disable", "permission": "business_rule.disable", "input_schema": "urn:senly:lld:data:1.0.0#/$defs/DataDisableInput", "output_schema": "urn:senly:lld:data:1.0.0#/$defs/RuleView", "success_status": 202 }
       ]

@@ -12,6 +12,7 @@ export interface LocalExecutor {
 export async function startDesktop(
   rendererFile: string,
   executor: LocalExecutor,
+  showWindow = true,
 ): Promise<BrowserWindow> {
   await app.whenReady();
   const rendererUrl = pathToFileURL(resolve(rendererFile)).href;
@@ -68,6 +69,6 @@ export async function startDesktop(
     for (const method of methods) ipcMain.removeHandler(`senly:${method}`);
   });
   await window.loadFile(rendererFile);
-  window.show();
+  if (showWindow) window.show();
   return window;
 }

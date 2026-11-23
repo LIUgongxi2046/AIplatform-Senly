@@ -281,3 +281,76 @@ def test_ac_c04_membership_replacement_is_atomic(
     with pytest.raises(IntegrityError):
         store.put_identity(invalid)
     assert store.read_identity(identity.issuer, identity.subject) == identity
+
+
+def test_fr14_external_identity_reads_current_stable_principal(
+    store: PostgresIdentityStore, identity: IdentityRecord
+) -> None:
+    store.put_identity(identity)
+    alias = "SIMULATED-external-" + str(uuid4())
+    with store.engine.begin() as connection:
+        connection.execute(
+            text("SELECT set_config('senly.environment_id', :scope, true)"),
+            {"scope": str(identity.environment_id)},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO identity.external_identity "
+                "(environment_id,issuer,external_subject,principal_id,enabled) "
+                "VALUES (:environment_id,:issuer,:subject,:principal_id,true)"
+            ),
+            {
+                "environment_id": identity.environment_id,
+                "issuer": identity.issuer,
+                "subject": alias,
+                "principal_id": identity.principal.principal_id,
+            },
+        )
+    expected = identity.model_copy(update={"subject": alias})
+    assert store.read_identity(identity.issuer, alias) == expected
+    original_session = session(expected)
+    store.create_session(original_session)
+    store.engine.dispose()
+    assert store.read_session(original_session.session_digest) == original_session
+    replacement = identity.model_copy(update={"policy_version": "2", "grants": ()})
+    store.put_identity(replacement)
+    assert store.read_identity(identity.issuer, alias) == replacement.model_copy(
+        update={"subject": alias}
+    )
+    assert (
+        store.read_principal(identity.environment_id, identity.principal.principal_id)
+        == replacement
+    )
+    assert store.read_session(original_session.session_digest) == original_session
+
+
+def test_fr14_disabled_external_identity_preserves_other_login_and_historical_session(
+    store: PostgresIdentityStore, identity: IdentityRecord
+) -> None:
+    store.put_identity(identity)
+    original_session = session(identity)
+    store.create_session(original_session)
+    with store.engine.begin() as connection:
+        connection.execute(
+            text("SELECT set_config('senly.environment_id', :scope, true)"),
+            {"scope": str(identity.environment_id)},
+        )
+        connection.execute(
+            text(
+                "UPDATE identity.external_identity SET enabled=false,version=version+1 "
+                "WHERE environment_id=:environment_id AND issuer=:issuer "
+                "AND external_subject=:subject"
+            ),
+            {
+                "environment_id": identity.environment_id,
+                "issuer": identity.issuer,
+                "subject": identity.subject,
+            },
+        )
+    assert store.read_identity(identity.issuer, identity.subject) == identity.model_copy(
+        update={"enabled": False}
+    )
+    assert (
+        store.read_principal(identity.environment_id, identity.principal.principal_id) == identity
+    )
+    assert store.read_session(original_session.session_digest) == original_session

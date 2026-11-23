@@ -33,6 +33,7 @@ class PageBinding(BaseModel):
     created_at: AwareDatetime
     run_id: UUID
     as_of: AwareDatetime
+    scope_version: str | None = None
 
 
 class CursorCodec:
@@ -90,6 +91,7 @@ class CursorCodec:
         created_at: datetime,
         run_id: UUID,
         as_of: datetime,
+        scope_version: str | None = None,
     ) -> str:
         body = PageBinding(
             kind="run_page",
@@ -101,11 +103,16 @@ class CursorCodec:
             created_at=created_at,
             run_id=run_id,
             as_of=as_of,
+            scope_version=scope_version,
         )
         return self.serializer.dumps(body.model_dump(mode="json"))
 
     def decode_page(
-        self, value: str, context: TrustedExecutionContext, filters_digest: str
+        self,
+        value: str,
+        context: TrustedExecutionContext,
+        filters_digest: str,
+        scope_version: str | None = None,
     ) -> PageBinding:
         valid, payload = self.serializer.loads_unsafe(value, max_age=self.lifetime_seconds)
         if not valid:
@@ -117,12 +124,14 @@ class CursorCodec:
             body.organization_id,
             body.policy_version,
             body.filters_digest,
+            body.scope_version,
         ) != (
             context.executor_id,
             context.environment_id,
             context.organization_id,
             context.policy_version,
             filters_digest,
+            scope_version,
         ):
             raise PermissionError("列表游标与当前主体、策略或查询条件不一致")
         return body

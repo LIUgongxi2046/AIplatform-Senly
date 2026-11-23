@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel
@@ -168,6 +168,19 @@ class HandoverSupportTerm(Enum):
     ONGOING = "ONGOING"
 
 
+class EvaluationSchemaIssue(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    path: list[str]
+    keyword: Annotated[str, Field(min_length=1)]
+
+
+class Verdict(Enum):
+    Passed = "Passed"
+    Failed = "Failed"
+
+
 class Decision(Enum):
     ACCEPT = "ACCEPT"
     RETURN = "RETURN"
@@ -210,6 +223,148 @@ class GoldenTaskSample(BaseModel):
     evaluation_version: UUID
     required: bool
     source_run_id: UUID | None
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    text: Annotated[str, Field(max_length=32000, min_length=1, pattern="\\S")]
+    resource_ids: Annotated[list[UUID], Field(max_length=100)]
+    variables: Annotated[dict[str, Any], Field(max_length=100)]
+    source_event_id: UUID | None = None
+
+
+class Input1(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    text: Annotated[str, Field(max_length=32000)]
+    resource_ids: Annotated[list[UUID], Field(max_length=100, min_length=1)]
+    variables: Annotated[dict[str, Any], Field(max_length=100)]
+    source_event_id: UUID | None = None
+
+
+class Input2(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    text: Annotated[str, Field(max_length=32000)]
+    resource_ids: Annotated[list[UUID], Field(max_length=100)]
+    variables: Annotated[dict[str, Any], Field(max_length=100, min_length=1)]
+    source_event_id: UUID | None = None
+
+
+class Input3(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    text: Annotated[str, Field(max_length=32000)]
+    resource_ids: Annotated[list[UUID], Field(max_length=100)]
+    variables: Annotated[dict[str, Any], Field(max_length=100)]
+    source_event_id: UUID
+
+
+class EvaluationSampleInput(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Literal["EVALUATION_SAMPLE_INPUT"]
+    project_id: UUID
+    source_ref: UUID
+    source_version: Annotated[str, Field(min_length=1, pattern="\\S")]
+    license_ref: UUID
+    retention_policy_id: UUID
+    input: Input | Input1 | Input2 | Input3
+
+
+class EvaluationSampleSet(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Literal["EVALUATION_SAMPLE_SET"]
+    project_id: UUID
+    purpose: DatasetPurpose
+    scope_ref: UUID
+    purpose_approval_ref: UUID
+    retention_policy_id: UUID
+    source_time_partition_ref: UUID
+    leakage_check_ref: UUID
+    samples: Annotated[list[GoldenTaskSample], Field(min_length=1)]
+
+
+class EvaluationSchemaExpectation(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    sample_id: UUID
+    valid: bool
+
+
+class EvaluationSchemaRule(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Literal["EVALUATION_SCHEMA_RULE"]
+    project_id: UUID
+    expectations: Annotated[list[EvaluationSchemaExpectation], Field(min_length=1)]
+
+
+class EvaluationWorkflowExpectation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sample_id: UUID
+    output: dict[str, Any]
+
+
+class EvaluationWorkflowRule(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["EVALUATION_WORKFLOW_RULE"]
+    project_id: UUID
+    expectations: Annotated[list[EvaluationWorkflowExpectation], Field(min_length=1)]
+
+
+class RunState(Enum):
+    Succeeded = "Succeeded"
+    Failed = "Failed"
+    Rejected = "Rejected"
+    Cancelled = "Cancelled"
+    Expired = "Expired"
+
+
+class EvaluationWorkflowObservation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sample_id: UUID
+    input_ref: UUID
+    input_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    case_run_id: UUID
+    case_result_ref: UUID
+    run_state: RunState
+    expected_sha256: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    output_sha256: Annotated[str | None, Field(pattern="^[a-f0-9]{64}$")]
+
+
+class EvaluationSchemaObservation(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    sample_id: UUID
+    input_ref: UUID
+    schema_ref: UUID
+    input_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    schema_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    expected_valid: bool
+    actual_valid: bool
+    issues: Annotated[list[EvaluationSchemaIssue], Field(max_length=50)]
+    truncated: bool
+
+
+class EvaluationExecutionReceipt(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    evaluation_id: UUID
+    snapshot_sha256: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    report_sha256: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
 
 
 class EvaluationDatasetDefinition(BaseModel):
@@ -763,6 +918,23 @@ class EvaluationSampleResult(BaseModel):
     call_ids: list[UUID]
     evaluated_at: AwareDatetime | None
     error: QualityErrorModel | None
+
+
+class EvaluationExecutionReport(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    evaluation_id: UUID
+    rule_ref: UUID
+    executor_id: UUID
+    delegation_id: UUID
+    delegation_approval_ref: UUID
+    snapshot_sha256: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    rule_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    completed_at: AwareDatetime
+    verdict: Verdict
+    summary: VerificationSummary
+    samples: Annotated[list[EvaluationSampleResult], Field(min_length=1)]
 
 
 class EvaluationPage(BaseModel):

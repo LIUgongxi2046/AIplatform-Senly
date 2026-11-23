@@ -46,12 +46,50 @@
       "detail_query_parameters": [
         { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
       ],
+      "reads": [
+        {
+          "name": "workflow",
+          "operation_id": "getApplicationWorkflow",
+          "permission": "application.read",
+          "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationWorkflowView",
+          "paginated": false,
+          "query_parameters": [
+            { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+          ],
+          "replacement": {
+            "operation_id": "saveApplicationWorkflow",
+            "permission": "application.update_draft",
+            "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationWorkflowInput"
+          }
+        },
+        {
+          "name": "workflow-package",
+          "operation_id": "exportWorkflowPackage",
+          "permission": "application.export",
+          "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/WorkflowPackage",
+          "paginated": false,
+          "query_parameters": [
+            { "name": "revision", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+          ],
+          "replacement": {
+            "operation_id": "replaceWorkflowPackage",
+            "permission": "application.update_draft",
+            "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/WorkflowPackageReplacement",
+            "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationWorkflowView",
+            "readback_operation_id": "getApplicationWorkflow"
+          }
+        }
+      ],
       "query_parameters": [
         { "name": "project_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         { "name": "status", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogStatus" },
         { "name": "kind", "schema_ref": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationKind" }
       ],
+      "previews": [
+        { "name": "preview-workflow-package", "operation_id": "previewWorkflowPackage", "permission": "application.read", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/WorkflowPackagePreviewInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/WorkflowPackagePreview" }
+      ],
       "commands": [
+        { "name": "copy-workflow-package", "operation_id": "copyWorkflowPackage", "permission": "application.create", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/WorkflowPackageCopy", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView", "success_status": 201, "readback_operation_id": "getApplication" },
         { "name": "submit", "permission": "application.submit", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogSubmitInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView", "success_status": 202 },
         { "name": "review", "permission": "application.review", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogReviewInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView", "success_status": 200 },
         { "name": "publish", "permission": "application.publish", "input_schema": "urn:senly:lld:catalog:1.0.0#/$defs/CatalogPublishInput", "output_schema": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationView", "success_status": 200 },

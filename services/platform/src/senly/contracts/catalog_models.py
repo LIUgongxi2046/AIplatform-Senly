@@ -4,6 +4,9 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel
 
+from .workflow_feature_models import ChatflowFeatures
+from .workflow_trigger_models import WorkflowTriggerDrafts
+
 
 class CatalogStatus(Enum):
     Draft = "Draft"
@@ -74,12 +77,37 @@ class CatalogDependency(BaseModel):
 class ProjectDefinition(BaseModel):
     model_config = ConfigDict(extra="forbid")
     business_domain_ref: UUID | None = None
+    business_domain_label: Annotated[str | None, Field(min_length=1, max_length=128)] = None
+    development_team: Annotated[str | None, Field(min_length=1, max_length=128)] = None
+    description: Annotated[str | None, Field(min_length=1, max_length=2000)] = None
     purpose: Annotated[str, Field(max_length=128, min_length=1)]
     scope_ref: UUID
     processing_region: Annotated[str, Field(max_length=128, min_length=1)]
     budget_scope_id: UUID
     service_objective_ref: UUID
     onboarding_ref: UUID | None
+
+
+class ApplicationInferencePolicy(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    primary_model: CatalogDependency
+    standby_model: CatalogDependency
+    temperature: Annotated[float, Field(ge=0, le=2)]
+    max_output_tokens: Annotated[int, Field(ge=256, le=131072, strict=True)]
+    timeout_seconds: Annotated[int, Field(ge=1, le=600, strict=True)]
+    max_cost_cny: Annotated[str, Field(
+        pattern=r"^(?:0\.(?:0[1-9]|[1-9][0-9])|[1-9][0-9]?\.[0-9]{2}|100\.00)$",
+    )]
+
+
+class ApplicationDependencyBindings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    skill: CatalogDependency
+    knowledge: CatalogDependency
+    read_tool: CatalogDependency
+    tool_credential_ref: Annotated[str, Field(
+        min_length=2, max_length=128, pattern=r"^[A-Za-z][A-Za-z0-9._:/-]+$",
+    )]
 
 
 class ApplicationDefinition(BaseModel):
@@ -96,6 +124,19 @@ class ApplicationDefinition(BaseModel):
     service_objective_ref: UUID
     channel_config_refs: list[UUID]
     sdk_compatibility_ref: UUID
+    inference_policy: ApplicationInferencePolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    dependency_bindings: ApplicationDependencyBindings | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    workflow_revision_ref: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    chatflow_features: ChatflowFeatures | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    workflow_triggers: WorkflowTriggerDrafts | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
 
 class ReleaseManifestView(BaseModel):
@@ -137,6 +178,8 @@ class ProjectView(BaseModel):
     updated_at: AwareDatetime
     name: Annotated[str, Field(max_length=200, min_length=1, pattern="\\S")]
     owner_id: UUID
+    owner_display_name: str | None = None
+    creator_display_name: str | None = None
     revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
     definition: ProjectDefinition
     status: CatalogStatus
@@ -163,6 +206,8 @@ class ApplicationView(BaseModel):
     owner_id: UUID
     revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
     definition: ApplicationDefinition
+    configuration_checksum: Annotated[str | None, Field(pattern="^[a-f0-9]{64}$")] = None
+    evaluation_manifest_id: UUID | None = None
     status: CatalogStatus
     review_state: CatalogReviewState
     review_ref: UUID | None
@@ -192,11 +237,20 @@ class AssetRevisionView(BaseModel):
     manifest_ref: UUID | None
 
 
+class ProjectTemplateBinding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    project_id: UUID
+    project_revision: Annotated[str, Field(pattern="^[1-9][0-9]{0,18}$")]
+    application_id: UUID
+    application_revision: Annotated[str, Field(pattern="^[1-9][0-9]{0,18}$")]
+
+
 class ProjectCreateInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: Annotated[str, Field(max_length=200, min_length=1, pattern="\\S")]
     owner_id: UUID
     definition: ProjectDefinition
+    template: ProjectTemplateBinding | None = None
 
 
 class ProjectPatchInput(BaseModel):

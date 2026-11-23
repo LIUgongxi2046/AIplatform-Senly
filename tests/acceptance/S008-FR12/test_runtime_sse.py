@@ -32,7 +32,6 @@ def test_authenticated_sse_delta_cancel_and_reconnect_reads_original_events(
     run = created.json()
     run_id = UUID(run["run_id"])
     scope = RunScope(UUID(run["environment_id"]), UUID(run["organization_id"]), run_id)
-    service.activate(scope, int(run["version"]), authorized=True)
     message_id = uuid4()
     grant(environment, run_id, "run.read")
     grant(environment, run_id, "run.cancel")

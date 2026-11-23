@@ -26,6 +26,7 @@ for (const name of [
   "value",
   "identity",
   "metering",
+  "model-export",
 ]) {
   const schema = JSON.parse(
     await readFile(new URL(`design/lld/${name}.schema.json`, root), "utf8"),

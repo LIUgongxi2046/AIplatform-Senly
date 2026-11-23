@@ -1,0 +1,11 @@
+CREATE ROLE senly_fr01_conversation LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+GRANT USAGE ON SCHEMA conversation TO senly_fr01_conversation;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA conversation TO senly_fr01_conversation;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA conversation TO senly_fr01_conversation;
+GRANT USAGE ON SCHEMA knowledge TO senly_fr01_conversation;
+GRANT SELECT ON knowledge.document, knowledge.document_revision, knowledge.chunk TO senly_fr01_conversation;
+GRANT USAGE ON SCHEMA identity TO senly_fr01_conversation;
+GRANT SELECT ON identity.principal, identity.membership TO senly_fr01_conversation;
+GRANT USAGE ON SCHEMA governance TO senly_fr01_conversation;
+GRANT SELECT, INSERT ON governance.audit_event TO senly_fr01_conversation;
+GRANT SELECT, INSERT, UPDATE ON governance.audit_sequence TO senly_fr01_conversation;

@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from senly.contracts.native_models import DeviceCommand, ExecutionLease, NativeRequest
+from senly.contracts.native_models import DeviceCommand, ExecutionLease, Method, NativeRequest
 from senly.contracts.registry import SchemaRegistry
 
 from .coordinator import Coordinator
@@ -31,7 +31,7 @@ class NativeProtocol:
         message = self.registry.decode("NativeRequest", payload, NativeRequest)
         if message.deadline <= datetime.now(UTC):
             raise PermissionError("原生消息已经过期")
-        session = self.coordinator.current_session()
+        session = self.coordinator.current_session(authorize=message.method != Method.stopInput)
         if message.device_session_id != session.device_session_id:
             raise PermissionError("原生消息与当前设备会话不一致")
         return message

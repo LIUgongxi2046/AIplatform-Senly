@@ -25,8 +25,16 @@ class LocalSession:
 
 
 class Coordinator:
-    def __init__(self, database: Path) -> None:
+    def __init__(
+        self,
+        database: Path,
+        *,
+        authorize: Callable[[DeviceCommand, ExecutionLease], None] | None = None,
+        authorize_session: Callable[[], None] | None = None,
+    ) -> None:
         self.database = database
+        self._authorize = authorize
+        self._authorize_session = authorize_session
         self._lock = RLock()
         self._stopped = Event()
         self._stopped.set()
@@ -72,8 +80,20 @@ class Coordinator:
             self.session = None
             self._observe = None
 
-    def current_session(self) -> LocalSession:
+    def _authorize_current(self, operation: Callable[[], None]) -> None:
+        authorized = False
+        try:
+            operation()
+            authorized = True
+        finally:
+            # 授权失败废止原本地资格，重新取得身份仍需重新绑定及取得新租约。
+            if not authorized:
+                self.invalidate()
+
+    def current_session(self, *, authorize: bool = True) -> LocalSession:
         session = self.session
+        if authorize and self._authorize_session is not None:
+            self._authorize_current(self._authorize_session)
         if session is None or self._observe is None or self._observe() != session:
             self.invalidate()
             raise PermissionError("当前员工或OS会话无效")
@@ -86,21 +106,14 @@ class Coordinator:
         return str(self._lease.lease_id)
 
     def _check(self, command: DeviceCommand, lease: ExecutionLease) -> None:
-        now = datetime.now(UTC)
         session = self.session
         if self._stopped.is_set() or session is None or self._observe is None:
             raise PermissionError("本地输入资格已停止")
         if self._observe() != session or session.status != "Authenticated":
             self._stopped.set()
             raise PermissionError("当前员工、OS会话或目标已经变化")
-        if (
-            command.deadline <= now
-            or lease.expires_at <= now
-            or lease.issued_at > now
-            or lease.issued_at >= lease.expires_at
-            or lease.revoked_at is not None
-        ):
-            raise PermissionError("消息或租约期限无效")
+        if self._stopped.is_set():
+            raise PermissionError("本地输入资格已停止")
         expected = (
             session.environment_id,
             session.organization_id,
@@ -131,6 +144,20 @@ class Coordinator:
                 "SELECT 1 FROM revoked_leases WHERE lease_id=?", (str(lease.lease_id),)
             ).fetchone():
                 raise PermissionError("租约已经撤销")
+        if self._authorize is not None:
+            authorize = self._authorize
+            self._authorize_current(lambda: authorize(command, lease))
+        if self._stopped.is_set():
+            raise PermissionError("本地输入资格已停止")
+        now = datetime.now(UTC)
+        if (
+            command.deadline <= now
+            or lease.expires_at <= now
+            or lease.issued_at > now
+            or lease.issued_at >= lease.expires_at
+            or lease.revoked_at is not None
+        ):
+            raise PermissionError("消息或租约期限无效")
 
     def execute(
         self,
@@ -214,6 +241,8 @@ class Coordinator:
             if self._active != str(command.action_id) or self._lease != lease:
                 raise PermissionError("动作输入资格已经变化")
             self._assert_input_owner(command, lease)
+            if self._stopped.is_set():
+                raise PermissionError("本地输入资格已停止")
             return operation()
 
     def _assert_input_owner(self, command: DeviceCommand, lease: ExecutionLease) -> None:
@@ -268,8 +297,15 @@ class Coordinator:
             assert row is not None
             return json.loads(row["result"])
 
-    def save_result(self, result_ref: str, content: dict[str, Any], deadline: str) -> None:
-        session = self.current_session()
+    def save_result(
+        self,
+        result_ref: str,
+        content: dict[str, Any],
+        deadline: str,
+        *,
+        authorize: bool = True,
+    ) -> None:
+        session = self.current_session(authorize=authorize)
         with self._lock, closing(self._connect()) as connection, connection:
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS native_results "

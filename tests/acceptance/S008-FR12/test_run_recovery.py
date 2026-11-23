@@ -1,18 +1,22 @@
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from queue import Queue
+from threading import Event
 from uuid import UUID, uuid4
 
 import pytest
 from pydantic import JsonValue
 from senly.contracts.core_models import WaitDecisionInput
-from senly.contracts.models import ErrorEnvelope, RecoveryAction
+from senly.contracts.models import ErrorEnvelope, OriginalWriteView, RecoveryAction
 from senly.contracts.runtime_models import WaitResult
+from senly.contracts.tool_models import ActionResult, ReceiptRef, Status1
 from senly.runtime.admission import NodeDefinition
+from senly.runtime.errors import IdempotencyConflict, VersionConflict
 from senly.runtime.queue import JobLease
-from senly.runtime.results import RunScope
-from senly.runtime.service import ExternalResolution, RunService
+from senly.runtime.results import RunScope, set_scope
+from senly.runtime.service import ExternalResolution, OriginalWriteReceipt, RunService
 from senly.runtime.simulation import SimulatedSourceReader
 from senly.runtime.stream import StreamStore
 from sqlalchemy import create_engine, text
@@ -180,6 +184,149 @@ def test_multiple_blockers_release_worker_and_change_human_to_device_directly() 
     service.engine.dispose()
 
 
+def test_unknown_write_result_and_wait_use_the_same_worker_transaction() -> None:
+    service, _, context, request = scenario()
+    source = SimulatedSourceReader()
+    service.effects = source
+    run = service.create(context, request, "SIMULATED-atomic-unknown-write")
+    scope = RunScope(run.environment_id, run.organization_id, run.run_id)
+    service.activate(scope, int(run.version), authorized=True)
+    lease = service.claim_step(scope, "runtime-compute", uuid4(), 60)
+    assert lease is not None
+    wait = waiting_condition(scope, lease, "UNKNOWN_WRITE", context.executor_id)
+    source.register_unknown(wait)
+    result_ref = uuid4()
+    reconciliation_job_id = uuid4()
+
+    def save_source_boundary(connection: Connection) -> None:
+        service.results.save(
+            connection,
+            scope,
+            result_ref=result_ref,
+            resource_type="action",
+            object_id=wait.object_id,
+            version=1,
+            schema_id="urn:senly:lld:tools:1.0.0#/$defs/ActionResult",
+            schema_version="1.0.0",
+            content={
+                "action_id": str(wait.object_id),
+                "version": "1",
+                "status": "Unknown",
+                "source_state": None,
+                "source_version": None,
+                "receipt_refs": [],
+                "reconciliation_job_id": str(reconciliation_job_id),
+            },
+        )
+
+    read = context.model_copy(update={"resource_id": scope.run_id, "action": "run.read"})
+    try:
+        with (
+            pytest.raises(RuntimeError, match="终止调用方事务"),
+            service.engine.begin() as connection,
+        ):
+            save_source_boundary(connection)
+            waiting = service.persist_waits_in_transaction(
+                connection, lease, (wait,), lease.run_version
+            )
+            assert waiting.execution_state.value == "Unknown"
+            raise RuntimeError("终止调用方事务")
+
+        with service.engine.begin() as connection:
+            with pytest.raises(LookupError):
+                service.results.read(connection, scope, result_ref)
+            service.verify_lease_in_transaction(connection, lease, lease.run_version)
+        assert service.get(read, scope.run_id).run.execution_state.value == "Running"
+        with pytest.raises(LookupError):
+            service.read_original_write(read, scope.run_id, wait.wait_id)
+
+        with service.engine.begin() as connection:
+            save_source_boundary(connection)
+            waiting = service.persist_waits_in_transaction(
+                connection, lease, (wait,), lease.run_version
+            )
+        assert waiting.execution_state.value == "Unknown"
+        assert service.read_original_write(read, scope.run_id, wait.wait_id).status == "Unknown"
+        with service.engine.begin() as connection:
+            persisted = service.results.read(connection, scope, result_ref)
+            result = ActionResult.model_validate(persisted.content)
+            assert result.reconciliation_job_id == reconciliation_job_id
+    finally:
+        service.engine.dispose()
+
+
+def test_original_write_receipt_obeys_current_run_version() -> None:
+    service, _, context, request = scenario(
+        (NodeDefinition("effect", complete_when_wait_resolved=True),)
+    )
+    source = SimulatedSourceReader()
+    service.effects = source
+    run = service.create(context, request, "SIMULATED-original-receipt-version")
+    scope = RunScope(run.environment_id, run.organization_id, run.run_id)
+    service.activate(scope, int(run.version), authorized=True)
+    lease = service.claim_step(scope, "runtime-compute", uuid4(), 60)
+    assert lease is not None
+    wait = waiting_condition(scope, lease, "UNKNOWN_WRITE", context.executor_id)
+    source.register_unknown(wait)
+    action_result(service, scope, wait.object_id, 1, "Unknown")
+    waiting = service.persist_wait(lease, wait, lease.run_version)
+    reader = context.model_copy(update={"resource_id": run.run_id, "action": "run.read"})
+    result_ref = uuid4()
+    verified = ExternalResolution(
+        uuid4(), str(wait.source_ref), "SIMULATED-original-receipt", wait.object_version,
+        wait.parameter_hash, "Succeeded", True, result_ref,
+    )
+
+    def record_result(connection: Connection) -> None:
+        action = ActionResult(
+            action_id=wait.object_id,
+            version="2",
+            status=Status1.Verified,
+            source_state="SIMULATED-completed",
+            source_version="SIMULATED-source-v1",
+            receipt_refs=[ReceiptRef(root="SIMULATED-original-receipt")],
+            reconciliation_job_id=None,
+        )
+        service.results.save(
+            connection, scope, result_ref=result_ref, resource_type="action",
+            object_id=wait.object_id, version=2,
+            schema_id="urn:senly:lld:tools:1.0.0#/$defs/ActionResult", schema_version="1.0.0",
+            content=action.model_dump(mode="json"),
+        )
+
+    human = waiting_condition(scope, lease, "HUMAN", context.executor_id)
+    source.register_condition(human)
+
+    def query_after_other_condition(_: WaitResult) -> OriginalWriteReceipt:
+        service.add_wait_condition(scope, human, int(waiting.version), source.verify_condition)
+        return OriginalWriteReceipt(verified, record_result)
+
+    try:
+        with pytest.raises(VersionConflict):
+            service.reconcile_original_write(
+                reader, run.run_id, wait.wait_id, int(waiting.version), "原请求核对", "stale",
+                query_original=query_after_other_condition,
+            )
+        current = service.read_original_write(reader, run.run_id, wait.wait_id)
+        assert current.status == "Unknown"
+        assert current.result_ref is None
+        with service.engine.begin() as connection, pytest.raises(LookupError):
+            service.results.read(connection, scope, result_ref)
+
+        resolved = service.reconcile_original_write(
+            reader, run.run_id, wait.wait_id, int(current.run_version), "按当前版本核对", "current",
+            query_original=lambda _: OriginalWriteReceipt(verified, record_result),
+        )
+        assert resolved.status == "Succeeded"
+        assert resolved.run_state.value == "WaitingHuman"
+        assert resolved.result_ref == result_ref
+        with service.engine.begin() as connection:
+            persisted = service.results.read(connection, scope, result_ref)
+            assert ActionResult.model_validate(persisted.content).status.value == "Verified"
+    finally:
+        service.engine.dispose()
+
+
 @pytest.mark.parametrize(
     "remaining_kind,expected_state", [("HUMAN", "WaitingHuman"), ("DEVICE", "WaitingDevice")]
 )
@@ -238,6 +385,7 @@ def test_unknown_queries_original_result_and_preserves_other_blocker(
     assert repeated.version == resolved.version
     assert source.query_count == 2
     with service.engine.connect() as connection:
+        set_scope(connection, scope)
         assert (
             connection.scalar(
                 text("SELECT count(*) FROM runtime.job WHERE run_id=:run"), {"run": run.run_id}
@@ -281,6 +429,7 @@ def test_failure_and_linked_new_run_preserve_completed_steps() -> None:
     claimed = service.claim_step(new_scope, "runtime-compute", uuid4(), 60)
     assert claimed is not None
     with service.engine.connect() as connection:
+        set_scope(connection, new_scope)
         rows = connection.execute(
             text("SELECT node_key,status FROM runtime.step WHERE run_id=:run ORDER BY node_key"),
             {"run": continued.run_id},
@@ -312,7 +461,7 @@ def test_device_wait_accepts_current_human_condition_without_restarting_work() -
 
 def test_expiry_scanner_uses_actual_deadline_and_keeps_terminal_version() -> None:
     service, _, context, request = scenario()
-    request = request.model_copy(update={"deadline_at": datetime.now(UTC) + timedelta(seconds=1)})
+    request = request.model_copy(update={"deadline_at": datetime.now(UTC) + timedelta(seconds=5)})
     run = service.create(context, request, "SIMULATED-expiry")
     scope = RunScope(run.environment_id, run.organization_id, run.run_id)
     assert service.expire_due(scope.environment_id, scope.organization_id) == []
@@ -367,6 +516,7 @@ def test_unknown_late_receipt_appends_evidence_and_never_reopens_cancelled_run()
         assert unchanged.version == stopped.version
         assert unchanged.execution_state.value == "Cancelled"
     with service.engine.connect() as connection:
+        set_scope(connection, scope)
         assert (
             connection.scalar(
                 text("SELECT count(*) FROM runtime.late_evidence WHERE run_id=:run"),
@@ -408,6 +558,26 @@ def test_original_unknown_success_activates_required_following_step_once() -> No
     source.register_unknown(wait)
     action_result(service, scope, wait.object_id, 1, "Unknown")
     waiting = service.persist_wait(lease, wait, lease.run_version)
+    read = context.model_copy(update={"resource_id": run.run_id, "action": "run.read"})
+    initial = service.read_original_write(read, run.run_id, wait.wait_id)
+    assert initial.status == "Unknown" and initial.source_ref == wait.source_ref
+    unchanged = service.reconcile_original_write(
+        read, run.run_id, wait.wait_id, int(waiting.version), "核对原单", "source-pending"
+    )
+    assert unchanged.status == "Unknown" and unchanged.run_version == waiting.version
+    assert service.reconcile_original_write(
+        read, run.run_id, wait.wait_id, int(waiting.version), "核对原单", "source-pending"
+    ) == unchanged
+    with pytest.raises(IdempotencyConflict):
+        service.reconcile_original_write(
+            read, run.run_id, wait.wait_id, int(waiting.version), "其他依据", "source-pending"
+        )
+    assert service.claim_step(scope, "runtime-compute", uuid4(), 60) is None
+    with pytest.raises(VersionConflict):
+        service.reconcile_original_write(
+            read, run.run_id, wait.wait_id, int(waiting.version) - 1, "过时版本", "stale"
+        )
+    assert source.query_count == 1
     verified = action_result(service, scope, wait.object_id, 2, "Verified")
     source.register_receipt(
         wait.wait_id,
@@ -422,15 +592,39 @@ def test_original_unknown_success_activates_required_following_step_once() -> No
             verified,
         ),
     )
-    continued = service.resolve_external_wait(
-        scope,
-        wait.wait_id,
-        int(waiting.version),
-        str(wait.source_ref),
-        "SIMULATED-followup-receipt",
-        source.query,
-    )
-    assert continued.execution_state.value == "Running"
+
+    lookup_started = Event()
+    release_lookup = Event()
+
+    def lookup_source(condition: WaitResult) -> ExternalResolution | None:
+        lookup_started.set()
+        assert release_lookup.wait(timeout=15)
+        return source.query_original(condition)
+
+    def query_receipt() -> OriginalWriteView:
+        return service.reconcile_original_write(
+            read, run.run_id, wait.wait_id, int(waiting.version), "核对原单", "source-available",
+            query_original=lookup_source,
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first_lookup = pool.submit(query_receipt)
+        try:
+            assert lookup_started.wait(timeout=15)
+            replay = pool.submit(query_receipt).result(timeout=10)
+            assert replay == unchanged
+        finally:
+            release_lookup.set()
+        receipt = first_lookup.result(timeout=15)
+    assert receipt.status == "Succeeded" and receipt.run_state.value == "Running"
+    assert receipt.resolution_ref == "SIMULATED-followup-receipt"
+    assert query_receipt() == receipt
+    assert source.query_count == 2
+    assert service.read_original_write(read, run.run_id, wait.wait_id) == receipt
+    with pytest.raises(IdempotencyConflict):
+        service.reconcile_original_write(
+            read, run.run_id, wait.wait_id, int(waiting.version), "改用不同依据", "source-available"
+        )
     following = service.claim_step(scope, "runtime-compute", uuid4(), 60)
     assert following is not None and following.step_id != lease.step_id
     provider.completion_receipts.add((run.run_id, "SIMULATED-goal-v1"))
@@ -438,6 +632,7 @@ def test_original_unknown_success_activates_required_following_step_once() -> No
     completed = service.commit_step(following, output, following.run_version)
     assert completed.execution_state.value == "Succeeded"
     with service.engine.connect() as connection:
+        set_scope(connection, scope)
         assert (
             connection.scalar(
                 text("SELECT count(*) FROM runtime.step_attempt WHERE job_id=:job"),
@@ -504,6 +699,7 @@ def test_verified_late_effect_is_preserved_in_authorized_linked_new_run() -> Non
     following = service.claim_step(new_scope, "runtime-compute", uuid4(), 60)
     assert following is not None
     with service.engine.connect() as connection:
+        set_scope(connection, new_scope)
         assert (
             connection.scalar(
                 text("SELECT node_key FROM runtime.step WHERE step_id=:step"),
@@ -589,6 +785,7 @@ def test_cancellation_and_completion_serialize_one_terminal_outcome() -> None:
     final = service.get(read, run.run_id).run
     assert final.execution_state.value in {"Cancelled", "Succeeded"}
     with service.engine.connect() as connection:
+        set_scope(connection, scope)
         assert (
             connection.scalar(
                 text(
@@ -644,6 +841,7 @@ def test_different_concurrent_human_decisions_preserve_original_receipt() -> Non
     assert sum(error is None for error in errors) == 1
     assert sum(isinstance(error, ValueError) for error in errors) == 1
     with service.engine.connect() as connection:
+        set_scope(connection, scope)
         recorded = connection.execute(
             text("SELECT version,decision_key,decision_ref FROM runtime.wait WHERE wait_id=:wait"),
             {"wait": wait.wait_id},
@@ -708,6 +906,7 @@ def test_cursor_reader_holds_run_before_head_and_serializes_actual_cancel() -> N
     cancel = context.model_copy(update={"resource_id": run.run_id, "action": "run.cancel"})
     with ThreadPoolExecutor(max_workers=2) as executor:
         with service.engine.begin() as connection:
+            set_scope(connection, scope)
             owner_pid = connection.scalar(text("SELECT pg_backend_pid()"))
             assert isinstance(owner_pid, int)
             connection.execute(
@@ -799,6 +998,7 @@ def test_final_wait_runs_registered_completion_check_without_creating_transition
     read = context.model_copy(update={"resource_id": run.run_id, "action": "run.read"})
     assert service.get(read, run.run_id).run.execution_state.value == "Succeeded"
     with service.engine.connect() as connection:
+        set_scope(connection, scope)
         states = (
             connection.execute(
                 text(
@@ -817,6 +1017,54 @@ def test_final_wait_runs_registered_completion_check_without_creating_transition
             )
             == 1
         )
+    service.engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "invalid_field",
+    ["source_ref", "object_version", "parameter_hash", "postconditions_verified", "result_ref"],
+)
+def test_original_write_rejects_invalid_source_evidence(invalid_field: str) -> None:
+    service, _, context, request = scenario()
+    source = SimulatedSourceReader()
+    service.effects = source
+    run = service.create(context, request, "SIMULATED-original-evidence")
+    scope = RunScope(run.environment_id, run.organization_id, run.run_id)
+    service.activate(scope, int(run.version), authorized=True)
+    lease = service.claim_step(scope, "runtime-compute", uuid4(), 60)
+    assert lease is not None
+    wait = waiting_condition(scope, lease, "UNKNOWN_WRITE", context.executor_id)
+    source.register_unknown(wait)
+    action_result(service, scope, wait.object_id, 1, "Unknown")
+    waiting = service.persist_wait(lease, wait, lease.run_version)
+    actual = ExternalResolution(
+        uuid4(),
+        str(wait.source_ref),
+        "SIMULATED-reliable-receipt",
+        wait.object_version,
+        wait.parameter_hash,
+        "Succeeded",
+        True,
+        action_result(service, scope, wait.object_id, 2, "Verified"),
+    )
+    changes = {
+        "source_ref": "SIMULATED-unrelated-source",
+        "object_version": "SIMULATED-unrelated-version",
+        "parameter_hash": "b" * 64,
+        "postconditions_verified": False,
+        "result_ref": action_result(service, scope, uuid4(), 1, "Verified"),
+    }
+    source.register_receipt(
+        wait.wait_id, replace(actual, **{invalid_field: changes[invalid_field]})
+    )
+    read = context.model_copy(update={"resource_id": run.run_id, "action": "run.read"})
+    before = service.read_original_write(read, run.run_id, wait.wait_id)
+    with pytest.raises(PermissionError):
+        service.reconcile_original_write(
+            read, run.run_id, wait.wait_id, int(waiting.version), "核查原请求", "invalid-source"
+        )
+    assert service.read_original_write(read, run.run_id, wait.wait_id) == before
+    assert service.claim_step(scope, "runtime-compute", uuid4(), 60) is None
     service.engine.dispose()
 
 
@@ -839,6 +1087,7 @@ def test_multiple_original_effects_preserve_approved_unexecuted_work(terminal: b
         source.register_unknown(wait)
         action_result(service, scope, wait.object_id, 1, "Unknown")
     current = service.persist_waits(lease, waits, lease.run_version)
+    read = context.model_copy(update={"resource_id": run.run_id, "action": "run.read"})
     if terminal:
         cancel = context.model_copy(update={"resource_id": run.run_id, "action": "run.cancel"})
         current, _ = service.cancel(
@@ -867,16 +1116,18 @@ def test_multiple_original_effects_preserve_approved_unexecuted_work(terminal: b
                 safe_retry_approval_ref=uuid4() if outcome == "NotExecuted" else None,
             ),
         )
-        current = service.resolve_external_wait(
-            scope,
+        receipt = service.reconcile_original_write(
+            read,
+            run.run_id,
             wait.wait_id,
             int(current.version),
-            str(wait.source_ref),
-            resolution,
-            source.query,
+            "核对已登记的原写入",
+            f"SIMULATED-source-lookup-{wait.wait_id}",
         )
+        assert receipt.status == outcome and receipt.late is terminal
+        assert (receipt.safe_retry_approval_ref is not None) == (outcome == "NotExecuted")
+        current = service.get(read, run.run_id).run
     if terminal:
-        read = context.model_copy(update={"resource_id": run.run_id, "action": "run.read"})
         current = service.create(
             context,
             request.model_copy(update={"resumed_from_run_id": run.run_id}),
@@ -889,6 +1140,7 @@ def test_multiple_original_effects_preserve_approved_unexecuted_work(terminal: b
     claimed = service.claim_step(scope, "runtime-compute", uuid4(), 60)
     assert claimed is not None
     with service.engine.connect() as connection:
+        set_scope(connection, scope)
         assert (
             connection.scalar(
                 text("SELECT node_key FROM runtime.step WHERE step_id=:step"),

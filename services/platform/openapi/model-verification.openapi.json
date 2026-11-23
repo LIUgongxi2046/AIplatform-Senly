@@ -1,0 +1,85 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Senly模型验证复核与原回执接口", "version": "1.0.0" },
+  "security": [{ "session": [] }, { "bearer": [] }],
+  "paths": {
+    "/api/v1/models/{id}/verifications/{verification_id}/review": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "verification_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": {
+        "operationId": "reviewModelVerification",
+        "x-permission": "model.verification.review",
+        "description": "当前可信员工追加人工复核决定，核验原模型、修订、验证、Run与expected_version。服务端保存实际员工及时点，递增父模型version，并在同一事务保存审计和Outbox。CONFIRM需要完成核对，RETURN与DEFER保存处理依据。人员复核、机器验证结论及启用批准分别记录。",
+        "parameters": [
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S" } },
+          { "name": "Origin", "in": "header", "required": false, "description": "Cookie写入需要当前受信任Origin。", "schema": { "type": "string", "format": "uri" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": false, "description": "Cookie写入需要当前Session的CSRF令牌。", "schema": { "type": "string", "minLength": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "../../../design/lld/capabilities.schema.json#/$defs/ModelVerificationReviewInput" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "已持久保存的原复核决定，重复请求返回原决定。",
+            "headers": { "ETag": { "schema": { "type": "string", "pattern": "^\"[1-9][0-9]*\"$" } } },
+            "content": { "application/json": { "schema": { "$ref": "../../../design/lld/capabilities.schema.json#/$defs/ModelVerificationReviewView" } } }
+          },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "get": {
+        "operationId": "getModelVerificationReview",
+        "x-permission": "model.read",
+        "description": "读取原模型验证的最新人工复核记录，每次读取复验当前完整范围及原验证和Run关系。尚无复核记录时返回404。",
+        "responses": {
+          "200": {
+            "description": "当前可读的最新人工复核决定。",
+            "headers": { "ETag": { "schema": { "type": "string", "pattern": "^\"[1-9][0-9]*\"$" } } },
+            "content": { "application/json": { "schema": { "$ref": "../../../design/lld/capabilities.schema.json#/$defs/ModelVerificationReviewView" } } }
+          },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/usage/calls/{id}/original-receipt": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": {
+        "operationId": "reconcileModelVerificationCall",
+        "security": [{ "session": [] }],
+        "x-permission": "usage_reconciliation.execute",
+        "description": "原验证员工使用当前组织范围和用途查询已终止且发送结果未知的模型调用，同时需要用量读取和原资料权限。按原调用标识、固定供应方配置及原计价版本更新计量，同一幂等键回读当前原记录。",
+        "parameters": [
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 128 } },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string", "pattern": "^\"[1-9][0-9]*\"$" } },
+          { "name": "Origin", "in": "header", "required": true, "schema": { "type": "string", "format": "uri" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string", "minLength": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "原调用当前计量记录，含已取得的原生用量及费用。",
+            "headers": { "ETag": { "schema": { "type": "string", "pattern": "^\"[1-9][0-9]*\"$" } } },
+            "content": { "application/json": { "schema": { "$ref": "../../../design/lld/metering.schema.json#/$defs/ModelCallView" } } }
+          },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": { "type": "apiKey", "in": "cookie", "name": "senly_session" },
+      "bearer": { "type": "http", "scheme": "bearer" }
+    },
+    "responses": {
+      "Error": {
+        "description": "当前身份、权限、范围、版本、输入或来源检查失败。",
+        "content": { "application/json": { "schema": { "$ref": "../../../design/lld/shared.schema.json#/$defs/ErrorEnvelope" } } }
+      }
+    }
+  }
+}

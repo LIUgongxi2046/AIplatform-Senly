@@ -2,8 +2,8 @@
 
 | 文档属性 | 当前值 |
 |---|---|
-| 版本与日期 | HLD V1.0.0，2026-11-10 |
-| 执行模式 | DRAFT / CONTINUOUS_DELIVERY |
+| 版本与日期 | HLD V1.1.0，2026-11-17 |
+| 执行模式 | UPDATE / CONTINUOUS_DELIVERY |
 | 需求依据 | [PRD V1.7.0](PRD.md)，2026-11-10 |
 | 需求文件 SHA-256 | `f52c3a263d6eb7a5f738117df8bce51fd35ec335c4ff3e0574e51d6b46ed5fce` |
 | 界面依据 | [Senly v10](ui/new/Senly_AIplatform_v10/README.md)、[页面映射](prd-prototype-map.csv) |
@@ -17,7 +17,7 @@
 
 Senly承载员工查询与业务处理、开发项目与评估、知识发布、接口和模型授权、运行治理及费用核对。HeySenly提供独立全局入口、获准上下文理解、连续指导、受控操作及个人持续任务。业务链路包括获准输入、确定性查询或模型处理、责任岗位决定、原系统执行、结果核查、业务接收及价值验证。
 
-当前仓库提供PRD、研究资料和HTML交互原型。原型的浏览器本地记录不能作为生产身份、模型、业务回执或原生输入证据。技术方案承接PRD第4章已确定的模块化平台、持久作业及事务机制；企业网络、实际容量、预算、身份设施、设备清单和支持团队保持UNKNOWN。参考[技术研究](../research/搭建准备与技术分析.md)作为已有调查，不据此认定供应商已满足需求。
+当前仓库提供PRD、研究资料、HTML交互原型及FastAPI、React、Electron正式工程代码。当前实现与运行证据引用[开发记录索引](../docs/development/index.md)，任务状态引用[实施任务](../planning/implementation-tasks.md)。本文件维护目标架构和组件采用条件，生产身份、模型、业务回执及原生设备分别验收。技术方案承接PRD第4章的模块化平台、持久作业及事务机制；企业网络、实际容量、预算、身份设施、设备清单和支持团队保持UNKNOWN。参考[技术研究](../research/搭建准备与技术分析.md)作为已有调查，组件当前依据见第3.3节。
 
 | 交接检查 | 已有依据与架构处理 | 待验证内容 |
 |---|---|---|
@@ -161,16 +161,16 @@ graph TD
 
 | 领域 | 选择 | 理由、约束及责任 |
 |---|---|---|
-| Web | TypeScript、React、Vite；沿用v10导航与对象/环境语义 | 业务、开发、管理共用组件与权限查询；S005-4维护转换及可访问性 |
+| Web | TypeScript、React、Vite；LogicFlow、Quill、CodeMirror；沿用v10导航与对象/环境语义 | OSS02/03/04由S005-4维护正式资产消费、原型还原及可访问性 |
 | API及运行 | Python、FastAPI、Pydantic、SQLAlchemy、Alembic | 共用领域模块，管理/运行/Worker使用独立进程、连接池和身份；异步长任务保存数据库作业 |
 | 事务与作业 | PostgreSQL 18系列、独立schema和服务角色、事务作业/Outbox/Inbox | 状态、预算、唯一键及版本比较使用数据库约束；应用不以进程内任务保存持久工作 |
-| 检索 | 独立检索PostgreSQL实例的全文索引与pgvector；中文分词使用成熟分词库并版本化 | 与运行数据库隔离IO；中文召回、权限过滤和向量索引兼容以实际语料验证 |
+| 检索 | 独立检索PostgreSQL实例的全文索引与pgvector；jieba及企业审核词典 | OSS05固定导入/查询Profile；与运行数据库隔离IO，中文召回、权限过滤和索引兼容按实际语料验证 |
 | 大文件 | 企业批准区域的S3兼容版本化对象存储 | 保存原文、解析、成果和评估材料；供应商/许可由U01确认，接口与版本责任确定 |
 | 缓存 | 进程内不可变配置缓存；CP01按供应商实际能力使用Prompt Cache | 不新增缓存权威；授权、模型启停、预算从权威接口判定；命中收益待测量 |
 | 终端 | Electron界面进程、受控preload、独立本地执行服务、Chrome/Edge扩展 | Windows执行适配通过UI Automation等系统接口；其他OS各自认证，未经认证能力不启用 |
 | 本地记录 | SQLite及系统密钥托管，加密敏感字段 | 命令处理阶段、action_id和最少证据持久化；业务正文按任务策略清理 |
 | 模型接入 | CP01统一HTTP/流式协议适配，使用官方SDK或成熟协议库 | 供应商差异保留原生用量；外部端点无权限时拒绝发送 |
-| 文档与协议 | 成熟PDF/Office/OCR解析库、官方MCP SDK、JSON Schema校验库 | S005按实际格式固定组件；禁止自行解析成熟格式或执行文档内代码 |
+| 文档与协议 | 成熟PDF/Office解析库、条件MinerU、MCP Python SDK、JSON Schema校验库 | OSS01/10及DATA/BACK定义具体消费；禁止自行解析成熟格式或执行文档内代码 |
 | 可观测性 | OpenTelemetry采集与企业监控设施；核心审计保存事务记录 | Trace展示不能替代审计权威，正文与必要事件分别控制保留 |
 | 部署 | Linux容器与企业虚拟机资源池，基础设施管理服务主备 | 默认不要求Kubernetes；非可信代码作业使用独立隔离宿主及一次性执行环境 |
 
@@ -182,7 +182,7 @@ Electron客户端关闭`nodeIntegration`，启用`contextIsolation`及renderer s
 
 ### 3.2 决策索引与维护规则
 
-所有ADR当前均为`PROPOSED`，来源类型`INFERRED`，决定确认状态`PROPOSED`。用户授权完成架构设计，未据此认定企业批准采购、生产启用或数值目标。每项ADR的来源、影响、负责人、权衡和复验条件在本节维护，后续规范引用其ID。
+ADR-001—ADR-008沿用`PROPOSED`及`INFERRED`。ADR-009/010依据2026-11-17用户组件评估与设计更新授权，由本次设计维护者确定设计选择，架构生命周期为`PROPOSED`，决定确认状态为`CONFIRMED`，仅限所列设计范围。组件工程接入、许可制品、企业采购和生产启用分别取得证据。每项ADR的来源、影响、负责人、权衡和复验条件在本节维护，后续规范引用其ID。
 
 #### ADR-001：上下文经济性与缓存边界
 
@@ -248,6 +248,49 @@ Electron客户端关闭`nodeIntegration`，启用`contextIsolation`及renderer s
 - 约束：禁止自动替换模型、以缓存结果伪装本次成功、无限重规划或重发未明写入。模型实际再次发送需明确授权策略和独立call_id；当前默认不自动再次发送。
 - 验证与负责人：S005-2/3及S009检查故障后无新增非授权副作用，失败记录与原结果核查持续存在。运行策略改变需要发布新版本并核查用户授权。
 
+#### ADR-009：开源组件的职责与发布输入
+
+- 来源与状态：2026-11-17用户授权评估并更新HLD及LLD，EXPLICIT；具体组件职责为设计推断INFERRED，决定确认状态CONFIRMED，架构状态PROPOSED，能力类型DESIGN。
+- 决定：按第3.3节采用MCP Python SDK、LogicFlow、Quill、CodeMirror、jieba及OpenTelemetry。gVisor、LangGraph与UI-TARS按各自条件采用，MinerU沿用复杂PDF处理条件。模块负责人维护组件配置、结果消费者和失败终态。
+- 权衡：组件承担成熟协议、编辑、分词和观测能力，平台承担业务授权、持久任务、审计和结果接收。工程接入增加版本兼容、第三方声明、发布制品及异常消费验证；完整平台融合还涉及身份、计量和存储迁移，本设计采用模块适配。
+- 约束：禁止组件自行取得供应商凭证、授予权限、创建另一套Run权威、隐含重发外部写入或将SDK成功状态登记为业务完成。许可证按实际文件、传递依赖、模型权重及交付方式核查，主许可证不能覆盖全部配套资源。
+- 影响与复验：C02/C05/C06/C07/C08及FR01/07/08/09/11/12/13/15/31/35/36/37/39；四份LLD、索引及设计验证记录同步维护。组件、协议、词典、模型和目标设备变化触发所属消费者复验。S007及后续工单更新由用户后续安排。
+- 验证与责任：S005各负责人按第3.3节返回接口消费及异常断言，S008按固定制品接入，S009/S010/S011验证业务、安全和运行。本次设计核查不登记工程接入通过。
+
+#### ADR-010：编排、隔离运行与桌面执行的采用条件
+
+- 来源与状态：用户组件评估授权及ADR-002/003/006/007/008；EXPLICIT与INFERRED分别适用，决定确认状态CONFIRMED，架构状态PROPOSED。
+- 决定：LangGraph条件用于单个受限Step内的节点图计算和路由，产出计划、查询或动作提案；跨Step调度、人工等待与恢复由Run/Step/Job承担。gVisor/runsc条件用于Linux一次性执行节点。UI-TARS条件复用动作解析及单步目标推断适配，模型经CP01，输入执行经CP21。
+- 权衡：LangGraph减少图计算实现，仍需将节点输出转换为已发布Schema并保存平台结果。独立checkpoint与interrupt恢复增加双重状态一致性成本，当前路径使用平台持久结果重建受限图输入。gVisor增加Linux设施及程序兼容认证；UI-TARS增加模型、坐标、Operator、停止与日志控制的适配验证。
+- 约束：Step内LangGraph不配置独立checkpointer、不使用interrupt作为业务等待、不调用外部写入工具，重试最大尝试次数为1，错误立即传播；循环受Profile次数、期限和容量限制。gVisor缺失或不兼容时拒绝启用对应隔离能力。UI-TARS自动循环、默认日志和重试在未经适配验证时不得进入受控执行路径，模型错误、Unknown和目标变化终止对应动作。
+- 验证与责任：C06/FR11/FR12验证图输入重建、分支循环、等待释放Worker、取消、旧fence及重复请求；C06/C08验证Linux镜像、网络目的地、挂载、配额及清理；FR35/36/37/39验证CP01完整调用归属、坐标、Allow/Ask/Deny、独立停止、锁屏换班和原结果查询。LLD责任见AGENT第5.3节、BACK第5.1/5.2节及FRONT第5.3节。
+- 重新评估条件：需要跨Step框架持久恢复、库无法关闭重发或正文日志、Linux程序不兼容、模型或OS许可缺失时重新评估对应组件，全部业务要求及待验证范围保留。
+
+### 3.3 组件采用清单与工程交接
+
+本节为组件采用决定及官方来源的唯一登记位置。2026-11-17核查官方功能、许可证和关键调用路径；组件状态描述设计选择，工程状态只引用实施任务。精确包版本、commit、镜像digest、传递依赖、模型权重、词典摘要及LICENSE/NOTICE在所属工单引入前形成固定发布输入，当前未确定内容保持UNKNOWN。各LLD负责数据、接口、Agent和页面消费定义。
+
+| 组件ID | 组件及主许可证 | 采用范围与当前决定 | 配置产出方→读取方、必要验证 |
+|---|---|---|---|
+| OSS01 | MCP Python SDK，MIT | 设计采用；FR09，CP03连接器进程 | 工具管理员发布server/工具/Schema版本→连接器调用前读取；协议协商、目标、当前授权、期限、取消、Unknown及原回执；BACK第4.5节 |
+| OSS02 | LogicFlow，Apache-2.0 | 设计采用；FR11/12，F/D工作流编辑器，沿用原型组件 | 开发者保存流程修订→发布校验及编排读取；节点/连线/属性往返、分支循环、依赖版本、非法图拒绝及原型交互；FRONT第5.2节 |
+| OSS03 | Quill，BSD-3-Clause | 设计采用；FR08/31正文及岗位资产编辑 | 作者保存正文修订→审核、渲染及索引读取；Delta与规范正文往返、HTML清理、版本冲突、中文输入及撤权；DATA第3.1节、FRONT第5.2节 |
+| OSS04 | CodeMirror，MIT | 设计采用；FR11/31 Prompt、JSON与代码编辑 | 开发者保存源文及语言/Schema版本→发布校验；编辑器诊断与服务端检查分别执行，覆盖往返、依赖及权限；FRONT第5.2节 |
+| OSS05 | jieba，MIT | 设计采用；FR08/10，CP02检索Worker | 内容/数据负责人发布词典和检索Profile→导入、查询使用相同版本；药品名、编号、单位及混合查询召回、权限和重建；DATA第4.3节 |
+| OSS06 | OpenTelemetry Python API/SDK及OTLP exporter，Apache-2.0 | 设计采用；FR13及各调用端口，沿用观测选择 | 运维发布端点、采样、保留及字段白名单→API/Worker读取；传播、敏感内容保护、出口故障、期限及审计独立性；BACK第7.1节 |
+| OSS07 | gVisor/runsc，Apache-2.0 | 条件采用；C06/FR11/15，获准Linux隔离节点 | 运维固定运行设施/镜像/网络及资源Profile→受限启动器读取；Python、Node、浏览器或Office按实际镜像分别认证，失败及取消后清理；BACK第5.2节 |
+| OSS08 | LangGraph，MIT | 条件采用；C06/FR11，Step内图计算，ADR-010 | 应用负责人发布图与输入输出Schema→受限Worker读取；输入重建、无副作用计算、最大次数、错误传播及平台调度消费；AGENT第5.3节 |
+| OSS09 | UI-TARS SDK/动作解析组件，Apache-2.0；模型及Operator分别核查 | 条件采用；FR35/36/37，CP20提案及CP21单步执行 | 终端负责人发布模型能力、坐标和动作映射→云端推断及本地执行读取；CP01、权限、停止、换班、Unknown和日志保护；FRONT第5.3节 |
+| OSS10 | MinerU，Apache-2.0附加条款，模型与依赖分别核查 | 沿用条件采用；FR15复杂PDF隔离解析 | 内容/模型/运维固定parser与模型Profile→加工Worker读取；许可、页序、表格、引用坐标、隔离及失败拒绝；DATA第3.1节 |
+
+OSS01—OSS06具备明确职责和可核查主许可证，仍需工程接入与全部适用验收。OSS07需要Linux节点及程序兼容证据；OSS08需要现有任务机制适配证据；OSS09需要SDK行为、模型许可及OS/软件认证；OSS10需要固定制品与当前许可适用证据。模型化解析、Embedding、重排、语音和桌面推断均由CP01选择获准Profile，配置缺失时拒绝对应处理。
+
+官方功能及许可依据为[MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)、[MCP许可](https://github.com/modelcontextprotocol/python-sdk/blob/main/LICENSE)、[LogicFlow](https://github.com/didi/LogicFlow)、[LogicFlow许可](https://github.com/didi/LogicFlow/blob/master/LICENSE)、[Quill许可](https://github.com/slab/quill/blob/main/LICENSE)、[CodeMirror许可](https://github.com/codemirror/dev/blob/main/LICENSE)、[jieba](https://github.com/fxsjy/jieba)、[OpenTelemetry](https://github.com/open-telemetry/opentelemetry-python)、[OpenTelemetry许可](https://github.com/open-telemetry/opentelemetry-python/blob/main/LICENSE)。
+
+条件采用依据为[gVisor](https://github.com/google/gvisor)、[gVisor许可](https://github.com/google/gvisor/blob/master/LICENSE)、[应用兼容](https://gvisor.dev/docs/user_guide/compatibility/)、[LangGraph](https://github.com/langchain-ai/langgraph)、[LangGraph许可](https://github.com/langchain-ai/langgraph/blob/main/LICENSE)、[持久化](https://docs.langchain.com/oss/python/langgraph/persistence)、[中断](https://docs.langchain.com/oss/python/langgraph/interrupts)、[重试与故障](https://docs.langchain.com/oss/python/langgraph/fault-tolerance)。
+
+UI-TARS依据为[SDK说明](https://github.com/bytedance/UI-TARS-desktop/blob/main/packages/ui-tars/sdk/README.md)、[Agent实现](https://github.com/bytedance/UI-TARS-desktop/blob/main/packages/ui-tars/sdk/src/GUIAgent.ts)、[模型实现](https://github.com/bytedance/UI-TARS-desktop/blob/main/packages/ui-tars/sdk/src/Model.ts)、[动作解析包](https://github.com/bytedance/UI-TARS-desktop/blob/main/packages/ui-tars/action-parser/package.json)及[许可证](https://github.com/bytedance/UI-TARS-desktop/blob/main/LICENSE)。源码包含内部重试与正文/模型日志，单步适配需验证全部发送及日志路径。MinerU的[当前许可](https://github.com/opendatalab/MinerU/blob/master/LICENSE.md)包含关联方合并口径的MAU/收入条件及第三方在线服务标识义务，企业适用性及版本由资料与许可负责人核验。
+
 ## 4. 整体物理与逻辑架构
 
 ### 4.1 C4 Container与部署视图
@@ -255,7 +298,7 @@ Electron客户端关闭`nodeIntegration`，启用`contextIsolation`及renderer s
 ```mermaid
 flowchart TB
     subgraph Client["终端信任区域"]
-        Web["Web与渠道适配"]
+        Web["React及LogicFlow、Quill、CodeMirror编辑器"]
         Desk["HeySenly界面与采集"]
         Exec["本地执行服务及SQLite命令记录"]
         Ext["浏览器扩展"]
@@ -270,16 +313,16 @@ flowchart TB
         Admin["管理API：资产、项目、审核、发布、终端策略"]
         API["运行API：接入、查询、SSE、本人视图"]
         Scheduler["协调器与持久调度"]
-        Runtime["运行Worker：Explore、Plan、Verification"]
+        Runtime["运行Worker：Explore、Plan、Verification；条件LangGraph图计算"]
         Policy["CP08当前授权与CP03运行时检查"]
         Models["CP01模型出口及预算计量"]
-        Retrieval["CP02检索与当前有效性检查"]
+        Retrieval["CP02检索、jieba词典及当前有效性检查"]
         Cases["CP14事项及接收、CP22计划与记忆"]
     end
     subgraph Isolated["受限执行区域"]
-        Connector["按目标隔离的连接器Worker"]
+        Connector["按目标隔离的连接器Worker及MCP SDK"]
         Batch["加工、评估、同步Worker"]
-        Sandbox["一次性代码或浏览器执行环境"]
+        Sandbox["Linux一次性执行环境；条件gVisor/runsc"]
     end
     subgraph Storage["数据区域"]
         DB[("PostgreSQL：模块事务域、Job、Outbox、Inbox")]
@@ -314,6 +357,15 @@ flowchart TB
     Connector --> Source["企业原系统"]
     Secrets --> Models
     Secrets --> Connector
+    API --> Telemetry["OpenTelemetry字段白名单与OTLP出口"]
+    Runtime --> Telemetry
+    Models --> Telemetry
+    Connector --> Telemetry
+    Batch --> Telemetry
+    Batch --> Parser["条件MinerU隔离解析"]
+    Runtime --> Proposal["条件UI-TARS单步动作提案"]
+    Proposal --> Models
+    Proposal --> Policy
 ```
 
 图中模块框表示职责，实际部署按进程角色组合。CP01独立出口进程持有模型凭证；CP03连接器按源系统分别配置身份与网络。一次性Sandbox仅用于代码、自定义工具或浏览器自动任务；普通检索、规划无需启动Sandbox。Sandbox无平台数据库凭证、宿主控制接口及未登记网络目的地，CPU/内存/磁盘/进程数/时间均受配额限制。
@@ -643,6 +695,7 @@ SLI至少包括完整响应耗时、TTFT、队列年龄、实际模型错误、�
 | HLD-V10 | 独立恢复环境及原系统核对 | 测得RTO/RPO；原交易、调用费用和当前权限一致 | NOT_RUN，依赖备份及U01/U02/U03 |
 | HLD-V11 | 真实任务负载、模型限额和完整月监测 | NFR时延/容量/可用性按批准分母报告，失败保留 | NOT_RUN，依赖U03/U06 |
 | HLD-V12 | 授权验收环境中的真实资料与工具权限测试 | 注入无法扩大权限，跨组织、桥接伪造及过期命令拒绝 | NOT_RUN，依赖U01/U05/U06 |
+| HLD-V13 | OSS01—OSS10固定组件版本及各真实消费者 | 配置生效、编辑往返、协议词典兼容、图计算及持久等待一致、隔离停止、敏感日志保护、许可制品及异常终态分别具有证据 | NOT_RUN，按第3.3节逐组件验证 |
 
 AC01—AC10继续作为业务验收总索引：AC01关联V01，AC02关联V02，AC03关联V03/V08，AC04关联V01/V08/V12，AC05关联V04/V06/V07，AC06关联V03/V05/V09，AC07关联V08/V11，AC08关联V10，AC09关联V07/V08，AC10关联实际接收、采用与价值。全部适用子验收及128条业务BDD继续由PRD维护，设计检查不改变业务验收状态。
 
@@ -653,7 +706,7 @@ AC01—AC10继续作为业务验收总索引：AC01关联V01，AC02关联V02，A
 | S005-3 Agent设计 | 模型/工具接口精确定义PENDING | 角色权限、manifest、上下文、循环、预算、结果采用及失败规则 | 节点输入输出、Profile、工具适配及真实评估方案 |
 | S005-4前端与终端 | v10依据SATISFIED；正式接口和设备清单PENDING | 页面映射、SSE恢复、四类状态、原生授权及停止 | 页面接口映射、原生进程协议、设备认证与可访问性设计 |
 | S007/S008 | 设计交付SATISFIED；企业接入条件按U01—U06 PENDING | PRD WP01—WP12及本文件验证关系 | 可验收任务、依赖、资源估算及真实执行记录 |
-| S009/S010/S011/S012 | 真实服务/数据/设备PENDING | V01—V12、NFR、风险、部署及恢复 | 逐项业务/安全/性能证据、发布清单、运维和独立维护记录 |
+| S009/S010/S011/S012 | 真实服务/数据/设备PENDING | V01—V13、NFR、风险、部署及恢复 | 逐项业务/组件/安全/性能证据、发布清单、运维和独立维护记录 |
 
 ## 8. 安全控制与数据保护
 
@@ -701,4 +754,4 @@ PostgreSQL应用角色不使用superuser或BYPASSRLS，资源表启用RLS并按�
 
 ### 8.5 设计检查与交付证据
 
-本次交付范围为HLD文档、ADR、需求承载关系、Mermaid图表及下游设计输入。检查记录见[HLD验证记录](HLD验证记录.md)。文档语法、链接和编号覆盖检查仅证明设计产物结构；V01—V12及生产NFR继续保持NOT_RUN，实际设备、模型、接口和企业数据取得后使用同一需求集合验证。
+本次交付范围为HLD及四份LLD的组件采用设计、ADR、需求承载关系、Mermaid图表和下游输入。检查记录见[HLD验证记录](HLD验证记录.md)及[LLD验证记录](LLD验证记录.md)。文档语法、链接和编号覆盖检查证明设计产物结构；V01—V13及生产NFR继续保持NOT_RUN，实际组件、设备、模型、接口和企业数据取得后使用同一需求集合验证。S007实施安排及其他阶段文档由用户后续更新。

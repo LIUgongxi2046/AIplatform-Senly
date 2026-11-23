@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:model-export:1.0.0",
+  "title": "Senly模型目录导出内容",
+  "$defs": {
+    "ModelExportId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "ModelExportVersion": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "ModelExportTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ModelExportFilterValue": {
+      "type": ["string", "null"]
+    },
+    "ModelDirectoryExportModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "version", "document"],
+      "properties": {
+        "model_id": {
+          "$ref": "#/$defs/ModelExportId"
+        },
+        "version": {
+          "$ref": "#/$defs/ModelExportVersion"
+        },
+        "document": {
+          "$ref": "urn:senly:lld:capabilities:1.0.0#/$defs/ModelView"
+        }
+      }
+    },
+    "ModelDirectoryExportHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "prior_versions", "note", "backfilled"],
+      "properties": {
+        "basis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "prior_versions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ModelExportVersion"
+          }
+        },
+        "note": {
+          "type": ["string", "null"],
+          "maxLength": 1000
+        },
+        "backfilled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ModelDirectoryExportResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "environment_id",
+        "organization_id",
+        "export_id",
+        "snapshot_id",
+        "run_id",
+        "step_id",
+        "job_id",
+        "scope_version",
+        "as_of",
+        "watermark",
+        "filters",
+        "purpose",
+        "generated_at",
+        "models",
+        "history"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "environment_id": {
+          "$ref": "#/$defs/ModelExportId"
+        },
+        "organization_id": {
+          "$ref": "#/$defs/ModelExportId"
+        },
+        "export_id": {
+          "$ref": "#/$defs/ModelExportId"
+        },
+        "snapshot_id": {
+          "$ref": "#/$defs/ModelExportId"
+        },
+        "run_id": {
+          "$ref": "#/$defs/ModelExportId"
+        },
+        "step_id": {
+          "$ref": "#/$defs/ModelExportId"
+        },
+        "job_id": {
+          "$ref": "#/$defs/ModelExportId"
+        },
+        "scope_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "as_of": {
+          "$ref": "#/$defs/ModelExportTime"
+        },
+        "watermark": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "filters": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ModelExportFilterValue"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "generated_at": {
+          "$ref": "#/$defs/ModelExportTime"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModelDirectoryExportModel"
+          }
+        },
+        "history": {
+          "$ref": "#/$defs/ModelDirectoryExportHistory"
+        }
+      }
+    }
+  }
+}

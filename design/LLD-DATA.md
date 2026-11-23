@@ -1,6 +1,6 @@
 # Senly / HeySenly 数据与知识检索详细设计（LLD-DATA）
 
-版本1.0.0；2026-11-10；DESIGN / CREATED / PROPOSED。需求依据为[PRD V1.7.0](PRD.md)，架构依据为[HLD V1.0.0](HLD.md)。本文维护数据语义、所有权、类型、查询及生命周期；[后端](LLD-BACK.md)维护接口和事务执行，[Agent](LLD-AGENT.md)及[前端](LLD-FRONT.md)引用同一字段。企业业务数据验证保持NOT_RUN。
+版本1.1.0；2026-11-17；UPDATE / CREATED / PROPOSED。需求依据为[PRD V1.7.0](PRD.md)，架构依据为[HLD V1.1.0](HLD.md)。本文维护数据语义、所有权、类型、查询及生命周期；[后端](LLD-BACK.md)维护接口和事务执行，[Agent](LLD-AGENT.md)及[前端](LLD-FRONT.md)引用同一字段。工程状态与证据引用[开发记录索引](../docs/development/index.md)，企业业务数据验证保持NOT_RUN。开源组件决定引用HLD第3.3节。
 
 ## 1. 架构上下文与前置资产映射
 
@@ -29,10 +29,10 @@
 | 模块 / FR | 实体、关键字段与约束 | 查询索引 / 消费方 |
 |---|---|---|
 | CP08 / FR14 | principal(id, external_subject varchar(256), kind varchar(16), status varchar(24))；membership(principal_id, organization_id, valid_from, valid_until?)；resource_grant(resource_id, subject_id, action varchar(64), purpose varchar(128), policy_version bigint) | unique(identity_provider,external_subject)；主体/资源/动作索引；全部资源服务 |
-| CP05 / FR11 | project(id,name varchar(200),owner_id)；application(id,project_id)；asset_revision(asset_id,revision bigint,kind varchar(32),schema_version varchar(32),content_ref uuid)；release_manifest(id,application_id,dependency_digest char(64),approved_evaluation_id uuid)；release_pointer(application_id,environment_id,manifest_id) | unique(asset_id,revision)、unique(application_id,environment_id)；接入及发布 |
+| CP05 / FR11 | project(id,name varchar(200),owner_id)；application(id,project_id)；application_revision(definition,workflow_revision_ref uuid?)；asset_revision(asset_id,revision bigint,kind varchar(32),schema_version varchar(32),content_ref uuid)；release_manifest(id,application_id,dependency_digest char(64),approved_evaluation_id uuid)；release_pointer(application_id,environment_id,manifest_id) | unique(asset_id,revision)、unique(application_id,environment_id)；工作流引用使用环境、组织与资产修订复合外键；接入及发布 |
 | CP06 / FR12 | run、step、step_attempt、job、wait_object、outbox、inbox；DDL见下文；wait_object含kind、object_id、parameter_hash、expires_at、decision_ref? | 状态/期限、Run/步骤、消费者/事件唯一索引；运行与所有页面 |
 | CP01 / FR07 | model_config(id,provider varchar(100),model_version varchar(200),region varchar(100),credential_ref uuid,status varchar(24),pricing_version uuid)；model_call、usage_record、budget_scope、reservation | 模型状态、call_id、request_id、历史发起人/时间；CP07核对 |
-| CP03 / FR09 | tool_version(tool_id,version,input_schema_ref uuid,output_schema_ref uuid,endpoint_ref uuid,side_effect varchar(24),timeout_ms int)；action_intent、action_receipt(action_id,source_event_id varchar(256),source_version varchar(256),payload_ref uuid) | 工具版本唯一；源事件唯一；原业务键查询 |
+| CP03 / FR09 | tool_version(tool_id,version,input_schema_ref uuid,output_schema_ref uuid,endpoint_ref uuid,side_effect varchar(24),timeout_ms int)；action_intent、action_receipt(action_id,source_event_id varchar(256),source_version varchar(256),source_state varchar(256),received_at timestamptz,payload_ref uuid) | 工具版本唯一；同范围和动作内源事件唯一；原业务键查询；回执保存接收时的来源状态 |
 | CP04/12/13 / FR10/28/29 | source_connection(id,credential_ref uuid,read_scope_ref uuid)；sync_checkpoint(connection_id,partition_key varchar(256),cursor_ref uuid)；data_product(id,source_id,watermark timestamptz,quality_state varchar(24))；semantic_definition(id,unit,formula_ref uuid)；business_object(id,source_id,external_id)；object_relation；rule_version；action_definition | unique(source_id,external_id)；水位、关系起终点、规则消费者；经营和库存 |
 | CP02/09 / FR08/15 | source_registry、document_version、knowledge_submission、review_decision、active_knowledge、chunk、index_manifest、lineage_edge、deletion_tombstone | 来源/版本、提交快照、有效清单、chunk定位及派生关系；知识、文件理解 |
 | CP14 / FR03—06/17—25/30 | business_case(id,authority varchar(24),external_case_id?,owner_id,status varchar(32),completion_rule_id uuid)；work_item(case_id,required bool,result_ref?)；handoff(case_id,sender_id,receiver_id,received_at?,decision_ref?)；case_run(case_id,run_id) | 外部权威唯一键；责任人/状态/期限；业务接收和本人任务 |
@@ -45,6 +45,14 @@
 | CP10 / FR16/23 | forecast_profile(id,status)、forecast_run(id,profile_version,data_snapshot,baseline_ref,constraint_ref,result_ref) | 当前INACTIVE；获准后读有效数据，结果交业务确认，不创建交易 |
 
 FR01/02/19使用知识、确定性指标、课程及任务证据；供应商、订单、会员、召回、随访和处方使用原系统对象引用加各自Case/Artifact，不复制原系统交易权威。领域扩展字段由对应Schema定义，并引用稳定业务对象和来源版本。
+
+`data.source_connection` 将可展示的来源标识 `source_id` 与稳定 `resource_id uuid` 分别保存。环境、组织及两个来源标识由同一记录固定，来源配置和检查点继续沿用原关联。动作定义使用该来源的 `resource_id`。早期命令回执在回读时附加同范围来源的稳定编号，原回执记录继续保存。
+
+FR06 的 `fulfillment_event.occurred_at` 保存来源事件发生时点，`recorded_at` 保存平台登记时点。新事件的登记时点由数据库生成，历史记录未知的登记时点保留 NULL。时间线先保留历史记录的来源顺序，再按平台登记顺序显示新事件。履约当前状态继续以来源版本决定，迟到事件保留原发生时点和应用判定。
+
+FR12 的 `runtime.cron_schedule` 按环境、组织、触发器和修订保存发布摘要、Cron、时区和持久调度时点。`runtime.cron_occurrence` 保存同一发布的唯一计划 UTC 时点、启动窗口、处置及关联 Run。触发发生记录不可修改，`CREATED` 必须关联同环境与组织的原 Run。成功的发生记录编号同时用作 `runtime.trigger_event` 的事件编号，关联受控输入模板及事件内容。F08 读取可见来源 Run 固定修订的调度时点和最近触发处置。
+
+FR11 的 `catalog.project` 和 `catalog.application` 按环境、组织和资源编号维护当前草稿版本，应用通过复合外键关联原项目。`catalog.project_revision` 和 `catalog.application_revision` 保存不可变名称、负责人、配置、建立者及登记时点。版本指针必须引用同一资源的修订，`catalog.command` 按执行主体、操作和幂等键登记原修订与请求摘要。目录从首读时点可见的固化修订读取，资源权限和项目归属使用当前信息核对。
 
 ## 2. 真实数据寻源与采集矩阵
 
@@ -93,6 +101,18 @@ flowchart LR
 复杂PDF解析采用隔离的MinerU处理路径，输出layout、表格与公式及原文位置，必须校验页序、行列和单元格归属。精确版本、模型权重及部署许可未确认，发布前固定制品摘要并完成真实复杂资料验证。当前官方仓库说明其许可含附加条件，不能直接视为无条件Apache许可；本轮未安装或调用MinerU。[MinerU官方仓库](https://github.com/opendatalab/MinerU)
 
 Markdown使用MarkdownIt，CSV使用标准csv库，Office/PDF使用成熟解析库。脱敏结果不宣称自动达到全部隐私零残留；采集、脱敏、外部发送及长期保存分别记录许可。解析进程没有源交易写凭证。
+
+文本 PDF 的导入矩阵使用 pypdf 读取原件，记录页码及该页提取文本的行号。字段名称、位置和提取值在复核时与导入记录核对，审核值和依据独立保存。K03 对不同位置的同名字段分别提交复核值。
+
+### 3.1 组件输入、规范正文及派生数据
+
+HLD OSS03、OSS04、OSS05、OSS07、OSS10分别关联正文编辑、源码编辑、分词、隔离运行及复杂PDF解析。Quill Delta与经过成熟sanitizer处理的规范正文共同绑定同一不可变修订，保留编辑组件版本、转换规则版本和正文摘要。正文转换及Markdown解析使用成熟库，禁止自行编写格式解析器。审核、索引和引用使用该修订的规范正文；Delta仅供编辑重建。转换前后需要核查标题、列表、链接、表格及中文字符，无法保证语义往返时拒绝发布。CodeMirror保存原始UTF-8源文、语言及Schema版本，编辑器高亮和诊断不改变源文，也不证明服务端校验通过。
+
+MinerU输出layout、表格、页码和坐标，按第6节转换为ContextReference的原件位置，保留parser版本、模型及处理Profile、输入摘要和输出摘要。模型化解析经CP01登记每次调用，隔离Worker仅取得当前任务获准原件和结果写入位置。CPU、GPU、Office渲染及浏览器程序分别使用认证的执行Profile；gVisor兼容性不能从其中一种程序推导至其他程序。模型权重与依赖许可、真实复杂资料及页序/单元格/坐标验收未满足时，复杂PDF能力保持待验证。许可采用条件统一见HLD OSS10及其官方来源。
+
+LangGraph的图输入和输出引用现有Step不可变结果、manifest与当前范围；持久存储由runtime模块维护。UI-TARS的截屏、模型原始输出、动作提案和执行回执使用获准资源引用及各自保留规则，普通Trace只记录标识和状态。OpenTelemetry导出的Trace及指标属于可观测派生记录，审计与费用由原事务记录提供。本文不建立组件私有的业务事实来源。
+
+发布manifest的组件依赖元数据需要表达包版本/commit、镜像digest、词典/模型/转换规则摘要、许可证及NOTICE、平台与Schema兼容范围，明确配置产出人和读取者。公共字段由C02在既有资产及发布Schema中统一登记后生成DTO和前端类型，本轮设计文字不作为新增接口字段。配置不可变，停用和撤权沿原资源规则传播；旧组件版本结果保留来源，后续使用重新检查当前权限。
 
 ## 4. 四类存储、Schema与分块
 
@@ -240,6 +260,14 @@ CREATE INDEX relation_object ON knowledge.object_relation
 
 Run状态转换使用PRD第5.2节全部28条守卫；SQL枚举约束仅约束值域，无法替代业务状态机。job重领更新同一记录及fence，step_attempt单独追加记录每次执行尝试。外部重发资格由ModelCall/ActionIntent判定，不能由attempt编号推导。
 
+runtime.result保存不可变步骤投影和节点受控输出。步骤投影使用resource_type=step和StepResult Schema，节点JSON输出使用内部resource_type=step_output，object_id固定为所属step_id，保存完整环境、组织及run_id。两类记录分别维护version，唯一资源版本范围包含resource_type。runtime.step.result_ref及StepResult.result_ref引用节点输出，事件和快照的步骤引用指向StepResult投影。输出记录绑定发布依赖中的schema_id和schema_version，当前Run与资源权限在读取时复验。原记录和原引用保持不可变，新增内部类型通过前向迁移扩展允许值。
+
+`runtime.workflow_tool_observation` 按环境、组织、登记观察的 Run、Step 和模型轮次保存 Agent 工具观察。记录包含独立观察编号、发起提案的 `call_id`、工具编号、经校验的参数和源回执。Step 和 ModelCall 各自使用完整环境和组织外键。同环境和组织的单次模型调用只登记一条工具观察。运行角色仅可登记与读取，模型角色无法读取该表。恢复或关联继续时，按经过核验的 `call_id` 读取原观察，比较原轮次、工具及提案参数，并复验当前授权。
+
+`runtime.workflow_session_variables` 以环境、组织、应用、会话、原发起人、原执行人和用途作为联合主键，保存已提交的变量对象、递增会话版本、创建人和时点。首次成功赋值从版本 1 开始。`runtime.workflow_session_snapshot` 以环境、组织与原 Run 为联合外键，保存运行读取的变量及会话版本。快照中的版本 0 表示开始执行时会话尚无已提交值。运行角色可以读取和登记这两张表，仅更新值、当前版本及更新时点。两张表均启用强制行级访问规则，模型角色没有读取权限。
+
+`personal.notification_export` 以环境、组织和导出编号标识一次导出。原请求键在同一员工和会话范围版本内唯一。记录关联原会话主体及同一 Run、Step、Job。`personal.notification_export_item` 保存当时的通知版本和可导出字段，并以复合外键核对原接收人。封存后禁止增删快照条目。就绪记录只可引用同一 Run 的结果及其摘要。两张表均使用强制 RLS，通知运行角色可登记快照并更新受控结果状态。
+
 ### 4.2 向量与分块
 
 检索实例的`chunk_projection`保存environment_id、organization_id、chunk_id、doc_id、doc_version、index_manifest_id、acl_version、source_ref、section_path、locator和lexemes tsvector。`embedding`保存chunk_id、embedding_profile_id、dimension integer、vector及模型/处理摘要；同一Profile固定维度、距离与归一化策略，禁止不同表示空间混合查询。向量维度当前UNKNOWN，真实服务验证前不得写入任意维度的演示向量。
@@ -250,7 +278,7 @@ HNSW用于已验证Profile的向量索引；环境/组织和有效manifest建立
 
 ### 4.3 关键词职责
 
-中文使用版本化成熟分词库与企业审核词典，写入tsvector；查询使用同一分词/词典版本。药品名、批号、单位、SKU和业务编号增加规范化精确匹配列。PostgreSQL全文排名使用`ts_rank_cd`，本设计不把该分数称为BM25。词法相关性和向量相似度仅供候选排序，不能表示答案可信概率。
+中文采用HLD OSS05的jieba及企业审核词典，写入tsvector；索引与查询使用同一包版本、词典摘要、搜索模式、停用词及规范化Profile。药品名、批号、单位、SKU和业务编号增加规范化精确匹配列。词典发布者为内容/数据负责人，检索Worker在固定index_manifest中读取，查询使用对应版本；词典变化构建新索引清单并验证中文召回后切换，旧清单按当前ACL及保留规则处理。分词结果仅用于检索，引用码点位置仍对应原件规范正文。PostgreSQL全文排名使用`ts_rank_cd`，本设计不把该分数称为BM25。词法相关性和向量相似度仅供候选排序，不能表示答案可信概率。
 
 ### 4.4 关系图职责
 
@@ -306,6 +334,20 @@ RunSnapshot、ResourcePointer、MessageResult与RunInput同样由共享Schema维
 
 每条真实任务需有sample_id、source_ref、license_ref、source_version、input_ref、expected_evidence_ids、expected_business_rule、actor_scope、risk_class、annotator_id、reviewer_id、evaluation_version。按知识、经营、库存、专业、桌面与权限边界分层；异常样本来自实际获准失败或真实格式问题，不人为伪造内容。训练/调参集合和独立验收集合按来源及时间隔离，去重时检查同文不同版本泄漏。固定分母包含拒答、失败、证据不足和未执行。
 
+评估输入使用 `EVALUATION_SAMPLE_INPUT` 受控正文保存，引用当前项目、来源及版本、许可和保留政策。`EVALUATION_SAMPLE_SET` 保存原 `GoldenTaskSample` 全集及用途、范围、时间分组和防泄漏检查引用。每个样本的 `input_ref` 固定原正文编号，样本编号在同一集合中唯一。读取复验项目和原件访问授权、当前来源、许可、保留政策及 ACL。评估集通过 `source_set_ref` 标识原集合资产修订，其发布依赖固定同一资产编号及修订，两个版本的项目、用途和政策引用必须一致。
+
+`catalog.application_submission` 分配当前环境和组织内唯一的 `evaluation_manifest_id`，对应提交时的应用修订。`quality.evaluation` 固定评估请求、Run、Step、Job、配置快照、依赖摘要和完整的样本列表。评估记录与原应用提审、原 Job 通过完整范围及复合外键关联。快照 `original_denominator` 来自原集合长度。
+
+`EVALUATION_SCHEMA_RULE` 固定同一项目中每个样本的 Schema 校验预期。`quality.evaluation_result` 以环境、组织及评估编号唯一保存报告、逐项观察和 Runtime 回执编号。报告保留原分母、必需项、通过门槛、完成时点和独立服务委托。观察保存实际有效性、问题路径及校验关键字。普通 Runtime 成果仅保存评估编号和报告摘要，报告及观察由质量服务复核后读取。样本页游标签名绑定初始或已完成快照及当前筛选条件。
+
+`EVALUATION_WORKFLOW_RULE` 固定每条样本的预期 JSON 对象。工作流评估的依赖快照同时保存候选工作流修订及摘要、两份 Schema 摘要、规则摘要和逐项输入摘要。观察关联原评估的子 Run、子 Run 终态及原结果编号，保存预期与实际输出摘要。子 Run 的步骤及最终正文保留在 Runtime，质量回执按同一环境、组织、父 Run 和候选标识复验对应结果。
+
+`catalog.application_review` 保存候选修订关联的签核决定、员工、说明、评估及原结果回执。按环境、组织、应用和修订唯一，按环境、组织、签核员工和请求键校验重提。记录提交后保持不可修改。目录角色只读取签核表，签核事务使用可同时复核质量证据的受限运行角色。
+
+`catalog.release_manifest` 固定原应用修订、配置正文与摘要、依赖及其摘要、批准评估与签核、发布员工和时点。按环境、组织、应用及修订唯一。`catalog.release_pointer` 按同一范围、应用及递增版本追加记录，以最新有效记录定位当前发布，目录分页以首读时点选择指针。两表通过完整范围与应用外键绑定，并与发布状态在同一事务写入。目录角色具有读取权限。
+
+Runtime 从 `catalog.lock_launch_release` 核查当前发布，按环境、组织、应用和清单编号绑定原评估的配置与依赖。准入将原指针的 `manifest_id` 保存为 Run 的发布编号，并在 `published_workflow` 保存固定工作流及输入输出 Schema 摘要。执行读取同一 Run 的节点及 Job，写入原 Step 的持久结果。已有 Run 的同键读取继续绑定原清单和原执行主体。
+
 ## 7. 数据质量与验收
 
 | 检查 | 断言 / 消费方 | 当前证据状态 |
@@ -317,5 +359,6 @@ RunSnapshot、ResourcePointer、MessageResult与RunInput同样由共享Schema维
 | DATA-05质量与召回 | Recall@K、引用位置、表格行列、数值单位、证据覆盖及拒答 | NOT_RUN，HLD-U03/U06 |
 | DATA-06同步与迁移 | 水位、源版本、逐键金额/内容一致，补录不触发交易 | NOT_RUN，HLD-U02 |
 | DATA-07隐私与解析 | 真实敏感样本及复杂PDF按许可检查，关键字段人工复核 | BLOCKED，真实样本及MinerU制品/许可未确认 |
+| DATA-08组件数据消费 | Quill正文及CodeMirror源码保存重读、中文词典同版本召回、MinerU坐标语义、组件元数据和来源撤权传播 | NOT_RUN，OSS03/04/05/07/10按固定制品与全部消费者验证 |
 
 数据质量规则包含rule_id、scope、expression_ref、threshold_source、severity、owner、action、evidence_ref。许可/身份/来源错误阻止处理；关键单位或表格无法确认转责任岗位；非关键展示问题保留标记。规则登记和规则实际运行分别验收。S007按数据、接口、Agent、页面消费者建立任务，S009从合法输入一直验证到业务采用。

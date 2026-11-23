@@ -17,6 +17,10 @@ npm ci
 
 Vite要求Node 20.19或22.12以上，当前使用24系列。Electron主进程使用ESM，启用sandbox的preload遵循其独立模块限制。TypeScript使用与typescript-eslint声明范围兼容的5.9系列。[Vite官方说明](https://vite.dev/guide/)、[Electron官方说明](https://www.electronjs.org/docs/latest/tutorial/esm)、[typescript-eslint官方说明](https://typescript-eslint.io/users/dependency-versions/)
 
+上传格式检查使用python-magic0.4.27及libmagic，当前macOS验证环境加载libmagic5.48。PDF使用pypdf[crypto]7.0.1，DOCX使用python-docx1.2.0，XLSX使用openpyxl3.1.5及defusedxml0.7.1，lxml、et-xmlfile和开发类型由uv.lock固定。当前原生库版本、实际库文件摘要、项目PDF严格读取和两类Office保存重读结果见.research_work/verification/S008-C01/document-formats/functional-20261112-2/results.json。该结果验证依赖及格式消费，完整上传、来源政策和业务接收由FR31维护。[python-magic官方资料](https://pypi.org/project/python-magic/)、[pypdf官方资料](https://pypi.org/project/pypdf/)、[python-docx官方资料](https://python-docx.readthedocs.io/en/latest/user/documents.html)、[openpyxl官方资料](https://openpyxl.readthedocs.io/en/stable/tutorial.html)
+
+Office加密识别使用msoffcrypto-tool6.1.0和olefile0.47。原116项包版本与制品元数据保持一致，实际依赖检查通过。明确SIMULATED的DOCX及XLSX经过实际加密、密码及完整性核验，解密正文摘要与原件一致，证据位于.research_work/verification/S008-C01/office-encryption/results.json。DOCX页数环境的程序、字体和配置摘要及实际渲染结果位于.research_work/verification/S008-C01/office-rendering-20261112-2/。来源政策绑定当前环境版本，生产渲染接入保持NOT_RUN。[msoffcrypto-tool官方资料](https://msoffcrypto-tool.readthedocs.io/en/latest/)
+
 ## 目录与责任
 
 | 目录 | 当前职责及后续使用方 |

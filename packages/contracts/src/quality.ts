@@ -1,3 +1,5 @@
+import type { RunInput } from "./index";
+
 export type QualityId = string;
 export type QualityVersion = string;
 export type QualityCount = string;
@@ -309,6 +311,87 @@ export interface GoldenTaskSample {
   evaluation_version: QualityId;
   required: boolean;
   source_run_id: QualityOptionalId;
+}
+export interface EvaluationSampleInput {
+  kind: "EVALUATION_SAMPLE_INPUT";
+  project_id: QualityId;
+  source_ref: QualityId;
+  source_version: QualityRef;
+  license_ref: QualityId;
+  retention_policy_id: QualityId;
+  input: RunInput & { source_event_id?: never };
+}
+export interface EvaluationSampleSet {
+  kind: "EVALUATION_SAMPLE_SET";
+  project_id: QualityId;
+  purpose: DatasetPurpose;
+  scope_ref: QualityId;
+  purpose_approval_ref: QualityId;
+  retention_policy_id: QualityId;
+  source_time_partition_ref: QualityId;
+  leakage_check_ref: QualityId;
+  samples: [GoldenTaskSample, ...GoldenTaskSample[]];
+}
+export interface EvaluationSchemaExpectation {
+  sample_id: QualityId;
+  valid: boolean;
+}
+export interface EvaluationSchemaRule {
+  kind: "EVALUATION_SCHEMA_RULE";
+  project_id: QualityId;
+  expectations: [EvaluationSchemaExpectation, ...EvaluationSchemaExpectation[]];
+}
+export interface EvaluationWorkflowExpectation {
+  sample_id: QualityId;
+  output: Record<string, unknown>;
+}
+export interface EvaluationWorkflowRule {
+  kind: "EVALUATION_WORKFLOW_RULE";
+  project_id: QualityId;
+  expectations: [EvaluationWorkflowExpectation, ...EvaluationWorkflowExpectation[]];
+}
+export interface EvaluationWorkflowObservation {
+  sample_id: QualityId;
+  input_ref: QualityId;
+  input_checksum: string;
+  case_run_id: QualityId;
+  case_result_ref: QualityId;
+  run_state: "Succeeded" | "Failed" | "Rejected" | "Cancelled" | "Expired";
+  expected_sha256: string;
+  output_sha256: string | null;
+}
+export interface EvaluationSchemaIssue {
+  path: string[];
+  keyword: string;
+}
+export interface EvaluationSchemaObservation {
+  sample_id: QualityId;
+  input_ref: QualityId;
+  schema_ref: QualityId;
+  input_checksum: string;
+  schema_checksum: string;
+  expected_valid: boolean;
+  actual_valid: boolean;
+  issues: EvaluationSchemaIssue[];
+  truncated: boolean;
+}
+export interface EvaluationExecutionReceipt {
+  evaluation_id: QualityId;
+  snapshot_sha256: string;
+  report_sha256: string;
+}
+export interface EvaluationExecutionReport {
+  evaluation_id: QualityId;
+  rule_ref: QualityId;
+  executor_id: QualityId;
+  delegation_id: QualityId;
+  delegation_approval_ref: QualityId;
+  snapshot_sha256: string;
+  rule_checksum: string;
+  completed_at: QualityTime;
+  verdict: "Passed" | "Failed";
+  summary: VerificationSummary;
+  samples: [EvaluationSampleResult, ...EvaluationSampleResult[]];
 }
 export interface EvaluationDatasetDefinition {
   kind: "EVALUATION_DATASET";

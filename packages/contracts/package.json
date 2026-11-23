@@ -76,6 +76,10 @@
     "./metering": {
       "types": "./src/metering.ts",
       "import": "./dist/metering.js"
+    },
+    "./model-export": {
+      "types": "./src/model-export.ts",
+      "import": "./dist/model-export.js"
     }
   },
   "scripts": {

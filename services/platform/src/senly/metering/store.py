@@ -173,6 +173,24 @@ class MeteringStore:
             attribution.captured_at > run["created_at"]
         ):
             raise ValueError("费用归属需要任务创建时有效的原发起主体快照")
+        existing = (
+            connection.execute(
+                text(
+                    "SELECT budget_scope_id,attribution FROM metering.run_account "
+                    "WHERE environment_id=:environment_id AND organization_id=:organization_id "
+                    "AND run_id=:run_id"
+                ),
+                scope.parameters(),
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if existing is not None:
+            if existing["budget_scope_id"] != budget_scope_id or (
+                existing["attribution"] != attribution.model_dump(mode="json")
+            ):
+                raise ValueError("原任务已经绑定其他预算范围或历史发起归属")
+            return
         root_run_id = scope.run_id
         if run["parent_run_id"] is not None:
             parent = (
@@ -234,10 +252,12 @@ class MeteringStore:
             raise ValueError("任务预算范围未配置")
         now: datetime = connection.execute(text("SELECT statement_timestamp()")).scalar_one()
         if any(
-            row["currency"] != currency or not row["valid_from"] <= now < row["valid_until"]
+            row["state"] != "Active"
+            or row["currency"] != currency
+            or not row["valid_from"] <= now < row["valid_until"]
             for row in budgets
         ):
-            raise ValueError("预算币种或当前期限无效")
+            raise ValueError("预算状态、币种或当前期限无效")
         return budgets
 
     def _account(self, connection: Connection, scope: RunScope) -> RowMapping:
@@ -253,8 +273,13 @@ class MeteringStore:
             .one()
         )
 
-    def call(self, connection: Connection, scope: RunScope, call_id: UUID) -> RowMapping:
-        set_scope(connection, scope)
+    def call(
+        self, connection: Connection, scope: RunScope, call_id: UUID, *, lock_run: bool = False,
+    ) -> RowMapping:
+        if lock_run:
+            self._run(connection, scope)
+        else:
+            set_scope(connection, scope)
         return (
             connection.execute(
                 text(
@@ -458,7 +483,11 @@ class MeteringStore:
             if actual is not None and actual != computed:
                 raise ValueError("实时费用与原生用量及固定计价版本不一致")
             actual = computed
-        if evidence.usage_state == "Reconciled" and evidence.kind != "BILL":
+        if (
+            evidence.usage_state == "Reconciled"
+            and evidence.kind != "BILL"
+            and evidence.send_state != "NotSent"
+        ):
             raise ValueError("费用核对需要独立账单或确定未发送依据")
         booked = evidence.settlement_amount if evidence.kind == "DECISION" else actual
         if booked is not None:

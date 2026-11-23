@@ -732,6 +732,41 @@ class DataValidationResult(BaseModel):
     error: DataErrorModel | None
 
 
+class RuleValidationSampleSet(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["RULE_VALIDATION_SAMPLE_SET"]
+    rule_id: UUID
+    rule_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    purpose: Annotated[str, Field(min_length=1, pattern="\\S")]
+    scope_ref: UUID
+    sample_refs: Annotated[list[DataRef], Field(min_length=1)]
+    source_versions: Annotated[list[DataSourceVersion], Field(min_length=1)]
+
+
+class RuleValidationProfile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["RULE_VALIDATION_PROFILE"]
+    rule_id: UUID
+    rule_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    definition_sha256: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    purpose: Annotated[str, Field(min_length=1, pattern="\\S")]
+    scope_ref: UUID
+    sample_set_ref: UUID
+    sample_set_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    required_checks: Annotated[list[DataRef], Field(min_length=1)]
+
+
+class RuleValidationWorkInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    rule_id: UUID
+    request: DataValidateInput
+    definition_sha256: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    profile_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    profile_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    sample_set_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    sample_set_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+
+
 class DataSyncResult(BaseModel):
     model_config = ConfigDict(
         extra="forbid",

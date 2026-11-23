@@ -26,6 +26,7 @@
     "typescript-eslint": "8.48.0",
     "@types/node": "24.10.1",
     "json-schema-to-typescript": "16.0.0",
-    "@apidevtools/json-schema-ref-parser": "11.9.3"
+    "@apidevtools/json-schema-ref-parser": "11.9.3",
+    "s3rver": "3.7.1"
   }
 }

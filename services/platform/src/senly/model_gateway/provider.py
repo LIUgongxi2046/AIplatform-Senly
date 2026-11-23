@@ -92,15 +92,16 @@ class ProviderTransport:
         method: str,
         path: str,
         credential: SecretStr,
-        invocation: ProviderInvocation,
+        call_id: UUID,
+        model_version: str,
         *,
-        send_body: bool,
+        invocation: ProviderInvocation | None = None,
     ) -> ProviderReply:
         endpoint = self.endpoint
         headers = {
             "Authorization": "Bearer " + credential.get_secret_value(),
             "Accept": "application/json",
-            "Idempotency-Key": str(invocation.call_id),
+            "Idempotency-Key": str(call_id),
         }
         with httpx.Client(
             base_url=str(endpoint.base_url).rstrip("/") + "/",
@@ -113,7 +114,7 @@ class ProviderTransport:
                 method,
                 path,
                 headers=headers,
-                json=invocation.model_dump(mode="json") if send_body else None,
+                json=invocation.model_dump(mode="json") if invocation is not None else None,
             ) as response:
                 response.raise_for_status()
                 data = bytearray()
@@ -122,23 +123,30 @@ class ProviderTransport:
                         raise ValueError("模型回执超过登记的响应容量")
                     data.extend(chunk)
                 reply = ProviderReply.model_validate_json(data)
-        if (reply.call_id, reply.model_version) != (invocation.call_id, invocation.model_version):
+        if (reply.call_id, reply.model_version) != (call_id, model_version):
             raise ValueError("模型回执与原调用及固定版本不一致")
         return reply
 
     def invoke(self, invocation: ProviderInvocation, credential: SecretStr) -> ProviderReply:
-        return self._request("POST", "invoke", credential, invocation, send_body=True)
+        return self._request(
+            "POST", "invoke", credential, invocation.call_id, invocation.model_version,
+            invocation=invocation,
+        )
+
+    def read_original_receipt(
+        self, call_id: UUID, model_version: str, credential: SecretStr,
+    ) -> ProviderReply:
+        return self._request("GET", f"calls/{call_id}", credential, call_id, model_version)
 
     def query_original(
         self, invocation: ProviderInvocation, credential: SecretStr
     ) -> ProviderReply:
-        return self._request(
-            "GET", f"calls/{invocation.call_id}", credential, invocation, send_body=False
-        )
+        return self.read_original_receipt(invocation.call_id, invocation.model_version, credential)
 
     def cancel_original(
         self, invocation: ProviderInvocation, credential: SecretStr
     ) -> ProviderReply:
         return self._request(
-            "POST", f"calls/{invocation.call_id}/cancel", credential, invocation, send_body=False
+            "POST", f"calls/{invocation.call_id}/cancel", credential, invocation.call_id,
+            invocation.model_version,
         )

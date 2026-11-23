@@ -145,6 +145,21 @@ class NotificationKind(Enum):
     NOTIFICATION = "NOTIFICATION"
 
 
+class NotificationSourceKind(Enum):
+    RUN = "RUN"
+    WAIT = "WAIT"
+    CASE = "CASE"
+
+
+class NotificationConsumptionState(Enum):
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
+    REJECTED = "REJECTED"
+    UNKNOWN = "UNKNOWN"
+
+
 class NotificationChannel(Enum):
     WORKBENCH = "WORKBENCH"
     HEYSENLY = "HEYSENLY"
@@ -182,6 +197,20 @@ class NotificationAttemptState(Enum):
     Delivered = "Delivered"
     Failed = "Failed"
     Unknown = "Unknown"
+
+
+class NotificationDeliveryOutcome(Enum):
+    Sent = "Sent"
+    Failed = "Failed"
+    Unknown = "Unknown"
+
+
+class NotificationStateEventType(Enum):
+    notification_message_create = "notification.message.create"
+    notification_read = "notification.read"
+    notification_sent = "notification.sent"
+    notification_send_unknown = "notification.send_unknown"
+    notification_delivered = "notification.delivered"
 
 
 class NotificationReadState(Enum):
@@ -713,6 +742,11 @@ class NotificationMessageView(PersonalResourceMetadata):
     event_id: UUID
     event_type: NotificationEventType
     source_occurred_at: AwareDatetime
+    source_kind: NotificationSourceKind
+    source_resource_id: UUID
+    source_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    source_run_id: UUID | None
+    title: Annotated[str, Field(max_length=200, min_length=1, pattern="\\S")]
     settings_id: UUID
     settings_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
     deduplication_hash: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
@@ -758,6 +792,8 @@ class NotificationPage(BaseModel):
     )
     items: list[NotificationSettingsView | NotificationMessageView | NotificationDeletedView]
     next_cursor: Annotated[str | None, Field(min_length=1)]
+    total_count: Annotated[str | None, Field(pattern="^(0|[1-9][0-9]*)$")] = None
+    as_of: AwareDatetime | None = None
 
 
 class NotificationReceiptPage(BaseModel):
@@ -766,3 +802,158 @@ class NotificationReceiptPage(BaseModel):
     )
     items: list[NotificationDeliveryReceipt | NotificationReadReceipt]
     next_cursor: Annotated[str | None, Field(min_length=1)]
+
+
+class NotificationDeliveryInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    notification_id: UUID
+    attempt_id: UUID
+    channel: Literal["WORKBENCH"]
+
+
+class NotificationDeliveryResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal["1.0.0"]
+    environment_id: UUID
+    organization_id: UUID
+    run_id: UUID
+    step_id: UUID
+    job_id: UUID
+    notification_id: UUID
+    receiver_id: UUID
+    attempt_id: UUID
+    channel: Literal["WORKBENCH"]
+    status: NotificationDeliveryOutcome
+    sent_at: AwareDatetime | None
+    error: PersonalErrorModel | None
+
+
+class NotificationDeliveryEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal["1.0.0"]
+    environment_id: UUID
+    organization_id: UUID
+    notification_id: UUID
+    receiver_id: UUID
+    attempt_id: UUID
+    channel: Literal["WORKBENCH"]
+    displayed_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    source_request_ref: UUID
+
+
+class NotificationDeliveryAcknowledgeInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    attempt_id: UUID
+    displayed_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    source_request_ref: UUID
+
+
+class NotificationDeliveryAttemptView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    environment_id: UUID
+    organization_id: UUID
+    notification_id: UUID
+    receiver_id: UUID
+    attempt_id: UUID
+    channel: NotificationChannel
+    status: NotificationAttemptState
+    started_at: AwareDatetime
+    finished_at: AwareDatetime | None
+    source_request_ref: Annotated[str | None, Field(min_length=1)]
+    error: PersonalErrorModel | None
+
+
+class NotificationConsumptionInput(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    source_kind: NotificationSourceKind
+    event_id: UUID
+    source_resource_id: UUID
+    source_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    receiver_id: UUID
+
+
+class NotificationConsumptionResult(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    schema_version: Literal["1.0.0"]
+    environment_id: UUID
+    organization_id: UUID
+    source_kind: NotificationSourceKind
+    event_id: UUID
+    source_resource_id: UUID
+    source_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    receiver_id: UUID
+    run_id: UUID
+    step_id: UUID
+    job_id: UUID
+    state: NotificationConsumptionState
+    notification_ids: list[UUID]
+    error: PersonalErrorModel | None
+
+
+class NotificationStateEvent(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    schema_version: Literal["1.0.0"]
+    environment_id: UUID
+    organization_id: UUID
+    event_id: UUID
+    notification_id: UUID
+    attempt_id: UUID | None
+    receiver_id: UUID
+    channel: NotificationChannel
+    message_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    event_type: NotificationStateEventType
+    delivery_status: NotificationDeliveryState
+    occurred_at: AwareDatetime
+    audit_ref: UUID
+
+
+class NotificationExportRequestKey(RootModel[str]):
+    root: Annotated[str, Field(min_length=1, max_length=128, pattern="\\S")]
+
+
+class NotificationExportFilter(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    channel: NotificationChannel | None = None
+    delivery_status: NotificationDeliveryState | None = None
+    read_state: NotificationReadState | None = None
+    search: Annotated[str | None, Field(min_length=1, max_length=2000, pattern="\\S")] = None
+
+
+class NotificationExportInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    filters: NotificationExportFilter
+    purpose: Annotated[str, Field(min_length=1, max_length=128, pattern="\\S")]
+    expected_scope_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+
+
+class NotificationExportItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    notification_id: UUID
+    version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    document: NotificationMessageView
+
+
+class NotificationExportContent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal["1.0.0"]
+    environment_id: UUID
+    organization_id: UUID
+    export_id: UUID
+    snapshot_id: UUID
+    run_id: UUID
+    step_id: UUID
+    job_id: UUID
+    principal_id: UUID
+    scope_id: UUID
+    scope_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    as_of: AwareDatetime
+    generated_at: AwareDatetime
+    filters: NotificationExportFilter
+    purpose: Annotated[str, Field(min_length=1, max_length=128, pattern="\\S")]
+    items: list[NotificationExportItem]

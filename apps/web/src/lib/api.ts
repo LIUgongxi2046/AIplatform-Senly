@@ -1,4 +1,9 @@
-import type { ErrorEnvelope, RunSnapshot, RunView } from "@senly/contracts";
+import type {
+  ContinueRunInput,
+  ErrorEnvelope,
+  RunSnapshot,
+  RunView,
+} from "@senly/contracts";
 import type {
   ControlledResult,
   SessionScopeSelectionInput,
@@ -61,22 +66,97 @@ export class ApiClient {
     key: string,
     validate: ValidateFunction<T>,
     signal: AbortSignal,
+    current_version?: string,
   ) {
+    return this.sendWrite(
+      "POST",
+      path,
+      body,
+      key,
+      validate,
+      signal,
+      current_version,
+    );
+  }
+
+  private async sendWrite<T>(
+    method: "POST" | "PATCH" | "PUT",
+    path: string,
+    body: unknown,
+    key: string,
+    validate: ValidateFunction<T>,
+    signal: AbortSignal,
+    current_version?: string,
+  ) {
+    if (current_version !== undefined && !/^[1-9][0-9]*$/.test(current_version))
+      throw new Error("当前资源版本必须使用正整数形式的字符串");
     const csrf = await this.csrf();
     if (!csrf) throw new Error("当前会话缺少CSRF凭证");
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrf,
+      "Idempotency-Key": key,
+    };
+    if (current_version !== undefined)
+      headers["If-Match"] = `"${current_version}"`;
     return checked(
       validate,
       await (
         await this.response(path, signal, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-Token": csrf,
-            "Idempotency-Key": key,
-          },
+          method,
+          headers,
           body: JSON.stringify(body),
         })
       ).json(),
+    );
+  }
+
+  writeVersioned<T>(
+    path: string,
+    body: unknown,
+    key: string,
+    current_version: string,
+    validate: ValidateFunction<T>,
+    signal: AbortSignal,
+  ) {
+    return this.write(path, body, key, validate, signal, current_version);
+  }
+
+  patchVersioned<T>(
+    path: string,
+    body: unknown,
+    key: string,
+    current_version: string,
+    validate: ValidateFunction<T>,
+    signal: AbortSignal,
+  ) {
+    return this.sendWrite(
+      "PATCH",
+      path,
+      body,
+      key,
+      validate,
+      signal,
+      current_version,
+    );
+  }
+
+  putVersioned<T>(
+    path: string,
+    body: unknown,
+    key: string,
+    current_version: string,
+    validate: ValidateFunction<T>,
+    signal: AbortSignal,
+  ) {
+    return this.sendWrite(
+      "PUT",
+      path,
+      body,
+      key,
+      validate,
+      signal,
+      current_version,
     );
   }
 
@@ -133,6 +213,33 @@ export class ApiClient {
     );
     if (response.status !== 204) throw new Error("游标复验未返回204");
   }
+  async readContinuation(run_id: string, signal: AbortSignal) {
+    const response = await this.response(
+      `/api/v1/runs/${encodeURIComponent(run_id)}/continuations`,
+      signal,
+    );
+    const value: unknown = await response.json();
+    return value === null
+      ? null
+      : checked(sharedValidator<RunView>("RunView"), value);
+  }
+
+  continueRun(
+    run_id: string,
+    input: ContinueRunInput,
+    key: string,
+    signal: AbortSignal,
+  ) {
+    checked(sharedValidator<ContinueRunInput>("ContinueRunInput"), input);
+    return this.write(
+      `/api/v1/runs/${encodeURIComponent(run_id)}/continuations`,
+      input,
+      key,
+      sharedValidator<RunView>("RunView"),
+      signal,
+    );
+  }
+
   async cancel(
     run_id: string,
     version: string,

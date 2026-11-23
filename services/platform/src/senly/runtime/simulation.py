@@ -42,6 +42,12 @@ class SimulatedSourceReader:
             raise ValueError("原模拟来源回执已经固定")
         self.receipts[wait_id] = receipt
 
+    def query_original(self, wait: WaitResult) -> ExternalResolution | None:
+        if not self.verify_unknown(wait):
+            raise PermissionError("当前范围没有所需原写入记录")
+        self.query_count += 1
+        return self.receipts.get(wait.wait_id)
+
     def query(self, wait_id: UUID, source_ref: str, resolution_ref: str) -> ExternalResolution:
         receipt = self.receipts.get(wait_id)
         if receipt is None:

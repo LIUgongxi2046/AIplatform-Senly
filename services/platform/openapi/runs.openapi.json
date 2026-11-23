@@ -3,6 +3,260 @@
   "info": { "title": "Senly Run接口", "version": "1.0.0" },
   "security": [{ "session": [] }, { "delegatedToken": [] }],
   "paths": {
+    "/api/v1/applications/{id}/debug-runs": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": {
+        "operationId": "startSchemaDebug",
+        "x-permission": "application.debug",
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/SchemaDebugInput" } } }
+        },
+        "responses": {
+          "201": { "description": "当前应用修订的调试结果", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/SchemaDebugView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "get": {
+        "operationId": "listSchemaDebugRuns",
+        "x-permission": "application.debug",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 } },
+          { "name": "run_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "cursor", "in": "query", "schema": { "type": "string", "minLength": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "当前主体可读取的应用调试历史", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/SchemaDebugHistory" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/applications/{id}/debug-runs/{run_id}/resume": {
+      "post": {
+        "operationId": "resumeSchemaDebugRun",
+        "x-permission": "application.debug",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "run_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" }
+        ],
+        "responses": {
+          "200": { "description": "原运行的当前调试结果", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/SchemaDebugView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/applications/{id}/debug-runs/{run_id}/calls/{call_id}/original-receipt": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "run_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "call_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": {
+        "operationId": "getWorkflowModelCall",
+        "x-permission": "application.debug",
+        "description": "原发起人按当前任职及用量读取权限获取原调试调用的当前计量。",
+        "responses": {
+          "200": { "$ref": "#/components/responses/WorkflowModelCall" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "operationId": "reconcileWorkflowModelCall",
+        "x-permission": "application.debug",
+        "description": "具有模型计量核对权限的原发起人查询已结束且发送结果未知的原调用。",
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" },
+          { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string", "pattern": "^\"[1-9][0-9]{0,18}\"$" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/WorkflowModelCall" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/triggers/{trigger_id}/events": {
+      "post": {
+        "operationId": "receiveTriggerEvent",
+        "x-permission": "application.run",
+        "security": [{ "webhookService": [] }],
+        "parameters": [
+          { "name": "trigger_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "X-Senly-Signature", "in": "header", "required": true, "description": "原始 JSON 请求正文的 HMAC-SHA256 小写十六进制摘要", "schema": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["trigger_id", "trigger_revision", "source_system_id", "external_event_id", "nonce", "sent_at", "source_object_id", "source_object_version", "payload"],
+            "dependentRequired": { "plugin": ["event"], "event": ["plugin"] },
+            "properties": {
+              "trigger_id": { "type": "string", "format": "uuid" },
+              "trigger_revision": { "$ref": "#/components/schemas/Version" },
+              "source_system_id": { "type": "string", "format": "uuid" },
+              "external_event_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "nonce": { "type": "string", "minLength": 16, "maxLength": 128 },
+              "sent_at": { "type": "string", "format": "date-time" },
+              "source_object_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "source_object_version": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "plugin": { "type": "string", "enum": ["企业微信", "飞书", "GitHub"], "description": "插件事件正文使用已发布插件名称" },
+              "event": { "type": "string", "pattern": "\\S", "minLength": 1, "maxLength": 200, "description": "插件事件正文使用已发布事件名称" },
+              "payload": { "type": "object", "description": "依据当前触发器发布的事件 Schema 验证" }
+            }
+          } } }
+        },
+        "responses": {
+          "202": { "description": "已接收的事件和原 Run", "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["event_id", "run_id", "replayed"],
+            "properties": {
+              "event_id": { "type": "string", "format": "uuid" },
+              "run_id": { "type": "string", "format": "uuid" },
+              "replayed": { "type": "boolean" }
+            }
+          } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/triggers": {
+      "get": {
+        "operationId": "listTriggers",
+        "x-permission": "run.read",
+        "responses": {
+          "200": { "description": "当前可读来源 Run 的触发器配置及已登记定时发布的执行时点和触发处置", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/TriggerPage" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/triggers/{trigger_id}/github": {
+      "post": {
+        "operationId": "receiveGitHubPush",
+        "x-permission": "application.run",
+        "security": [],
+        "parameters": [
+          { "name": "trigger_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "X-Hub-Signature-256", "in": "header", "required": true, "schema": { "type": "string", "pattern": "^sha256=[a-f0-9]{64}$" } },
+          { "name": "X-GitHub-Event", "in": "header", "required": true, "schema": { "type": "string", "enum": ["push", "ping"] } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": {
+          "202": { "$ref": "#/paths/~1api~1v1~1triggers~1{trigger_id}~1events/post/responses/202" },
+          "204": { "description": "GitHub 仓库 Webhook 登记校验已接收" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/triggers/{trigger_id}/feishu": {
+      "post": {
+        "operationId": "receiveFeishuMessage",
+        "x-permission": "application.run",
+        "security": [],
+        "parameters": [
+          { "name": "trigger_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "X-Lark-Signature", "in": "header", "schema": { "type": "string", "pattern": "^[a-f0-9]{64}$" } },
+          { "name": "X-Lark-Request-Timestamp", "in": "header", "schema": { "type": "string", "pattern": "^[0-9]{10,11}$" } },
+          { "name": "X-Lark-Request-Nonce", "in": "header", "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "additionalProperties": false, "required": ["encrypt"],
+          "properties": { "encrypt": { "type": "string", "contentEncoding": "base64" } }
+        } } } },
+        "responses": {
+          "200": { "description": "URL 校验返回 challenge，接收事件返回空对象", "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "properties": { "challenge": { "type": "string" } }
+          } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/triggers/{trigger_id}/wecom": {
+      "parameters": [
+        { "name": "trigger_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "msg_signature", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{40}$" } },
+        { "name": "timestamp", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[0-9]{10,11}$" } },
+        { "name": "nonce", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" } }
+      ],
+      "get": {
+        "operationId": "verifyWeComCallback",
+        "x-permission": "wecom.verify",
+        "security": [],
+        "parameters": [
+          { "name": "echostr", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 1024 } }
+        ],
+        "responses": {
+          "200": { "description": "校验串明文", "content": { "text/plain": { "schema": { "type": "string" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "operationId": "receiveWeComMessage",
+        "x-permission": "application.run",
+        "security": [],
+        "requestBody": { "required": true, "content": {
+          "application/xml": { "schema": { "type": "string" } },
+          "text/xml": { "schema": { "type": "string" } }
+        } },
+        "responses": {
+          "200": { "description": "已接收普通消息、审批完成通知或已确认的其他审批状态返回空正文" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/triggers/{node_key}/state": {
+      "post": {
+        "operationId": "setTriggerState",
+        "x-permission": "application.run",
+        "parameters": [
+          { "name": "node_key", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 128 } },
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["application_id", "enabled"],
+            "properties": {
+              "application_id": { "type": "string", "format": "uuid" },
+              "enabled": { "type": "boolean" }
+            }
+          } } }
+        },
+        "responses": {
+          "201": { "description": "持久登记的触发器状态", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/TriggerView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/triggers/{node_key}/history": {
+      "get": {
+        "operationId": "listTriggerStateHistory",
+        "x-permission": "run.read",
+        "parameters": [
+          { "name": "node_key", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 128 } },
+          { "name": "application_id", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "cursor", "in": "query", "description": "绑定当前授权范围、应用、节点和读取水位的续读游标。", "schema": { "type": "string", "minLength": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": { "description": "当前应用和节点的触发器启停记录", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/TriggerHistoryPage" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
     "/api/v1/runs": {
       "post": {
         "operationId": "createRun",
@@ -127,6 +381,181 @@
         }
       }
     },
+    "/api/v1/runs/{run_id}/status-check": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "checkRunStatus",
+        "x-permission": "run.read",
+        "description": "从同一授权Run快照读取执行、业务、计量和审计状态。缺少已登记依据时引用返回null。",
+        "responses": {
+          "200": { "description": "原任务四项状态与核查依据", "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["run", "checks", "checked_at"],
+            "properties": {
+              "run": { "$ref": "#/components/schemas/RunView" },
+              "checks": {
+                "type": "array", "minItems": 4, "maxItems": 4,
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["name", "state", "evidence_ref", "detail"],
+                  "properties": {
+                    "name": { "type": "string" },
+                    "state": { "type": "string" },
+                    "evidence_ref": { "type": ["string", "null"] },
+                    "detail": { "type": "string" }
+                  }
+                }
+              },
+              "checked_at": { "type": "string", "format": "date-time" }
+            }
+          } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/audit": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "listRunAuditEvents",
+        "x-permission": "audit.read",
+        "description": "同时核验原Run的run.read和audit.read。按同一读取水位分页查询原审计事件。",
+        "parameters": [
+          { "name": "cursor", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": { "description": "当前Run的原审计事件及续读游标", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/governance.schema.json#/$defs/AuditPage" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/artifacts": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "listRunArtifacts", "x-permission": "run.read",
+        "responses": {
+          "200": { "description": "原 Run 当前获准的产物列表", "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false, "required": ["items", "as_of"],
+            "properties": {
+              "items": { "type": "array", "items": { "$ref": "#/components/schemas/RunArtifactView" } },
+              "as_of": { "type": "string", "format": "date-time" }
+            }
+          } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/technical": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "getRunTechnical", "x-permission": "run.read",
+        "responses": {
+          "200": { "description": "原 Run 同一读取水位的技术详情", "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["run", "steps", "waits", "results", "events", "admission", "input", "as_of"],
+            "properties": {
+              "run": { "$ref": "#/components/schemas/RunView" },
+              "steps": { "type": "array", "items": { "$ref": "#/components/schemas/RunTechnicalStep" } },
+              "waits": { "type": "array", "items": { "$ref": "#/components/schemas/RunWaitView" } },
+              "results": { "type": "array", "items": { "$ref": "#/components/schemas/RunArtifactView" } },
+              "events": { "type": "array", "items": { "$ref": "#/components/schemas/StreamEvent" } },
+              "admission": { "type": "object" },
+              "input": {},
+              "as_of": { "type": "string", "format": "date-time" }
+            }
+          } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/waits": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "listRunWaits",
+        "x-permission": "run.read",
+        "responses": {
+          "200": { "description": "当前Run的等待及原决定编号", "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": false,
+            "required": ["items", "next_cursor", "as_of"],
+            "properties": {
+              "items": { "type": "array", "items": { "$ref": "#/components/schemas/RunWaitView" } },
+              "next_cursor": { "type": ["string", "null"] },
+              "as_of": { "type": "string", "format": "date-time" }
+            }
+          } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/waits/{wait_id}/original-write": {
+      "parameters": [
+        { "$ref": "#/components/parameters/RunId" },
+        { "name": "wait_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": {
+        "operationId": "getOriginalWrite",
+        "x-permission": "wait.reconcile",
+        "description": "按原Run和等待授权读取原请求引用、四项状态和现有核查结果。读取不联系来源。",
+        "responses": {
+          "200": { "description": "原请求及核查摘要", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/shared.schema.json#/$defs/OriginalWriteView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "operationId": "reconcileOriginalWrite",
+        "x-permission": "wait.reconcile",
+        "description": "按持久原请求读取可信来源。收到确定结果后复验来源、后置条件、授权及原版本。终态任务仅可登记迟到证据。",
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "../../../design/lld/shared.schema.json#/$defs/ContinueRunInput" } } }
+        },
+        "responses": {
+          "200": { "description": "当前原请求及核查结果", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/shared.schema.json#/$defs/OriginalWriteView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/continuations": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "post": {
+        "operationId": "continueRun",
+        "x-permission": "application.run",
+        "description": "核验原Run的run.read与原发布执行授权，沿用原输入和已批准任务时长，保存依据并调度尚未完成步骤。历史调试缺少固定工作流执行依据时返回409及DEBUG_CONTINUATION_EVIDENCE_UNAVAILABLE。若原模型调用需要核对回执，返回409及DEBUG_CONTINUATION_RECEIPT_REQUIRED。",
+        "parameters": [
+          { "$ref": "#/components/parameters/IdempotencyKey" },
+          { "$ref": "#/components/parameters/CsrfToken" },
+          { "$ref": "#/components/parameters/Origin" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "$ref": "../../../design/lld/shared.schema.json#/$defs/ContinueRunInput"
+          } } }
+        },
+        "responses": {
+          "202": { "description": "已保存并调度关联Run", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunView" } } } },
+          "409": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "get": {
+        "operationId": "getRunContinuation",
+        "x-permission": "run.read",
+        "description": "按原Run、当前主体及应用授权读取本次关联的任务摘要。通过继续执行准入但无已登记关联时返回null。历史调试缺少固定工作流执行依据时返回409及DEBUG_CONTINUATION_EVIDENCE_UNAVAILABLE。",
+        "responses": {
+          "200": { "description": "已登记关联的当前任务摘要", "content": { "application/json": { "schema": {
+            "anyOf": [{ "$ref": "#/components/schemas/RunView" }, { "type": "null" }]
+          } } } },
+          "409": { "$ref": "#/components/responses/Error" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
     "/api/v1/runs/{run_id}/events": {
       "parameters": [{ "$ref": "#/components/parameters/RunId" }],
       "get": {
@@ -150,6 +579,7 @@
   },
   "components": {
     "securitySchemes": {
+      "webhookService": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "发布绑定的可信服务令牌" },
       "session": { "type": "apiKey", "in": "cookie", "name": "senly_session" },
       "delegatedToken": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "可信入口签发的短期受众受限令牌，服务调用同时复验有效委托范围" }
     },
@@ -160,6 +590,67 @@
       "Origin": { "name": "Origin", "in": "header", "required": false, "description": "使用Cookie会话写入时必须提供获准Origin，令牌入口独立校验受众和委托", "schema": { "type": "string", "format": "uri" } }
     },
     "schemas": {
+      "RunArtifactView": {
+        "type": "object", "additionalProperties": false,
+        "required": ["result_ref", "run_id", "resource_type", "object_id", "version", "schema_id", "schema_version", "created_at", "label"],
+        "properties": {
+          "result_ref": { "type": "string", "format": "uuid" },
+          "run_id": { "type": "string", "format": "uuid" },
+          "resource_type": { "type": "string" },
+          "object_id": { "type": "string", "format": "uuid" },
+          "version": { "$ref": "#/components/schemas/Version" },
+          "schema_id": { "type": "string" },
+          "schema_version": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "label": { "type": "string" }
+        }
+      },
+      "RunTechnicalStep": {
+        "type": "object", "additionalProperties": false,
+        "required": ["environment_id", "organization_id", "run_id", "step_id", "node_key", "activation_no", "status", "version", "queue", "dependencies", "result_ref", "started_at", "finished_at", "error", "blockers", "occurred_at"],
+        "properties": {
+          "environment_id": { "type": "string", "format": "uuid" },
+          "organization_id": { "type": "string", "format": "uuid" },
+          "run_id": { "type": "string", "format": "uuid" },
+          "step_id": { "type": "string", "format": "uuid" },
+          "node_key": { "type": "string" },
+          "activation_no": { "type": "integer" },
+          "status": { "type": "string" },
+          "version": { "$ref": "#/components/schemas/Version" },
+          "queue": { "type": "string" },
+          "dependencies": { "type": "array", "items": { "type": "string" } },
+          "result_ref": { "type": ["string", "null"], "format": "uuid" },
+          "started_at": { "type": ["string", "null"], "format": "date-time" },
+          "finished_at": { "type": ["string", "null"], "format": "date-time" },
+          "error": { "anyOf": [{ "$ref": "#/components/schemas/ErrorEnvelope" }, { "type": "null" }] },
+          "blockers": { "type": "array", "items": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/WaitResult" } },
+          "occurred_at": { "type": ["string", "null"], "format": "date-time" }
+        }
+      },
+      "RunWaitView": {
+        "type": "object", "additionalProperties": false,
+        "required": ["wait_id", "run_id", "step_id", "kind", "status", "version", "object_id", "object_version", "parameter_hash", "question", "responsible_principal_id", "responsible_role", "expires_at", "resolved_at", "decision_ref", "created_at", "run_state", "purpose"],
+        "properties": {
+          "wait_id": { "type": "string", "format": "uuid" },
+          "run_id": { "type": "string", "format": "uuid" },
+          "step_id": { "type": "string", "format": "uuid" },
+          "kind": { "type": "string" },
+          "status": { "type": "string" },
+          "version": { "$ref": "#/components/schemas/Version" },
+          "object_id": { "type": "string", "format": "uuid" },
+          "object_version": { "type": "string" },
+          "parameter_hash": { "type": "string" },
+          "question": { "type": ["string", "null"] },
+          "responsible_principal_id": { "type": ["string", "null"], "format": "uuid" },
+          "responsible_role": { "type": ["string", "null"] },
+          "expires_at": { "type": "string", "format": "date-time" },
+          "resolved_at": { "type": ["string", "null"], "format": "date-time" },
+          "decision_ref": { "type": ["string", "null"], "format": "uuid" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "run_state": { "type": "string" },
+          "purpose": { "type": "string" }
+        }
+      },
       "CreateRunRequest": { "$ref": "../../../design/lld/shared.schema.json#/$defs/CreateRunRequest" },
       "RunView": { "$ref": "../../../design/lld/shared.schema.json#/$defs/RunView" },
       "RunSnapshot": { "$ref": "../../../design/lld/shared.schema.json#/$defs/RunSnapshot" },
@@ -170,6 +661,11 @@
       "ErrorEnvelope": { "$ref": "../../../design/lld/shared.schema.json#/$defs/ErrorEnvelope" }
     },
     "responses": {
+      "WorkflowModelCall": {
+        "description": "原调试调用的计量、供应商发送状态和预算预占",
+        "headers": { "ETag": { "schema": { "type": "string", "pattern": "^\"[1-9][0-9]{0,18}\"$" } } },
+        "content": { "application/json": { "schema": { "$ref": "../../../design/lld/metering.schema.json#/$defs/ModelCallView" } } }
+      },
       "Error": { "description": "明确错误及恢复动作", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } }
     }
   }

@@ -4,6 +4,7 @@ from typing import Any, cast
 from uuid import UUID
 
 from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema.exceptions import ValidationError
 from jsonschema.protocols import Validator
 from pydantic import BaseModel, JsonValue
 from referencing import Registry, Resource
@@ -110,12 +111,19 @@ class SchemaRegistry:
         self.require_definitions([name])
         self.validate_reference(self._uri + "#/$defs/" + name, payload)
 
+    def definition_schema(self, name: str) -> JsonValue:
+        self.require_definitions([name])
+        return deepcopy(cast(JsonValue, self._schema["$defs"][name]))
+
     def validate_reference(self, reference: str, payload: JsonValue) -> None:
         if not self.is_valid_reference(reference, payload):
             # 错误不包含可能敏感的请求正文。
             raise ValueError("输入不符合Schema定义 " + reference)
 
     def is_valid_reference(self, reference: str, payload: JsonValue) -> bool:
+        return self.reference_error(reference, payload) is None
+
+    def reference_error(self, reference: str, payload: JsonValue) -> ValidationError | None:
         self.require_schema_references([reference])
         validator = cast(
             Validator,
@@ -125,7 +133,7 @@ class SchemaRegistry:
                 format_checker=FormatChecker(),
             ),
         )
-        return validator.is_valid(payload)
+        return next(validator.iter_errors(payload), None)
 
     def decode[T: BaseModel](self, name: str, payload: JsonValue, model: type[T]) -> T:
         self.validate(name, payload)

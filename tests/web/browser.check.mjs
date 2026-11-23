@@ -1,12 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
 import { createServer } from "vite";
 import { chromium } from "playwright";
 import { SimulatedRunApi } from "./simulated-run-api.mjs";
 
 test("AC-C05 实际Chrome中的SIMULATED焦点、键盘、长内容与响应式行为", async (t) => {
   const root = process.cwd();
+  const document = new JSDOM(await readFile("apps/web/index.html", "utf8"));
+  const stylesheets = [
+    ...document.window.document.querySelectorAll('link[rel="stylesheet"]'),
+  ]
+    .map((element) => element.outerHTML)
+    .join("");
+  document.window.close();
   const principal = "00000000-0000-4000-8000-000000000001";
   const organization = "00000000-0000-4000-8000-000000000002";
   const environment = "00000000-0000-4000-8000-000000000003";
@@ -63,7 +72,7 @@ test("AC-C05 实际Chrome中的SIMULATED焦点、键盘、长内容与响应式�
             if (request.url === "/__simulated-c05") {
               response.setHeader("Content-Type", "text/html; charset=utf-8");
               response.end(
-                `<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/@vite/client"></script><script type="module" src="/@fs/${path.join(root, "tests/web/browser-harness.tsx")}"></script></body></html>`,
+                `<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">${stylesheets}</head><body><div id="root"></div><script type="module" src="/@vite/client"></script><script type="module" src="/@fs/${path.join(root, "tests/web/browser-harness.tsx")}"></script></body></html>`,
               );
               return;
             }
@@ -179,7 +188,7 @@ test("AC-C05 实际Chrome中的SIMULATED焦点、键盘、长内容与响应式�
     await page
       .getByLabel("编辑正文", { exact: true })
       .fill("SIMULATED浏览器编辑");
-    await page.getByRole("link", { name: "我的任务", exact: true }).click();
+    await page.getByRole("link", { name: "查看我的任务", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "处理未保存编辑" });
     await dialog.waitFor();
     await page.keyboard.press("Escape");
@@ -188,7 +197,7 @@ test("AC-C05 实际Chrome中的SIMULATED焦点、键盘、长内容与响应式�
       await page.getByLabel("编辑正文", { exact: true }).inputValue(),
       "SIMULATED浏览器编辑",
     );
-    await page.getByRole("link", { name: "我的任务", exact: true }).click();
+    await page.getByRole("link", { name: "查看我的任务", exact: true }).click();
     await dialog
       .getByRole("button", { name: "放弃编辑并离开", exact: true })
       .click();
@@ -266,14 +275,14 @@ test("AC-C05 实际Chrome中的SIMULATED焦点、键盘、长内容与响应式�
       await page.setViewportSize({ width, height: 1000 });
       const navigation = page.getByRole("complementary", { name: "主导航" });
       const toggle = page.getByRole("button", {
-        name: "导航菜单",
+        name: "展开或收起导航",
         exact: true,
       });
       if (width <= 960) {
-        assert.equal(await navigation.isVisible(), false);
+        assert.ok((await navigation.boundingBox()).x < 0);
         await toggle.focus();
         await page.keyboard.press("Enter");
-        assert.equal(await navigation.isVisible(), true);
+        assert.equal((await navigation.boundingBox()).x, 0);
         await toggle.press("Enter");
       } else assert.equal(await navigation.isVisible(), true);
       assert.equal(
@@ -298,6 +307,21 @@ test("AC-C05 实际Chrome中的SIMULATED焦点、键盘、长内容与响应式�
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
       true,
+      JSON.stringify(
+        await page.evaluate(() => ({
+          viewport: innerWidth,
+          document: document.documentElement.scrollWidth,
+          overflow: [
+            ...document.querySelectorAll("#sidebar, .topbar > *, #content > *"),
+          ]
+            .map((element) => ({
+              tag: element.tagName,
+              class_name: element.className,
+              right: element.getBoundingClientRect().right,
+            }))
+            .filter((item) => item.right > innerWidth),
+        })),
+      ),
     );
     await page.getByRole("button", { name: "打开对话框", exact: true }).click();
     await page.getByRole("dialog", { name: "SIMULATED键盘对话框" }).waitFor();

@@ -60,7 +60,9 @@ def create_application(
         else:
             raise PermissionError("当前能力尚未具备获准适配器")
         protocol.registry.validate(schema_name, result)
-        coordinator.save_result(result_id, result, payload["deadline"])
+        coordinator.save_result(
+            result_id, result, payload["deadline"], authorize=message.method != Method.stopInput
+        )
         response: dict[str, JsonValue] = {
             "protocol_version": "1.0.0",
             "message_id": str(message.message_id),

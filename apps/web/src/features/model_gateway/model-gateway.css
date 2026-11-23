@@ -1,0 +1,441 @@
+.cap4-page {
+  --line: #e4e9e6;
+  --green: #08704f;
+  --brand: #075d45;
+  --surface: #f8faf9;
+  --muted: #7d8b82;
+  --ink: #18211e;
+  --radius: 12px;
+  min-width: 0;
+  color: var(--ink);
+}
+.cap4-page .page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+.cap4-page .page-head h1 {
+  margin: 0;
+}
+.cap4-page .title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.cap4-page .title-group h1 {
+  overflow-wrap: anywhere;
+}
+.cap4-page .title-group.heading-with-path {
+  display: block;
+}
+.cap4-page .back-link {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  flex-shrink: 0;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 16px;
+}
+.cap4-page .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cap4-page .button {
+  min-height: 36px;
+  padding: 8px 14px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.cap4-page .button:hover {
+  background: var(--surface);
+}
+.cap4-page .button.primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.cap4-page .button.primary:hover {
+  background: #055e42;
+}
+.cap4-page .text-button {
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font-size: 12px;
+  padding: 0;
+  text-align: left;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.cap4-page .panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.cap4-page .usage-detail-grid > .panel + .panel {
+  margin-top: 0;
+}
+.cap4-page .panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.cap4-page .panel-head h2,
+.cap4-page .panel-head h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.cap4-page .panel-pad {
+  padding: 22px 24px;
+}
+.cap4-page .metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+.cap4-page .metric {
+  position: relative;
+  padding: 20px 22px;
+  min-height: 114px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  min-width: 0;
+}
+.cap4-page .metric-label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.cap4-page .metric-number {
+  font-size: 28px;
+  line-height: 1.4;
+  margin-top: 12px;
+  letter-spacing: -0.8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cap4-page .metric-number small {
+  font-size: 11px;
+  letter-spacing: 0;
+  margin-left: 10px;
+  color: var(--green);
+  font-weight: 400;
+}
+.cap4-page .metric-reference {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cap4-page .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.cap4-page .pill.green {
+  background: #ecf5ef;
+  color: var(--green);
+  border-color: #e1eee6;
+}
+.cap4-page .pill.amber {
+  background: #fff7e5;
+  color: #8c651f;
+  border-color: #f4e9ce;
+}
+.cap4-page .pill.blue {
+  background: #eff5fc;
+  color: #4273a6;
+  border-color: #e5edf7;
+}
+.cap4-page .cap4-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 14px;
+  flex-wrap: wrap;
+}
+.cap4-page .cap4-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 240px;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 12px;
+  background: #fff;
+}
+.cap4-page .cap4-search:focus-within {
+  outline: 2px solid #08704f44;
+  outline-offset: 1px;
+}
+.cap4-page .cap4-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  min-height: 0;
+  padding: 11px 0;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+}
+.cap4-page .cap4-filter select {
+  min-width: 123px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 8px 28px 8px 12px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.cap4-page .cap4-filter button[type="submit"] {
+  min-height: 40px;
+  background: #fff;
+  color: var(--ink);
+}
+.cap4-page .table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0;
+}
+.cap4-page .table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cap4-page .table-wrap th {
+  background: #f8faf9;
+  text-align: left;
+  font-weight: 400;
+  font-size: 11px;
+  color: #7a867f;
+  padding: 13px 16px;
+  white-space: nowrap;
+}
+.cap4-page .table-wrap td {
+  padding: 15px 16px;
+  border-bottom: 1px solid #edf0ee;
+  font-size: 12px;
+  vertical-align: top;
+  line-height: 1.6;
+  max-width: 310px;
+  overflow-wrap: anywhere;
+}
+.cap4-page .table-wrap tr:last-child td {
+  border-bottom: 0;
+}
+.cap4-page .table-wrap td small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.cap4-page .cap4-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.cap4-page .cap4-grid > .panel + .panel {
+  margin-top: 0;
+}
+.cap4-page .cap4-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cap4-page .cap4-note:first-child {
+  padding-top: 6px;
+}
+.cap4-page .cap4-note:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+.cap4-page .cap4-note strong {
+  font-size: 13px;
+}
+.cap4-page .cap4-note p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin: 5px 0 0;
+}
+.cap4-page .cap4-note .pill {
+  flex: none;
+}
+.cap4-page .cap4-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cap4-page .state-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.cap4-page .state-strip code {
+  font-size: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 7px;
+  overflow-wrap: anywhere;
+}
+.cap4-page .configuration {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 24px;
+  align-items: start;
+}
+.cap4-page .configuration > section,
+.cap4-page .configuration > aside {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.cap4-page .facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+.cap4-page .facts > div {
+  padding: 16px 0;
+  border-bottom: 1px solid #eef2ef;
+  min-width: 0;
+}
+.cap4-page .facts dt {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.cap4-page .facts dd {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.cap4-page .configuration aside .facts {
+  grid-template-columns: 1fr;
+}
+.cap4-page .cap4-empty {
+  padding: 26px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.cap4-page .route-pending {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.cap4-page .table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.cap4-page .table-footer > div {
+  display: flex;
+  gap: 12px;
+}
+.cap4-page .export-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin: 0 0 14px;
+}
+.cap4-page .export-result {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 14px 16px;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.cap4-page dialog {
+  max-width: min(720px, 94vw);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+.cap4-page dialog h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+@media (max-width: 1100px) {
+  .cap4-page .cap4-grid,
+  .cap4-page .configuration {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cap4-page .table-wrap table {
+    min-width: 720px;
+  }
+}
+@media (max-width: 720px) {
+  .cap4-page .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cap4-page .cap4-filter {
+    gap: 8px;
+  }
+  .cap4-page .cap4-search {
+    flex-basis: 100%;
+  }
+  .cap4-page .cap4-grid {
+    gap: 14px;
+  }
+}

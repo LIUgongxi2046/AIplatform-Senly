@@ -29,7 +29,16 @@ ASSET_OPERATIONS = {
     verb + resource
     for resource in ("Skill", "ContextProfile", "Artifact")
     for verb in ("get", "create", "publish", "export", "deliver", "receive")
-} | {"listSkills", "listContextProfiles", "listArtifacts", "updateSkill", "updateContextProfile"}
+} | {
+    "listSkills",
+    "listContextProfiles",
+    "listArtifacts",
+    "updateSkill",
+    "updateContextProfile",
+    "listAssetDeliveries",
+    "getAssetDelivery",
+    "receiveAssetDelivery",
+}
 CATALOG_OPERATIONS = {
     verb + resource
     for resource in ("Project", "Application", "AssetRevision")
@@ -59,6 +68,7 @@ CAPABILITY_OPERATIONS = {
     "listTools",
     "listAccessGrants",
     "listModels",
+    "exportModels",
     "listModelAccessRecords",
     "updateTool",
     "updateModel",
@@ -178,13 +188,22 @@ def test_ac_c02_quality_resource_operations_have_pinned_schemas(
     [
         ("cases", "cases、", {"assign", "accept", "return", "complete", "reopen"}),
         ("opportunities", "opportunities、", {"review", "approve", "exit"}),
-        ("assets", "skills、", {"publish", "export", "deliver", "receive"}),
+        (
+            "assets",
+            "skills、",
+            {
+                "skills": {"publish", "export", "deliver", "receive"},
+                "context-profiles": {"publish", "export", "deliver", "receive"},
+                "artifacts": {"publish", "export", "deliver", "receive"},
+                "asset-deliveries": {"receive"},
+            },
+        ),
         (
             "catalog",
-            "projects、",
+            "projects",
             {
                 "projects": {"submit", "review", "publish", "disable"},
-                "applications": {"submit", "review", "publish", "disable"},
+                "applications": {"submit", "review", "publish", "disable", "copy-workflow-package"},
                 "asset-revisions": {"validate", "submit", "review", "publish", "disable"},
                 "asset-contents": set[str](),
             },
@@ -196,7 +215,15 @@ def test_ac_c02_quality_resource_operations_have_pinned_schemas(
             {"verify", "enable", "disable", "request", "approve", "revoke"},
         ),
         ("data", "source-connections、", {"sync", "validate", "publish", "disable"}),
-        ("personal", "schedules、", {"pause", "resume", "delete", "acknowledge"}),
+        (
+            "personal",
+            "schedules、",
+            {
+                "schedules": {"pause", "resume", "delete", "acknowledge"},
+                "memories": {"pause", "resume", "delete", "acknowledge"},
+                "notifications": {"pause", "resume", "delete", "acknowledge", "delivery-receipts"},
+            },
+        ),
         ("quality", "evaluations、", {"start", "review", "record", "receive"}),
     ],
 )
@@ -296,14 +323,20 @@ def test_ac_c02_resource_writes_require_identity_version_and_readback(catalog_na
         for command in resource.commands:
             operation = specification["paths"][detail + "/" + command.name]["post"]
             assert operation["x-permission"] == command.permission
-            assert operation["x-required-readback"] == "get" + resource.singular
+            assert operation["x-required-readback"] == (
+                "get" + resource.singular
+                if command.readback_operation_id is None
+                else command.readback_operation_id
+            )
             headers = {parameter["$ref"] for parameter in operation["parameters"]}
-            assert headers == {
+            expected_headers = {
                 "#/components/parameters/IdempotencyKey",
-                "#/components/parameters/IfMatch",
                 "#/components/parameters/CsrfToken",
                 "#/components/parameters/Origin",
             }
+            if command.versioned:
+                expected_headers.add("#/components/parameters/IfMatch")
+            assert headers == expected_headers
             assert operation["requestBody"]["content"]["application/json"]["schema"] == {
                 "$ref": command.input_schema
             }
@@ -421,8 +454,9 @@ def test_ac_c02_asset_delivery_preserves_registered_tool_schema() -> None:
     assert artifact.patch_schema is None
     for resource in api.resources:
         commands = {command.name: command for command in resource.commands}
-        assert commands["export"].success_status == 202
-        assert commands["deliver"].success_status == 202
+        if resource.name in {"skills", "context-profiles", "artifacts"}:
+            assert commands["export"].success_status == 202
+            assert commands["deliver"].success_status == 202
         assert commands["receive"].success_status == 200
 
 

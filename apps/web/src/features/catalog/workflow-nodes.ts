@@ -1,0 +1,80 @@
+import type { WorkflowNodeKind } from "@senly/contracts/catalog";
+
+type LibraryNode = readonly [
+  kind: WorkflowNodeKind,
+  label: string,
+  category: string,
+  fields: string,
+];
+
+export const workflowNodes = [
+  ["start", "用户输入", "入口", "输入变量|必填变量|文件类型|最大文件数"],
+  ["trigger-schedule", "定时触发", "入口", "Cron|时区|启用"],
+  ["trigger-webhook", "Webhook 触发", "入口", "请求方法|路径|认证|请求体"],
+  ["trigger-plugin", "插件触发", "入口", "插件|事件|订阅标识"],
+  [
+    "llm",
+    "模型调用",
+    "智能处理",
+    "模型|System|User|温度|输出格式|结构|记忆窗口|视觉输入|推理分离",
+  ],
+  [
+    "knowledge-retrieval",
+    "知识检索",
+    "智能处理",
+    "知识集合|查询|检索方式|TopK|分数阈值|重排模型|元数据条件",
+  ],
+  [
+    "knowledge-retrieval-v2",
+    "知识检索 V2",
+    "智能处理",
+    "知识空间|查询|检索策略|最大轮次|引用来源",
+  ],
+  ["agent", "Agent", "智能处理", "策略|模型|工具|最大迭代|指令"],
+  ["agent-v2", "Agent V2", "智能处理", "策略|模型|Skills|最大迭代|记忆"],
+  ["question-classifier", "问题分类", "智能处理", "输入|模型|分类|指令"],
+  ["parameter-extractor", "参数提取", "智能处理", "输入|模型|参数|提取模式"],
+  ["if-else", "条件分支", "逻辑", "变量|运算符|比较值|其他分支"],
+  ["iteration", "列表迭代", "逻辑", "输入数组|执行方式|子流程|输出|异常处理"],
+  ["loop", "条件循环", "逻辑", "循环变量|结束条件|子流程|输出"],
+  ["variable-aggregator", "变量聚合", "逻辑", "变量分组|输入|输出类型"],
+  ["variable-assigner", "变量赋值", "逻辑", "目标变量|赋值方式|值"],
+  ["assigner", "会话变量更新", "逻辑", "目标变量|赋值方式|值"],
+  [
+    "list-operator",
+    "列表处理",
+    "数据处理",
+    "输入|过滤条件|排序字段|排序方向|提取字段|取前数量",
+  ],
+  ["code", "代码执行", "数据处理", "语言|输入变量|代码|输出类型|执行环境"],
+  ["template-transform", "模板转换", "数据处理", "变量|模板|输出类型"],
+  ["document-extractor", "文档提取", "数据处理", "文件|解析方式|保留页码|输出"],
+  [
+    "http-request",
+    "HTTP 请求",
+    "工具",
+    "方法|URL|Headers|认证|请求体|文件下载",
+  ],
+  ["tool", "工具调用", "工具", "工具|工具版本|凭证|参数|输出"],
+  [
+    "human-input",
+    "人工输入",
+    "人工处理",
+    "送达方式|接收人|表单|输入字段|处理动作|等待小时|超时分支",
+  ],
+  [
+    "human-input-v2",
+    "人工输入 V2",
+    "人工处理",
+    "送达方式|接收人|表单|输入字段|处理动作|等待小时",
+  ],
+  ["answer", "对话回复", "输出", "回复模板|流式输出|引用"],
+  ["end", "流程输出", "输出", "输出变量|输出类型"],
+  ["datasource", "数据来源", "知识流水线", "连接|同步方式|格式|权限继承"],
+  [
+    "knowledge-index",
+    "知识索引",
+    "知识流水线",
+    "分段策略|分段长度|重叠长度|Embedding|索引类型|元数据",
+  ],
+] satisfies LibraryNode[];

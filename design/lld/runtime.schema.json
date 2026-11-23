@@ -3,6 +3,175 @@
   "$id": "urn:senly:lld:runtime:1.0.0",
   "title": "Senly步骤与等待结果",
   "$defs": {
+    "AgentStepOutput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["call_id", "response_ref", "evidence_ref", "provider_request_id", "output"],
+      "properties": {
+        "call_id": { "type": "string", "format": "uuid" },
+        "response_ref": { "type": "string", "format": "uuid" },
+        "evidence_ref": { "type": "string", "format": "uuid" },
+        "provider_request_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "output": {}
+      }
+    },
+    "SchemaDebugVariables": { "type": "object", "maxProperties": 100 },
+    "SchemaDebugInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_revision", "input", "deadline_at", "scenario"],
+      "properties": {
+        "application_revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "input": { "$ref": "#/$defs/SchemaDebugVariables" },
+        "deadline_at": { "type": "string", "format": "date-time" },
+        "session_id": { "type": ["string", "null"], "format": "uuid" },
+        "scenario": { "enum": ["standard", "missing_required"] },
+        "scope": { "enum": ["schema", "workflow"] }
+      }
+    },
+    "SchemaDebugReport": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_revision", "input_schema_ref", "input_schema_checksum", "configuration_checksum", "scenario", "passed", "issues", "truncated"],
+      "properties": {
+        "application_revision": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "input_schema_ref": { "type": "string", "format": "uuid" },
+        "input_schema_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "configuration_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "scenario": { "enum": ["standard", "missing_required"] },
+        "passed": { "type": "boolean" },
+        "issues": {
+          "type": "array", "maxItems": 50,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["path", "keyword"],
+            "properties": {
+              "path": { "type": "array", "items": { "type": "string" } },
+              "keyword": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "truncated": { "type": "boolean" },
+        "workflow": { "$ref": "#/$defs/WorkflowDebugResult" }
+      }
+    },
+    "WorkflowDebugNodeOutput": {
+      "type": "object", "additionalProperties": false, "required": ["variables"],
+      "properties": {
+        "input": { "type": "object" },
+        "variables": { "$ref": "#/$defs/SchemaDebugVariables" }
+      }
+    },
+    "WorkflowDebugResult": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revision_ref", "checksum", "output_schema_ref", "output_schema_checksum", "output", "failed_at", "steps"],
+      "properties": {
+        "revision_ref": { "type": "string", "format": "uuid" },
+        "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "output_schema_ref": { "type": "string", "format": "uuid" },
+        "output_schema_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "output": { "anyOf": [{ "$ref": "#/$defs/SchemaDebugVariables" }, { "type": "null" }] },
+        "failed_at": { "enum": ["input", "node", "output", null] },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/WorkflowDebugStep" } },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/WorkflowDebugEdge" } }
+      }
+    },
+    "WorkflowDebugStep": {
+      "type": "object", "additionalProperties": false,
+      "required": ["node_id", "title", "state", "result_ref", "elapsed_ms"],
+      "properties": {
+        "node_id": { "type": "string", "pattern": "^[A-Za-z0-9_:-]{1,120}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "state": { "enum": ["Succeeded", "Failed", "Running", "Pending", "Cancelled", "Skipped", "WaitingHuman", "Rejected", "Expired"] },
+        "result_ref": { "type": ["string", "null"], "format": "uuid" },
+        "elapsed_ms": { "type": ["integer", "null"], "minimum": 0 },
+        "node_kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "input": { "type": ["object", "null"] },
+        "output": { "anyOf": [{ "$ref": "#/$defs/SchemaDebugVariables" }, { "type": "null" }] },
+        "wait_id": { "type": ["string", "null"], "format": "uuid" },
+        "decision_ref": { "type": ["string", "null"], "format": "uuid" }
+      }
+    },
+    "WorkflowDebugEdge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["edge_id", "source_id", "target_id", "label", "state"],
+      "properties": {
+        "edge_id": { "type": "string", "pattern": "^[A-Za-z0-9_:-]{1,120}$" },
+        "source_id": { "type": "string", "pattern": "^[A-Za-z0-9_:-]{1,120}$" },
+        "target_id": { "type": "string", "pattern": "^[A-Za-z0-9_:-]{1,120}$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "state": { "enum": ["Selected", "Skipped", "Pending"] }
+      }
+    },
+    "SchemaDebugView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "session_id", "initiator_id", "execution_state", "created_at", "report"],
+      "properties": {
+        "run_id": { "type": "string", "format": "uuid" },
+        "session_id": { "type": "string", "format": "uuid" },
+        "initiator_id": { "type": "string", "format": "uuid" },
+        "execution_state": { "enum": ["Succeeded", "Failed", "Running", "WaitingHuman", "Rejected", "Cancelled", "Expired"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "report": { "$ref": "#/$defs/SchemaDebugReport" }
+      }
+    },
+    "SchemaDebugHistory": {
+      "type": "object", "additionalProperties": false, "required": ["items"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/SchemaDebugView" } },
+        "next_cursor": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "TriggerView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_id", "node_key", "queue", "dependencies", "source_run_id", "discovered_at", "enabled", "schedule"],
+      "properties": {
+        "application_id": { "type": "string", "format": "uuid" },
+        "node_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "queue": { "type": "string", "minLength": 1 },
+        "dependencies": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "source_run_id": { "type": "string", "format": "uuid" },
+        "discovered_at": { "type": "string", "format": "date-time" },
+        "enabled": { "type": "boolean" },
+        "schedule": { "anyOf": [{ "$ref": "#/$defs/TriggerScheduleView" }, { "type": "null" }] }
+      }
+    },
+    "TriggerScheduleView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["trigger_revision", "cron", "timezone", "next_run_at", "last_scheduled_at", "last_disposition"],
+      "properties": {
+        "trigger_revision": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "cron": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "next_run_at": { "type": ["string", "null"], "format": "date-time" },
+        "last_scheduled_at": { "type": ["string", "null"], "format": "date-time" },
+        "last_disposition": { "enum": ["CREATED", "MISSED", "REJECTED", "SKIPPED_OVERLAP", "CANCELLED", null] }
+      }
+    },
+    "TriggerPage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["items", "as_of"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/TriggerView" } },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    },
+    "TriggerHistoryPage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["application_id", "node_key", "items", "next_cursor", "as_of"],
+      "properties": {
+        "application_id": { "type": "string", "format": "uuid" },
+        "node_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/TriggerStateChange" } },
+        "next_cursor": { "type": ["string", "null"], "minLength": 1 },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    },
+    "TriggerStateChange": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_run_id", "occurred_at", "enabled"],
+      "properties": {
+        "source_run_id": { "type": "string", "format": "uuid" },
+        "occurred_at": { "type": "string", "format": "date-time" },
+        "enabled": { "type": "boolean" }
+      }
+    },
     "SchemaVersionBinding": {
       "type": "object", "additionalProperties": false,
       "required": ["schema_id", "schema_version"],

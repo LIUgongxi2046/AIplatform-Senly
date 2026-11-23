@@ -13,12 +13,66 @@ from senly.contracts.capability_models import (
     GrantRecord,
     ModelAccessRequestInput,
     ModelAccessView,
+    ModelDirectoryExportInput,
 )
 from senly.contracts.catalog import ToolDefinition
 from senly.contracts.registry import SchemaRegistry
 from senly.contracts.resource_api import ResourceApi
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_model_directory_search_and_export_have_fixed_inputs() -> None:
+    schema = json.loads((ROOT / "design/lld/capabilities.schema.json").read_text())
+    shared = json.loads((ROOT / "design/lld/shared.schema.json").read_text())
+    core = json.loads((ROOT / "design/lld/core.schema.json").read_text())
+    governance = json.loads((ROOT / "design/lld/governance.schema.json").read_text())
+    model_export = json.loads((ROOT / "design/lld/model-export.schema.json").read_text())
+    registry = SchemaRegistry(schema, dependencies=[shared, core, governance, model_export])
+    api = ResourceApi.model_validate_json(
+        (ROOT / "services/platform/openapi/capabilities.resources.json").read_text()
+    )
+    api.verify_schemas(registry)
+    model = next(resource for resource in api.resources if resource.name == "models")
+    assert {item.name for item in model.query_parameters} == {"search", "owner_id", "status"}
+    operation = api.to_openapi()["paths"]["/api/v1/models/export"]["post"]
+    assert operation["operationId"] == "exportModels"
+    assert operation["x-permission"] == "model.export"
+    assert "202" in operation["responses"]
+    assert {"$ref": "#/components/parameters/IdempotencyKey"} in operation["parameters"]
+    assert operation["responses"]["202"]["content"]["application/json"]["schema"]["$ref"].endswith(
+        "#/$defs/GovernanceExportResult"
+    )
+    paths = api.to_openapi()["paths"]
+    status_read = paths["/api/v1/models/export/{id}"]["get"]
+    assert status_read["operationId"] == "readModelExport"
+    assert status_read["x-permission"] == "model.export"
+    assert status_read["responses"]["200"]["content"]["application/json"]["schema"][
+        "$ref"
+    ].endswith("#/$defs/GovernanceExportResult")
+    content_read = paths["/api/v1/models/export/{id}/content"]["get"]
+    assert content_read["operationId"] == "readModelExportContent"
+    assert content_read["x-permission"] == "model.export"
+    assert content_read["responses"]["200"]["content"]["application/json"]["schema"][
+        "$ref"
+    ].endswith("urn:senly:lld:model-export:1.0.0#/$defs/ModelDirectoryExportResult")
+    payload = {
+        "filters": {"search": "SIMULATED model", "status": "Enabled"},
+        "as_of": "2026-11-11T18:00:00Z",
+        "purpose": "SIMULATED-FR07",
+        "expected_scope_version": "1",
+    }
+    registry.validate("ModelDirectoryExportInput", payload)
+    assert ModelDirectoryExportInput.model_validate(payload).filters.search == "SIMULATED model"
+    for invalid in (
+        {**payload, "as_of": "not-a-time"},
+        {**payload, "expected_scope_version": "0"},
+        {**payload, "filters": {"search": "   "}},
+        {**payload, "filters": {"scope_id": "untrusted"}},
+        {**payload, "result_ref": "untrusted"},
+    ):
+        with pytest.raises(ValueError):
+            registry.validate("ModelDirectoryExportInput", invalid)
 
 
 def test_ac_c02_capability_configuration_preserves_tool_identity_and_private_references() -> None:

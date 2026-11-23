@@ -9,7 +9,8 @@
       "create_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseCreateInput",
       "query_parameters": [
         { "name": "owner_id", "schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
-        { "name": "status", "schema_ref": "urn:senly:lld:cases:1.0.0#/$defs/Status" }
+        { "name": "status", "schema_ref": "urn:senly:lld:cases:1.0.0#/$defs/Status" },
+        { "name": "case_type", "schema_ref": "urn:senly:lld:cases:1.0.0#/$defs/Status" }
       ],
       "commands": [
         { "name": "assign", "permission": "case.assign", "input_schema": "urn:senly:lld:cases:1.0.0#/$defs/AssignResourceInput", "output_schema": "urn:senly:lld:cases:1.0.0#/$defs/CaseView", "success_status": 200 },

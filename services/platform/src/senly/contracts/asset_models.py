@@ -2,7 +2,7 @@ from enum import Enum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel
+from pydantic import AnyUrl, AwareDatetime, BaseModel, ConfigDict, Field, RootModel
 
 
 class AssetStatus(Enum):
@@ -168,17 +168,20 @@ class ContextProfileDefinition(BaseModel):
     output_reserved_tokens: Annotated[int, Field(ge=1)]
 
 
-class AssetPackageFile(BaseModel):
+class AssetPackageFileDescriptor(BaseModel):
     model_config = ConfigDict(extra="forbid")
     path: Annotated[str, Field(max_length=512, min_length=1)]
     resource_id: UUID
     resource_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
     media_type: Annotated[str, Field(max_length=128, min_length=1)]
     encoding: Encoding
-    content: str
     byte_length: Annotated[str, Field(pattern="^(0|[1-9][0-9]*)$")]
     checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
     license_ref: UUID
+
+
+class AssetPackageFile(AssetPackageFileDescriptor):
+    content: str
 
 
 class ContextProfilePackage(BaseModel):
@@ -351,6 +354,7 @@ class AssetDeliverInput(BaseModel):
     revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
     artifact_id: UUID
     version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    run_id: UUID
     receiver_id: UUID
     purpose: Annotated[str, Field(max_length=128, min_length=1)]
 
@@ -475,3 +479,34 @@ class AssetDeliveryReceipt(BaseModel):
     evidence_refs: list[AssetRef]
     result_ref: Annotated[str, Field(min_length=1)]
     error: AssetErrorModel | None
+
+
+class AssetDeliveryReceiptPage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    items: list[AssetDeliveryReceipt]
+    next_cursor: Annotated[str | None, Field(min_length=1)]
+    as_of: AwareDatetime
+
+
+class ArtifactSourceBinding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    result_ref: UUID
+    schema_id: AnyUrl
+    schema_version: Annotated[str, Field(pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$")]
+    content_checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+
+
+class ArtifactDefinition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    artifact_id: UUID
+    artifact_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    object_ref: UUID
+    source_run_id: UUID
+    template_ref: UUID | None
+    source_refs: list[UUID]
+    source_bindings: list[ArtifactSourceBinding]
+    purpose: Annotated[str, Field(max_length=128, min_length=1)]
+    retention_policy_id: UUID
+    license_ref: UUID
+    media_type: Annotated[str, Field(max_length=128, min_length=1)]
+    checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]

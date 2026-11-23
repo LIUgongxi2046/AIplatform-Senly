@@ -8,7 +8,7 @@ import Papa from "papaparse";
 import { sharedValidator } from "../../apps/web/src/lib/schema.ts";
 import type { MessageContent } from "@senly/contracts";
 
-test("AC-C05 Given SIMULATED会话服务 When 通过正式mount入口导航 Then 保留288页面与对象参数", async (t) => {
+test("AC-C05 角色侧栏使用批准入口，路由保留原对象与多值参数", async (t) => {
   const principal = "00000000-0000-4000-8000-000000000001";
   const organization = "00000000-0000-4000-8000-000000000002";
   const environment = "00000000-0000-4000-8000-000000000003";
@@ -188,19 +188,62 @@ test("AC-C05 Given SIMULATED会话服务 When 通过正式mount入口导航 Then
     ),
     { header: true, skipEmptyLines: true },
   );
-  const links = new Set<string>();
-  for (const role of ["employee", "developer", "governance"]) {
+  assert.deepEqual(csv.errors, []);
+  const registered = new Set(csv.data.map((page) => page.screen_id));
+  assert.equal(registered.size, 288);
+  const roleEntries = [
+    ["employee", ["H01", "A01", "K01", "B01"]],
+    [
+      "developer",
+      [
+        "H01",
+        "A01",
+        "D01",
+        "F01",
+        "S01",
+        "K01",
+        "T01",
+        "T11",
+        "N01",
+        "M01",
+        "J01",
+        "R01",
+        "V01",
+      ],
+    ],
+    [
+      "governance",
+      [
+        "H01",
+        "A01",
+        "B01",
+        "B28",
+        "U08",
+        "U01",
+        "Y22",
+        "J01",
+        "R01",
+        "V01",
+        "K20",
+        "M12",
+        "T14",
+        "G01",
+        "Z01",
+        "X01",
+      ],
+    ],
+  ] as const;
+  const sidebar = screen.getByRole("complementary", { name: "主导航" });
+  for (const [role, expected] of roleEntries) {
     fireEvent.change(screen.getByLabelText("工作台"), {
       target: { value: role },
     });
-    for (const link of view.container.querySelectorAll("nav a"))
-      links.add(link.getAttribute("href")!);
+    const entries = [
+      ...sidebar.querySelectorAll<HTMLAnchorElement>("nav a"),
+    ].map((link) => new URL(link.href).hash.replace(/^#\/?/, "").split("?")[0]);
+    assert.deepEqual(entries, expected);
+    for (const id of entries) assert.ok(registered.has(id));
   }
-  assert.equal(links.size, 288);
-  for (const page of csv.data)
-    assert.ok(
-      [...links].some((link) => link.startsWith(`#/${page.screen_id}?`)),
-    );
   fireEvent.change(screen.getByLabelText("工作台"), {
     target: { value: "governance" },
   });

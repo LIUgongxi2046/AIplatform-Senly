@@ -20,10 +20,149 @@ export type GrantStatus =
   | "Expired"
   | "Superseded";
 export type GrantResourceKind = "API" | "TOOL" | "MODEL";
+export type ToolingResourceKind = "API" | "TOOL";
+export type ModelVerificationEnvironmentMode = "SIMULATED" | "PRODUCTION";
+export type ModelVerificationEncodingName = "cl100k_base" | "o200k_base";
+export type ModelVerificationPriceRounding =
+  | "ROUND_HALF_EVEN"
+  | "ROUND_HALF_UP"
+  | "ROUND_CEILING";
+export interface ModelVerificationEndpointDefinition {
+  environment_id: string;
+  organization_id: string;
+  endpoint_ref: string;
+  mode: ModelVerificationEnvironmentMode;
+  provider: string;
+  region: string;
+  base_url: string;
+  credential_purpose: string;
+  timeout_ms: number;
+  max_response_bytes: number;
+}
+export interface ModelVerificationTokenizerDefinition {
+  tokenizer_ref: string;
+  encoding_name: ModelVerificationEncodingName;
+  library_version: "0.14.0";
+  source_ref: string;
+  source_version: string;
+}
+export interface ModelVerificationCapacityDefinition {
+  input_tokens: number;
+  output_tokens: number;
+  context_tokens: number;
+}
+export interface ModelVerificationPriceRate {
+  source_field: string;
+  native_unit: string;
+  unit_amount: string;
+  unit_quantity: string;
+}
+export interface ModelVerificationPriceDefinition {
+  pricing_version: string;
+  currency: string;
+  source_ref: string;
+  source_version: string;
+  usage_mapping_ref: string;
+  rates: [ModelVerificationPriceRate, ...ModelVerificationPriceRate[]];
+  rounding: ModelVerificationPriceRounding;
+}
+export interface ModelVerificationCheckDefinition {
+  check_id: string;
+  required: boolean;
+}
+export interface ModelVerificationProfileDefinition {
+  kind: "MODEL_VERIFICATION_PROFILE";
+  name: CapabilityName;
+  owner_id: string;
+  model_id: string;
+  model_revision: string;
+  configuration: ModelConfiguration;
+  capability: string;
+  input_ref: string;
+  input_checksum: string;
+  purpose: string;
+  scope_ref: string;
+  budget_scope_id: string;
+  endpoint: ModelVerificationEndpointDefinition;
+  tokenizer: ModelVerificationTokenizerDefinition;
+  capacity: ModelVerificationCapacityDefinition;
+  pricing: ModelVerificationPriceDefinition;
+  max_output_tokens: number;
+  reservation_amount: string;
+  required_checks: [ModelVerificationCheckDefinition, ...ModelVerificationCheckDefinition[]];
+  valid_from: string;
+  expires_at: string;
+  evidence_refs: [string, ...string[]];
+}
+export interface ModelVerificationSourceBinding {
+  source_policy_ref: string;
+  source_policy_version: string;
+  source_id: string;
+  source_version: string;
+  acl_version: string;
+  license_ref: string;
+  retention_policy_id: string;
+}
+export interface ModelVerificationInputDefinition {
+  kind: "MODEL_VERIFICATION_INPUT";
+  name: CapabilityName;
+  owner_id: string;
+  purpose: string;
+  input: unknown;
+  input_schema: { [k: string]: unknown };
+  source_refs: [string, ...string[]];
+  source_bindings: [ModelVerificationSourceBinding, ...ModelVerificationSourceBinding[]];
+  data_policy_ref: string;
+  retention_policy_id: string;
+}
+export type QuotaBudgetState = "Known" | "Unknown" | "NotApplicable";
+export type QuotaDailyBudget = {
+  state: QuotaBudgetState;
+  limit_amount: string | null;
+  currency: string | null;
+  budget_scope_id: string | null;
+  timezone: string | null;
+  reason_ref: string | null;
+  evidence_refs: [string, ...string[]];
+};
+export interface AccessQuotaPolicyDefinition {
+  kind: "ACCESS_QUOTA_POLICY";
+  name: CapabilityName;
+  owner_id: string;
+  resource_kind: GrantResourceKind;
+  resource_id: string;
+  resource_revision: string;
+  consumer: GrantConsumer;
+  scope_ref: string;
+  actions: Actions;
+  purpose: string;
+  requests_per_minute: string;
+  valid_from: string;
+  expires_at: string;
+  daily_budget: QuotaDailyBudget;
+}
+export interface ToolingResourceIdentity {
+  environment_id: string;
+  organization_id: string;
+  resource_kind: ToolingResourceKind;
+  resource_id: string;
+  resource_revision: string;
+}
 export type CapabilityRefs = string[];
 export type CapabilityIds = string[];
 export type CapabilityName = string;
 export type CapabilityReason = string;
+export interface ModelDirectoryFilter {
+  search?: CapabilityName;
+  owner_id?: string;
+  status?: ModelStatus;
+}
+export interface ModelDirectoryExportInput {
+  filters: ModelDirectoryFilter;
+  as_of: string;
+  purpose: string;
+  expected_scope_version: string;
+}
 export type ToolConfiguration = {
   identifier: string;
   protocol: "REST" | "MCP";
@@ -400,6 +539,28 @@ export interface GrantVerificationInput {
   scope_ref: string;
 }
 
+export interface AccessGrantVerificationProfile {
+  kind: "ACCESS_GRANT_VERIFY_PROFILE";
+  name: string;
+  owner_id: string;
+  resource_kind: ToolingResourceKind;
+  resource_id: string;
+  resource_revision: string;
+  scope_ref: string;
+  purpose: string;
+}
+
+export interface AccessGrantVerificationRunInput {
+  verification: GrantVerificationInput;
+  grant_version: string;
+  profile_version: string;
+  profile_digest: string;
+  definition_digest: string;
+  policy_version: string;
+  approval_ref: string;
+  approved_expires_at: string;
+}
+
 export interface GrantEnableInput {
   grant_id: string;
   request_version: string;
@@ -440,7 +601,7 @@ export interface CapabilityVerificationResult {
   call_ids: CapabilityIds;
   status: VerificationState;
   checks: CapabilityVerificationCheck[];
-  result_ref: string;
+  result_ref: string | null;
   error: CapabilityError | null;
 }
 
@@ -476,4 +637,41 @@ export interface ModelAccessPage {
   items: ModelAccessView[];
   next_cursor: string | null;
   as_of: string;
+}
+
+export type ModelVerificationReviewDecision = "CONFIRM" | "RETURN" | "DEFER";
+
+export interface ModelVerificationReviewInput {
+  verification_id: string;
+  decision: ModelVerificationReviewDecision;
+  reason: CapabilityReason;
+  confirmed: boolean;
+  expected_version: string;
+}
+
+export interface ModelVerificationReviewView {
+  environment_id: string;
+  organization_id: string;
+  review_id: string;
+  model_id: string;
+  revision: string;
+  run_id: string;
+  verification_id: string;
+  decision: ModelVerificationReviewDecision;
+  reason: CapabilityReason;
+  confirmed: boolean;
+  actor_id: string;
+  created_at: string;
+  version: string;
+}
+
+export interface ModelVerificationReviewedEvent {
+  event_id: string;
+  environment_id: string;
+  organization_id: string;
+  aggregate_id: string;
+  aggregate_version: string;
+  event_type: "model.verification.reviewed";
+  schema_version: "1.0.0";
+  payload_ref: string;
 }

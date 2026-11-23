@@ -148,6 +148,27 @@ class RunView(BaseModel):
     deadline_at: AwareDatetime
 
 
+class OriginalWriteView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    run_id: UUID
+    run_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    run_state: RunState
+    business_state: str | None
+    metering_state: MeteringState
+    audit_state: AuditState
+    wait_id: UUID
+    object_id: UUID
+    object_version: Annotated[str, Field(min_length=1)]
+    parameter_hash: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    source_ref: Annotated[str, Field(min_length=1)]
+    status: Literal["Unknown", "Succeeded", "NotExecuted"]
+    resolution_ref: Annotated[str | None, Field(min_length=1)]
+    result_ref: UUID | None
+    safe_retry_approval_ref: UUID | None
+    reason: Annotated[str | None, Field(min_length=1, max_length=2000)]
+    late: bool
+
+
 class ResourceType(Enum):
     step = "step"
     message = "message"

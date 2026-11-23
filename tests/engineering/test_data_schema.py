@@ -145,7 +145,7 @@ def test_ac_c02_data_resource_metadata_preserves_history_and_async_readback() ->
         (ROOT / "services/platform/openapi/data.resources.json").read_text()
     )
     specification = api.to_openapi()
-    assert sum(len(resource.operation_ids()) for resource in api.resources) == 32
+    assert sum(len(resource.operation_ids()) for resource in api.resources) == 33
     for resource in api.resources:
         assert [parameter.name for parameter in resource.detail_query_parameters] == ["revision"]
         for command in resource.commands:
@@ -154,8 +154,15 @@ def test_ac_c02_data_resource_metadata_preserves_history_and_async_readback() ->
             operation = specification["paths"][
                 "/api/v1/" + resource.name + "/{id}/" + command.name
             ]["post"]
-            assert operation["x-required-readback"] == "get" + resource.singular
+            readback = (
+                "getRuleValidationResult" if (resource.name, command.name) == ("rules", "validate")
+                else "get" + resource.singular
+            )
+            assert operation["x-required-readback"] == readback
             assert operation["x-permission"] == resource.permission_prefix + "." + command.name
+    result = specification["paths"]["/api/v1/rules/{id}/validations/{operation_id}"]["get"]
+    assert result["operationId"] == "getRuleValidationResult"
+    assert result["x-permission"] == "business_rule.read"
 
 
 def test_ac_c02_data_views_keep_all_metadata_and_reject_unknown_fields() -> None:

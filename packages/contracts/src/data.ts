@@ -166,6 +166,38 @@ export type RuleView = DataResourceMetadata & {
   [k: string]: unknown;
 };
 
+export interface RuleValidationSampleSet {
+  kind: "RULE_VALIDATION_SAMPLE_SET";
+  rule_id: DataId;
+  rule_revision: DataVersion;
+  purpose: DataRef;
+  scope_ref: DataId;
+  sample_refs: [DataRef, ...DataRef[]];
+  source_versions: [DataSourceVersion, ...DataSourceVersion[]];
+}
+
+export interface RuleValidationProfile {
+  kind: "RULE_VALIDATION_PROFILE";
+  rule_id: DataId;
+  rule_revision: DataVersion;
+  definition_sha256: string;
+  purpose: DataRef;
+  scope_ref: DataId;
+  sample_set_ref: DataId;
+  sample_set_checksum: string;
+  required_checks: [DataRef, ...DataRef[]];
+}
+
+export interface RuleValidationWorkInput {
+  rule_id: DataId;
+  request: DataValidateInput;
+  definition_sha256: string;
+  profile_revision: DataVersion;
+  profile_checksum: string;
+  sample_set_revision: DataVersion;
+  sample_set_checksum: string;
+}
+
 export type DataCheckResult = {
   check_key: DataRef;
   required: boolean;

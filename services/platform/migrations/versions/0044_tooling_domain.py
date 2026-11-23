@@ -1,0 +1,393 @@
+import sqlalchemy as sa
+from alembic import op
+from sqlalchemy.dialects import postgresql
+
+revision = "0044_tooling_domain"
+down_revision = "0043_knowledge_permission_draft"
+branch_labels = None
+depends_on = None
+
+SCHEMA = "tooling"
+
+
+def scope_columns() -> list[sa.Column]:
+    return [
+        sa.Column("environment_id", sa.String(36), nullable=False),
+        sa.Column("organization_id", sa.String(36), nullable=False),
+    ]
+
+
+def identity_columns(key: str) -> list[sa.Column]:
+    return [
+        *scope_columns(),
+        sa.Column(key, sa.String(64), nullable=False),
+        sa.Column("revision", sa.BigInteger(), nullable=False, server_default="1"),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("created_by", sa.String(36), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+    ]
+
+
+def upgrade() -> None:
+    op.execute(sa.text('CREATE SCHEMA IF NOT EXISTS "tooling"'))
+    op.create_table(
+        "tool",
+        *identity_columns("tool_id"),
+        sa.Column("name", sa.String(200), nullable=False),
+        sa.Column("category", sa.String(64), nullable=False),
+        sa.Column("system_name", sa.String(200), nullable=False),
+        sa.Column("protocol", sa.String(16), nullable=False),
+        sa.Column("operation", sa.String(256), nullable=False),
+        sa.Column("mode", sa.String(16), nullable=False),
+        sa.Column("tool_version", sa.String(32), nullable=False),
+        sa.Column("status", sa.String(24), nullable=False),
+        sa.Column("scope", sa.String(256), nullable=False),
+        sa.Column("resource_scope", sa.String(256), nullable=False),
+        sa.Column("credential_ref", sa.String(128), nullable=False),
+        sa.Column("owner_name", sa.String(200), nullable=False),
+        sa.Column("api_id", sa.String(64)),
+        sa.Column("mcp_service_id", sa.String(36)),
+        sa.Column("endpoint", sa.String(500)),
+        sa.Column("input_schema", postgresql.JSONB(), nullable=False),
+        sa.Column("output_schema", postgresql.JSONB(), nullable=False),
+        sa.Column("policy", postgresql.JSONB(), nullable=False),
+        sa.Column("draft_schema", postgresql.JSONB()),
+        sa.Column("draft_owner", sa.String(200)),
+        sa.Column("draft_saved_at", sa.DateTime(timezone=True)),
+        sa.Column("policy_draft", postgresql.JSONB()),
+        sa.Column("policy_draft_owner", sa.String(200)),
+        sa.Column("policy_draft_at", sa.DateTime(timezone=True)),
+        sa.Column("verification_state", sa.String(24), nullable=False),
+        sa.Column("verification_summary", postgresql.JSONB()),
+        sa.UniqueConstraint(
+            "environment_id", "organization_id", "tool_id", name="tool_key"
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "tool_version",
+        *scope_columns(),
+        sa.Column("tool_id", sa.String(64), nullable=False),
+        sa.Column("tool_version", sa.String(32), nullable=False),
+        sa.Column("registered_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("actor", sa.String(200), nullable=False),
+        sa.Column("change_note", sa.Text(), nullable=False),
+        sa.Column("status", sa.String(24), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "tool_id",
+            "tool_version",
+            name="tool_version_key",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "api_registry",
+        *identity_columns("api_id"),
+        sa.Column("name", sa.String(200), nullable=False),
+        sa.Column("category", sa.String(64), nullable=False),
+        sa.Column("direction", sa.String(24), nullable=False),
+        sa.Column("project_name", sa.String(200), nullable=False),
+        sa.Column("system_name", sa.String(200), nullable=False),
+        sa.Column("method", sa.String(8), nullable=False),
+        sa.Column("path", sa.String(500), nullable=False),
+        sa.Column("operation_id", sa.String(256), nullable=False),
+        sa.Column("api_version", sa.String(32), nullable=False),
+        sa.Column("stage", sa.String(32), nullable=False),
+        sa.Column("owner_name", sa.String(200), nullable=False),
+        sa.Column("scope", sa.String(256), nullable=False),
+        sa.Column("description", sa.Text(), nullable=False),
+        sa.Column("api_environment", sa.String(32), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "method",
+            "path",
+            name="api_registry_route",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "api_version",
+        *scope_columns(),
+        sa.Column("api_id", sa.String(64), nullable=False),
+        sa.Column("api_version", sa.String(32), nullable=False),
+        sa.Column("registered_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("actor", sa.String(200), nullable=False),
+        sa.Column("change_note", sa.Text(), nullable=False),
+        sa.Column("status", sa.String(32), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "api_id",
+            "api_version",
+            name="api_version_key",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "mcp_service",
+        *scope_columns(),
+        sa.Column("service_id", sa.String(36), nullable=False),
+        sa.Column("name", sa.String(200), nullable=False),
+        sa.Column("protocol_version", sa.String(32), nullable=False),
+        sa.Column("transport", sa.String(24), nullable=False),
+        sa.Column("endpoint", sa.String(500), nullable=False),
+        sa.Column("command", sa.String(500)),
+        sa.Column("credential_ref", sa.String(128), nullable=False),
+        sa.Column("scope", sa.String(64), nullable=False),
+        sa.Column("test_role", sa.String(64), nullable=False),
+        sa.Column("supported_versions", postgresql.JSONB(), nullable=False),
+        sa.Column("status", sa.String(24), nullable=False),
+        sa.Column("revision", sa.BigInteger(), nullable=False, server_default="1"),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("created_by", sa.String(36), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "service_id",
+            name="mcp_service_key",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "mcp_capability",
+        *scope_columns(),
+        sa.Column("service_id", sa.String(36), nullable=False),
+        sa.Column("kind", sa.String(16), nullable=False),
+        sa.Column("name", sa.String(256), nullable=False),
+        sa.Column("title", sa.String(200), nullable=False),
+        sa.Column("description", sa.Text(), nullable=False),
+        sa.Column("schema", postgresql.JSONB()),
+        sa.Column("read_only", sa.Boolean()),
+        sa.Column("resource_uri", sa.String(500)),
+        sa.Column("mime_type", sa.String(128)),
+        sa.Column("arguments", postgresql.JSONB()),
+        sa.Column("content", sa.Text()),
+        sa.Column("discovered_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "service_id",
+            "kind",
+            "name",
+            name="mcp_capability_key",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "resource_document",
+        *scope_columns(),
+        sa.Column("uri", sa.String(500), nullable=False),
+        sa.Column("title", sa.String(200), nullable=False),
+        sa.Column("mime_type", sa.String(128), nullable=False),
+        sa.Column("body", sa.Text(), nullable=False),
+        sa.Column("document_version", sa.String(32), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "uri",
+            name="resource_document_key",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "prompt_template",
+        *scope_columns(),
+        sa.Column("name", sa.String(128), nullable=False),
+        sa.Column("title", sa.String(200), nullable=False),
+        sa.Column("description", sa.Text(), nullable=False),
+        sa.Column("arguments", postgresql.JSONB(), nullable=False),
+        sa.Column("content", sa.Text(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id", "organization_id", "name", name="prompt_template_key"
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "call_record",
+        *scope_columns(),
+        sa.Column("call_id", sa.String(36), nullable=False),
+        sa.Column("tool_id", sa.String(64), nullable=False),
+        sa.Column("kind", sa.String(16), nullable=False),
+        sa.Column("decision", sa.String(16), nullable=False),
+        sa.Column("decision_reason", sa.Text(), nullable=False),
+        sa.Column("outcome", sa.String(24), nullable=False),
+        sa.Column("http_status", sa.Integer()),
+        sa.Column("parameter_fingerprint", sa.String(64), nullable=False),
+        sa.Column("source_version", sa.String(128)),
+        sa.Column("request_revision", sa.Integer()),
+        sa.Column("idempotency_key", sa.String(160), nullable=False),
+        sa.Column("request", postgresql.JSONB()),
+        sa.Column("response", postgresql.JSONB()),
+        sa.Column("is_error", sa.Boolean(), nullable=False),
+        sa.Column("reused", sa.Boolean(), nullable=False),
+        sa.Column("confirmation_ref", sa.String(80)),
+        sa.Column("verification_case", sa.String(64)),
+        sa.Column("actor_id", sa.String(36), nullable=False),
+        sa.Column("actor_name", sa.String(200), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("executed_at", sa.DateTime(timezone=True)),
+        sa.Column("duration_ms", sa.Integer()),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "tool_id",
+            "idempotency_key",
+            name="call_idempotency",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "verification_run",
+        *scope_columns(),
+        sa.Column("run_id", sa.String(36), nullable=False),
+        sa.Column("tool_id", sa.String(64), nullable=False),
+        sa.Column("tool_version", sa.String(32), nullable=False),
+        sa.Column("case_code", sa.String(64), nullable=False),
+        sa.Column("scenario", sa.String(200), nullable=False),
+        sa.Column("parameters", postgresql.JSONB(), nullable=False),
+        sa.Column("http_status", sa.Integer()),
+        sa.Column("response", postgresql.JSONB()),
+        sa.Column("check_result", sa.Text(), nullable=False),
+        sa.Column("conclusion", sa.String(24), nullable=False),
+        sa.Column("call_id", sa.String(36)),
+        sa.Column("executed_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "run_id",
+            name="verification_run_key",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "access_grant",
+        *scope_columns(),
+        sa.Column("grant_id", sa.String(36), nullable=False),
+        sa.Column("api_id", sa.String(64), nullable=False),
+        sa.Column("project_name", sa.String(200), nullable=False),
+        sa.Column("consumer", sa.String(200), nullable=False),
+        sa.Column("grant_environment", sa.String(32), nullable=False),
+        sa.Column("scope", sa.String(256), nullable=False),
+        sa.Column("rpm", sa.Integer(), nullable=False),
+        sa.Column("daily_budget", sa.Numeric(12, 2), nullable=False),
+        sa.Column("expires_at", sa.Date(), nullable=False),
+        sa.Column("status", sa.String(24), nullable=False),
+        sa.Column("applicant", sa.String(200), nullable=False),
+        sa.Column("reviewer", sa.String(200)),
+        sa.Column("credential_ref", sa.String(128)),
+        sa.Column("reason", sa.Text(), nullable=False),
+        sa.Column("history", postgresql.JSONB(), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id", "organization_id", "grant_id", name="access_grant_key"
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "command",
+        *scope_columns(),
+        sa.Column("operation", sa.String(64), nullable=False),
+        sa.Column("idempotency_key", sa.String(160), nullable=False),
+        sa.Column("parameter_hash", sa.String(64), nullable=False),
+        sa.Column("resource_id", sa.String(64), nullable=False),
+        sa.Column("result_version", sa.BigInteger(), nullable=False),
+        sa.Column("response", postgresql.JSONB(), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "operation",
+            "idempotency_key",
+            name="command_idempotency",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "store_metric",
+        *scope_columns(),
+        sa.Column("store_id", sa.String(64), nullable=False),
+        sa.Column("store_name", sa.String(200), nullable=False),
+        sa.Column("business_date", sa.Date(), nullable=False),
+        sa.Column("sales", sa.Numeric(14, 2), nullable=False),
+        sa.Column("orders", sa.Integer(), nullable=False),
+        sa.Column("source_version", sa.String(128), nullable=False),
+        sa.Column("watermark", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "store_id",
+            "business_date",
+            name="store_metric_key",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "inventory_snapshot",
+        *scope_columns(),
+        sa.Column("store_id", sa.String(64), nullable=False),
+        sa.Column("store_name", sa.String(200), nullable=False),
+        sa.Column("product_id", sa.String(64), nullable=False),
+        sa.Column("product_name", sa.String(200), nullable=False),
+        sa.Column("unit", sa.String(32), nullable=False),
+        sa.Column("batch", sa.String(64), nullable=False),
+        sa.Column("available", sa.Integer(), nullable=False),
+        sa.Column("safety_stock", sa.Integer(), nullable=False),
+        sa.Column("source_snapshot", sa.String(128), nullable=False),
+        sa.Column("request_revision", sa.Integer(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "store_id",
+            "product_id",
+            "batch",
+            name="inventory_snapshot_key",
+        ),
+        schema=SCHEMA,
+    )
+    op.create_table(
+        "replenishment_draft",
+        *scope_columns(),
+        sa.Column("draft_id", sa.String(36), nullable=False),
+        sa.Column("store_id", sa.String(64), nullable=False),
+        sa.Column("store_name", sa.String(200), nullable=False),
+        sa.Column("product_id", sa.String(64), nullable=False),
+        sa.Column("product_name", sa.String(200), nullable=False),
+        sa.Column("unit", sa.String(32), nullable=False),
+        sa.Column("batch", sa.String(64), nullable=False),
+        sa.Column("quantity", sa.Integer(), nullable=False),
+        sa.Column("source_snapshot", sa.String(128), nullable=False),
+        sa.Column("request_revision", sa.Integer(), nullable=False),
+        sa.Column("idempotency_key", sa.String(160), nullable=False),
+        sa.Column("parameter_fingerprint", sa.String(64), nullable=False),
+        sa.Column("status", sa.String(64), nullable=False),
+        sa.Column("approval_status", sa.String(64), nullable=False),
+        sa.Column("business_status", sa.String(64), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("created_by", sa.String(36), nullable=False),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "idempotency_key",
+            name="replenishment_draft_idempotency",
+        ),
+        sa.UniqueConstraint(
+            "environment_id",
+            "organization_id",
+            "draft_id",
+            name="replenishment_draft_key",
+        ),
+        schema=SCHEMA,
+    )
+
+
+def downgrade() -> None:
+    raise RuntimeError("工具与接口登记记录不允许自动降级")
