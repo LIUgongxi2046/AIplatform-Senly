@@ -1,14 +1,18 @@
 import os
+from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
+import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
 from senly.contracts.models import CreateRunRequest
 from senly.governance.audit import AuditEventDraft, AuditStore
-from senly.runtime.admission import Admission, NodeDefinition
+from senly.runtime.admission import SCHEMA_DEBUG_REPORT, Admission, NodeDefinition
 from senly.runtime.results import RunScope, set_scope
+from senly.runtime.schema_debug import SchemaDebug
 from senly.runtime.service import RunService
+from senly.runtime.workflow_debug import WORKFLOW_DEBUG_OUTPUT
 from sqlalchemy import create_engine, text
 from test_run_recovery import waiting_condition
 from test_run_service import actor
@@ -60,6 +64,87 @@ def test_unconfigured_trigger_exposes_no_schedule_projection(
     response = client.get("/api/v1/triggers", headers=headers)
     assert response.status_code == 200, response.text
     assert response.json()["items"][0]["schedule"] is None
+
+
+def test_technical_directory_filters_counts_and_reopens_original_run(
+    environment: IdentityEnvironment,
+) -> None:
+    client, service, publication, request = runtime_client(environment)
+    manifest = publication.admissions[request.manifest_id]
+    project_id = uuid4()
+    other_project = uuid4()
+    grant(environment, request.application_id, "application.run")
+    publication.admissions[request.manifest_id] = replace(manifest, project_id=project_id)
+    older, _, headers = active_run(environment, client, service, request, "SIMULATED-R01-older")
+    original, _, _ = active_run(environment, client, service, request, "SIMULATED-R01-current")
+    other_request = request.model_copy(update={"application_id": uuid4(), "manifest_id": uuid4()})
+    publication.admissions[other_request.manifest_id] = replace(
+        manifest, application_id=other_request.application_id,
+        manifest_id=other_request.manifest_id, project_id=other_project,
+    )
+    grant(environment, other_request.application_id, "application.run")
+    active_run(environment, client, service, other_request, "SIMULATED-R01-other-project")
+
+    path = "/api/v1/runtime/technical-runs"
+    filters = {"project_id": str(project_id), "kind": "service", "limit": 1}
+    first = client.get(path, params=filters, headers=headers)
+    assert first.status_code == 200, first.text
+    body = first.json()
+    assert body["summary"] == {"total": "2", "debug": "0", "service": "2", "failed": "0"}
+    assert body["total_count"] == "2"
+    assert len(body["items"]) == 1
+    item = body["items"][0]
+    assert (item["run_id"], item["project_id"], item["kind"]) == (
+        str(original), str(project_id), "service",
+    )
+    assert item["manifest_id"] == str(request.manifest_id)
+    assert item["elapsed_ms"] is None
+    assert body["next_cursor"]
+
+    second = client.get(path, params={**filters, "cursor": body["next_cursor"]}, headers=headers)
+    assert second.status_code == 200, second.text
+    assert second.json()["as_of"] == body["as_of"]
+    assert [record["run_id"] for record in second.json()["items"]] == [str(older)]
+    assert second.json()["next_cursor"] is None
+    mismatch = client.get(path, params={
+        **filters, "cursor": body["next_cursor"], "project_id": str(other_project),
+    }, headers=headers)
+    assert mismatch.status_code == 403, mismatch.text
+
+    found = client.get(path, params={**filters, "search": str(older)[:8]}, headers=headers)
+    assert found.status_code == 200, found.text
+    assert found.json()["total_count"] == "1"
+    assert [record["run_id"] for record in found.json()["items"]] == [str(older)]
+    empty = client.get(path, params={**filters, "execution_state": "Succeeded"}, headers=headers)
+    assert empty.status_code == 200, empty.text
+    assert empty.json()["items"] == [] and empty.json()["total_count"] == "0"
+    assert empty.json()["summary"] == body["summary"]
+
+    detail_path = f"/api/v1/runs/{original}/technical"
+    detail = client.get(detail_path, params=filters, headers=headers)
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["run"]["run_id"] == item["run_id"]
+    assert detail.json()["run"]["manifest_id"] == item["manifest_id"]
+    assert detail.json()["admission"]["project_id"] == item["project_id"]
+    assert client.get(detail_path, params={
+        "project_id": str(other_project), "kind": "service",
+    }, headers=headers).status_code == 403
+    assert client.get(detail_path, params={
+        "project_id": str(project_id), "kind": "debug",
+    }, headers=headers).status_code == 403
+
+    record = environment.identity
+    environment.identity = record.model_copy(update={
+        "policy_version": str(int(record.policy_version) + 1),
+        "grants": tuple(grant for grant in record.grants if grant.resource_id != original),
+    })
+    environment.store.put_identity(environment.identity)
+    refreshed = client.get(path, params=filters, headers=headers)
+    assert refreshed.status_code == 200, refreshed.text
+    assert refreshed.json()["summary"]["total"] == "1"
+    assert [record["run_id"] for record in refreshed.json()["items"]] == [str(older)]
+    assert client.get(detail_path, headers=headers).status_code == 403
+    service.engine.dispose()
 
 
 def test_decision_revocation_before_transaction_preserves_original_wait(
@@ -146,6 +231,27 @@ def test_run_inspection_reads_steps_waits_artifacts_and_technical(
     assert detail.json()["checkpoint"]["snapshot"]["run"]["run_id"] == str(run_id)
     assert detail.json()["events"]
 
+    evidence = client.get(
+        f"/api/v1/runs/{run_id}/step-evidence", params={"step_id": str(step_id)}, headers=headers,
+    )
+    assert evidence.status_code == 200, evidence.text
+    original = evidence.json()
+    assert original["step"]["step_id"] == str(step_id)
+    assert original["run"]["run_id"] == str(run_id)
+    assert original["span"] is None
+    assert original["attempts"] == [{
+        "job_id": str(lease.job_id), "attempt_no": str(lease.fence), "status": "Succeeded",
+        "started_at": original["attempts"][0]["started_at"],
+        "finished_at": original["attempts"][0]["finished_at"], "error_ref": None,
+    }]
+    assert original["attempts"][0]["finished_at"] is not None
+    assert original["waits"][0]["wait_id"] == str(wait.wait_id)
+    assert "checkpoint" not in original
+    wrong_span = client.get(f"/api/v1/runs/{run_id}/step-evidence", params={
+        "step_id": str(step_id), "span_id": "1234567890abcdef",
+    }, headers=headers)
+    assert wrong_span.status_code == 404
+
     waits = client.get(f"/api/v1/runs/{run_id}/waits", headers=headers)
     assert waits.status_code == 200, waits.text
     assert waits.json()["items"][0]["kind"] == "HUMAN"
@@ -214,6 +320,89 @@ def test_run_inspection_reads_steps_waits_artifacts_and_technical(
     service.engine.dispose()
 
 
+@pytest.mark.parametrize("source", ("legacy", "workflow", "report"))
+def test_step_output_is_bound_to_original_run_step_and_result_grant(
+    environment: IdentityEnvironment, source: str,
+) -> None:
+    client, service, publication, request = runtime_client(environment)
+    SchemaDebug(service)
+    manifest = publication.admissions[request.manifest_id]
+    publication.admissions[request.manifest_id] = replace(
+        manifest, nodes=(*manifest.nodes, NodeDefinition("receive-output", ("compute",))),
+    )
+    grant(environment, request.application_id, "application.run")
+    run_id, scope, headers = active_run(environment, client, service, request, "SIMULATED-R09")
+    other_id, _, _ = active_run(environment, client, service, request, "SIMULATED-R09-other")
+    lease = service.claim_step(scope, "runtime-compute", uuid4(), 60)
+    assert lease is not None
+    result_ref = uuid4()
+    output = {"reason": "模拟节点原输出"}
+    captured_input = None if source == "legacy" else {"value": "本节点的原输入"}
+    schema_id = "urn:senly:simulation:human-answer:1.0.0"
+    recorded_body: dict[str, object] = dict(output)
+    if source == "workflow":
+        schema_id = WORKFLOW_DEBUG_OUTPUT
+        recorded_body = {"input": captured_input, "variables": output}
+    if source == "report":
+        schema_id = SCHEMA_DEBUG_REPORT
+        recorded_body = {
+            "application_revision": "1", "input_schema_ref": str(uuid4()),
+            "input_schema_checksum": "a" * 64, "configuration_checksum": "b" * 64,
+            "scenario": "standard", "passed": True, "issues": [], "truncated": False,
+            "workflow": {
+                "revision_ref": str(uuid4()), "checksum": "c" * 64,
+                "output_schema_ref": str(uuid4()), "output_schema_checksum": "d" * 64,
+                "output": output, "failed_at": None,
+                "steps": [
+                    {"node_id": "compute", "title": "生成节点结果", "state": "Succeeded",
+                     "result_ref": str(result_ref), "elapsed_ms": 1,
+                     "input": captured_input, "output": output},
+                    {"node_id": "receive-output", "title": "另一节点", "state": "Succeeded",
+                     "result_ref": str(uuid4()), "elapsed_ms": 1,
+                     "input": {"value": "另一节点的输入"}, "output": {"value": "另一节点的输出"}},
+                ],
+            },
+        }
+    uri = f"/api/v1/runs/{run_id}/steps/{lease.step_id}/output"
+    query = {"result_ref": str(result_ref)}
+    missing = client.get(uri, params=query, headers=headers)
+    assert missing.status_code == 404
+    with service.engine.begin() as connection:
+        service.results.save(
+            connection, scope, result_ref=result_ref, resource_type="step_output",
+            object_id=lease.step_id, version=1,
+            schema_id=schema_id, schema_version="1.0.0", content=recorded_body,
+        )
+        service.commit_step_in_transaction(connection, lease, result_ref, lease.run_version)
+
+    denied = client.get(uri, params=query, headers=headers)
+    assert denied.status_code == 403
+    technical = f"/api/v1/runs/{run_id}/technical"
+    assert client.get(technical, headers=headers).status_code == 200
+    grant(environment, lease.step_id, "result.read")
+    recorded = client.get(uri, params=query, headers=headers)
+    assert recorded.status_code == 200, recorded.text
+    assert recorded.json() == {
+        "run_id": str(run_id), "step_id": str(lease.step_id), "result_ref": str(result_ref),
+        "schema_id": schema_id, "schema_version": "1.0.0",
+        "input_available": captured_input is not None, "input": captured_input, "output": output,
+    }
+    stale = client.get(uri, params={"result_ref": str(uuid4())}, headers=headers)
+    assert stale.status_code == 409
+    foreign = f"/api/v1/runs/{other_id}/steps/{lease.step_id}/output"
+    assert client.get(foreign, params=query, headers=headers).status_code == 404
+    record = environment.identity
+    environment.identity = record.model_copy(update={
+        "grants": tuple(item for item in record.grants if item.resource_id != lease.step_id),
+        "policy_version": str(int(record.policy_version) + 1),
+    })
+    environment.store.put_identity(environment.identity)
+    revoked = client.get(uri, params=query, headers=headers)
+    assert revoked.status_code == 403
+    assert client.get(technical, headers=headers).status_code == 200
+    service.engine.dispose()
+
+
 def test_run_audit_requires_both_grants_and_reads_original_events(
     environment: IdentityEnvironment,
 ) -> None:
@@ -232,6 +421,10 @@ def test_run_audit_requires_both_grants_and_reads_original_events(
     admin = create_engine(os.environ["SENLY_DATABASE_URL"], hide_parameters=True)
     principal = environment.identity.principal.principal_id
     context = actor(scope.environment_id, scope.organization_id, principal, run_id, "audit.read")
+    lease = service.claim_step(scope, "runtime-compute", uuid4(), 60)
+    assert lease is not None
+    trace = uuid4().hex
+    span = trace[:16]
     supplied = AuditEventDraft.model_validate({
         "event_id": uuid4(), "resource_id": run_id, "event_type": "SIMULATED.action.verified",
         "run_id": run_id, "step_id": None, "trace_id": None, "span_id": None,
@@ -246,7 +439,10 @@ def test_run_audit_requires_both_grants_and_reads_original_events(
         second = audit.append(
             connection,
             context,
-            supplied.model_copy(update={"event_id": uuid4(), "occurred_at": datetime.now(UTC)}),
+            supplied.model_copy(update={
+                "event_id": uuid4(), "occurred_at": datetime.now(UTC),
+                "step_id": lease.step_id, "trace_id": trace, "span_id": span,
+            }),
         )
         audit.append(
             connection,
@@ -263,12 +459,27 @@ def test_run_audit_requires_both_grants_and_reads_original_events(
     assert [event["event_id"] for event in continued.json()["items"]] == [str(first.event_id)]
     assert continued.json()["next_cursor"] is None
 
+    selected = client.get(path, params={"step_id": str(lease.step_id), "span_id": span},
+                          headers=headers)
+    assert selected.status_code == 200
+    assert [event["event_id"] for event in selected.json()["items"]] == [str(second.event_id)]
+    wrong_cursor = client.get(path, params={
+        "step_id": str(lease.step_id), "span_id": span, "cursor": body["next_cursor"],
+    }, headers=headers)
+    assert wrong_cursor.status_code == 403
+    malformed = client.get(path, params={"step_id": str(lease.step_id), "span_id": "invalid"},
+                           headers=headers)
+    assert malformed.status_code == 422
+
     other, _, _ = active_run(environment, client, service, request, "SIMULATED-other-audit")
     grant(environment, other, "audit.read")
     foreign = client.get(
         f"/api/v1/runs/{other}/audit", params={"cursor": body["next_cursor"]}, headers=headers
     )
     assert foreign.status_code == 403
+    assert client.get(f"/api/v1/runs/{other}/audit", params={
+        "step_id": str(lease.step_id), "span_id": span,
+    }, headers=headers).status_code == 404
     assert client.get(f"/api/v1/runs/{other}/audit", headers=headers).json()["items"] == []
     admin.dispose()
     service.engine.dispose()

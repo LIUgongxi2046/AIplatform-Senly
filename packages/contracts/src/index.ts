@@ -17,6 +17,7 @@ export interface ContinueRunInput {
   expected_version: Version;
   reason: string;
 }
+export type OriginalWriteStatus = "Unknown" | "Succeeded" | "NotExecuted";
 export interface OriginalWriteView {
   run_id: UUID;
   run_version: Version;
@@ -29,7 +30,7 @@ export interface OriginalWriteView {
   object_version: string;
   parameter_hash: string;
   source_ref: string;
-  status: "Unknown" | "Succeeded" | "NotExecuted";
+  status: OriginalWriteStatus;
   resolution_ref: string | null;
   result_ref: string | null;
   safe_retry_approval_ref: string | null;

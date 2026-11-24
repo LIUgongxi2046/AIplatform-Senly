@@ -197,6 +197,14 @@ from senly.personal.authority import NotificationRecipientAuthority
 from senly.personal.delivery import WorkbenchDeliveries
 from senly.personal.delivery_manifest import RESULT_REF as DELIVERY_RESULT_REF
 from senly.personal.delivery_manifest import simulated_workbench_manifest
+from senly.personal.export import ACTION as NOTIFICATION_EXPORT_ACTION
+from senly.personal.export import INPUT_SCHEMA as NOTIFICATION_EXPORT_INPUT_SCHEMA
+from senly.personal.export import RESULT_REF as NOTIFICATION_EXPORT_RESULT_REF
+from senly.personal.export import (
+    NotificationExportManifest,
+    NotificationExports,
+    install_notification_exports,
+)
 from senly.personal.manifest import RESULT_REF as NOTIFICATION_RESULT_REF
 from senly.personal.manifest import simulated_notification_manifest
 from senly.personal.notifications import NotificationService
@@ -428,6 +436,8 @@ class ControlInput(BaseModel):
         "append_many",
         "create_human_wait",
         "grant_workflow_debug_wait",
+        "grant_step_output_read",
+        "revoke_step_output_read",
         "prepare_workflow_debug_reviewer",
         "create_unknown_write",
         "publish_original_write_receipt",
@@ -1761,7 +1771,7 @@ def run(settings: SimulationSettings) -> None:
         export_registry = SchemaRegistry(
             documents["shared.schema.json"],
             [document for name, document in documents.items() if name != "shared.schema.json"]
-            + [EXPORT_INPUT_SCHEMA],
+            + [EXPORT_INPUT_SCHEMA, NOTIFICATION_EXPORT_INPUT_SCHEMA],
         )
         export_results = ResultStore(
             export_registry,
@@ -1875,6 +1885,23 @@ def run(settings: SimulationSettings) -> None:
             app, notification_service, case_authorize, organization_id, deliveries, bind_delivery,
             current_scope,
         )
+        notice_export_app = uuid5(notification_application_id, "notification-export")
+        notice_export_manifest = uuid5(notice_export_app, "manifest-v1")
+        notice_export_results = ResultStore(export_registry, {
+            **export_results.schema_versions, NOTIFICATION_EXPORT_RESULT_REF: "1.0.0",
+        })
+        notice_export_runs = RunService(
+            StreamStore(personal_engine, notice_export_results, timedelta(hours=1)),
+            NotificationExportManifest(
+                notice_export_app, notice_export_manifest, notice_export_results,
+            ),
+            mode="SIMULATED",
+        )
+        notice_exports = NotificationExports(
+            notification_service, notice_export_runs, notice_export_app, notice_export_manifest,
+        )
+        install_notification_exports(app, notice_exports, case_authorize, organization_id)
+        grant(organization_id, NOTIFICATION_EXPORT_ACTION)
         simulation_notification_leases: dict[UUID, JobLease] = {}
         identity_exports = IdentityDirectoryExport(
             directory, export_runs, export_application_id, export_manifest_id,
@@ -2465,11 +2492,13 @@ def run(settings: SimulationSettings) -> None:
         cron_scheduler = CronScheduler(service, identity, cron_publication, workflow=schema_debug)
         for trigger_id in configured_cron:
             cron_scheduler.register(trigger_id)
+        model_queries = MeteringQueries(model_engine)
         install_runtime(
             app, service, authorize_runtime, runtime_cursor, listing,
             source_authorities=(model_run_authority, model_verification_authority),
             direct_decision=runtime_direct_decision,
             audit=AuditStore(identity_schemas),
+            metering=model_queries,
             original_write_lookup=lookup_original_write,
             webhooks=configured_events,
             cron_worker=CronWorker(cron_scheduler, cron_bindings, 1.0, CatalogCronDispatch(
@@ -2863,8 +2892,6 @@ def run(settings: SimulationSettings) -> None:
 
         model_access = ModelAccessService(model_engine, AuditStore(identity_schemas))
         model_credentials = CredentialRotationService(model_engine, AuditStore(identity_schemas))
-        model_queries = MeteringQueries(model_engine)
-
         def read_model_usage(request: Request, call_id: UUID) -> ModelCallView:
             direct = runtime_direct_decision(request, call_id, "usage.read")
             if isinstance(direct, TrustedExecutionContext):
@@ -4487,7 +4514,10 @@ def run(settings: SimulationSettings) -> None:
                             )
                         finally:
                             worker_authenticated.reset(marker)
-                    if not discovered and not processed:
+                    exported = notice_exports.run_once(
+                        environment_id, organization_id, notification_worker_owner,
+                    )
+                    if not discovered and not processed and not exported:
                         notification_worker_stop.wait(0.25)
             finally:
                 if not notification_worker_stop.is_set():
@@ -4609,6 +4639,35 @@ def run(settings: SimulationSettings) -> None:
                 )
                 environment.store.put_identity(updated)
                 environment.identity = updated
+            elif body.operation in {"grant_step_output_read", "revoke_step_output_read"}:
+                if body.text is None or checkpoint is not None:
+                    raise HTTPException(422, "当前模拟实例缺少有效的步骤编号")
+                step_id = UUID(body.text)
+                scope = RunScope(environment_id, organization_id, UUID(int=0))
+                with service.engine.begin() as connection:
+                    set_scope(connection, scope)
+                    connection.execute(text("""
+                        SELECT step_id FROM runtime.step
+                        WHERE environment_id=:environment_id AND organization_id=:organization_id
+                          AND step_id=:step_id AND result_ref IS NOT NULL
+                    """), {**scope.parameters(), "step_id": step_id}).scalar_one()
+                if body.operation == "grant_step_output_read":
+                    grant(step_id, "result.read")
+                else:
+                    record = environment.store.read_identity(
+                        environment.identity.issuer, environment.identity.subject,
+                    )
+                    if record is None:
+                        raise PermissionError("当前模拟员工不可读取")
+                    updated = record.model_copy(update={
+                        "grants": tuple(item for item in record.grants if (
+                            item.resource_id, item.action,
+                        ) != (step_id, "result.read")),
+                        "policy_version": str(int(record.policy_version) + 1),
+                    })
+                    environment.store.put_identity(updated)
+                    environment.identity = updated
+                return {"step_id": str(step_id)}
             elif body.operation == "new_run":
                 return create_run()
             elif body.operation in (

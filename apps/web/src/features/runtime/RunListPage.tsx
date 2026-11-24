@@ -10,6 +10,7 @@ import {
 import { ErrorPanel } from "../../components/States";
 import { formatMoment, openScreen, statusClass, useLoad } from "./common";
 import { screenDefinition } from "./screens-data";
+import TechnicalRunListPage from "./TechnicalRunListPage";
 
 const statusFilters: Record<string, string | null> = {
   [ALL_FILTER]: null,
@@ -20,7 +21,15 @@ const statusFilters: Record<string, string | null> = {
   已取消: "Cancelled",
 };
 
-export default function RunListPage({ api, context, navigation }: ScreenProps) {
+export default function RunListPage(props: ScreenProps) {
+  return props.workbench === "developer" || props.workbench === "governance" ? (
+    <TechnicalRunListPage {...props} />
+  ) : (
+    <BusinessRunListPage {...props} />
+  );
+}
+
+function BusinessRunListPage({ api, context, navigation }: ScreenProps) {
   const screen = screenDefinition("R01");
   const [query, setQuery] = useState("");
   const [activeStatus, setActiveStatus] = useState(ALL_FILTER);

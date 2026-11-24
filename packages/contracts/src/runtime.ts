@@ -1,3 +1,186 @@
+export type Kind = "HUMAN" | "DEVICE" | "EXTERNAL_RESULT" | "UNKNOWN_WRITE";
+export type RunWaitStatus =
+  | "Pending"
+  | "Resolved"
+  | "Rejected"
+  | "Expired"
+  | "Cancelled";
+export type Status1 =
+  | "Ready"
+  | "Running"
+  | "Waiting"
+  | "Succeeded"
+  | "Failed"
+  | "Skipped"
+  | "Cancelled";
+export type StepAttemptStatus =
+  | "Running"
+  | "Succeeded"
+  | "Failed"
+  | "Expired"
+  | "Cancelled";
+export type TechnicalRunCount = string;
+export type FailedAt = "input" | "node" | "output";
+export type LastDisposition =
+  | "CREATED"
+  | "MISSED"
+  | "REJECTED"
+  | "SKIPPED_OVERLAP"
+  | "CANCELLED";
+
+export type Error = {
+  code: string;
+  request_id: string;
+  message: string;
+  recovery_action:
+    | "REAUTHENTICATE"
+    | "READ_CURRENT"
+    | "REVISE_INPUT"
+    | "REQUEST_ACCESS"
+    | "RECONCILE_ORIGINAL"
+    | "CONTACT_OWNER"
+    | "RESUME_STREAM";
+  retryable: false;
+  related_refs: string[];
+};
+
+export interface RunStepSpan {
+  run_id: string;
+  step_id: string;
+  call_id: string;
+  trace_id: string;
+  span_id: string;
+}
+
+export interface StepSpanPage {
+  items: RunStepSpan[];
+}
+
+export interface StepEvidenceView {
+  run: {
+    run_id: string;
+    environment_id: string;
+    organization_id: string;
+    initiator_id: string;
+    manifest_id: string;
+    version: string;
+    resumed_from_run_id?: string | null;
+    execution_state:
+      | "Created"
+      | "Running"
+      | "WaitingHuman"
+      | "WaitingDevice"
+      | "Unknown"
+      | "Succeeded"
+      | "Failed"
+      | "Rejected"
+      | "Expired"
+      | "Cancelled";
+    business_state: {
+      authority: "SOURCE_SYSTEM" | "PLATFORM_CASE" | "NOT_APPLICABLE";
+      object_id: string | null;
+      state: string | null;
+      version: string | null;
+      evidence_refs: string[];
+      not_applicable_reason: string | null;
+    };
+    metering_state: "NotApplicable" | "Pending" | "Unknown" | "Reconciled";
+    audit_state: "Pending" | "Complete" | "Gap";
+    snapshot_sequence: string;
+    cursor: string;
+    created_at: string;
+    deadline_at: string;
+  };
+  span: RunStepSpan | null;
+  step: StepEvidenceNode;
+  attempts: StepAttemptView[];
+  waits: StepEvidenceWait[];
+}
+
+export interface StepEvidenceNode {
+  run_id: string;
+  step_id: string;
+  node_key: string;
+  queue: string;
+  status: Status1;
+  version: string;
+  dependencies: string[];
+  result_ref: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  error: Error | null;
+}
+
+export interface StepAttemptView {
+  job_id: string;
+  attempt_no: string;
+  status: StepAttemptStatus;
+  started_at: string;
+  finished_at: string | null;
+  error_ref: string | null;
+}
+
+export interface StepEvidenceWait {
+  wait_id: string;
+  kind: Kind;
+  status: RunWaitStatus;
+}
+
+export interface StepOutputView {
+  run_id: string;
+  step_id: string;
+  result_ref: string;
+  schema_id: string;
+  schema_version: string;
+  input_available: boolean;
+  input: unknown;
+  output: unknown;
+}
+
+export type TechnicalRunKind = "debug" | "service";
+
+export interface TechnicalRunItem {
+  run_id: string;
+  environment_id: string;
+  organization_id: string;
+  application_id: string;
+  project_id: string | null;
+  initiator_id: string;
+  manifest_id: string;
+  kind: TechnicalRunKind;
+  purpose: string;
+  execution_state:
+    | "Created"
+    | "Running"
+    | "WaitingHuman"
+    | "WaitingDevice"
+    | "Unknown"
+    | "Succeeded"
+    | "Failed"
+    | "Rejected"
+    | "Expired"
+    | "Cancelled";
+  created_at: string;
+  elapsed_ms: TechnicalRunCount | null;
+  application_revision: string | null;
+  workflow_revision_id: string | null;
+}
+
+export interface TechnicalRunSummary {
+  total: TechnicalRunCount;
+  debug: TechnicalRunCount;
+  service: TechnicalRunCount;
+  failed: TechnicalRunCount;
+}
+
+export interface TechnicalRunPage {
+  items: TechnicalRunItem[];
+  summary: TechnicalRunSummary;
+  total_count: TechnicalRunCount;
+  next_cursor: string | null;
+  as_of: string;
+}
+
 export interface TriggerStateChange {
   source_run_id: string;
   occurred_at: string;
@@ -29,13 +212,7 @@ export interface TriggerScheduleView {
   timezone: string;
   next_run_at: string | null;
   last_scheduled_at: string | null;
-  last_disposition:
-    | "CREATED"
-    | "MISSED"
-    | "REJECTED"
-    | "SKIPPED_OVERLAP"
-    | "CANCELLED"
-    | null;
+  last_disposition: LastDisposition | null;
 }
 
 export interface TriggerPage {
@@ -88,7 +265,7 @@ export interface WorkflowDebugResult {
   output_schema_ref: string;
   output_schema_checksum: string;
   output: SchemaDebugVariables | null;
-  failed_at: "input" | "node" | "output" | null;
+  failed_at: FailedAt | null;
   steps: WorkflowDebugStep[];
   edges?: WorkflowDebugEdge[];
 }
@@ -170,8 +347,8 @@ export type WaitResult = {
   step_id: string;
   wait_id: string;
   version: string;
-  kind: "HUMAN" | "DEVICE" | "EXTERNAL_RESULT" | "UNKNOWN_WRITE";
-  status: "Pending" | "Resolved" | "Rejected" | "Expired" | "Cancelled";
+  kind: Kind;
+  status: RunWaitStatus;
   object_id: string;
   object_version: string;
   parameter_hash: string;
@@ -206,32 +383,11 @@ export interface StepResult {
   step_id: string;
   node_key: string;
   activation_no: number;
-  status:
-    | "Ready"
-    | "Running"
-    | "Waiting"
-    | "Succeeded"
-    | "Failed"
-    | "Skipped"
-    | "Cancelled";
+  status: Status1;
   version: string;
   result_ref: string | null;
   blockers: WaitResult[];
   started_at: string | null;
   finished_at: string | null;
-  error: {
-    code: string;
-    request_id: string;
-    message: string;
-    recovery_action:
-      | "REAUTHENTICATE"
-      | "READ_CURRENT"
-      | "REVISE_INPUT"
-      | "REQUEST_ACCESS"
-      | "RECONCILE_ORIGINAL"
-      | "CONTACT_OWNER"
-      | "RESUME_STREAM";
-    retryable: false;
-    related_refs: string[];
-  } | null;
+  error: Error | null;
 }

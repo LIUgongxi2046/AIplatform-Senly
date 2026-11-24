@@ -22,6 +22,7 @@ from senly.identity.models import (
 )
 from senly.identity.postgres import PostgresIdentityStore
 from senly.identity.service import IdentityService
+from senly.metering.queries import MeteringQueries
 from senly.runtime.api import install_runtime
 from senly.runtime.cursors import CursorCodec
 from senly.runtime.results import RunScope, set_scope
@@ -119,7 +120,8 @@ def runtime_client(
         return authorize(request, run_ids[0], "run.read"), run_ids
 
     install_runtime(
-        app, service, authorize, codec, listing, audit=AuditStore(service.results.registry)
+        app, service, authorize, codec, listing, audit=AuditStore(service.results.registry),
+        metering=MeteringQueries(service.engine),
     )
     return client, service, provider, create_request
 

@@ -309,6 +309,24 @@
         }
       }
     },
+    "/api/v1/runtime/technical-runs": {
+      "get": {
+        "operationId": "listTechnicalRuns", "x-permission": "run.read",
+        "parameters": [
+          { "name": "cursor", "in": "query", "schema": { "type": "string", "minLength": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
+          { "name": "project_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "kind", "in": "query", "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/TechnicalRunKind" } },
+          { "name": "execution_state", "in": "query", "schema": { "$ref": "../../../design/lld/shared.schema.json#/$defs/RunState" } },
+          { "name": "search", "in": "query", "schema": { "type": "string", "maxLength": 200 } },
+          { "name": "search_ref", "in": "query", "schema": { "type": "array", "items": { "type": "string", "format": "uuid" } } }
+        ],
+        "responses": {
+          "200": { "description": "同一水位下当前获准的技术运行记录与项目范围统计", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/TechnicalRunPage" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
     "/api/v1/runs/{run_id}": {
       "parameters": [{ "$ref": "#/components/parameters/RunId" }],
       "get": {
@@ -421,7 +439,9 @@
         "description": "同时核验原Run的run.read和audit.read。按同一读取水位分页查询原审计事件。",
         "parameters": [
           { "name": "cursor", "in": "query", "schema": { "type": "string" } },
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
+          { "name": "step_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "span_id", "in": "query", "schema": { "type": "string", "pattern": "^[a-f0-9]{16}$" } }
         ],
         "responses": {
           "200": { "description": "当前Run的原审计事件及续读游标", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/governance.schema.json#/$defs/AuditPage" } } } },
@@ -445,16 +465,61 @@
         }
       }
     },
+    "/api/v1/runs/{run_id}/spans": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "listRunStepSpans", "x-permission": "run.read",
+        "responses": {
+          "200": { "description": "原 Run 的模型调用链路标识", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/StepSpanPage" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/step-evidence": {
+      "parameters": [{ "$ref": "#/components/parameters/RunId" }],
+      "get": {
+        "operationId": "readRunStepEvidence", "x-permission": "run.read",
+        "parameters": [
+          { "name": "step_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "span_id", "in": "query", "schema": { "type": "string", "pattern": "^[a-f0-9]{16}$" } }
+        ],
+        "responses": {
+          "200": { "description": "匹配原 Run、Step 和 Span 的运行证据", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/StepEvidenceView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}/steps/{step_id}/output": {
+      "parameters": [
+        { "$ref": "#/components/parameters/RunId" },
+        { "name": "step_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "get": {
+        "operationId": "readRunStepOutput", "x-permission": "result.read",
+        "parameters": [
+          { "name": "result_ref", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "当前获准步骤的原始输入与输出", "content": { "application/json": { "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/StepOutputView" } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
     "/api/v1/runs/{run_id}/technical": {
       "parameters": [{ "$ref": "#/components/parameters/RunId" }],
       "get": {
         "operationId": "getRunTechnical", "x-permission": "run.read",
+        "parameters": [
+          { "name": "project_id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+          { "name": "kind", "in": "query", "schema": { "$ref": "../../../design/lld/runtime.schema.json#/$defs/TechnicalRunKind" } }
+        ],
         "responses": {
           "200": { "description": "原 Run 同一读取水位的技术详情", "content": { "application/json": { "schema": {
             "type": "object", "additionalProperties": false,
-            "required": ["run", "steps", "waits", "results", "events", "admission", "input", "as_of"],
+            "required": ["run", "application_id", "steps", "waits", "results", "events", "admission", "input", "as_of"],
             "properties": {
               "run": { "$ref": "#/components/schemas/RunView" },
+              "application_id": { "type": "string", "format": "uuid" },
               "steps": { "type": "array", "items": { "$ref": "#/components/schemas/RunTechnicalStep" } },
               "waits": { "type": "array", "items": { "$ref": "#/components/schemas/RunWaitView" } },
               "results": { "type": "array", "items": { "$ref": "#/components/schemas/RunArtifactView" } },

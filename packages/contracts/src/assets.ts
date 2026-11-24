@@ -138,6 +138,17 @@ export interface ContextProfileDefinition {
   output_reserved_tokens: number;
 }
 
+export interface AssetPackageFileDescriptor {
+  path: string;
+  resource_id: string;
+  resource_version: string;
+  media_type: string;
+  encoding: "UTF8" | "BASE64";
+  byte_length: string;
+  checksum: string;
+  license_ref: string;
+}
+
 export interface AssetPackageFile {
   path: string;
   resource_id: string;

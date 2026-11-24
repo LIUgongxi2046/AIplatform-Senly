@@ -6,7 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from senly.contracts.governance_models import IntegrityState
-from senly.contracts.runtime_models import Kind, Status, WaitResult
+from senly.contracts.runtime_models import Kind, RunWaitStatus, WaitResult
 from senly.contracts.tool_models import ActionResult, ReceiptRef, Status1
 from senly.fulfillment.models import SubmissionQueryInput, SubmissionState, SubmissionView
 from senly.fulfillment.service import Fulfillment, FulfillmentFailure
@@ -133,7 +133,7 @@ def persist_fulfillment_unknown(
             wait_id=wait_id,
             version="1",
             kind=Kind.UNKNOWN_WRITE,
-            status=Status.Pending,
+            status=RunWaitStatus.Pending,
             object_id=request_id,
             object_version=submission.version,
             parameter_hash=submission.parameter_digest,

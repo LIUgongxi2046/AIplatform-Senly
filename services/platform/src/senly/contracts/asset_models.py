@@ -180,8 +180,17 @@ class AssetPackageFileDescriptor(BaseModel):
     license_ref: UUID
 
 
-class AssetPackageFile(AssetPackageFileDescriptor):
+class AssetPackageFile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    path: Annotated[str, Field(max_length=512, min_length=1)]
+    resource_id: UUID
+    resource_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    media_type: Annotated[str, Field(max_length=128, min_length=1)]
+    encoding: Encoding
     content: str
+    byte_length: Annotated[str, Field(pattern="^(0|[1-9][0-9]*)$")]
+    checksum: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
+    license_ref: UUID
 
 
 class ContextProfilePackage(BaseModel):

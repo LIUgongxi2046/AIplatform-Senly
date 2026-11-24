@@ -1867,7 +1867,9 @@ def exercise_published_model_verification(
                                     browser_env = {
                                         **environment,
                                         "SENLY_C05_SIMULATION_OUTPUT": str(output),
-                                        "SENLY_C05_WEB_BUILD": str(root / "apps/web/dist/app"),
+                                        "SENLY_C05_WEB_BUILD": environment.get(
+                                            "SENLY_C05_WEB_BUILD", str(root / "apps/web/dist/app"),
+                                        ),
                                         "SENLY_AGENT_CONTINUATION": json.dumps({
                                             "project": project["project_id"],
                                             "application": project["application_id"],

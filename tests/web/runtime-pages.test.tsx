@@ -49,6 +49,7 @@ test("FR12 其余页面读取SIMULATED接口并覆盖空白与交互状态", asy
       path: `/api/v1/runs/${run_id}/technical`,
       response: technical(),
     },
+    { path: `/api/v1/runs/${run_id}/spans`, response: { items: [] } },
     {
       path: `/api/v1/runs/${run_id}/steps`,
       response: { items: [stepView()], as_of: "2026-11-17T02:00:03Z" },

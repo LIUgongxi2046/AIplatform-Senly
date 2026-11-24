@@ -13,7 +13,9 @@ def test_ac_c02_asset_packages_preserve_complete_published_content() -> None:
         for name in ("shared", "core", "tools")
     ]
     registry = SchemaRegistry(schema, dependencies=dependencies)
-    registry.require_definitions({"SkillPackage", "ContextProfilePackage", "AssetPackageFile"})
+    registry.require_definitions({
+        "SkillPackage", "ContextProfilePackage", "AssetPackageFile", "AssetPackageFileDescriptor",
+    })
     skill = schema["$defs"]["SkillPackage"]
     expected = {
         "skill_id",
@@ -63,4 +65,11 @@ def test_ac_c02_asset_packages_preserve_complete_published_content() -> None:
         "checksum",
         "license_ref",
     }
-    assert file["properties"]["encoding"]["enum"] == ["UTF8", "BASE64"]
+    descriptor = schema["$defs"]["AssetPackageFileDescriptor"]
+    assert descriptor["additionalProperties"] is False
+    assert set(descriptor["required"]) == set(file["required"]) - {"content"}
+    assert descriptor["properties"]["encoding"]["enum"] == ["UTF8", "BASE64"]
+    for key in descriptor["properties"]:
+        assert file["properties"][key] == {
+            "$ref": f"#/$defs/AssetPackageFileDescriptor/properties/{key}",
+        }

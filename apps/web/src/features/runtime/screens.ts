@@ -8,6 +8,7 @@ export const screens: ScreenModules = {
   R03: () => import("./HumanTaskPage"),
   R04: () => import("./CancelResumePage"),
   R05: () => import("./ExecutionChainPage"),
+  R06: () => import("./StepEvidencePage"),
   L04: () => import("./NotificationsPage"),
   F05: () => import("./NodeRunRecordsPage"),
   D11: () => import("./ArtifactsPage"),

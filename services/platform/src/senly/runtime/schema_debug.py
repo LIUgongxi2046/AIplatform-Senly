@@ -51,7 +51,7 @@ from senly.contracts.models import (
     RunInput1,
     RunView,
 )
-from senly.contracts.runtime_models import Kind, Question, QuestionType, Status, WaitResult
+from senly.contracts.runtime_models import Kind, Question, QuestionType, RunWaitStatus, WaitResult
 from senly.contracts.signing import parameter_digest
 from senly.contracts.workflow_models import ApplicationWorkflowView
 from senly.identity.errors import IdentityFailure
@@ -1691,7 +1691,7 @@ class SchemaDebug:
         wait = WaitResult(
             schema_version="1.0.0", environment_id=scope.environment_id,
             organization_id=scope.organization_id, run_id=scope.run_id, step_id=lease.step_id,
-            wait_id=wait_id, version="1", kind=Kind.HUMAN, status=Status.Pending,
+            wait_id=wait_id, version="1", kind=Kind.HUMAN, status=RunWaitStatus.Pending,
             object_id=scope.run_id, object_version=report.application_revision,
             parameter_hash=digest, responsible_principal_id=review.principal_id,
             responsible_role=None, expires_at=expires_at,
@@ -1724,7 +1724,10 @@ class SchemaDebug:
         request_id: UUID, model_identity: WorkflowModelIdentity | None,
         *, trigger_event: TriggerRunEvent | None = None,
     ) -> WorkflowModelContinuation | None:
-        if wait.status is not Status.Resolved or wait.wake_condition_ref != "workflow-debug-review":
+        if (
+            wait.status is not RunWaitStatus.Resolved
+            or wait.wake_condition_ref != "workflow-debug-review"
+        ):
             raise PermissionError("当前工作流需要原确认决定")
         proof, plan = self.fixed_workflow(run)
         if proof.graph.application_revision != wait.object_version:
@@ -1997,11 +2000,11 @@ class SchemaDebug:
                             call_id, send_state = original
                             step.output = {"call_id": str(call_id), "send_state": send_state.value}
                 if waiting is not None and step.wait_id == waiting.wait_id:
-                    if waiting.status is Status.Rejected:
+                    if waiting.status is RunWaitStatus.Rejected:
                         step.state = "Rejected"
-                    elif waiting.status is Status.Expired:
+                    elif waiting.status is RunWaitStatus.Expired:
                         step.state = "Expired"
-                    elif waiting.status is Status.Cancelled:
+                    elif waiting.status is RunWaitStatus.Cancelled:
                         step.state = "Cancelled"
                     step.decision_ref = waiting.decision_ref
                 if step.result_ref is None or step.result_ref == receipt_ref:

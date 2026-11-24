@@ -54,19 +54,33 @@
         "output_reserved_tokens": { "type": "integer", "minimum": 1 }
       }
     },
-    "AssetPackageFile": {
+    "AssetPackageFileDescriptor": {
       "type": "object", "additionalProperties": false,
-      "required": ["path", "resource_id", "resource_version", "media_type", "encoding", "content", "byte_length", "checksum", "license_ref"],
+      "required": ["path", "resource_id", "resource_version", "media_type", "encoding", "byte_length", "checksum", "license_ref"],
       "properties": {
         "path": { "type": "string", "minLength": 1, "maxLength": 512 },
         "resource_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "resource_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
         "media_type": { "type": "string", "minLength": 1, "maxLength": 128 },
         "encoding": { "enum": ["UTF8", "BASE64"] },
-        "content": { "type": "string" },
         "byte_length": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
         "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "license_ref": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      }
+    },
+    "AssetPackageFile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "resource_id", "resource_version", "media_type", "encoding", "content", "byte_length", "checksum", "license_ref"],
+      "properties": {
+        "path": { "$ref": "#/$defs/AssetPackageFileDescriptor/properties/path" },
+        "resource_id": { "$ref": "#/$defs/AssetPackageFileDescriptor/properties/resource_id" },
+        "resource_version": { "$ref": "#/$defs/AssetPackageFileDescriptor/properties/resource_version" },
+        "media_type": { "$ref": "#/$defs/AssetPackageFileDescriptor/properties/media_type" },
+        "encoding": { "$ref": "#/$defs/AssetPackageFileDescriptor/properties/encoding" },
+        "content": { "type": "string" },
+        "byte_length": { "$ref": "#/$defs/AssetPackageFileDescriptor/properties/byte_length" },
+        "checksum": { "$ref": "#/$defs/AssetPackageFileDescriptor/properties/checksum" },
+        "license_ref": { "$ref": "#/$defs/AssetPackageFileDescriptor/properties/license_ref" }
       }
     },
     "ContextProfilePackage": {

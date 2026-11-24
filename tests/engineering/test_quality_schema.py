@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from typing import cast
+from uuid import uuid4
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -12,6 +13,34 @@ from senly.contracts.registry import SchemaRegistry
 from senly.contracts.resource_api import ResourceApi
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_ac_c02_evaluation_sample_accepts_content_and_rejects_trigger_authority() -> None:
+    schema = json.loads((ROOT / "design/lld/quality.schema.json").read_text())
+    shared = json.loads((ROOT / "design/lld/shared.schema.json").read_text())
+    core = json.loads((ROOT / "design/lld/core.schema.json").read_text())
+    registry = SchemaRegistry(schema, dependencies=[shared, core])
+    source = str(uuid4())
+    body = {
+        "kind": "EVALUATION_SAMPLE_INPUT", "project_id": str(uuid4()),
+        "source_ref": source, "source_version": "1", "license_ref": str(uuid4()),
+        "retention_policy_id": str(uuid4()),
+    }
+    for sample in (
+        {"text": "SIMULATED 评估样本", "resource_ids": [], "variables": {}},
+        {"text": "", "resource_ids": [source], "variables": {}},
+        {"text": "", "resource_ids": [], "variables": {"month": 11}},
+    ):
+        payload = {**body, "input": sample}
+        registry.validate("EvaluationSampleInput", cast(JsonValue, payload))
+        assert quality_models.EvaluationSampleInput.model_validate(payload).input.text == sample[
+            "text"
+        ]
+        forged = {**body, "input": {**sample, "source_event_id": source}}
+        with pytest.raises(ValueError, match="EvaluationSampleInput"):
+            registry.validate("EvaluationSampleInput", cast(JsonValue, forged))
+        with pytest.raises(ValidationError):
+            quality_models.EvaluationSampleInput.model_validate(forged)
 
 
 def test_ac_c02_quality_inputs_separate_requests_from_trusted_results() -> None:

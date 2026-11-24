@@ -123,7 +123,7 @@ class NotificationService:
                 NotificationSettingsView | NotificationMessageView | NotificationDeletedView
             ] = []
             for row in rows[:limit]:
-                items.append(self._message_view(connection, context, row))
+                items.append(self.message_view(connection, context, row))
             next_cursor = None
             if len(rows) > limit:
                 last = rows[limit - 1]
@@ -343,7 +343,7 @@ class NotificationService:
                 items=[item[2] for item in entries[:limit]], next_cursor=next_cursor
             )
 
-    def _message_view(
+    def message_view(
         self, connection: Connection, context: TrustedExecutionContext, row: RowMapping
     ) -> NotificationMessageView:
         self.source_revalidate(connection, context, row)
@@ -496,7 +496,7 @@ class NotificationService:
                 self.messages.c.organization_id == context.organization_id,
                 self.messages.c.notification_id == notification_id,
             )).mappings().one()
-            view = self._message_view(connection, context, updated)
+            view = self.message_view(connection, context, updated)
             connection.execute(insert(self.commands).values(
                 **scope, executor_id=context.executor_id, operation="acknowledge",
                 idempotency_key=key, parameter_hash=digest, resource_id=notification_id,

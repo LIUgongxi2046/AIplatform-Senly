@@ -642,7 +642,7 @@ export interface NotificationExportFilter {
   channel?: NotificationChannel;
   delivery_status?: NotificationDeliveryState;
   read_state?: NotificationReadState;
-  search?: string;
+  search?: PersonalReason;
 }
 
 export interface NotificationExportInput {
@@ -669,8 +669,8 @@ export interface NotificationExportContent {
   principal_id: PersonalId;
   scope_id: PersonalId;
   scope_version: PersonalVersion;
-  as_of: string;
-  generated_at: string;
+  as_of: PersonalTime;
+  generated_at: PersonalTime;
   filters: NotificationExportFilter;
   purpose: string;
   items: NotificationExportItem[];

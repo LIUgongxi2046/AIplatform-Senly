@@ -20,6 +20,7 @@ from senly.content.errors import ContentFailure
 from senly.contracts.core_models import ControlledResult, WaitDecisionInput, WaitDecisionResult
 from senly.contracts.governance_models import AuditPage
 from senly.contracts.models import (
+    ContinueRunInput,
     CreateRunRequest,
     ErrorEnvelope,
     OriginalWriteView,
@@ -29,7 +30,18 @@ from senly.contracts.models import (
     RunView,
     StreamEvent,
 )
-from senly.contracts.runtime_models import WaitResult
+from senly.contracts.runtime_models import (
+    StepEvidenceView,
+    StepOutputView,
+    StepSpanPage,
+    TechnicalRunKind,
+    TechnicalRunPage,
+    TechnicalRunSummary,
+    TriggerHistoryPage,
+    TriggerPage,
+    TriggerView,
+    WaitResult,
+)
 from senly.governance.audit import AuditStore
 from senly.identity.authorization import require_current_authorization, trusted_request_identity
 from senly.identity.errors import IdentityFailure
@@ -37,6 +49,7 @@ from senly.identity.models import TrustedExecutionContext
 from senly.identity.postgres import PostgresIdentityStore
 from senly.identity.secrets import SecretAccessError
 from senly.identity.service import IdentityService
+from senly.metering.queries import MeteringQueries
 
 from .authority import DirectDecision, RuntimeSourceAccess, RuntimeSourceAuthority
 from .cron import CronWorker, install_cron_worker
@@ -58,9 +71,6 @@ from .inspection import (
     StepDetail,
     StepPage,
     TechnicalView,
-    TriggerHistoryPage,
-    TriggerPage,
-    TriggerView,
     WaitPage,
 )
 from .lifecycle import TERMINAL_STATES
@@ -84,6 +94,7 @@ from .webhooks import WebhookReceiver, webhook_router
 from .workflow_authority import check_workflow_authority, original_asset_authorizer
 
 type Authorize = Callable[[Request, UUID, str], TrustedExecutionContext]
+type SpanId = Annotated[str, Field(pattern="^[a-f0-9]{16}$")]
 type PublishedWorkflowAssets = Callable[[Request], AssetService]
 type ListAuthority = Callable[[Request], tuple[TrustedExecutionContext | None, list[UUID]]]
 type OriginalWriteLookup = Callable[
@@ -102,12 +113,6 @@ class CancelResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
     run: RunView
     changed: bool
-
-
-class ContinueRunInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    expected_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
-    reason: Annotated[str, Field(min_length=1, max_length=2000)]
 
 
 class RunPage(BaseModel):
@@ -133,6 +138,7 @@ def install_runtime(
     source_authorities: tuple[RuntimeSourceAuthority, ...] = (),
     direct_decision: DirectDecision | None = None,
     audit: AuditStore | None = None,
+    metering: MeteringQueries | None = None,
     original_write_lookup: OriginalWriteLookup | None = None,
     webhooks: WebhookReceiver | None = None,
     cron_worker: CronWorker | None = None,
@@ -201,6 +207,7 @@ def install_runtime(
             source_authorities=source_authorities,
             direct_decision=direct_decision,
             audit=audit,
+            metering=metering,
             original_write_lookup=original_write_lookup,
             schema_debug=schema_debug,
             published_workflow_assets=published_workflow_assets,
@@ -217,6 +224,7 @@ def build_router(
     source_authorities: tuple[RuntimeSourceAuthority, ...] = (),
     direct_decision: DirectDecision | None = None,
     audit: AuditStore | None = None,
+    metering: MeteringQueries | None = None,
     original_write_lookup: OriginalWriteLookup | None = None,
     schema_debug: SchemaDebug | None = None,
     published_workflow_assets: PublishedWorkflowAssets | None = None,
@@ -224,7 +232,7 @@ def build_router(
     if source_authorities and direct_decision is None:
         raise ValueError("来源授权需要当前直接权限判定入口")
     router = APIRouter(prefix="/api/v1")
-    inspection = RuntimeInspection(service)
+    inspection = RuntimeInspection(service, metering)
     published_executor = None
     published_authority = None
     if published_workflow_assets is not None:
@@ -275,13 +283,18 @@ def build_router(
         context = base_authorize(request, run_id, "run.read")
         return RuntimeSourceAccess(context, revalidate_contexts(request, context))
 
-    def list_authority(request: Request) -> tuple[TrustedExecutionContext | None, list[UUID]]:
+    def list_authority(
+        request: Request, *, include_debug: bool = False,
+    ) -> tuple[TrustedExecutionContext | None, list[UUID]]:
         context, visible_ids = base_list_authority(request)
         if context is None and visible_ids:
             raise PermissionError("列表身份范围缺少有效授权")
         combined = set(visible_ids)
-        for source in source_authorities:
-            current, identifiers = source.list_runs(request)
+        listings = [source.list_runs for source in source_authorities]
+        if include_debug and debug_authority is not None:
+            listings.append(debug_authority.list_debug_runs)
+        for listing in listings:
+            current, identifiers = listing(request)
             if not identifiers:
                 continue
             if (
@@ -426,6 +439,83 @@ def build_router(
             next_cursor = cursors.page(context, digest, last["created_at"], last["run_id"], as_of)
         return RunPage(items=items, next_cursor=next_cursor, as_of=as_of)
 
+    @router.get(
+        "/runtime/technical-runs", response_model=TechnicalRunPage,
+        operation_id="listTechnicalRuns",
+    )
+    def list_technical_runs(
+        request: Request,
+        cursor: Annotated[str | None, Query(min_length=1)] = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+        project_id: UUID | None = None,
+        kind: TechnicalRunKind | None = None,
+        execution_state: RunState | None = None,
+        search: Annotated[str | None, Query(max_length=200)] = None,
+        search_ref: Annotated[list[UUID] | None, Query()] = None,
+    ) -> TechnicalRunPage:
+        context, visible_ids = list_authority(request, include_debug=True)
+        if context is None:
+            if cursor is not None:
+                raise PermissionError("当前范围无法继续读取原技术运行目录")
+            return TechnicalRunPage(
+                items=[],
+                summary=TechnicalRunSummary(total="0", debug="0", service="0", failed="0"),
+                total_count="0", next_cursor=None, as_of=datetime.now(UTC),
+            )
+
+        def current_scope_identity() -> tuple[UUID | None, str | None]:
+            actor = trusted_request_identity(request)
+            if actor.transport != "SESSION":
+                return None, None
+            identity: IdentityService = request.app.state.identity_service
+            digest = actor.session_digest
+            selected = identity.store.read_scope(digest) if digest is not None else None
+            if selected is None or (
+                selected.environment_id, selected.organization_id,
+                selected.purpose, selected.policy_version,
+            ) != (
+                context.environment_id, context.organization_id,
+                context.purpose, context.policy_version,
+            ):
+                raise PermissionError("当前技术运行目录的会话范围已经变化")
+            return selected.scope_id, selected.scope_version
+
+        search_refs = sorted({str(ref) for ref in search_ref or ()})
+        filters = {
+            "project_id": str(project_id) if project_id is not None else None,
+            "kind": kind.value if kind is not None else None,
+            "execution_state": execution_state.value if execution_state is not None else None,
+            "search": search.strip() or None if search is not None else None,
+        }
+        scope_id, scope_version = current_scope_identity()
+        digest = request_digest({
+            **filters, "view": "technical-runs", "purpose": context.purpose, "limit": limit,
+            "search_ref": search_refs, "scope_id": str(scope_id) if scope_id else None,
+        })
+        page = cursors.decode_page(cursor, context, digest, scope_version) if cursor else None
+        as_of = page.as_of if page is not None else datetime.now(UTC)
+        items, summary, total = inspection.technical_directory(
+            context, visible_ids, filters, limit, as_of, page, search_refs=search_refs,
+        )
+        current, current_ids = list_authority(request, include_debug=True)
+        if (
+            current is None
+            or current.model_copy(update={"checked_at": context.checked_at}) != context
+            or current_ids != visible_ids
+            or current_scope_identity() != (scope_id, scope_version)
+        ):
+            raise PermissionError("技术运行目录读取期间授权已经变化")
+        next_cursor = None
+        if len(items) > limit:
+            last = items[limit - 1]
+            next_cursor = cursors.page(
+                context, digest, last.created_at, last.run_id, as_of, scope_version,
+            )
+        return TechnicalRunPage(
+            items=items[:limit], summary=summary, total_count=total,
+            as_of=as_of, next_cursor=next_cursor,
+        )
+
     @router.get("/runs/{run_id}", response_model=RunView, operation_id="getRun")
     def get_run(request: Request, run_id: UUID) -> RunView:
         context, snapshot = read_snapshot(request, run_id)
@@ -452,6 +542,30 @@ def build_router(
         access = inspection_access(request, run_id)
         return inspection.step_detail(access.context, run_id, step_id, revalidate=access.revalidate)
 
+    @router.get(
+        "/runs/{run_id}/spans", response_model=StepSpanPage, operation_id="listRunStepSpans",
+    )
+    def list_run_spans(request: Request, run_id: UUID) -> StepSpanPage:
+        access = inspection_access(request, run_id)
+        return inspection.run_spans(access.context, run_id, revalidate=access.revalidate)
+
+    @router.get(
+        "/runs/{run_id}/step-evidence", response_model=StepEvidenceView,
+        operation_id="readRunStepEvidence",
+    )
+    def get_run_step_evidence(
+        request: Request, run_id: UUID, step_id: UUID | None = None,
+        span_id: Annotated[SpanId | None, Query()] = None,
+    ) -> StepEvidenceView:
+        access = inspection_access(request, run_id)
+        evidence = inspection.step_evidence(
+            access.context, run_id, step_id, span_id, revalidate=access.revalidate,
+        )
+        cursor = cursors.encode(access.context, run_id, UUID(evidence.run.cursor))
+        return evidence.model_copy(update={
+            "run": evidence.run.model_copy(update={"cursor": cursor}),
+        })
+
     @router.get("/runs/{run_id}/waits", response_model=WaitPage, operation_id="listRunWaits")
     def list_run_waits(request: Request, run_id: UUID) -> WaitPage:
         access = inspection_access(request, run_id)
@@ -467,11 +581,54 @@ def build_router(
     @router.get(
         "/runs/{run_id}/technical", response_model=TechnicalView, operation_id="getRunTechnical"
     )
-    def get_technical(request: Request, run_id: UUID) -> TechnicalView:
+    def get_technical(
+        request: Request, run_id: UUID,
+        project_id: UUID | None = None, kind: TechnicalRunKind | None = None,
+    ) -> TechnicalView:
         access = inspection_access(request, run_id)
-        view = inspection.technical(access.context, run_id, revalidate=access.revalidate)
+        view = inspection.technical(
+            access.context, run_id, revalidate=access.revalidate, project_id=project_id, kind=kind,
+        )
         cursor = cursors.encode(access.context, run_id, UUID(view.run.cursor))
         return view.model_copy(update={"run": view.run.model_copy(update={"cursor": cursor})})
+
+    @router.get(
+        "/runs/{run_id}/steps/{step_id}/output", response_model=StepOutputView,
+        operation_id="readRunStepOutput",
+    )
+    def read_step_output(
+        request: Request, run_id: UUID, step_id: UUID, result_ref: UUID,
+    ) -> StepOutputView:
+        access = inspection_access(request, run_id)
+
+        def require_result(connection: Connection) -> None:
+            if direct_decision is None:
+                reader = base_authorize(request, step_id, "result.read")
+            else:
+                decision = direct_decision(request, step_id, "result.read")
+                if isinstance(decision, IdentityFailure):
+                    if decision.code == "RESOURCE_ACCESS_DENIED":
+                        raise IdentityFailure(
+                            403, "STEP_OUTPUT_ACCESS_DENIED", "当前没有步骤结果读取权限",
+                            decision.recovery_action,
+                        )
+                    raise decision
+                reader = decision
+            original = access.context
+            if (
+                (reader.resource_id, reader.action) != (step_id, "result.read")
+                or (reader.environment_id, reader.organization_id, reader.executor_id,
+                    reader.purpose, reader.policy_version)
+                != (original.environment_id, original.organization_id, original.executor_id,
+                    original.purpose, original.policy_version)
+            ):
+                raise PermissionError("步骤结果授权与原Run范围不一致")
+            revalidate_contexts(request, reader)(connection)
+
+        return inspection.step_output(
+            access.context, run_id, step_id, result_ref,
+            revalidate=access.revalidate, require_result=require_result,
+        )
 
     @router.get(
         "/runs/{run_id}/status-check",
@@ -681,8 +838,13 @@ def build_router(
         run_id: UUID,
         cursor: str | None = None,
         limit: Annotated[int, Query(ge=1, le=100)] = 20,
+        step_id: UUID | None = None,
+        span_id: Annotated[SpanId | None, Query()] = None,
     ) -> AuditPage:
-        original = base_authorize(request, run_id, "run.read")
+        if span_id is not None and step_id is None:
+            raise ValueError("按Span核查审计需要原步骤编号")
+        access = inspection_access(request, run_id)
+        original = access.context
         reader = base_authorize(request, run_id, "audit.read")
         if (
             original.environment_id,
@@ -693,16 +855,31 @@ def build_router(
             raise PermissionError("原任务与审计读取授权范围不一致")
         if audit is None:
             raise LookupError("原任务审计服务尚未配置")
-        filters = request_digest({"resource": "run.audit", "run_id": str(run_id)})
+        requested = {"resource": "run.audit", "run_id": str(run_id)}
+        if step_id is not None:
+            requested["step_id"] = str(step_id)
+        if span_id is not None:
+            requested["span_id"] = span_id
+        filters = request_digest(requested)
         position = cursors.decode_page(cursor, reader, filters) if cursor else None
         as_of = position.as_of if position else datetime.now(UTC)
         before = (position.created_at, position.run_id) if position else None
         scope = RunScope(reader.environment_id, reader.organization_id, run_id)
         with service.engine.begin() as connection:
             set_scope(connection, scope)
-            revalidate_contexts(request, original, reader)(connection)
+            access.revalidate(connection)
+            revalidate_contexts(request, reader)(connection)
             service.stream.locked_run(connection, scope)
-            items = audit.list_run(connection, reader, run_id, as_of, limit + 1, before)
+            if step_id is not None and connection.execute(text("""
+                SELECT 1 FROM runtime.step
+                WHERE environment_id=:environment_id AND organization_id=:organization_id
+                  AND run_id=:run_id AND step_id=:step_id
+            """), {**scope.parameters(), "step_id": step_id}).scalar_one_or_none() is None:
+                raise LookupError("当前运行没有对应审计步骤")
+            items = audit.list_run(
+                connection, reader, run_id, as_of, limit + 1, before,
+                step_id=step_id, span_id=span_id,
+            )
         next_cursor = None
         if len(items) > limit:
             last = items[limit - 1]

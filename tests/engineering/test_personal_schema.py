@@ -228,7 +228,18 @@ def test_ac_c02_personal_reads_have_fixed_parent_scope_pagination_and_permission
         (ROOT / "services/platform/openapi/personal.resources.json").read_text()
     )
     specification = api.to_openapi()
-    assert sum(len(resource.operation_ids()) for resource in api.resources) == 30
+    assert sum(len(resource.operation_ids()) for resource in api.resources) == 34
+    export = specification["paths"]["/api/v1/notifications/export"]
+    assert export["post"]["responses"]["202"]["content"]["application/json"]["schema"] == {
+        "$ref": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult",
+    }
+    assert export["get"]["operationId"] == "readNotificationExportRequest"
+    for suffix, name in (
+        ("", "readNotificationExport"), ("/content", "readNotificationExportContent"),
+    ):
+        action = specification["paths"]["/api/v1/notifications/export/{id}" + suffix]["get"]
+        assert action["operationId"] == name
+        assert action["x-permission"] == "notification.export"
     assert {read.operation_id for resource in api.resources for read in resource.reads} == {
         "listScheduleOccurrences",
         "listMemoryRevisions",
@@ -323,12 +334,49 @@ def test_ac_c02_existing_resources_keep_fixed_paths_and_draft_permissions(
     )
     specification = api.to_openapi()
     expected_paths: set[str] = set()
-    expected_reads = {"asset-revisions": {"content"}} if catalog_name == "catalog" else {}
+    revision = "urn:senly:lld:shared:1.0.0#/$defs/Version"
+    expected_reads = {
+        "catalog": {
+            "asset-revisions": {
+                "content": ("getAssetRevisionContent", "asset_revision.read",
+                            "catalog", "AssetRevisionContentView", None, None),
+            },
+            "applications": {
+                "workflow": ("getApplicationWorkflow", "application.read", "catalog",
+                             "ApplicationWorkflowView", revision,
+                             ("saveApplicationWorkflow", "ApplicationWorkflowInput")),
+                "workflow-package": ("exportWorkflowPackage", "application.export", "catalog",
+                                     "WorkflowPackage", revision,
+                                     ("replaceWorkflowPackage", "WorkflowPackageReplacement")),
+            },
+        },
+        "data": {
+            "rules": {
+                "validations": ("getRuleValidationResult", "business_rule.read", "data",
+                                "DataValidationResult", None, None),
+            },
+        },
+    }.get(catalog_name, {})
     for resource in api.resources:
         collection = "/api/v1/" + resource.name
         detail = collection + "/{id}"
         expected_paths.update((collection, detail))
         expected_paths.update(detail + "/" + command.name for command in resource.commands)
+        preview_path = detail + "/preview-workflow-package"
+        if catalog_name == "catalog" and resource.name == "applications":
+            expected_paths.add(preview_path)
+            entry = specification["paths"][preview_path]
+            assert set(entry) == {"parameters", "post"}
+            assert entry["parameters"] == [{"$ref": "#/components/parameters/Id"}]
+            preview = entry["post"]
+            assert preview["operationId"] == "previewWorkflowPackage"
+            assert preview["x-permission"] == "application.read"
+            assert preview["requestBody"]["content"]["application/json"]["schema"] == {
+                "$ref": "urn:senly:lld:catalog:1.0.0#/$defs/WorkflowPackagePreviewInput",
+            }
+            assert preview["responses"]["200"]["content"]["application/json"]["schema"] == {
+                "$ref": "urn:senly:lld:catalog:1.0.0#/$defs/WorkflowPackagePreview",
+            }
         if catalog_name == "capabilities" and resource.name == "models":
             expected_paths.update(
                 {
@@ -346,23 +394,45 @@ def test_ac_c02_existing_resources_keep_fixed_paths_and_draft_permissions(
             ]["content"]["application/json"]["schema"] == {
                 "$ref": "urn:senly:lld:model-export:1.0.0#/$defs/ModelDirectoryExportResult"
             }
-        assert {read.name for read in resource.reads} == expected_reads.get(resource.name, set())
+        reads = expected_reads.get(resource.name, {})
+        assert {read.name for read in resource.reads} == set(reads)
         for read in resource.reads:
+            operation_id, permission, domain, output, version_query, replacement = reads[read.name]
             path = detail + "/" + read.name
+            if read.name == "validations":
+                path += "/{operation_id}"
             expected_paths.add(path)
-            assert read.name == "content"
-            assert read.operation_id == "getAssetRevisionContent"
-            assert read.permission == "asset_revision.read"
-            assert (
-                read.output_schema == "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionContentView"
-            )
-            assert read.paginated is False
-            assert not read.query_parameters
-            operation = specification["paths"][path]["get"]
-            assert operation["operationId"] == "getAssetRevisionContent"
-            assert operation["x-permission"] == "asset_revision.read"
+            entry = specification["paths"][path]
+            if read.name == "validations":
+                assert entry["parameters"][-1] == {
+                    "name": "operation_id", "in": "path", "required": True,
+                    "schema": {"$ref": "urn:senly:lld:data:1.0.0#/$defs/DataId"},
+                }
+            else:
+                assert read.item_parameter is None
+            operation = entry["get"]
+            assert operation["operationId"] == operation_id
+            assert operation["x-permission"] == permission
+            assert operation.get("parameters", []) == ([{
+                "name": "revision", "in": "query", "required": False,
+                "schema": {"$ref": version_query},
+            }] if version_query else [])
             assert operation["responses"]["200"]["content"]["application/json"]["schema"] == {
-                "$ref": "urn:senly:lld:catalog:1.0.0#/$defs/AssetRevisionContentView"
+                "$ref": f"urn:senly:lld:{domain}:1.0.0#/$defs/{output}",
+            }
+            if replacement is None:
+                assert "put" not in entry
+                continue
+            replacement_id, request_schema = replacement
+            writer = entry["put"]
+            assert writer["operationId"] == replacement_id
+            assert writer["x-permission"] == "application.update_draft"
+            assert writer["requestBody"]["content"]["application/json"]["schema"] == {
+                "$ref": f"urn:senly:lld:catalog:1.0.0#/$defs/{request_schema}",
+            }
+            assert {"$ref": "#/components/parameters/IfMatch"} in writer["parameters"]
+            assert writer["responses"]["200"]["content"]["application/json"]["schema"] == {
+                "$ref": "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationWorkflowView",
             }
         assert resource.patch_permission_action == "update_draft"
         if resource.patch_schema is not None:

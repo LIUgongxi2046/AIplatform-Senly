@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { DependencyList } from "react";
 import type { RunView } from "@senly/contracts";
 import type { FieldEntry } from "../../components/screen";
+import { ActionLink, Pill } from "../../components/screen";
 import type { ViewContext } from "../../app/context";
 
 export type Loadable<T> =
@@ -107,4 +108,22 @@ export function statusClass(state: string): string {
       : state === "WaitingHuman"
         ? "等待人工"
         : stateLabel(state);
+}
+
+export function RunStateStrip({ run }: { run: RunView }) {
+  return (
+    <div className="state-strip" aria-label="任务四项状态">
+      <Pill value={`执行：${stateLabel(run.execution_state)}`} />
+      <Pill
+        value={`业务：${run.business_state.state ?? (run.business_state.authority === "NOT_APPLICABLE" ? "不适用" : "尚未取得业务状态")}`}
+      />
+      <Pill value={`计量：${run.metering_state}`} />
+      <Pill value={`审计：${run.audit_state}`} />
+      <ActionLink
+        href={`#R08?run=${run.run_id}`}
+        label="核查状态"
+        kind="text-button"
+      />
+    </div>
+  );
 }

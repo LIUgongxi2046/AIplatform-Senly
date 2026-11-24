@@ -48,6 +48,12 @@
     },
     {
       "name": "notifications", "singular": "Notification", "plural": "Notifications", "permission_prefix": "notification",
+      "collection_commands": [
+        { "name": "export", "operation_id": "exportNotifications", "permission": "notification.export", "input_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationExportInput", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "success_status": 202 }
+      ],
+      "collection_reads": [
+        { "name": "export", "operation_id": "readNotificationExport", "permission": "notification.export", "output_schema": "urn:senly:lld:governance:1.0.0#/$defs/GovernanceExportResult", "content_operation_id": "readNotificationExportContent", "content_permission": "notification.export", "content_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationExportContent", "lookup_operation_id": "readNotificationExportRequest", "lookup_permission": "notification.export", "lookup_query_parameter": { "name": "request_key", "schema_ref": "urn:senly:lld:personal:1.0.0#/$defs/NotificationExportRequestKey", "required": true } }
+      ],
       "view_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationView", "page_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationPage",
       "create_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationCreateInput", "patch_schema": "urn:senly:lld:personal:1.0.0#/$defs/NotificationPatchInput", "patch_permission_action": "update",
       "query_parameters": [

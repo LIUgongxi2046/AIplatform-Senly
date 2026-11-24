@@ -184,6 +184,7 @@ export function triggerView(changes: Partial<TriggerView> = {}): TriggerView {
 export function technical(run: RunView = runView()) {
   return {
     run,
+    application_id,
     steps: [stepView()],
     waits: [waitView()],
     results: [artifactView()],

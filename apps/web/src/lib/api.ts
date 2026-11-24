@@ -22,10 +22,10 @@ export class ApiError extends Error {
 }
 
 export class ApiClient {
-  private readonly accessListeners = new Set<() => void>();
+  private readonly accessListeners = new Set<(error: ApiError) => void>();
   constructor(private readonly csrf: () => string | Promise<string>) {}
 
-  subscribeAccessFailure(listener: () => void) {
+  subscribeAccessFailure(listener: (error: ApiError) => void) {
     this.accessListeners.add(listener);
     return () => {
       this.accessListeners.delete(listener);
@@ -45,9 +45,14 @@ export class ApiClient {
         sharedValidator<ErrorEnvelope>("ErrorEnvelope"),
         await response.json(),
       );
-      if ([401, 403].includes(response.status))
-        for (const listener of this.accessListeners) listener();
-      throw new ApiError(response.status, envelope);
+      const error = new ApiError(response.status, envelope);
+      const stepOutputDenied =
+        response.status === 403 &&
+        envelope.code === "STEP_OUTPUT_ACCESS_DENIED" &&
+        /^\/api\/v1\/runs\/[^/]+\/steps\/[^/]+\/output\?/.test(path);
+      if ([401, 403].includes(response.status) && !stepOutputDenied)
+        for (const listener of this.accessListeners) listener(error);
+      throw error;
     }
     return response;
   }

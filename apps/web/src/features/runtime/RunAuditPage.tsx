@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseRoute } from "../../app/routes";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import {
   ActionLink,
@@ -94,14 +95,19 @@ function PageControls({
 
 function AuditOfRun(props: RunAuditProps) {
   const { api, context, navigation, params, runId } = props;
+  const step = params.get("step");
+  const span = params.get("span");
   const [cursor, setCursor] = useState<string | undefined>();
   const data = useLoad(
     (signal) =>
       Promise.all([
         getRun(api, runId, signal),
-        listRunAudit(api, runId, cursor, signal),
+        listRunAudit(api, runId, cursor, signal, {
+          step_id: step,
+          span_id: span,
+        }),
       ]),
-    [api, runId, cursor],
+    [api, runId, cursor, step, span],
   );
   const target = (screen: string) =>
     `#${screen}?run=${encodeURIComponent(runId)}`;
@@ -112,9 +118,20 @@ function AuditOfRun(props: RunAuditProps) {
   const recoveryReturn = returnWait
     ? `${target("L17")}&wait=${encodeURIComponent(returnWait)}`
     : target("L17");
+  const nodeReturn =
+    requestedReturn && /^#\/?R06\?/.test(requestedReturn)
+      ? parseRoute(requestedReturn).params
+      : null;
+  const originalNode =
+    nodeReturn !== null &&
+    step !== null &&
+    nodeReturn.get("run") === runId &&
+    nodeReturn.get("step") === step &&
+    nodeReturn.get("span") === span;
   const back =
     requestedReturn &&
-    [target("R02"), target("R05"), recoveryReturn].includes(requestedReturn)
+    (originalNode ||
+      [target("R02"), target("R05"), recoveryReturn].includes(requestedReturn))
       ? requestedReturn
       : target("R02");
   const [run, audit] = data.status === "ready" ? data.data : [];
@@ -127,6 +144,8 @@ function AuditOfRun(props: RunAuditProps) {
       audit.items.some(
         (item) =>
           item.run_id !== runId ||
+          (step !== null && item.step_id !== step) ||
+          (span !== null && item.span_id !== span) ||
           item.environment_id !== context.environment_id ||
           item.organization_id !== context.organization_id,
       ))
@@ -245,7 +264,7 @@ export default function RunAuditPage(props: ScreenProps) {
   if (!runId) return <ErrorPanel error={new Error("缺少任务编号")} />;
   return (
     <AuditOfRun
-      key={`${props.context.request_epoch}:${runId}`}
+      key={`${props.context.request_epoch}:${runId}:${props.params.get("step")}:${props.params.get("span")}`}
       {...props}
       runId={runId}
     />

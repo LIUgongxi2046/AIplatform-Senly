@@ -215,7 +215,7 @@ RunView.metering_state由当前Run及全部子Run的ModelCall和reservation计�
 | getOriginalWrite / reconcileOriginalWrite | GET/POST `/runs/{run_id}/waits/{wait_id}/original-write` | 同时需要原Run的 `run.read` 和指定等待的 `wait.reconcile`。GET 回读原请求及已保存回执。POST 使用 `ContinueRunInput` 提交版本与依据，只向可信来源查询持久的原请求。取得确定回执后复验授权、对象、参数和后置条件。FR05 原请求取得来源回执后，在运行事务内再次复验业务查询权限，并与等待决定或迟到证据一并保存不可变动作结果。在途任务版本变化、等待到期或权限失效时终止本次运行提交。回执摘要使用 `OriginalWriteView`。L17 按原请求编号读取 FR05，核对环境、组织、Run 和参数摘要。读取 FR05 单据和 FR06 履约分别需要 `fulfillment.submission.read` 和 `fulfillment.record.read`，履约同时匹配原单据及请求。 |
 | queryBusinessDocument | POST `/fulfillment/submissions/{request_id}/query` | I08 使用 `fulfillment.submission.query` 查询同一业务键。事务内按查询键登记原请求和查询依据，再在事务外读取来源。同键重提回读当前原请求和已保存回执；在途重复请求不再次查询来源，改变原请求或依据返回409。确认单据前核对原业务键、参数摘要、来源事件、来源时点和单据状态。原请求、单据、回执证据与原查询结果同事务保存，I09 按同一请求编号回读。已确定的接收、拒绝和失败回读当前持久结果。L17 核查 FR05 原等待时，还需当前业务查询授权，并核对原请求、环境、组织、Run、参数摘要、版本和实际发送次数。 |
 | checkRunStatus | GET `/runs/{run_id}/status-check` | R08 使用当前 `run.read` 读取同一水位的四项状态。执行依据绑定原 Run 和版本，业务依据使用原业务证据引用，计量和审计依据使用对应结果投影。缺少原始依据时引用为 null，正文仍经原结果授权读取。 |
-| listRunAuditEvents | GET `/runs/{run_id}/audit` | R07 在当前 Run 同时验证 `run.read` 和 `audit.read`，读取该 Run 的治理审计原记录。签名游标绑定主体、环境、组织、读取水位和 Run，按事件时点及标识继续读取。 |
+| listRunAuditEvents | GET `/runs/{run_id}/audit` | R07 在当前 Run 同时验证 `run.read` 或登记的原来源权限与 `audit.read`，读取该 Run 的治理审计原记录。按节点查询时核对 Step 属于当前 Run。指定 Span 时必须同时指定 Step。签名游标保留主体、环境、组织、读取水位、Run 及原筛选，按事件时点及标识继续读取。 |
 | listTriggers / setTriggerState / listTriggerStateHistory | GET `/triggers`，POST `/triggers/{node_key}/state`，GET `/triggers/{node_key}/history` | F08 读取当前可见 Run 中的触发器。已登记定时发布返回 `schedule`，含 Cron、时区、修订、下次执行及最近触发处置，停用时下次执行返回 null。登记启停同时复验应用运行授权和来源 Run 读取授权，重复命令回读原来源前复验同一权限。历史按应用、节点及可见来源 Run 读取启停命令，翻页沿用首读水位，每次读取复验当前范围。 |
 | receiveTriggerEvent | POST `/triggers/{trigger_id}/events` | Webhook 和插件事件入口验证发布服务令牌、原始正文签名、有效时间、来源和事件 Schema。插件事件同时校验插件和事件名称。源事件和触发器修订固定原 Run，重复请求回读原回执。授权、启停、接收及创建 Run 使用同一事务。 |
 | receiveGitHubPush | POST `/triggers/{trigger_id}/github` | GitHub 原始投递先验签。`ping` 核对登记仓库和 Webhook 编号后返回 HTTP 204。`push` 核对仓库与发布声明，使用已登记执行服务和字段映射发起 Run，按正文摘要去重。 |
@@ -224,6 +224,8 @@ RunView.metering_state由当前Run及全部子Run的ModelCall和reservation计�
 | streamRun | GET `/runs/{run_id}/events` | cursor/Last-Event-ID→StreamEvent；run.read |
 | listRunWaits | GET `/runs/{run_id}/waits` | 当前 Run 的等待、版本及当前状态；将原 `WaitResult.decision_ref` 返回给获准读取该 Run 的员工，尚无决定时返回 null |
 | listRunArtifacts / getRunTechnical | GET `/runs/{run_id}/artifacts`、`/runs/{run_id}/technical` | D11 和 R09 读取原 Run 的产物清单及技术详情。读取事务复验当前 `run.read` 或登记的原来源授权，正文仍通过 `readResult` 核验原结果权限。 |
+| readRunStepOutput | GET `/runs/{run_id}/steps/{step_id}/output` | 使用 `result_ref` 固定原结果。在读取事务中复验原 Run 来源、当前步骤及 `result.read`。多节点调试报告只提取与当前节点及原结果引用均匹配的一条记录。旧结果未保留原输入时，`input_available` 为 `false`，`input` 为 `null`。步骤尚无结果时返回 404，结果引用变化时返回 409，独立结果授权被拒绝时返回 `STEP_OUTPUT_ACCESS_DENIED`。 |
+| listRunStepSpans / readRunStepEvidence | GET `/runs/{run_id}/spans`、`/runs/{run_id}/step-evidence` | 复验当前 `run.read` 或登记的原来源权限。程序按环境、组织、用途和 Run 读取 CP01 保存的调用标识。`step_id` 和 `span_id` 至少填写一项，同时提供时必须匹配同一原步骤。执行尝试按原 Job 与租约序号读取，保留开始、结束、状态和失败引用。此处提供原等待编号与状态、原结果引用及调用标识。结果正文、人工决定、审计及调用费用分别使用对应权限。 |
 | decideWait | POST `/waits/{wait_id}/decisions` | decision、parameter_hash、expected_version、evidence_refs→decision_id/version；wait.decide当前责任 |
 | queryKnowledge | POST `/retrievals` | query、resource_ids、profile_id、run_id/step_id→ContextReference[]及证据覆盖；knowledge.read |
 | readReference | GET `/references/{reference_id}` | 引用编号→当前允许的ContextReference及原文访问入口；knowledge.read并复验来源权限 |
@@ -241,6 +243,8 @@ RunView.metering_state由当前Run及全部子Run的ModelCall和reservation计�
 | createContextGrant | POST `/context-grants` | device_session_id、types、targets、purpose、expires_at→grant_id/version；本人且设备有效 |
 | stopDeviceAction | POST `/device-actions/{id}/stop` | expected_version/reason→云端停止请求及送达状态；本人/获准管理员 |
 | getUsage | GET `/usage` | 时间、组织、员工及游标→原生用量/金额/未知项；usage.read字段范围 |
+
+R01 技术目录使用 `listTechnicalRuns` 读取 `/runtime/technical-runs`。项目、来源和执行状态在原 Run 记录筛选。搜索匹配运行、应用、项目、发起人、业务对象编号及用途。前端使用已获准的项目目录、应用名称和负责人展示名解析 `search_ref`，只参与当前可读记录的匹配。项目范围的全部运行、项目调试、已发布运行和失败汇总与结果列表共用读取水位。分页游标绑定项目、来源、状态、搜索、用途和当前会话范围。运行详情接受原项目编号和来源，读取正文前复验匹配关系。列表和详情都使用当前 `run.read` 或原应用来源授权，结果正文沿用独立权限。
 
 原 Run 读取和应用调试授权均通过后，历史工作流缺少固定执行依据时，`continueRun` 和 `getRunContinuation` 返回 409 及 `DEBUG_CONTINUATION_EVIDENCE_UNAVAILABLE`。原记录与已保存的步骤结果继续按各自授权读取。R04 显示无法继续的原因并保留返回入口。
 
@@ -311,6 +315,8 @@ L02通过selectSessionScope选择当前会话范围。MembershipView的membershi
 工作台通知流建立前核验当前会话范围及通知读取授权。同一范围版本只接受一条连接。当前范围变更后，新连接可以接收当前版本，旧连接结束响应并清理自身发送尝试。释放连接按连接编号核验，旧连接的退出不会释放新连接。已开始的旧范围发送按原尝试和原结果核查，确认仍绑定原会话及范围版本。
 
 通知消费 Run 在 `variables.event_id` 保存权威 Outbox 事件编号。工作台送达 Run 通过 `variables.notification_id` 和 `variables.attempt_id` 关联原通知及原尝试，原通知保留事件编号。消费与送达使用独立的服务权限及内部任务入口。`RunInput.source_event_id` 由已认证触发器入口使用。
+
+L04 使用 `POST /notifications/export` 按当前员工会话、范围版本和 `notification.export` 权限创建受控导出。受理事务固定通知筛选、消息版本、来源和原任务。后台在同一事务领取 Job、复验当前会话及快照的来源授权、保存带摘要的结构化结果并结算原 Job。`GET /notifications/export?request_key=...` 回读原请求，`GET /notifications/export/{id}` 回读状态，`GET /notifications/export/{id}/content` 复验原范围、来源及结果摘要后交付 JSON。下载返回 `Cache-Control: no-store` 并登记审计。
 
 采用队列的任务登记、汇总和明细共同使用 `start_at` 与 `end_at`，起始和结束时点均包含在内。窗口外的新任务记录返回 `TASK_OUTSIDE_OBSERVATION_WINDOW`，已保存的窗口外记录不参与该队列汇总或明细。
 

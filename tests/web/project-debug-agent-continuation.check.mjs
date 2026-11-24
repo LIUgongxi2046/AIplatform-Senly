@@ -167,6 +167,95 @@ test("Agent 调试续接复用原轮次", { timeout: 180_000 }, async (t) => {
   const sourceRun = await source.json();
   assert.equal(sourceRun.execution_state, "Failed");
   assert.equal(sourceRun.version, request.expected_version);
+
+  const spanPath = `/api/v1/runs/${original.run_id}/spans`;
+  const spans = await context.request.get(`${origin}${spanPath}`);
+  assert.equal(spans.status(), 200);
+  const originalSpans = (await spans.json()).items;
+  const savedSpan = originalSpans.find((item) => item.call_id === lastCall);
+  assert.equal(savedSpan.run_id, original.run_id);
+  assert.equal(savedSpan.span_id, receipt.span_id);
+  assert.equal(savedSpan.trace_id, receipt.trace_id);
+  assert.equal(savedSpan.step_id, receipt.step_id);
+  assert.deepEqual(
+    originalSpans.map((item) => item.call_id),
+    originalCalls,
+  );
+
+  const expectedSpan = new URLSearchParams({ span_id: savedSpan.span_id });
+  const crossRun = await context.request.get(
+    `${origin}/api/v1/runs/${child.run_id}/step-evidence?${expectedSpan}`,
+  );
+  assert.equal(crossRun.status(), 404);
+
+  const tech = `${origin}/#/R09?${new URLSearchParams({ devrun: original.run_id, project })}`;
+  await page.goto(tech);
+  const spanLink = page.getByRole("link", {
+    name: `Span ${savedSpan.span_id}`,
+    exact: true,
+  });
+  const evidenceResponse = responseFor(
+    `/api/v1/runs/${original.run_id}/step-evidence`,
+    "GET",
+  );
+  await spanLink.click();
+  const evidenceRecord = await evidenceResponse;
+  assert.equal(evidenceRecord.status(), 200);
+  const originalEvidence = await evidenceRecord.json();
+  assert.deepEqual(originalEvidence.span, savedSpan);
+  assert.equal(originalEvidence.step.step_id, savedSpan.step_id);
+  assert.ok(originalEvidence.attempts.length > 0);
+  const details = page.locator(".obs-node-detail");
+  const columns = () =>
+    details.evaluate(
+      (element) =>
+        getComputedStyle(element).gridTemplateColumns.split(" ").length,
+    );
+  await details
+    .getByRole("heading", { name: "执行尝试", exact: true })
+    .waitFor();
+  assert.equal(await columns(), 2);
+  await details.getByText(savedSpan.trace_id, { exact: true }).waitFor();
+  await details.getByText(lastCall, { exact: true }).waitFor();
+  await details.getByRole("link", { name: "查看调用费用" }).waitFor();
+  const auditLink = await details
+    .getByRole("link", { name: "审计证据" })
+    .getAttribute("href");
+  const auditScope = new URLSearchParams(auditLink.split("?")[1]);
+  assert.equal(auditScope.get("run"), original.run_id);
+  assert.equal(auditScope.get("step"), savedSpan.step_id);
+  assert.equal(auditScope.get("span"), savedSpan.span_id);
+  const deniedAudit = await context.request.get(
+    `${origin}/api/v1/runs/${original.run_id}/audit?${new URLSearchParams({ step_id: savedSpan.step_id, span_id: savedSpan.span_id })}`,
+  );
+  assert.equal(deniedAudit.status(), 403);
+  const spanUrl = page.url();
+  await page.setViewportSize({ width: 420, height: 720 });
+  await page.reload();
+  await details.getByText(savedSpan.trace_id, { exact: true }).waitFor();
+  assert.equal(page.url(), spanUrl);
+  assert.equal(await columns(), 1);
+  await page
+    .getByRole("link", { name: "返回上一级或来源列表" })
+    .first()
+    .click();
+  await spanLink.waitFor();
+  assert.equal(
+    new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("step"),
+    savedSpan.step_id,
+  );
+
+  await page.goto(
+    `${origin}/#/R05?${new URLSearchParams({ run: original.run_id })}`,
+  );
+  await spanLink.click();
+  await details.getByText(savedSpan.trace_id, { exact: true }).waitFor();
+  await page.getByRole("link", { name: "返回完整链路" }).first().click();
+  await spanLink.waitFor();
+  assert.equal(
+    new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("step"),
+    savedSpan.step_id,
+  );
   await writeFile(
     evidence,
     JSON.stringify({
@@ -177,6 +266,8 @@ test("Agent 调试续接复用原轮次", { timeout: 180_000 }, async (t) => {
       skills: rendered.skill_revisions ?? [],
       actual_amount: receipt.actual_amount,
       revision_ref: original.report.workflow.revision_ref,
+      span: originalEvidence.span,
+      attempt_count: originalEvidence.attempts.length,
     }),
     { flag: "wx", mode: 0o600 },
   );

@@ -232,7 +232,6 @@ class Input(BaseModel):
     text: Annotated[str, Field(max_length=32000, min_length=1, pattern="\\S")]
     resource_ids: Annotated[list[UUID], Field(max_length=100)]
     variables: Annotated[dict[str, Any], Field(max_length=100)]
-    source_event_id: UUID | None = None
 
 
 class Input1(BaseModel):
@@ -242,7 +241,6 @@ class Input1(BaseModel):
     text: Annotated[str, Field(max_length=32000)]
     resource_ids: Annotated[list[UUID], Field(max_length=100, min_length=1)]
     variables: Annotated[dict[str, Any], Field(max_length=100)]
-    source_event_id: UUID | None = None
 
 
 class Input2(BaseModel):
@@ -252,17 +250,6 @@ class Input2(BaseModel):
     text: Annotated[str, Field(max_length=32000)]
     resource_ids: Annotated[list[UUID], Field(max_length=100)]
     variables: Annotated[dict[str, Any], Field(max_length=100, min_length=1)]
-    source_event_id: UUID | None = None
-
-
-class Input3(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    text: Annotated[str, Field(max_length=32000)]
-    resource_ids: Annotated[list[UUID], Field(max_length=100)]
-    variables: Annotated[dict[str, Any], Field(max_length=100)]
-    source_event_id: UUID
 
 
 class EvaluationSampleInput(BaseModel):
@@ -275,7 +262,7 @@ class EvaluationSampleInput(BaseModel):
     source_version: Annotated[str, Field(min_length=1, pattern="\\S")]
     license_ref: UUID
     retention_policy_id: UUID
-    input: Input | Input1 | Input2 | Input3
+    input: Input | Input1 | Input2
 
 
 class EvaluationSampleSet(BaseModel):

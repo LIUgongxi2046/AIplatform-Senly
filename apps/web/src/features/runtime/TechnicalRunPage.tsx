@@ -1,20 +1,95 @@
-import { useState } from "react";
-import { getTechnical } from "./api";
+import {
+  getTechnical,
+  listStepSpans,
+  readStepOutput,
+  type TechnicalView,
+} from "./api";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { routeHref } from "../../app/routes";
+import { parseRoute, routeHref } from "../../app/routes";
 import {
   ActionLink,
   Facts,
   PageHead,
   Panel,
-  RecordTable,
+  Pill,
   SectionNav,
   StatusPanel,
 } from "../../components/screen";
 import { ErrorPanel } from "../../components/States";
 import { ArtifactPreview } from "./ArtifactPreview";
-import { formatMoment, useLoad } from "./common";
+import { StepEvidenceLinks } from "./StepEvidenceLinks";
+import { formatMoment, statusClass, useLoad } from "./common";
 import { screenDefinition } from "./screens-data";
+
+function StepEvidence({
+  api,
+  node,
+  results,
+}: {
+  api: ScreenProps["api"];
+  node: TechnicalView["steps"][number];
+  results: TechnicalView["results"];
+}) {
+  const stored = useLoad(
+    async (signal) => {
+      if (node.result_ref === null) return null;
+      const ref = results.find((item) => item.result_ref === node.result_ref);
+      if (
+        !ref ||
+        ref.run_id !== node.run_id ||
+        ref.object_id !== node.step_id ||
+        ref.resource_type !== "step_output"
+      ) {
+        throw new Error("原结果与当前运行或步骤不一致");
+      }
+      const body = await readStepOutput(
+        api,
+        node.run_id,
+        node.step_id,
+        ref.result_ref,
+        signal,
+      );
+      if (
+        body.run_id !== node.run_id ||
+        body.step_id !== node.step_id ||
+        body.result_ref !== ref.result_ref ||
+        body.schema_id !== ref.schema_id ||
+        body.schema_version !== ref.schema_version
+      ) {
+        throw new Error("步骤正文与原引用或格式版本不一致");
+      }
+      return body;
+    },
+    [api, node, results],
+  );
+  return (
+    <Panel title={`节点证据 · ${node.node_key}`}>
+      {stored.status === "loading" && <StatusPanel state="loading" />}
+      {stored.status === "error" && <ErrorPanel error={stored.error} />}
+      {stored.status === "ready" && (
+        <div className="grid-two">
+          <div>
+            <h3>输入</h3>
+            {stored.data?.input_available ? (
+              <pre>{JSON.stringify(stored.data.input, null, 2)}</pre>
+            ) : (
+              <p>没有单独保存的节点输入。</p>
+            )}
+          </div>
+          <div>
+            <h3>输出</h3>
+            {stored.data ? (
+              <pre>{JSON.stringify(stored.data.output, null, 2)}</pre>
+            ) : (
+              <p>当前步骤尚无原输出。</p>
+            )}
+          </div>
+        </div>
+      )}
+      {node.error && <div className="dev7-alert">{node.error.message}</div>}
+    </Panel>
+  );
+}
 
 export default function TechnicalRunPage({
   api,
@@ -23,24 +98,50 @@ export default function TechnicalRunPage({
   navigation,
 }: ScreenProps) {
   const screen = screenDefinition("R09");
-  const run_id = params.get("run") ?? context.object_id;
+  const debugRun = params.get("devrun");
+  const serviceRun = params.get("run");
+  const run_id = debugRun ?? serviceRun ?? context.object_id;
+  const project = params.get("project");
+  const selected = params.get("node");
+  const selectedStep = params.get("step");
   const resultRef = params.get("result");
-  const [selected, setSelected] = useState(params.get("node") ?? "");
+  const requestedReturn = params.get("return");
+  const listReturn =
+    requestedReturn && /^#\/?R01(?:\?|$)/.test(requestedReturn)
+      ? `#${routeHref("R01", parseRoute(requestedReturn).params)}`
+      : null;
+  const kind = debugRun ? "debug" : listReturn ? "service" : null;
   const data = useLoad(
     async (signal) => {
       if (!run_id) throw new Error("缺少运行编号");
-      const view = await getTechnical(api, run_id, signal);
+      if (debugRun !== null && serviceRun !== null)
+        throw new Error("技术运行地址同时指定了两条来源");
+      const [view, spans] = await Promise.all([
+        getTechnical(api, run_id, signal, { project_id: project, kind }),
+        listStepSpans(api, run_id, signal),
+      ]);
       if (
         view.run.environment_id !== context.environment_id ||
-        view.run.organization_id !== context.organization_id
+        view.run.organization_id !== context.organization_id ||
+        (project !== null && view.admission.project_id !== project) ||
+        (kind !== null &&
+          kind !== (view.admission.schema_debug ? "debug" : "service"))
       ) {
         throw new Error("技术运行详情与当前范围不一致");
       }
-      return view;
+      if (
+        spans.items.some(
+          (item) =>
+            item.run_id !== run_id ||
+            !view.steps.some((step) => step.step_id === item.step_id),
+        )
+      ) {
+        throw new Error("调用 Span 与当前运行不一致");
+      }
+      return { view, spans: spans.items };
     },
-    [api, run_id, context.environment_id, context.organization_id],
+    [api, run_id, debugRun, serviceRun, project, kind, context.request_epoch],
   );
-  const requestedReturn = params.get("return");
   const returnParams = requestedReturn?.startsWith("#/D11?")
     ? new URLSearchParams(requestedReturn.slice("#/D11?".length))
     : null;
@@ -54,7 +155,7 @@ export default function TechnicalRunPage({
           label: "文件与产物",
           href: `#${routeHref("D11", returnParams)}`,
         }
-      : { id: "R01", label: "运行记录", href: "#R01" };
+      : { id: "R01", label: "运行记录", href: listReturn ?? "#/R01" };
 
   if (data.status !== "ready")
     return (
@@ -72,29 +173,75 @@ export default function TechnicalRunPage({
         )}
       </>
     );
-  const view = data.data;
-  const node =
-    view.steps.find((item) => item.node_key === selected) ?? view.steps[0];
+  const { view, spans } = data.data;
+  const inspected = view.steps.filter(
+    (item) =>
+      (selectedStep === null || item.step_id === selectedStep) &&
+      (selected === null || item.node_key === selected),
+  );
+  const explicitStep = selectedStep !== null || selected !== null;
+  const node = explicitStep
+    ? inspected.length === 1
+      ? inspected[0]
+      : undefined
+    : (view.steps.find((item) => item.error !== null) ?? view.steps[0]);
   const result = view.results.find((item) => item.result_ref === resultRef);
+  const debug =
+    typeof view.admission.schema_debug === "object" &&
+    view.admission.schema_debug !== null;
+  const admitted = debug
+    ? view.admission.schema_debug
+    : view.admission.published_workflow;
+  const draftRevision =
+    typeof admitted === "object" &&
+    admitted !== null &&
+    "application_revision" in admitted &&
+    typeof admitted.application_revision === "string"
+      ? admitted.application_revision
+      : null;
+  const source = debug ? "项目调试" : "线上运行";
+  const version =
+    debug && draftRevision ? `草稿 r${draftRevision}` : view.run.manifest_id;
+  const serviceLink = (page: string) =>
+    `#${routeHref(page, new URLSearchParams({ run: view.run.run_id }))}`;
+  const debugLink = new URLSearchParams({
+    devrun: view.run.run_id,
+    application: view.application_id,
+  });
+  if (typeof view.admission.project_id === "string")
+    debugLink.set("project", view.admission.project_id);
+  const title =
+    typeof view.input === "object" &&
+    view.input !== null &&
+    "text" in view.input &&
+    typeof view.input.text === "string" &&
+    view.input.text.trim()
+      ? view.input.text
+      : view.run.run_id;
 
   return (
-    <>
+    <div className="dev7">
       <PageHead
         title={screen.title}
         breadcrumb={navigation?.breadcrumb}
-        back={back}
+        back={back.id === "D11" ? back : undefined}
+        backHref={back.id === "R01" ? back.href : undefined}
         actions={
           <>
-            <ActionLink
-              href={`#R05?run=${encodeURIComponent(view.run.run_id)}`}
-              label="执行链路"
-              kind="button"
-            />
-            <ActionLink
-              href={`#R02?run=${encodeURIComponent(view.run.run_id)}`}
-              label="业务任务详情"
-              kind="button"
-            />
+            {back.id === "R01" && (
+              <ActionLink href={back.href} label="返回运行记录" kind="button" />
+            )}
+            {debug ? (
+              <a className="button" href={`#${routeHref("D03", debugLink)}`}>
+                在项目中查看调试
+              </a>
+            ) : (
+              <ActionLink
+                href={serviceLink("R05")}
+                label="完整服务链路"
+                kind="button"
+              />
+            )}
           </>
         }
       />
@@ -104,12 +251,12 @@ export default function TechnicalRunPage({
       <div className="dev7-run-banner">
         <div>
           <code>{view.run.run_id}</code>
-          <h2>{view.run.manifest_id}</h2>
+          <h2>{title}</h2>
           <p>
-            {view.run.execution_state} · 版本 {view.run.version} ·{" "}
-            {formatMoment(view.run.created_at)}
+            {source} · {view.run.environment_id} · {version}
           </p>
         </div>
+        <Pill value={statusClass(view.run.execution_state)} />
       </div>
       {resultRef !== null && (
         <Panel title="原运行输入与产物">
@@ -137,6 +284,17 @@ export default function TechnicalRunPage({
         <Panel title="运行快照">
           <Facts
             fields={[
+              { name: "来源", value: source },
+              { name: "发起人", value: view.run.initiator_id },
+              { name: "环境", value: view.run.environment_id },
+              { name: "版本", value: version },
+              {
+                name: "项目",
+                value:
+                  typeof view.admission.project_id === "string"
+                    ? view.admission.project_id
+                    : "未登记",
+              },
               { name: "运行状态", value: view.run.execution_state },
               {
                 name: "业务状态",
@@ -167,88 +325,127 @@ export default function TechnicalRunPage({
       </div>
       <div className="section-space">
         <Panel title="执行节点">
-          <RecordTable
-            columns={[
-              { header: "节点 / Span" },
-              { header: "类型" },
-              { header: "执行状态" },
-              { header: "耗时" },
-              { header: "错误 / 回执" },
-            ]}
-            rows={view.steps.map((step) => ({
-              cells: [
-                step.node_key,
-                step.queue,
-                step.status,
-                step.started_at && step.finished_at
-                  ? `${Math.max(
-                      0,
-                      new Date(step.finished_at).getTime() -
-                        new Date(step.started_at).getTime(),
-                    )} ms`
-                  : "—",
-                step.error?.message ?? step.result_ref ?? "—",
-              ],
-              record: { node_key: step.node_key },
-            }))}
-            target="R09"
-            onOpen={(row) => {
-              const record = row.record as { node_key?: string } | undefined;
-              if (record?.node_key) setSelected(record.node_key);
-            }}
-          />
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "节点 / Span",
+                    "类型",
+                    "执行状态",
+                    "耗时",
+                    "错误 / 回执",
+                    "操作",
+                  ].map((label) => (
+                    <th key={label} scope="col">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {view.steps.map((step) => {
+                  const next = new URLSearchParams(params);
+                  next.delete("node");
+                  next.set("step", step.step_id);
+                  return (
+                    <tr key={step.step_id}>
+                      <td>
+                        {step.node_key}
+                        <small>{step.step_id}</small>
+                      </td>
+                      <td>{step.queue}</td>
+                      <td>
+                        <Pill value={statusClass(step.status)} />
+                      </td>
+                      <td>
+                        {step.started_at && step.finished_at
+                          ? `${new Date(step.finished_at).getTime() - new Date(step.started_at).getTime()} ms`
+                          : "—"}
+                      </td>
+                      <td>{step.error?.message ?? step.result_ref ?? "—"}</td>
+                      <td>
+                        <a
+                          className="text-button"
+                          href={`#${routeHref("R09", next)}`}
+                        >
+                          查看输入输出
+                        </a>
+                        <StepEvidenceLinks
+                          run={view.run.run_id}
+                          step={step.step_id}
+                          spans={spans}
+                          source={`#${routeHref("R09", next)}`}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Panel>
       </div>
+      {explicitStep && !node && (
+        <ErrorPanel error={new Error("当前运行没有唯一匹配的步骤")} />
+      )}
       {node && (
         <div className="section-space">
-          <Panel title={`节点证据 · ${node.node_key}`}>
-            <div className="grid-two">
-              <div>
-                <h3>输入</h3>
-                <pre>{JSON.stringify(view.input, null, 2)}</pre>
-              </div>
-              <div>
-                <h3>输出</h3>
-                <pre>
-                  {JSON.stringify(
-                    {
-                      status: node.status,
-                      version: node.version,
-                      result_ref: node.result_ref,
-                      blockers: node.blockers,
-                    },
-                    null,
-                    2,
-                  )}
-                </pre>
-              </div>
-            </div>
-            {node.error && (
-              <div className="dev7-alert">{node.error.message}</div>
-            )}
-          </Panel>
+          <StepEvidence
+            key={`${node.step_id}:${node.result_ref}`}
+            api={api}
+            node={node}
+            results={view.results}
+          />
         </div>
+      )}
+      {!debug && (
+        <Panel title="关联原始记录">
+          <div className="form-actions">
+            <ActionLink
+              href={serviceLink("R05")}
+              label="执行链路"
+              kind="button"
+            />
+            <ActionLink
+              href={serviceLink("R07")}
+              label="受控执行证据"
+              kind="button"
+            />
+            <ActionLink
+              href={serviceLink("R02")}
+              label="业务任务详情"
+              kind="button"
+            />
+          </div>
+        </Panel>
       )}
       <div className="section-space">
         <Panel title="运行事件">
-          <RecordTable
-            columns={[
-              { header: "时间" },
-              { header: "事件" },
-              { header: "说明" },
-            ]}
-            rows={view.events.map((event) => ({
-              cells: [
-                formatMoment(event.occurred_at),
-                event.event_type,
-                event.cursor,
-              ],
-              record: { event_id: event.event_id },
-            }))}
-            target="R09"
-          />
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  {["时间", "事件", "说明"].map((label) => (
+                    <th key={label} scope="col">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {view.events.map((event) => (
+                  <tr key={event.event_id}>
+                    <td>{formatMoment(event.occurred_at)}</td>
+                    <td>{event.event_type}</td>
+                    <td>{event.event_id}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Panel>
       </div>
-    </>
+    </div>
   );
 }

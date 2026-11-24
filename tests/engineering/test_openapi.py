@@ -3,7 +3,19 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 from senly.contracts.publication import ContractBundle, verify_publication
-from senly.runtime.inspection import ArtifactView, StepView
+from senly.contracts.runtime_models import (
+    RunStepSpan,
+    StepAttemptView,
+    StepEvidenceNode,
+    StepEvidenceView,
+    StepEvidenceWait,
+    StepOutputView,
+    StepSpanPage,
+    TechnicalRunItem,
+    TechnicalRunPage,
+    TechnicalRunSummary,
+)
+from senly.runtime.inspection import ArtifactView, StepView, TechnicalView
 from senly.runtime.trigger_events import PluginEvent, WebhookEvent
 from senly.runtime.webhooks import WebhookReceiptView
 
@@ -21,7 +33,8 @@ def test_ac_c02_run_openapi_and_external_references_validate(
         run_bundle, ROOT, {
             "receiveTriggerEvent", "receiveGitHubPush", "receiveFeishuMessage", "listRunArtifacts",
             "verifyWeComCallback", "receiveWeComMessage",
-            "getRunTechnical",
+            "getRunTechnical", "listTechnicalRuns", "readRunStepOutput",
+            "listRunStepSpans", "readRunStepEvidence",
             "startSchemaDebug", "listSchemaDebugRuns", "resumeSchemaDebugRun",
             "getWorkflowModelCall", "reconcileWorkflowModelCall",
         }, set(),
@@ -42,6 +55,16 @@ def test_ac_c02_run_openapi_and_external_references_validate(
     assert "content" not in github["responses"]["204"]
     assert set(schemas["RunArtifactView"]["properties"]) == ArtifactView.model_fields.keys()
     assert set(schemas["RunTechnicalStep"]["properties"]) == StepView.model_fields.keys()
+    runtime = json.loads((ROOT / "design/lld/runtime.schema.json").read_bytes())["$defs"]
+    for model in (
+        TechnicalRunItem, TechnicalRunPage, TechnicalRunSummary, StepOutputView,
+        RunStepSpan, StepSpanPage, StepEvidenceView, StepEvidenceNode, StepAttemptView,
+        StepEvidenceWait,
+    ):
+        assert set(runtime[model.__name__]["required"]) == model.model_fields.keys()
+    detail = document["paths"]["/api/v1/runs/{run_id}/technical"]["get"]
+    body = detail["responses"]["200"]["content"]["application/json"]["schema"]
+    assert set(body["required"]) == TechnicalView.model_fields.keys()
 
 
 def test_ac_c02_core_openapi_and_external_references_validate(
@@ -73,5 +96,6 @@ def test_ac_c02_core_openapi_and_external_references_validate(
         "listTriggers", "setTriggerState", "listTriggerStateHistory", "receiveTriggerEvent",
     } <= expected
     assert {"queryBusinessDocument", "writeUpload", "reconcileUpload"} <= expected
-    assert len(expected) == 47
+    assert {"readRunStepOutput", "listRunStepSpans", "readRunStepEvidence"} <= expected
+    assert len(expected) == 50
     verify_publication(contract_bundle, ROOT, expected, set())

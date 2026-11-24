@@ -64,6 +64,18 @@ _RELATED_RUNS = """
       AND r.purpose=:purpose AND r.admission ? 'published_workflow'
 """
 
+_DEBUG_RUNS = """
+    SELECT r.run_id,r.application_id,r.admission->>'project_id' AS project_id,
+           r.admission->'schema_debug'->'workflow' AS workflow,
+           i.document->'scope'->>'membership_id' AS membership_id,
+           i.document->'scope'->>'position_id' AS position_id
+    FROM runtime.run r LEFT JOIN runtime.workflow_model_identity i
+        USING(environment_id,organization_id,run_id)
+    WHERE r.environment_id=:environment_id AND r.organization_id=:organization_id
+      AND r.purpose=:purpose AND r.initiator_id::text=:principal
+      AND r.executor_id::text=:principal AND r.admission ? 'schema_debug'
+"""
+
 
 class PublishedRunAuthority:
     def __init__(self, runs: RunService) -> None:
@@ -233,58 +245,56 @@ class PublishedRunAuthority:
         with self.runs.engine.begin() as connection:
             return self._access(connection, request, wait_id, "wait.decide")
 
+    @staticmethod
+    def _authorize_debug(
+        connection: Connection, subject: PublishedSubject, binding: RowMapping, action: str,
+    ) -> TrustedExecutionContext | None:
+        selected = subject.scope
+        if binding.membership_id is not None and (
+            binding.membership_id, binding.position_id,
+        ) != (str(selected.membership_id), str(selected.position_id)):
+            return None
+
+        def check(resource_id: UUID, action: str) -> TrustedExecutionContext | IdentityFailure:
+            return subject.identity.check_authorization(subject.actor, AccessRequest(
+                environment_id=selected.environment_id, organization_id=selected.organization_id,
+                purpose=selected.purpose, resource_id=resource_id, action=action,
+            ), lambda issuer, name: subject.store.read_identity_in_transaction(
+                connection, issuer, name, restricted_locks=True,
+            ))
+
+        workflow = binding.workflow
+        authority = check(binding.application_id, "application.debug")
+        if isinstance(authority, IdentityFailure):
+            return None
+        if action == "run.cancel" and (workflow is None or isinstance(
+            check(binding.application_id, "run.cancel"), IdentityFailure,
+        )):
+            return None
+        sources = [(binding.application_id, "application.read"),
+                   (UUID(binding.project_id), "project.read")]
+        if workflow is not None:
+            sources.extend((UUID(workflow[field]), "asset_content.read") for field in (
+                "input_schema_ref", "output_schema_ref", "shared_content_ref",
+            ) if workflow.get(field) is not None)
+            if workflow.get("shared_content_ref") is not None:
+                sources.append((UUID(workflow["revision_ref"]), "asset_revision.read"))
+        if any(isinstance(check(resource, permission), IdentityFailure)
+               for resource, permission in sources):
+            return None
+        return authority
+
     def debug_access(
         self, request: Request, run_id: UUID, action: str,
     ) -> RuntimeSourceAccess | None:
         def current(
             connection: Connection, subject: PublishedSubject,
         ) -> TrustedExecutionContext | None:
-            selected = subject.scope
-            binding = connection.execute(text("""
-                SELECT r.application_id,r.admission->>'project_id' AS project_id,
-                       r.admission->'schema_debug'->'workflow' AS workflow,
-                       i.document->'scope'->>'membership_id' AS membership_id,
-                       i.document->'scope'->>'position_id' AS position_id
-                FROM runtime.run r LEFT JOIN runtime.workflow_model_identity i
-                    USING(environment_id,organization_id,run_id)
-                WHERE r.environment_id=:environment_id AND r.organization_id=:organization_id
-                  AND r.run_id=:run AND r.purpose=:purpose
-                  AND r.initiator_id::text=:principal AND r.executor_id::text=:principal
-                  AND r.admission->'schema_debug' ? 'workflow'
-            """), {**self._parameters(subject), "run": run_id}).one_or_none()
-            if binding is None or (binding.membership_id is not None and (
-                binding.membership_id, binding.position_id,
-            ) != (str(selected.membership_id), str(selected.position_id))):
-                return None
-
-            def check(resource_id: UUID, action: str) -> TrustedExecutionContext | IdentityFailure:
-                return subject.identity.check_authorization(subject.actor, AccessRequest(
-                    environment_id=selected.environment_id,
-                    organization_id=selected.organization_id,
-                    purpose=selected.purpose, resource_id=resource_id, action=action,
-                ), lambda issuer, name: subject.store.read_identity_in_transaction(
-                    connection, issuer, name, restricted_locks=True,
-                ))
-
-            authority = check(binding.application_id, "application.debug")
-            if isinstance(authority, IdentityFailure):
-                return None
-            if action == "run.cancel" and isinstance(
-                check(binding.application_id, "run.cancel"), IdentityFailure,
-            ):
-                return None
-            workflow = binding.workflow
-            sources = [(binding.application_id, "application.read"),
-                       (UUID(binding.project_id), "project.read")]
-            sources.extend((UUID(workflow[field]), "asset_content.read") for field in (
-                "input_schema_ref", "output_schema_ref", "shared_content_ref",
-            ) if workflow.get(field) is not None)
-            if workflow.get("shared_content_ref") is not None:
-                sources.append((UUID(workflow["revision_ref"]), "asset_revision.read"))
-            if any(isinstance(check(resource, action), IdentityFailure)
-                   for resource, action in sources):
-                return None
-            return authority
+            binding = connection.execute(text(_DEBUG_RUNS + " AND r.run_id=:run"), {
+                **self._parameters(subject), "run": run_id,
+            }).mappings().one_or_none()
+            return (self._authorize_debug(connection, subject, binding, action)
+                    if binding is not None else None)
 
         with self.runs.engine.begin() as connection:
             subject = self._subject(connection, request)
@@ -308,6 +318,26 @@ class PublishedRunAuthority:
         return RuntimeSourceAccess(authority.model_copy(update={
             "resource_id": run_id, "action": action,
         }), revalidate)
+
+    def list_debug_runs(
+        self, request: Request,
+    ) -> tuple[TrustedExecutionContext | None, list[UUID]]:
+        with self.runs.engine.begin() as connection:
+            subject = self._subject(connection, request)
+            if subject is None:
+                return None, []
+            rows = connection.execute(text(_DEBUG_RUNS), self._parameters(subject)).mappings()
+            context = None
+            visible: list[UUID] = []
+            for row in rows:
+                authority = self._authorize_debug(connection, subject, row, "run.read")
+                if authority is not None:
+                    visible.append(row.run_id)
+                    if context is None:
+                        context = authority.model_copy(update={
+                            "resource_id": row.run_id, "action": "run.read",
+                        })
+            return context, visible
 
     def result_access(
         self, request: Request, connection: Connection, result_ref: UUID,

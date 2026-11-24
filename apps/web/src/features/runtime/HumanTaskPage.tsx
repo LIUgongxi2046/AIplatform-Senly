@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import type { RunView } from "@senly/contracts";
 import type { WaitDecision, WaitDecisionResult } from "@senly/contracts/core";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { routeHref } from "../../app/routes";
@@ -8,7 +7,6 @@ import {
   Facts,
   PageHead,
   Panel,
-  Pill,
   StatusPanel,
 } from "../../components/screen";
 import { ErrorPanel } from "../../components/States";
@@ -18,7 +16,7 @@ import {
   formatMoment,
   openScreen,
   runFields,
-  stateLabel,
+  RunStateStrip,
   useLoad,
 } from "./common";
 
@@ -188,24 +186,6 @@ function DecisionForm({
         </div>
       </form>
     </>
-  );
-}
-
-function RunStateStrip({ run }: { run: RunView }) {
-  return (
-    <div className="state-strip" aria-label="任务四项状态">
-      <Pill value={`执行：${stateLabel(run.execution_state)}`} />
-      <Pill
-        value={`业务：${run.business_state.state ?? (run.business_state.authority === "NOT_APPLICABLE" ? "不适用" : "尚未取得业务状态")}`}
-      />
-      <Pill value={`计量：${run.metering_state}`} />
-      <Pill value={`审计：${run.audit_state}`} />
-      <ActionLink
-        href={`#R08?run=${run.run_id}`}
-        label="核查状态"
-        kind="text-button"
-      />
-    </div>
   );
 }
 

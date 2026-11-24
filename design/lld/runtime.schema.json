@@ -3,6 +3,135 @@
   "$id": "urn:senly:lld:runtime:1.0.0",
   "title": "Senly步骤与等待结果",
   "$defs": {
+    "Kind": { "enum": ["HUMAN", "DEVICE", "EXTERNAL_RESULT", "UNKNOWN_WRITE"] },
+    "RunWaitStatus": { "enum": ["Pending", "Resolved", "Rejected", "Expired", "Cancelled"] },
+    "Status1": { "enum": ["Ready", "Running", "Waiting", "Succeeded", "Failed", "Skipped", "Cancelled"] },
+    "StepAttemptStatus": { "enum": ["Running", "Succeeded", "Failed", "Expired", "Cancelled"] },
+    "FailedAt": { "enum": ["input", "node", "output"] },
+    "LastDisposition": { "enum": ["CREATED", "MISSED", "REJECTED", "SKIPPED_OVERLAP", "CANCELLED"] },
+    "Error": { "allOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" }] },
+    "RunStepSpan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "step_id", "call_id", "trace_id", "span_id"],
+      "properties": {
+        "run_id": { "type": "string", "format": "uuid" },
+        "step_id": { "type": "string", "format": "uuid" },
+        "call_id": { "type": "string", "format": "uuid" },
+        "trace_id": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+        "span_id": { "type": "string", "pattern": "^[a-f0-9]{16}$" }
+      }
+    },
+    "StepSpanPage": {
+      "type": "object", "additionalProperties": false, "required": ["items"],
+      "properties": { "items": { "type": "array", "items": { "$ref": "#/$defs/RunStepSpan" } } }
+    },
+    "StepEvidenceView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run", "step", "span", "attempts", "waits"],
+      "properties": {
+        "run": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunView" },
+        "span": { "oneOf": [{ "$ref": "#/$defs/RunStepSpan" }, { "type": "null" }] },
+        "step": { "$ref": "#/$defs/StepEvidenceNode" },
+        "attempts": { "type": "array", "items": { "$ref": "#/$defs/StepAttemptView" } },
+        "waits": { "type": "array", "items": { "$ref": "#/$defs/StepEvidenceWait" } }
+      }
+    },
+    "StepEvidenceNode": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "step_id", "node_key", "status", "version", "queue", "dependencies", "result_ref", "started_at", "finished_at", "error"],
+      "properties": {
+        "run_id": { "type": "string", "format": "uuid" },
+        "step_id": { "type": "string", "format": "uuid" },
+        "node_key": { "type": "string" }, "queue": { "type": "string" },
+        "status": { "$ref": "#/$defs/Status1" },
+        "version": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "dependencies": { "type": "array", "items": { "type": "string" } },
+        "result_ref": { "type": ["string", "null"], "format": "uuid" },
+        "started_at": { "type": ["string", "null"], "format": "date-time" },
+        "finished_at": { "type": ["string", "null"], "format": "date-time" },
+        "error": { "oneOf": [{ "$ref": "#/$defs/Error" }, { "type": "null" }] }
+      }
+    },
+    "StepAttemptView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["job_id", "attempt_no", "status", "started_at", "finished_at", "error_ref"],
+      "properties": {
+        "job_id": { "type": "string", "format": "uuid" },
+        "attempt_no": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+        "status": { "$ref": "#/$defs/StepAttemptStatus" },
+        "started_at": { "type": "string", "format": "date-time" },
+        "finished_at": { "type": ["string", "null"], "format": "date-time" },
+        "error_ref": { "type": ["string", "null"], "format": "uuid" }
+      }
+    },
+    "StepEvidenceWait": {
+      "type": "object", "additionalProperties": false,
+      "required": ["wait_id", "kind", "status"],
+      "properties": {
+        "wait_id": { "type": "string", "format": "uuid" },
+        "kind": { "$ref": "#/$defs/Kind" },
+        "status": { "$ref": "#/$defs/RunWaitStatus" }
+      }
+    },
+    "StepOutputView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "step_id", "result_ref", "schema_id", "schema_version", "input_available", "input", "output"],
+      "properties": {
+        "run_id": { "type": "string", "format": "uuid" },
+        "step_id": { "type": "string", "format": "uuid" },
+        "result_ref": { "type": "string", "format": "uuid" },
+        "schema_id": { "type": "string", "minLength": 1 },
+        "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "input_available": { "type": "boolean" },
+        "input": {},
+        "output": {}
+      },
+      "if": { "properties": { "input_available": { "const": false } } },
+      "then": { "properties": { "input": { "type": "null" } } }
+    },
+    "TechnicalRunKind": { "enum": ["debug", "service"] },
+    "TechnicalRunCount": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "TechnicalRunItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "environment_id", "organization_id", "application_id", "project_id", "initiator_id", "manifest_id", "kind", "purpose", "execution_state", "created_at", "elapsed_ms", "application_revision", "workflow_revision_id"],
+      "properties": {
+        "run_id": { "type": "string", "format": "uuid" },
+        "environment_id": { "type": "string", "format": "uuid" },
+        "organization_id": { "type": "string", "format": "uuid" },
+        "application_id": { "type": "string", "format": "uuid" },
+        "project_id": { "type": ["string", "null"], "format": "uuid" },
+        "initiator_id": { "type": "string", "format": "uuid" },
+        "manifest_id": { "type": "string", "format": "uuid" },
+        "kind": { "$ref": "#/$defs/TechnicalRunKind" },
+        "purpose": { "type": "string" },
+        "execution_state": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunState" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "elapsed_ms": { "anyOf": [{ "$ref": "#/$defs/TechnicalRunCount" }, { "type": "null" }] },
+        "application_revision": { "anyOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }, { "type": "null" }] },
+        "workflow_revision_id": { "type": ["string", "null"], "format": "uuid" }
+      }
+    },
+    "TechnicalRunSummary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["total", "debug", "service", "failed"],
+      "properties": {
+        "total": { "$ref": "#/$defs/TechnicalRunCount" },
+        "debug": { "$ref": "#/$defs/TechnicalRunCount" },
+        "service": { "$ref": "#/$defs/TechnicalRunCount" },
+        "failed": { "$ref": "#/$defs/TechnicalRunCount" }
+      }
+    },
+    "TechnicalRunPage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["items", "summary", "total_count", "next_cursor", "as_of"],
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/TechnicalRunItem" } },
+        "summary": { "$ref": "#/$defs/TechnicalRunSummary" },
+        "total_count": { "$ref": "#/$defs/TechnicalRunCount" },
+        "next_cursor": { "type": ["string", "null"] },
+        "as_of": { "type": "string", "format": "date-time" }
+      }
+    },
     "AgentStepOutput": {
       "type": "object", "additionalProperties": false,
       "required": ["call_id", "response_ref", "evidence_ref", "provider_request_id", "output"],
@@ -67,7 +196,7 @@
         "output_schema_ref": { "type": "string", "format": "uuid" },
         "output_schema_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "output": { "anyOf": [{ "$ref": "#/$defs/SchemaDebugVariables" }, { "type": "null" }] },
-        "failed_at": { "enum": ["input", "node", "output", null] },
+        "failed_at": { "anyOf": [{ "$ref": "#/$defs/FailedAt" }, { "type": "null" }] },
         "steps": { "type": "array", "items": { "$ref": "#/$defs/WorkflowDebugStep" } },
         "edges": { "type": "array", "items": { "$ref": "#/$defs/WorkflowDebugEdge" } }
       }
@@ -141,7 +270,7 @@
         "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
         "next_run_at": { "type": ["string", "null"], "format": "date-time" },
         "last_scheduled_at": { "type": ["string", "null"], "format": "date-time" },
-        "last_disposition": { "enum": ["CREATED", "MISSED", "REJECTED", "SKIPPED_OVERLAP", "CANCELLED", null] }
+        "last_disposition": { "anyOf": [{ "$ref": "#/$defs/LastDisposition" }, { "type": "null" }] }
       }
     },
     "TriggerPage": {
@@ -191,8 +320,8 @@
         "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "wait_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
-        "kind": { "enum": ["HUMAN", "DEVICE", "EXTERNAL_RESULT", "UNKNOWN_WRITE"] },
-        "status": { "enum": ["Pending", "Resolved", "Rejected", "Expired", "Cancelled"] },
+        "kind": { "$ref": "#/$defs/Kind" },
+        "status": { "$ref": "#/$defs/RunWaitStatus" },
         "object_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "object_version": { "type": "string", "minLength": 1 },
         "parameter_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
@@ -228,13 +357,13 @@
         "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
         "node_key": { "type": "string", "minLength": 1, "maxLength": 128 },
         "activation_no": { "type": "integer", "minimum": 0 },
-        "status": { "enum": ["Ready", "Running", "Waiting", "Succeeded", "Failed", "Skipped", "Cancelled"] },
+        "status": { "$ref": "#/$defs/Status1" },
         "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
         "result_ref": { "type": ["string", "null"], "minLength": 1 },
         "blockers": { "type": "array", "items": { "$ref": "#/$defs/WaitResult" } },
         "started_at": { "type": ["string", "null"], "format": "date-time" },
         "finished_at": { "type": ["string", "null"], "format": "date-time" },
-        "error": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/ErrorEnvelope" }, { "type": "null" }] }
+        "error": { "oneOf": [{ "$ref": "#/$defs/Error" }, { "type": "null" }] }
       },
       "allOf": [
         { "if": { "required": ["blockers"] }, "then": { "properties": { "blockers": { "items": { "properties": { "status": { "const": "Pending" } } } } } } },

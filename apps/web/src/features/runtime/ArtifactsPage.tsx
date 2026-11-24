@@ -9,12 +9,14 @@ import {
   StatusPanel,
 } from "../../components/screen";
 import { ErrorPanel } from "../../components/States";
+import { sharedValidator } from "../../lib/schema";
 import { ArtifactPreview } from "./ArtifactPreview";
 import { listArtifacts, listRuns } from "./api";
 import { useLoad } from "./common";
 import { screenDefinition } from "./screens-data";
 
 const screen = screenDefinition("D11");
+const projectId = sharedValidator<string>("UUID");
 
 export default function ArtifactsPage({
   api,
@@ -132,7 +134,8 @@ function RunArtifactList({
                     return: currentArtifact,
                   });
                   const project = params.get("project");
-                  if (project !== null) technicalParams.set("project", project);
+                  if (projectId(project))
+                    technicalParams.set("project", project);
                   return (
                     <tr key={item.result_ref}>
                       <td>

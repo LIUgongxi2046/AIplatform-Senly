@@ -57,8 +57,19 @@
         "license_ref": { "$ref": "#/$defs/QualityId" },
         "retention_policy_id": { "$ref": "#/$defs/QualityId" },
         "input": {
-          "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput",
-          "not": { "required": ["source_event_id"] }
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "resource_ids", "variables"],
+          "properties": {
+            "text": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput/properties/text" },
+            "resource_ids": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput/properties/resource_ids" },
+            "variables": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput/properties/variables" }
+          },
+          "anyOf": [
+            { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput/anyOf/0" },
+            { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput/anyOf/1" },
+            { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput/anyOf/2" }
+          ]
         }
       }
     },

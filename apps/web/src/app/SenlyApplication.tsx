@@ -96,6 +96,7 @@ const screensWithOwnHeading = new Set([
   "R02",
   "R03",
   "R04",
+  "R06",
   "R07",
   "R08",
   "R09",
@@ -186,10 +187,31 @@ function Workspace({
     api,
     session.isError ? undefined : session.data,
   );
-  const [role, setRole] = useState("employee");
+  const [role, setRole] = useState<Workbench>(() => {
+    const previous = window.sessionStorage.getItem("senly.workbench");
+    return previous === "developer" || previous === "governance"
+      ? previous
+      : "employee";
+  });
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [notificationExportDenial, setNotificationExportDenial] = useState<{
+    locationKey: string;
+    principalId: string;
+    scopeId: string;
+    error: ApiError;
+  } | null>(null);
+  const principalId = session.data?.principal.principal_id;
+  const scopeId = session.data?.current_scope?.scope_id;
+  const visibleExportDenial =
+    signedIn &&
+    route.screen_id === "L04" &&
+    notificationExportDenial?.locationKey === location.key &&
+    notificationExportDenial.principalId === principalId &&
+    notificationExportDenial.scopeId === scopeId
+      ? notificationExportDenial.error
+      : null;
   useEffect(() => {
     document.body.classList.toggle("compact", menu);
     document.body.classList.toggle("mobile-open", menu);
@@ -206,8 +228,25 @@ function Workspace({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
   useEffect(
-    () => api.subscribeAccessFailure(() => contextStore.replace(null, null)),
-    [api],
+    () =>
+      api.subscribeAccessFailure((error) => {
+        if (
+          route.screen_id === "L04" &&
+          principalId &&
+          scopeId &&
+          error.status === 403 &&
+          error.envelope.code.startsWith("NOTIFICATION_EXPORT_")
+        ) {
+          setNotificationExportDenial({
+            locationKey: location.key,
+            principalId,
+            scopeId,
+            error,
+          });
+        }
+        contextStore.replace(null, null);
+      }),
+    [api, location.key, principalId, route.screen_id, scopeId],
   );
   const storedContext = useStore(contextStore.store, (state) => state.context);
   const run_id =
@@ -215,7 +254,8 @@ function Workspace({
     (/^R0[2-9]$/.test(route.screen_id) ||
       route.screen_id === "L07" ||
       route.screen_id === "L17")
-      ? route.params.get("run")
+      ? ((route.screen_id === "R09" ? route.params.get("devrun") : null) ??
+        route.params.get("run"))
       : null;
   const runContext = useRunContext(
     api,
@@ -321,7 +361,7 @@ function Workspace({
   const projectTriggers =
     route.screen_id === "F08" && route.params.has("project");
   const Page = useMemo(() => (loader ? lazy(loader) : null), [loader]);
-  const workbench = role as Workbench;
+  const workbench = role;
   const visibleScreens = screens.filter(
     (item) =>
       discoverable(item.screen_id, workbench) &&
@@ -347,7 +387,10 @@ function Workspace({
       <div className="workspace">
         <Topbar
           role={workbench}
-          onRoleChange={(next) => setRole(next)}
+          onRoleChange={(next) => {
+            window.sessionStorage.setItem("senly.workbench", next);
+            setRole(next);
+          }}
           authenticated={signedIn}
           displayName={signedIn ? session.data.principal.display_name : ""}
           organizationLabel={
@@ -430,6 +473,7 @@ function Workspace({
               "R02",
               "R03",
               "R04",
+              "R06",
               "R07",
               "R08",
               "R09",
@@ -445,9 +489,7 @@ function Workspace({
               />
             )}
           {route.screen_id === "L01" && (
-            <LoginPage
-              navigation={{ breadcrumb: crumbs("L01", workbench) }}
-            />
+            <LoginPage navigation={{ breadcrumb: crumbs("L01", workbench) }} />
           )}
           {showPublicTerms && <PublicTermsPage />}
           {route.screen_id === "L06" && <MissingPage />}
@@ -470,7 +512,26 @@ function Workspace({
               }}
             />
           )}
-          {session.data &&
+          {visibleExportDenial !== null && (
+            <>
+              {!context && (
+                <PageHead
+                  title="通知中心"
+                  breadcrumb={crumbs("L04", workbench)}
+                />
+              )}
+              <ErrorPanel error={visibleExportDenial} />
+              <button
+                type="button"
+                className="button"
+                onClick={() => window.location.reload()}
+              >
+                重新读取通知
+              </button>
+            </>
+          )}
+          {visibleExportDenial === null &&
+            session.data &&
             !context &&
             !run_id &&
             !standalonePage &&

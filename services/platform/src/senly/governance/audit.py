@@ -118,12 +118,18 @@ class AuditStore:
         as_of: datetime,
         limit: int,
         before: tuple[datetime, UUID] | None,
+        *,
+        step_id: UUID | None = None,
+        span_id: str | None = None,
     ) -> list[AuditEventView]:
         if context.resource_id != run_id or context.action != "audit.read":
             raise PermissionError("当前授权不包含原任务审计记录")
         scope = self._scope(connection, context)
         position = ""
-        parameters = {**scope, "run": run_id, "as_of": as_of, "limit": limit}
+        parameters = {
+            **scope, "run": run_id, "as_of": as_of, "limit": limit,
+            "step": step_id, "span": span_id,
+        }
         if before is not None:
             position = "AND (occurred_at,event_id)<(:before_at,:before_id) "
             parameters.update(before_at=before[0], before_id=before[1])
@@ -131,6 +137,8 @@ class AuditStore:
             text(
                 "SELECT * FROM governance.audit_event WHERE environment_id=:environment "
                 "AND organization_id=:organization AND run_id=:run AND created_at<=:as_of "
+                "AND (CAST(:step AS uuid) IS NULL OR step_id=:step) "
+                "AND (CAST(:span AS text) IS NULL OR span_id=:span) "
                 f"{position}ORDER BY occurred_at DESC,event_id DESC LIMIT :limit"
             ),
             parameters,

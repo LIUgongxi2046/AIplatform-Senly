@@ -4,7 +4,7 @@
 
 开发接收责任和两个工作目录的使用范围见实施任务第3.1及7.1节。各记录的证据从其实际执行目录读取。
 
-[S008-C02类型记录](S008-C02.md)维护IdentityDirectoryExportResult、IdentityDirectoryExportItem、身份目录JSON导出及原请求查询、完整可读集合总数、通知来源版本和关联Run、共享生成类型及对应消费证据。
+[S008-C02类型记录](S008-C02.md)维护IdentityDirectoryExportResult、IdentityDirectoryExportItem、身份目录JSON导出及原请求查询、完整可读集合总数、通知来源版本和关联Run、运行与个人模块的共享生成类型及对应消费证据。
 
 [S008-FR09工具记录](S008-FR09.md)维护Tool/API持久UUID与原字符串编号的当前版本关联、正式详情读取、T14所需访问授权服务及原工具执行范围，关联C02规范、C03迁移、C04身份和C08组合。
 
@@ -22,7 +22,7 @@ T14 的独立登录、工作范围选择、授权状态及同一授权的 `TOOL-
 
 L04 筛选无匹配、清除筛选、原任务导航及持久阅读的浏览器检查入口为 `tests/web/notification-read-real.check.mjs`。当前证据、运行环境和仍需验收的范围见 [FR12 运行记录](S008-FR12.md)与 [C05 交互记录](S008-C05.md)。
 
-L04 导出快照、原任务关联和受限角色由 `tests/integration/storage/test_notification_export_storage.py` 核验。正常接口与页面动作继续按 [FR12 运行记录](S008-FR12.md#bdd-fr12-l04-notification-export) 验收。
+L04 导出快照、原任务关联和受限角色由 `tests/integration/storage/test_notification_export_storage.py` 核验。`tests/operations/test_simulation.py` 的 L04 专项复验正式接口、后台结果、进程恢复及撤权。`tests/web/notification-export-real.check.mjs` 使用正式接口核验当前页 CSV、刷新后读取原请求、范围隔离及来源撤权后的提示和通知重读。当前证据见 [FR12 运行记录](S008-FR12.md#bdd-fr12-l04-notification-export)。
 
 R03 同意、拒绝及决定回读采用 `tests/web/runtime-decisions.check.mjs`。L07 的原 Run 恢复和范围隔离使用 `tests/web/runtime.check.mjs`。10个独立用户操作的证据和当前接收范围见 [FR12 运行记录](S008-FR12.md)。
 
@@ -32,7 +32,9 @@ R04 关联继续执行由 `tests/web/runtime-continuation.check.mjs` 和 `tests/
 
 D11 结构化产物的刷新、运行切换、进入 R09 回读原输入和正文、返回原产物及跨运行引用拒绝由 `tests/web/runtime-artifacts.check.mjs` 验证。证据及其他文件操作的接收条件见 [FR12 运行记录](S008-FR12.md)。
 
-[S008-FR13 审计记录](S008-FR13.md)维护 R07 原 Run 审计读取、权限核验、证据分页和前端使用。
+开发工作台 R01 和 R09 的项目调试、线上运行、原版本、返回筛选和来源撤权通过 `tests/web/technical-run-directory.check.mjs` 核验。同一测试覆盖 R09 的原 Step 与结果、刷新，以及独立结果撤权后继续读取运行快照。证据见 [FR12 技术运行目录](S008-FR12.md#r01-技术运行目录)。
+
+[S008-FR13 审计记录](S008-FR13.md)维护 R07 原运行审计与证据分页，以及 R05 和 R09 经 R06 回读原 Span、执行尝试和调用编号的证据。
 
 [S008-FR12 运行记录](S008-FR12.md)维护 F08 的已发布 Cron、下次执行、最近触发处置、启停原回执、来源 Run、持久历史分页，以及供应方回调的常驻部署、重投和关联继续执行验证。
 

@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -148,6 +148,18 @@ class RunView(BaseModel):
     deadline_at: AwareDatetime
 
 
+class ContinueRunInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
+    reason: Annotated[str, Field(max_length=2000, min_length=1, pattern="\\S")]
+
+
+class OriginalWriteStatus(StrEnum):
+    Unknown = "Unknown"
+    Succeeded = "Succeeded"
+    NotExecuted = "NotExecuted"
+
+
 class OriginalWriteView(BaseModel):
     model_config = ConfigDict(extra="forbid")
     run_id: UUID
@@ -161,11 +173,11 @@ class OriginalWriteView(BaseModel):
     object_version: Annotated[str, Field(min_length=1)]
     parameter_hash: Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
     source_ref: Annotated[str, Field(min_length=1)]
-    status: Literal["Unknown", "Succeeded", "NotExecuted"]
+    status: OriginalWriteStatus
     resolution_ref: Annotated[str | None, Field(min_length=1)]
     result_ref: UUID | None
     safe_retry_approval_ref: UUID | None
-    reason: Annotated[str | None, Field(min_length=1, max_length=2000)]
+    reason: Annotated[str | None, Field(max_length=2000, min_length=1)]
     late: bool
 
 

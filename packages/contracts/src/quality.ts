@@ -1,5 +1,3 @@
-import type { RunInput } from "./index";
-
 export type QualityId = string;
 export type QualityVersion = string;
 export type QualityCount = string;
@@ -319,7 +317,15 @@ export interface EvaluationSampleInput {
   source_version: QualityRef;
   license_ref: QualityId;
   retention_policy_id: QualityId;
-  input: RunInput & { source_event_id?: never };
+  input: (
+    | { text?: string; [k: string]: unknown }
+    | { resource_ids?: [unknown, ...unknown[]]; [k: string]: unknown }
+    | { variables?: { [k: string]: unknown }; [k: string]: unknown }
+  ) & {
+    text: string;
+    resource_ids: QualityId[];
+    variables: { [k: string]: unknown };
+  };
 }
 export interface EvaluationSampleSet {
   kind: "EVALUATION_SAMPLE_SET";
@@ -343,7 +349,7 @@ export interface EvaluationSchemaRule {
 }
 export interface EvaluationWorkflowExpectation {
   sample_id: QualityId;
-  output: Record<string, unknown>;
+  output: { [k: string]: unknown };
 }
 export interface EvaluationWorkflowRule {
   kind: "EVALUATION_WORKFLOW_RULE";

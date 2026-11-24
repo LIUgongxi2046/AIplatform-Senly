@@ -67,6 +67,9 @@
         "reason": {"type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S"}
       }
     },
+    "OriginalWriteStatus": {
+      "oneOf": [{"const": "Unknown"}, {"const": "Succeeded"}, {"const": "NotExecuted"}]
+    },
     "OriginalWriteView": {
       "type": "object", "additionalProperties": false,
       "required": [
@@ -83,7 +86,7 @@
         "object_version": {"type": "string", "minLength": 1},
         "parameter_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "source_ref": {"type": "string", "minLength": 1},
-        "status": {"enum": ["Unknown", "Succeeded", "NotExecuted"]},
+        "status": {"$ref": "#/$defs/OriginalWriteStatus"},
         "resolution_ref": {"type": ["string", "null"], "minLength": 1},
         "result_ref": {"type": ["string", "null"], "format": "uuid"},
         "safe_retry_approval_ref": {"type": ["string", "null"], "format": "uuid"},

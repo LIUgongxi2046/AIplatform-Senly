@@ -13,7 +13,12 @@ import {
   Toolbar,
 } from "../../components/screen";
 import { ErrorPanel } from "../../components/States";
-import { formatMoment, useLoad } from "./common";
+import { useLoad } from "./common";
+import {
+  notificationCells,
+  notificationColumns,
+  useNotificationExport,
+} from "./useNotificationExport";
 import {
   notificationSourceHref,
   useNotificationAction,
@@ -35,6 +40,7 @@ export default function NotificationsPage({
   const notificationRevision = useNotificationRevision(context);
   const jumpController = useRef<AbortController | null>(null);
   const action = useNotificationAction(api, context);
+  const exporting = useNotificationExport(api, context);
   useEffect(() => () => jumpController.current?.abort(), []);
   const filters: NotificationFilters = {
     limit: pageSize,
@@ -164,10 +170,17 @@ export default function NotificationsPage({
           reset();
           setQuery(value);
         }}
-        onExport={() =>
-          setActionError(new Error("通知导出需要接入受控导出服务"))
-        }
+        onExport={() => {
+          if (data.status !== "ready") return;
+          const { read_state, search } = filters;
+          exporting.start(
+            { ...(read_state && { read_state }), ...(search && { search }) },
+            items.map((item) => item.resource_id),
+          );
+        }}
       />
+      {exporting.message && <p role="status">{exporting.message}</p>}
+      {exporting.error !== null && <ErrorPanel error={exporting.error} />}
       {actionError !== null && <ErrorPanel error={actionError} />}
       {action.error !== null && <ErrorPanel error={action.error} />}
       {(action.error !== null || data.status === "error") && (
@@ -199,21 +212,9 @@ export default function NotificationsPage({
           ) : (
             <div className="panel">
               <RecordTable
-                columns={[
-                  { header: "通知内容" },
-                  { header: "关联对象" },
-                  { header: "时间" },
-                  { header: "接收人" },
-                  { header: "状态" },
-                ]}
+                columns={notificationColumns.map((header) => ({ header }))}
                 rows={items.map((item) => ({
-                  cells: [
-                    item.title,
-                    item.source_resource_id,
-                    formatMoment(item.source_occurred_at),
-                    item.receiver_id,
-                    item.read_state === "READ" ? "已读" : "未读",
-                  ],
+                  cells: notificationCells(item),
                   cellTitles: [
                     undefined,
                     undefined,

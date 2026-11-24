@@ -9,14 +9,38 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Connection
 
 from senly.contracts.models import ErrorEnvelope, RunSnapshot, RunView, StreamEvent
-from senly.contracts.runtime_models import WaitResult
+from senly.contracts.runtime_models import (
+    Dependency,
+    Kind,
+    Run,
+    RunStepSpan,
+    Status,
+    StepAttemptView,
+    StepEvidenceNode,
+    StepEvidenceView,
+    StepEvidenceWait,
+    StepOutputView,
+    StepSpanPage,
+    TechnicalRunItem,
+    TechnicalRunKind,
+    TechnicalRunSummary,
+    TriggerHistoryPage,
+    TriggerPage,
+    TriggerScheduleView,
+    TriggerStateChange,
+    TriggerView,
+    WaitResult,
+)
 from senly.identity.models import TrustedExecutionContext
+from senly.metering.queries import MeteringQueries
 
-from .admission import PUBLISHED_WORKFLOW_QUEUE
-from .cursors import CursorCodec
+from .admission import PUBLISHED_WORKFLOW_QUEUE, SCHEMA_DEBUG_REPORT
+from .cursors import CursorCodec, PageBinding
+from .errors import VersionConflict
 from .results import RunScope, set_scope
 from .service import RunService, request_digest
 from .trigger_events import lock_trigger_state
+from .workflow_debug import WORKFLOW_DEBUG_OUTPUT
 
 
 class StepView(BaseModel):
@@ -121,52 +145,6 @@ class NotificationPage(BaseModel):
     as_of: AwareDatetime
 
 
-class TriggerScheduleView(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    trigger_revision: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
-    cron: Annotated[str, Field(min_length=1, max_length=128)]
-    timezone: Annotated[str, Field(min_length=1, max_length=64)]
-    next_run_at: AwareDatetime | None
-    last_scheduled_at: AwareDatetime | None
-    last_disposition: Literal[
-        "CREATED", "MISSED", "REJECTED", "SKIPPED_OVERLAP", "CANCELLED"
-    ] | None
-
-
-class TriggerView(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    application_id: UUID
-    node_key: str
-    queue: str
-    dependencies: list[str]
-    source_run_id: UUID
-    discovered_at: AwareDatetime
-    enabled: bool
-    schedule: TriggerScheduleView | None
-
-
-class TriggerPage(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    items: list[TriggerView]
-    as_of: AwareDatetime
-
-
-class TriggerStateChange(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    enabled: bool
-    source_run_id: UUID
-    occurred_at: AwareDatetime
-
-
-class TriggerHistoryPage(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    application_id: UUID
-    node_key: str
-    items: list[TriggerStateChange]
-    next_cursor: str | None
-    as_of: AwareDatetime
-
-
 class StatusCheck(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str
@@ -185,6 +163,7 @@ class StatusCheckView(BaseModel):
 class TechnicalView(BaseModel):
     model_config = ConfigDict(extra="forbid")
     run: RunView
+    application_id: UUID
     steps: list[StepView]
     waits: list[WaitView]
     results: list[ArtifactView]
@@ -223,10 +202,54 @@ def _inspection_admission(admission: dict[str, JsonValue]) -> dict[str, JsonValu
     return safe
 
 
+_TECHNICAL_RUN_DIRECTORY = """
+    WITH scoped AS (
+        SELECT run_id,environment_id,organization_id,application_id,initiator_id,manifest_id,
+            admission->>'project_id' AS project_id,
+            CASE WHEN admission ? 'schema_debug' THEN 'debug' ELSE 'service' END AS kind,
+            COALESCE(admission->'schema_debug',admission->'published_workflow') AS revision,
+            status AS execution_state,purpose,created_at,finished_at,business_state->>'object_id'
+                AS business_object_id
+        FROM runtime.run
+        WHERE environment_id=:environment_id AND organization_id=:organization_id
+            AND run_id=ANY(:visible_ids) AND created_at<=:as_of
+            AND NOT (admission ? 'evaluation_sample')
+            AND (CAST(:project_id AS text) IS NULL OR admission->>'project_id'=:project_id)
+    ), filtered AS (
+        SELECT * FROM scoped WHERE (CAST(:kind AS text) IS NULL OR kind=:kind)
+            AND (CAST(:execution_state AS text) IS NULL OR execution_state=:execution_state)
+            AND (CAST(:search AS text) IS NULL OR strpos(lower(concat_ws(' ', run_id,
+                application_id,project_id,initiator_id,purpose,business_object_id)),
+                lower(:search))>0 OR project_id=ANY(:search_refs)
+                OR application_id::text=ANY(:search_refs) OR initiator_id::text=ANY(:search_refs))
+    ), page_rows AS (
+        SELECT run_id,environment_id,organization_id,application_id,initiator_id,manifest_id,
+            project_id,kind,purpose,execution_state,created_at,
+            CASE WHEN finished_at IS NOT NULL AND finished_at<=:as_of THEN
+                floor(extract(epoch FROM finished_at-created_at)*1000)::bigint::text
+            END AS elapsed_ms,
+            revision->>'application_revision' AS application_revision,
+            revision->'workflow'->>'revision_ref' AS workflow_revision_id
+        FROM filtered WHERE (CAST(:before_created AS timestamptz) IS NULL
+                OR (created_at,run_id)<(:before_created,:before_run))
+        ORDER BY created_at DESC,run_id DESC LIMIT :limit
+    )
+    SELECT (SELECT count(*) FROM filtered)::text AS total_count,
+        (SELECT jsonb_build_object('total',count(*)::text,
+            'debug',(count(*) FILTER (WHERE kind='debug'))::text,
+            'service',(count(*) FILTER (WHERE kind='service'))::text,
+            'failed',(count(*) FILTER (WHERE execution_state='Failed'))::text)
+         FROM scoped) AS summary,
+        COALESCE((SELECT jsonb_agg(to_jsonb(page_rows) ORDER BY created_at DESC,run_id DESC)
+                  FROM page_rows),'[]'::jsonb) AS items
+"""
+
+
 class RuntimeInspection:
-    def __init__(self, service: RunService) -> None:
+    def __init__(self, service: RunService, metering: MeteringQueries | None = None) -> None:
         self.service = service
         self.engine = service.engine
+        self.metering = metering
 
     @staticmethod
     def _scope(context: TrustedExecutionContext, run_id: UUID) -> RunScope:
@@ -390,6 +413,122 @@ class RuntimeInspection:
             events=events,
             as_of=datetime.now(UTC),
         )
+
+    def _run_spans(
+        self, context: TrustedExecutionContext, run_id: UUID,
+    ) -> list[RunStepSpan]:
+        if self.metering is None:
+            raise LookupError("当前部署尚未配置原调用记录读取服务")
+        return self.metering.run_step_spans(context, run_id)
+
+    def run_spans(
+        self, context: TrustedExecutionContext, run_id: UUID,
+        *, revalidate: Callable[[Connection], None],
+    ) -> StepSpanPage:
+        scope = self._scope(context, run_id)
+        with self.engine.begin() as connection:
+            set_scope(connection, scope)
+            revalidate(connection)
+            self.service.stream.locked_run(connection, scope)
+            spans = self._run_spans(context, run_id)
+        return StepSpanPage(items=spans)
+
+    def step_evidence(
+        self, context: TrustedExecutionContext, run_id: UUID, step_id: UUID | None,
+        span_id: str | None, *, revalidate: Callable[[Connection], None],
+    ) -> StepEvidenceView:
+        if step_id is None and span_id is None:
+            raise ValueError("查询节点证据需要步骤或Span编号")
+        scope = self._scope(context, run_id)
+        with self.engine.begin() as connection:
+            set_scope(connection, scope)
+            revalidate(connection)
+            steps = self._steps(connection, scope)
+            span = None
+            if span_id is not None:
+                matches = [
+                    item for item in self._run_spans(context, run_id)
+                    if item.span_id == span_id and (step_id is None or item.step_id == step_id)
+                ]
+                if len(matches) != 1:
+                    raise LookupError("当前运行没有唯一匹配的原Span")
+                span = matches[0]
+                step_id = span.step_id
+            step = next((item for item in steps if item.step_id == step_id), None)
+            if step is None:
+                raise LookupError("当前运行没有对应步骤")
+            run = self.service.stream.snapshot(connection, scope).run
+            models = connection.execute(text("""
+                SELECT a.job_id,a.fence::text AS attempt_no,a.status,a.started_at,
+                       a.finished_at,a.last_error_ref AS error_ref
+                FROM runtime.step_attempt a JOIN runtime.job j
+                USING(environment_id,organization_id,job_id)
+                WHERE j.environment_id=:environment_id AND j.organization_id=:organization_id
+                  AND j.run_id=:run_id AND j.step_id=:step_id
+                ORDER BY a.started_at,a.job_id,a.fence
+            """), {**scope.parameters(), "step_id": step.step_id}).mappings()
+            attempts = [StepAttemptView.model_validate(row) for row in models]
+            waits = [
+                StepEvidenceWait(
+                    wait_id=item.wait_id, kind=Kind(item.kind), status=Status(item.status),
+                )
+                for item in self._waits(connection, [run_id]) if item.step_id == step.step_id
+            ]
+        return StepEvidenceView(
+            run=Run.model_validate(run.model_dump(mode="json")),
+            step=StepEvidenceNode.model_validate(step.model_dump(
+                mode="json", include=set(StepEvidenceNode.model_fields),
+            )),
+            span=span, attempts=attempts, waits=waits,
+        )
+
+    def step_output(
+        self, context: TrustedExecutionContext, run_id: UUID, step_id: UUID, result_ref: UUID,
+        *, revalidate: Callable[[Connection], None],
+        require_result: Callable[[Connection], None],
+    ) -> StepOutputView:
+        scope = self._scope(context, run_id)
+        with self.engine.begin() as connection:
+            set_scope(connection, scope)
+            revalidate(connection)
+            run = self.service.stream.locked_run(connection, scope)
+            step = connection.execute(text("""
+                SELECT node_key,result_ref FROM runtime.step
+                WHERE environment_id=:environment_id AND organization_id=:organization_id
+                  AND run_id=:run_id AND step_id=:step_id
+            """), {**scope.parameters(), "step_id": step_id}).one_or_none()
+            if step is None or step.result_ref is None:
+                raise LookupError("当前Run的原步骤没有可读取的输出")
+            if step.result_ref != result_ref:
+                raise VersionConflict("原步骤的结果引用已经变化")
+            require_result(connection)
+            owner = self.service.results.row(connection, scope, result_ref)
+            if (owner["resource_type"], owner["object_id"]) != ("step_output", step_id):
+                raise ValueError("原结果类型或所属步骤不一致")
+            result = self.service.results.read(connection, scope, result_ref)
+            payload: Any = result.content
+            captured_input: JsonValue = None
+            output: JsonValue = result.content
+            schema_id = str(result.schema_id)
+            if schema_id == WORKFLOW_DEBUG_OUTPUT:
+                captured_input, output = payload.get("input"), payload["variables"]
+            elif schema_id == SCHEMA_DEBUG_REPORT:
+                workflow = payload.get("workflow")
+                if workflow is not None:
+                    entries = [entry for entry in workflow["steps"] if (
+                        entry["node_id"], entry["result_ref"],
+                    ) == (step.node_key, str(result_ref))]
+                    if len(entries) != 1:
+                        raise ValueError("原工作流报告无法唯一匹配当前步骤")
+                    captured_input = entries[0].get("input")
+                    output = entries[0].get("output")
+                elif "schema_debug" in run["admission"]:
+                    captured_input = run["input"].get("variables")
+            return StepOutputView(
+                run_id=run_id, step_id=step_id, result_ref=result_ref,
+                schema_id=schema_id, schema_version=result.schema_version,
+                input_available=captured_input is not None, input=captured_input, output=output,
+            )
 
     @staticmethod
     def _event_step(event: StreamEvent) -> UUID | None:
@@ -747,7 +886,7 @@ class RuntimeInspection:
                         application_id=application_id,
                         node_key=node_key,
                         queue=str(node["queue"]),
-                        dependencies=[str(item) for item in node["dependencies"]],
+                        dependencies=[Dependency(root=str(item)) for item in node["dependencies"]],
                         source_run_id=cast(UUID, row["run_id"]),
                         discovered_at=cast(datetime, row["created_at"]),
                         enabled=enabled,
@@ -960,7 +1099,7 @@ class RuntimeInspection:
             application_id=application_id,
             node_key=node_key,
             queue=str(node["queue"]),
-            dependencies=[str(item) for item in node["dependencies"]],
+            dependencies=[Dependency(root=str(item)) for item in node["dependencies"]],
             source_run_id=stored_run_id,
             discovered_at=cast(datetime, stored["created_at"]),
             enabled=enabled,
@@ -1019,6 +1158,8 @@ class RuntimeInspection:
         run_id: UUID,
         *,
         revalidate: Callable[[Connection], None] | None = None,
+        project_id: UUID | None = None,
+        kind: TechnicalRunKind | None = None,
     ) -> TechnicalView:
         scope = self._scope(context, run_id)
         with self.engine.begin() as connection:
@@ -1026,6 +1167,14 @@ class RuntimeInspection:
             if revalidate is not None:
                 revalidate(connection)
             run = self.service.stream.locked_run(connection, scope)
+            admission = run["admission"]
+            if project_id is not None and admission.get("project_id") != str(project_id):
+                raise PermissionError("运行不属于当前项目")
+            if kind is not None and (
+                "evaluation_sample" in admission
+                or kind.value != ("debug" if "schema_debug" in admission else "service")
+            ):
+                raise PermissionError("运行与当前来源不一致")
             snapshot = self.service.stream.snapshot(connection, scope)
             steps = self._steps(connection, scope)
             waits = self._waits(connection, [run_id])
@@ -1045,6 +1194,7 @@ class RuntimeInspection:
             )
         return TechnicalView(
             run=snapshot.run,
+            application_id=run["application_id"],
             steps=steps,
             waits=waits,
             results=[
@@ -1062,9 +1212,37 @@ class RuntimeInspection:
                 for row in rows
             ],
             events=events,
-            admission=_inspection_admission(run["admission"]),
+            admission=_inspection_admission(admission),
             input=cast(JsonValue, run["input"]),
             as_of=datetime.now(UTC),
+        )
+
+    def technical_directory(
+        self,
+        context: TrustedExecutionContext,
+        visible_ids: list[UUID],
+        filters: dict[str, str | None],
+        limit: int,
+        as_of: datetime,
+        page: PageBinding | None,
+        *,
+        search_refs: list[str],
+    ) -> tuple[list[TechnicalRunItem], TechnicalRunSummary, str]:
+        if context.action != "run.read" or not 1 <= limit <= 100:
+            raise PermissionError("当前技术运行目录缺少读取权限或有效分页条件")
+        scope = self._collection_scope(context)
+        with self.engine.begin() as connection:
+            set_scope(connection, scope)
+            row = connection.execute(text(_TECHNICAL_RUN_DIRECTORY), {
+                **scope.parameters(), **filters, "visible_ids": visible_ids,
+                "as_of": as_of, "limit": limit + 1, "search_refs": search_refs,
+                "before_created": page.created_at if page else None,
+                "before_run": page.run_id if page else None,
+            }).mappings().one()
+        return (
+            [TechnicalRunItem.model_validate(item) for item in row["items"]],
+            TechnicalRunSummary.model_validate(row["summary"]),
+            row["total_count"],
         )
 
     def summary(self, context: TrustedExecutionContext, visible_ids: list[UUID]) -> RuntimeSummary:

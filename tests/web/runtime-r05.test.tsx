@@ -13,6 +13,7 @@ import { setupRuntimePage } from "./runtime-page-harness";
 test("FR12 R05 执行链路按步骤顺序渲染时间线", async (t) => {
   const page = await setupRuntimePage(t, [
     { path: `/api/v1/runs/${run_id}/snapshot`, response: snapshot(runView()) },
+    { path: `/api/v1/runs/${run_id}/spans`, response: { items: [] } },
     {
       path: `/api/v1/runs/${run_id}/steps`,
       response: {

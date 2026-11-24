@@ -21,6 +21,7 @@ from senly.contracts.metering_models import (
     ModelCallView,
     TriggerOrigin,
 )
+from senly.contracts.runtime_models import RunStepSpan
 from senly.identity.models import TrustedExecutionContext
 from senly.metering.models import HistoricalAttribution, PriceDefinition
 from senly.model_gateway.errors import ModelUnavailable
@@ -80,6 +81,29 @@ def _scope(connection: Connection, context: TrustedExecutionContext) -> None:
 class MeteringQueries:
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
+
+    def run_step_spans(
+        self, context: TrustedExecutionContext, run_id: UUID,
+    ) -> list[RunStepSpan]:
+        if (context.action, context.resource_id) != ("run.read", run_id):
+            raise PermissionError("调用链路查询需要原运行读取授权")
+        with self.engine.begin() as connection:
+            _scope(connection, context)
+            rows = connection.execute(text("""
+                SELECT c.run_id,c.step_id,c.call_id,c.trace_id,c.span_id
+                FROM metering.model_call c JOIN runtime.run r
+                USING(environment_id,organization_id,run_id)
+                WHERE c.environment_id=:environment AND c.organization_id=:organization
+                  AND c.run_id=:run_id AND r.purpose=:purpose
+                ORDER BY c.created_at,c.call_id
+            """), {
+                "environment": context.environment_id, "organization": context.organization_id,
+                "run_id": run_id, "purpose": context.purpose,
+            }).mappings()
+            return [RunStepSpan(
+                run_id=row["run_id"], step_id=row["step_id"], call_id=row["call_id"],
+                trace_id=row["trace_id"].hex, span_id=row["span_id"].hex[:16],
+            ) for row in rows]
 
     def _summary_rows(
         self,

@@ -22,7 +22,7 @@ from senly.contracts.signing import parameter_digest
 from senly.identity.models import TrustedExecutionContext
 
 
-def skill_files_checksum(files: Sequence[AssetPackageFileDescriptor]) -> str:
+def skill_files_checksum(files: Sequence[AssetPackageFileDescriptor | AssetPackageFile]) -> str:
     paths = [file.path for file in files]
     if len(paths) != len(set(paths)) or any(
         PurePosixPath(path).is_absolute()

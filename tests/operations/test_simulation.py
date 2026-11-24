@@ -8,7 +8,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -44,6 +44,26 @@ def select_notification_scope(
     )
     assert response.status_code == 200, response.text
     return response.json()["current_scope"]
+
+
+def revoke_notification_run_read(admin_url: str, state: dict[str, str], run_id: str) -> None:
+    engine = create_engine(admin_url, hide_parameters=True)
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("""
+                UPDATE identity.resource_grant SET revoked_at=statement_timestamp()
+                WHERE environment_id=:environment AND organization_id=:organization
+                  AND principal_id=:principal AND resource_id=:source
+                  AND action='run.read' AND revoked_at IS NULL
+                RETURNING grant_id
+            """), {
+                "environment": state["environment_id"],
+                "organization": state["organization_id"],
+                "principal": state["principal_id"],
+                "source": run_id,
+            }).scalar_one()
+    finally:
+        engine.dispose()
 
 
 def runtime_object_counts(admin_url: str, state: dict[str, str]) -> tuple[int, int]:
@@ -454,6 +474,45 @@ def test_simulation_resumes_original_session_and_run_after_process_exit(
             log.flush()
             assert "BlockingIOError" in (tmp_path / "service.log").read_text()
             browser = json.loads((output / "private/browser-session.json").read_text())
+            if environment.get("SENLY_R01_TECHNICAL_BROWSER") == "1":
+                trigger = output / "technical-run-revoke.json"
+                revoked = output / "technical-run-revoked.json"
+                with ThreadPoolExecutor(max_workers=1) as executor:
+                    technical_browser = executor.submit(record_command, root, tmp_path,
+                        "technical-runs-browser", (
+                            "node", "--test", "tests/web/technical-run-directory.check.mjs",
+                        ), {**environment, "SENLY_C05_SIMULATION_OUTPUT": str(output)},
+                    )
+                    deadline = time.monotonic() + 150
+                    while not trigger.exists() and not technical_browser.done():
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError("技术运行浏览器未开始来源撤权检查")
+                        time.sleep(0.05)
+                    if trigger.exists():
+                        application = UUID(json.loads(trigger.read_bytes())["application_id"])
+                        grants = create_engine(admin_url, hide_parameters=True)
+                        try:
+                            with grants.begin() as connection:
+                                connection.execute(text("""
+                                    UPDATE identity.resource_grant
+                                    SET revoked_at=statement_timestamp()
+                                    WHERE environment_id=:environment
+                                      AND organization_id=:organization
+                                      AND principal_id=:principal AND resource_id=:application
+                                      AND action='application.debug' AND revoked_at IS NULL
+                                    RETURNING grant_id
+                                """), {
+                                    "environment": state["environment_id"],
+                                    "organization": state["organization_id"],
+                                    "principal": state["principal_id"],
+                                    "application": application,
+                                }).scalar_one()
+                        finally:
+                            grants.dispose()
+                        write_json_once(revoked, {"committed_at": datetime.now(UTC).isoformat()})
+                    require_success(technical_browser.result())
+                assert revoked.is_file()
+                return
             cookies = {item["name"]: item["value"] for item in browser["cookies"]}
             with httpx.Client(base_url=f"http://127.0.0.1:{port}", trust_env=False) as login_client:
                 denied_access = login_client.post(
@@ -594,6 +653,123 @@ def test_simulation_resumes_original_session_and_run_after_process_exit(
                     if time.monotonic() >= deadline:
                         raise TimeoutError("原等待通知未创建")
                     time.sleep(0.1)
+                if environment.get("SENLY_L04_EXPORT_BROWSER") == "1":
+                    control = "/__simulation/control"
+                    for _ in range(8):
+                        source = client.post(
+                            control, json={"operation": "new_run"}, headers=headers,
+                        )
+                        assert source.status_code == 200, source.text
+                        pending = client.post(
+                            control, json={"operation": "create_human_wait"}, headers=headers,
+                        )
+                        assert pending.status_code == 200, pending.text
+                        assert pending.json()["run_id"] == source.json()["run_id"]
+                        grant = client.post(control, json={
+                            "operation": "grant_notification_worker_run",
+                            "text": source.json()["run_id"],
+                        }, headers=headers)
+                        assert grant.status_code == 200, grant.text
+                    select_notification_scope(client, state, headers, "notification-export-scope")
+                    deadline = time.monotonic() + 35
+                    while time.monotonic() < deadline:
+                        page = client.get("/api/v1/notifications")
+                        assert page.status_code == 200, page.text
+                        if len(page.json()["items"]) == 9:
+                            break
+                        time.sleep(0.1)
+                    else:
+                        pytest.fail("通知导出分页所需的九条通知尚未生成")
+                    browser_environment = {
+                        **environment, "SENLY_C05_SIMULATION_OUTPUT": str(output),
+                    }
+                    download_started = output / "notification-export-download-started"
+                    source_revoked = output / "notification-export-source-revoked.json"
+                    with ThreadPoolExecutor(max_workers=1) as executor:
+                        browser = executor.submit(record_command, root, tmp_path,
+                            "notification-export-browser", (
+                                "node", "--test", "tests/web/notification-export-real.check.mjs",
+                            ), browser_environment,
+                        )
+                        deadline = time.monotonic() + 110
+                        while not download_started.exists() and not browser.done():
+                            if time.monotonic() >= deadline:
+                                raise TimeoutError("L04 未发送需要复验来源的下载请求")
+                            time.sleep(0.05)
+                        if download_started.exists():
+                            revoke_notification_run_read(admin_url, state, run_id)
+                            write_json_once(source_revoked, {
+                                "committed_at": datetime.now(UTC).isoformat(),
+                            })
+                        require_success(browser.result())
+                    assert source_revoked.is_file()
+                    return
+                if environment.get("SENLY_L04_NOTIFICATION_EXPORT") == "1":
+                    original_items = page.json()["items"]
+                    body = {
+                        "filters": {"read_state": "UNREAD"}, "purpose": state["purpose"],
+                        "expected_scope_version": selected_scope["scope_version"],
+                    }
+                    route = "/api/v1/notifications/export"
+                    request_key = "SIMULATED-L04-export"
+                    command_headers = {**headers, "Idempotency-Key": request_key}
+                    created = client.post(route, json=body, headers=command_headers)
+                    assert created.status_code == 202, created.text
+                    admission = created.json()
+                    deadline = time.monotonic() + 20
+                    while time.monotonic() < deadline:
+                        original = client.get(route, params={"request_key": request_key})
+                        assert original.status_code == 200, original.text
+                        receipt = original.json()
+                        if receipt["state"] == "Ready":
+                            break
+                        assert receipt["state"] == "Pending", receipt
+                        time.sleep(0.1)
+                    else:
+                        pytest.fail("通知导出原作业没有完成")
+                    export_url = f"{route}/{admission['export_id']}"
+                    content = client.get(export_url + "/content")
+                    assert content.status_code == 200, content.text
+                    assert content.headers["Cache-Control"] == "no-store"
+                    result = content.json()
+                    assert result["run_id"] == admission["run_id"] == receipt["run_id"]
+                    assert result["job_id"] == admission["job_id"] == receipt["job_id"]
+                    assert result["snapshot_id"] == admission["scope_snapshot_ref"]
+                    assert [item["document"] for item in result["items"]] == original_items
+                    duplicate = client.post(route, json=body, headers=command_headers)
+                    assert duplicate.status_code == 202 and duplicate.json() == receipt
+                    changed = client.post(route, json={**body, "filters": {}},
+                                          headers=command_headers)
+                    assert changed.status_code == 409, changed.text
+                    process.kill()
+                    process.wait(timeout=30)
+                    process = subprocess.Popen(
+                        (*command, "--resume"), cwd=root, env=environment,
+                        stdout=log, stderr=subprocess.STDOUT, text=True,
+                    )
+                    wait_ready()
+                    with httpx.Client(
+                        base_url=client.base_url, cookies=cookies, trust_env=False, timeout=20,
+                    ) as resumed:
+                        original = resumed.get(route, params={"request_key": request_key})
+                        assert original.status_code == 200 and original.json() == receipt
+                        content = resumed.get(export_url + "/content")
+                        assert content.status_code == 200 and content.json() == result
+                        current_scope = select_notification_scope(
+                            resumed, state, headers, "new-export-scope",
+                        )
+                        assert resumed.get(export_url + "/content").status_code == 403
+                        current_export = resumed.post(route, json={
+                            **body, "expected_scope_version": current_scope["scope_version"],
+                        }, headers={**headers, "Idempotency-Key": "SIMULATED-L04-after-scope"})
+                        assert current_export.status_code == 202, current_export.text
+                        current_url = f"{route}/{current_export.json()['export_id']}"
+                        assert resumed.get(current_url).status_code == 200
+                        revoke_notification_run_read(admin_url, state, run_id)
+                        denied = resumed.get(current_url + "/content")
+                        assert denied.status_code == 403, denied.text
+                        assert denied.json()["code"] == "NOTIFICATION_EXPORT_SOURCE_DENIED"
+                    return
                 if all_day:
                     with connect_sse(client, "GET", "/api/v1/notifications/stream"):
                         time.sleep(2)

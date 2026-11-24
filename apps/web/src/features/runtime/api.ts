@@ -2,6 +2,7 @@ import type {
   CreateRunRequest,
   OriginalWriteView,
   RunSnapshot,
+  RunState,
   RunView,
   StreamEvent,
 } from "@senly/contracts";
@@ -12,7 +13,12 @@ import type {
 } from "@senly/contracts/core";
 import type { AuditPage } from "@senly/contracts/governance";
 import type {
+  StepEvidenceView,
+  StepOutputView,
   StepResult,
+  StepSpanPage,
+  TechnicalRunKind,
+  TechnicalRunPage,
   TriggerHistoryPage,
   TriggerPage,
   TriggerScheduleView,
@@ -28,7 +34,7 @@ import type {
 import type { ValidateFunction } from "ajv";
 import type { ApiClient } from "../../lib/api";
 import type { ViewContext } from "../../app/context";
-import { sharedValidator, validator } from "../../lib/schema";
+import { runtimeValidator, sharedValidator, validator } from "../../lib/schema";
 
 export type {
   ControlledResult,
@@ -206,6 +212,7 @@ export interface StatusCheckView {
 
 export interface TechnicalView {
   run: RunView;
+  application_id: string;
   steps: StepView[];
   waits: WaitView[];
   results: ArtifactView[];
@@ -387,8 +394,13 @@ export function listRunAudit(
   run_id: string,
   cursor: string | undefined,
   signal: AbortSignal,
+  scope: { step_id?: string | null; span_id?: string | null } = {},
 ): Promise<AuditPage> {
-  const search = query({ cursor });
+  const search = query({
+    cursor,
+    step_id: scope.step_id ?? undefined,
+    span_id: scope.span_id ?? undefined,
+  });
   return readJson(
     api,
     `/api/v1/runs/${encodeURIComponent(run_id)}/audit${search ? `?${search}` : ""}`,
@@ -429,6 +441,37 @@ export function getStep(
       step(value.step) &&
       array(value.events) &&
       text(value.as_of),
+  );
+}
+
+export function listStepSpans(
+  api: ApiClient,
+  run_id: string,
+  signal: AbortSignal,
+) {
+  return readJson(
+    api,
+    `/api/v1/runs/${encodeURIComponent(run_id)}/spans`,
+    signal,
+    runtimeValidator<StepSpanPage>("StepSpanPage"),
+  );
+}
+
+export function getStepEvidence(
+  api: ApiClient,
+  run_id: string,
+  step_id: string | null,
+  span_id: string | null,
+  signal: AbortSignal,
+) {
+  const query = new URLSearchParams();
+  if (step_id !== null) query.set("step_id", step_id);
+  if (span_id !== null) query.set("span_id", span_id);
+  return readJson(
+    api,
+    `/api/v1/runs/${encodeURIComponent(run_id)}/step-evidence?${query}`,
+    signal,
+    runtimeValidator<StepEvidenceView>("StepEvidenceView"),
   );
 }
 
@@ -562,6 +605,21 @@ export function readResult(
   return api.result(result_ref, signal);
 }
 
+export function readStepOutput(
+  api: ApiClient,
+  run_id: string,
+  step_id: string,
+  result_ref: string,
+  signal: AbortSignal,
+) {
+  const query = new URLSearchParams({ result_ref });
+  return api.read(
+    `/api/v1/runs/${encodeURIComponent(run_id)}/steps/${encodeURIComponent(step_id)}/output?${query}`,
+    runtimeValidator<StepOutputView>("StepOutputView"),
+    signal,
+  );
+}
+
 export async function listNotifications(
   api: ApiClient,
   context: ViewContext,
@@ -645,15 +703,18 @@ export function getTechnical(
   api: ApiClient,
   run_id: string,
   signal: AbortSignal,
+  filters: { project_id?: string | null; kind?: TechnicalRunKind | null } = {},
 ): Promise<TechnicalView> {
+  const search = query(filters);
   return readJson(
     api,
-    `/api/v1/runs/${encodeURIComponent(run_id)}/technical`,
+    `/api/v1/runs/${encodeURIComponent(run_id)}/technical${search ? `?${search}` : ""}`,
     signal,
     (value): value is TechnicalView =>
       record(value) &&
       run(value.run) &&
       value.run.run_id === run_id &&
+      text(value.application_id) &&
       array(value.steps) &&
       value.steps.every(step) &&
       array(value.waits) &&
@@ -661,7 +722,30 @@ export function getTechnical(
       array(value.results) &&
       value.results.every((item) => artifact(item) && item.run_id === run_id) &&
       array(value.events) &&
+      record(value.admission) &&
       text(value.as_of),
+  );
+}
+
+export function listTechnicalRuns(
+  api: ApiClient,
+  signal: AbortSignal,
+  filters: {
+    project_id: string | null;
+    kind: TechnicalRunKind | null;
+    execution_state: RunState | null;
+    search: string | null;
+    search_ref: string[];
+    cursor: string | null;
+  },
+) {
+  const { search_ref, ...parameters } = filters;
+  const search = new URLSearchParams(query(parameters));
+  for (const ref of search_ref) search.append("search_ref", ref);
+  return api.read(
+    `/api/v1/runtime/technical-runs${search.size ? `?${search}` : ""}`,
+    runtimeValidator<TechnicalRunPage>("TechnicalRunPage"),
+    signal,
   );
 }
 

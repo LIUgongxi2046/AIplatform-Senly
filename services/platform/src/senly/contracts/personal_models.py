@@ -914,7 +914,7 @@ class NotificationStateEvent(BaseModel):
 
 
 class NotificationExportRequestKey(RootModel[str]):
-    root: Annotated[str, Field(min_length=1, max_length=128, pattern="\\S")]
+    root: Annotated[str, Field(max_length=128, min_length=1, pattern="\\S")]
 
 
 class NotificationExportFilter(BaseModel):
@@ -922,13 +922,13 @@ class NotificationExportFilter(BaseModel):
     channel: NotificationChannel | None = None
     delivery_status: NotificationDeliveryState | None = None
     read_state: NotificationReadState | None = None
-    search: Annotated[str | None, Field(min_length=1, max_length=2000, pattern="\\S")] = None
+    search: Annotated[str | None, Field(max_length=2000, min_length=1, pattern="\\S")] = None
 
 
 class NotificationExportInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     filters: NotificationExportFilter
-    purpose: Annotated[str, Field(min_length=1, max_length=128, pattern="\\S")]
+    purpose: Annotated[str, Field(max_length=128, min_length=1, pattern="\\S")]
     expected_scope_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
 
 
@@ -955,5 +955,5 @@ class NotificationExportContent(BaseModel):
     as_of: AwareDatetime
     generated_at: AwareDatetime
     filters: NotificationExportFilter
-    purpose: Annotated[str, Field(min_length=1, max_length=128, pattern="\\S")]
+    purpose: Annotated[str, Field(max_length=128, min_length=1, pattern="\\S")]
     items: list[NotificationExportItem]
