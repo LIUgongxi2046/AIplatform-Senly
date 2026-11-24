@@ -39,6 +39,7 @@ from senly.contracts.capability_models import ModelStatus
 from senly.contracts.catalog import ToolDefinition
 from senly.contracts.catalog_models import (
     ApplicationInferencePolicy,
+    ApplicationSchemaDocument,
     ApplicationView,
     AssetContentView,
 )
@@ -129,7 +130,7 @@ class SchemaDebugIssue(BaseModel):
 def application_schema_issues(
     asset: AssetContentView, variables: dict[str, Any],
 ) -> list[SchemaDebugIssue]:
-    schema = cast(dict[str, Any] | bool, asset.content["schema"])
+    schema = ApplicationSchemaDocument.model_validate(asset.content).schema_
     validator = cast(Validator, Draft202012Validator(
         schema, registry=Registry(), format_checker=Draft202012Validator.FORMAT_CHECKER,
     ))

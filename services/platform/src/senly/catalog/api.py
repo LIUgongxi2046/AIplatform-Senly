@@ -5,10 +5,11 @@ from uuid import UUID
 from zoneinfo import ZoneInfoNotFoundError
 
 from cronsim import CronSimError
-from fastapi import APIRouter, FastAPI, Header, Query, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 from senly.assets.revisions import AssetService
+from senly.contracts import catalog_wire_models
 from senly.contracts.catalog_models import (
     ApplicationCreateInput,
     ApplicationKind,
@@ -33,7 +34,6 @@ from senly.contracts.registry import SchemaRegistry
 from senly.contracts.workflow_legacy_models import LegacyWorkflowPackage
 from senly.contracts.workflow_models import ApplicationWorkflowInput, ApplicationWorkflowView
 from senly.contracts.workflow_package_models import (
-    LegacyWorkflowPreview,
     WorkflowPackage,
     WorkflowPackageCopy,
     WorkflowPackageReplacement,
@@ -70,6 +70,15 @@ type TransactionAuthority = Callable[
 type IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=128)]
 type IfMatch = Annotated[str | None, Header(alias="If-Match", pattern='^"[1-9][0-9]{0,18}"$')]
 type Revision = Annotated[str | None, Query(pattern="^[1-9][0-9]{0,18}$")]
+
+CATALOG_SCHEMA = "urn:senly:lld:catalog:1.0.0#/$defs/"
+
+
+async def _workflow_payload(request: Request) -> JsonValue:
+    return cast(JsonValue, await request.json())
+
+
+type WorkflowPayload = Annotated[JsonValue, Depends(_workflow_payload)]
 
 
 class DirectoryQuery(BaseModel):
@@ -162,7 +171,7 @@ def install_catalog(
 
     def validated(model: BaseModel) -> None:
         schemas.validate_reference(
-            f"urn:senly:lld:catalog:1.0.0#/$defs/{type(model).__name__}",
+            CATALOG_SCHEMA + type(model).__name__,
             model.model_dump(mode="json"),
         )
 
@@ -345,79 +354,93 @@ def install_catalog(
             read, "application", id, revision, release_manifest=manifest_id,
         ))
 
+    def validate_workflow_input(definition: str, payload: JsonValue) -> None:
+        if not schemas.is_valid_reference(CATALOG_SCHEMA + definition, payload):
+            raise CatalogFailure(
+                422, "CATALOG_WORKFLOW_SCHEMA_INVALID", "工作流内容不满足登记的字段类型或结构",
+            )
+
+    def encode_workflow_output[T: BaseModel](definition: type[T], model: BaseModel) -> T:
+        payload = model.model_dump(mode="json", exclude_unset=True)
+        schemas.validate_reference(CATALOG_SCHEMA + definition.__name__, payload)
+        return definition.model_validate(payload)
+
     def workflow_output(
         response: Response, body: ApplicationWorkflowView,
-    ) -> ApplicationWorkflowView:
-        schemas.validate_reference(
-            "urn:senly:lld:catalog:1.0.0#/$defs/ApplicationWorkflowView",
-            body.model_dump(mode="json", exclude_unset=True),
-        )
+    ) -> catalog_wire_models.ApplicationWorkflowView:
+        view = encode_workflow_output(catalog_wire_models.ApplicationWorkflowView, body)
         response.headers["ETag"] = f'"{body.application_revision}"'
-        return body
+        return view
 
     @router.get(
-        "/applications/{id}/workflow", response_model=ApplicationWorkflowView,
+        "/applications/{id}/workflow", response_model=catalog_wire_models.ApplicationWorkflowView,
         response_model_exclude_unset=True, operation_id="getApplicationWorkflow",
         openapi_extra={"x-permission": "application.read"},
     )
     def get_application_workflow(
         request: Request, response: Response, id: UUID, revision: Revision = None,
-    ) -> ApplicationWorkflowView:
+    ) -> catalog_wire_models.ApplicationWorkflowView:
         context = authorize(request, id, "application.read")
         selected = _revision(revision) if revision is not None else None
         return workflow_output(response, drafts(request).workflow(context, id, selected))
 
     @router.put(
-        "/applications/{id}/workflow", response_model=ApplicationWorkflowView,
+        "/applications/{id}/workflow", response_model=catalog_wire_models.ApplicationWorkflowView,
         response_model_exclude_unset=True, operation_id="saveApplicationWorkflow",
         openapi_extra={"x-permission": "application.update_draft"},
     )
     def save_application_workflow(
         request: Request, response: Response, id: UUID, draft: ApplicationWorkflowInput,
-        key: IdempotencyKey, expected: IfMatch = None,
-    ) -> ApplicationWorkflowView:
+        payload: WorkflowPayload, key: IdempotencyKey, expected: IfMatch = None,
+    ) -> catalog_wire_models.ApplicationWorkflowView:
         context = authorize(request, id, "application.update_draft")
+        validate_workflow_input("ApplicationWorkflowInput", payload)
         return workflow_output(
             response, drafts(request).save_workflow(context, id, draft, _expected(expected), key),
         )
 
     @router.get(
-        "/applications/{id}/workflow-package", response_model=WorkflowPackage,
+        "/applications/{id}/workflow-package", response_model=catalog_wire_models.WorkflowPackage,
         response_model_exclude_unset=True, operation_id="exportWorkflowPackage",
         openapi_extra={"x-permission": "application.export"},
     )
     def export_workflow_package(
         request: Request, response: Response, id: UUID, revision: Revision = None,
-    ) -> WorkflowPackage:
+    ) -> catalog_wire_models.WorkflowPackage:
         context = authorize(request, id, "application.export")
         selected = _revision(revision) if revision is not None else None
         package, version = drafts(request).export_package(context, id, selected)
         response.headers["ETag"] = f'"{version}"'
         response.headers["Cache-Control"] = "no-store"
-        return package
+        return encode_workflow_output(catalog_wire_models.WorkflowPackage, package)
 
     @router.post(
         "/applications/{id}/preview-workflow-package",
-        response_model=WorkflowPackage | LegacyWorkflowPreview,
+        response_model=catalog_wire_models.WorkflowPackagePreview,
         response_model_exclude_unset=True, operation_id="previewWorkflowPackage",
         openapi_extra={"x-permission": "application.read"},
     )
     def preview_workflow_package(
         request: Request, id: UUID, body: WorkflowPackage | LegacyWorkflowPackage,
-    ) -> WorkflowPackage | LegacyWorkflowPreview:
+        payload: WorkflowPayload,
+    ) -> catalog_wire_models.WorkflowPackagePreview:
         context = authorize(request, id, "application.read")
-        return drafts(request).preview_package(context, id, body)
+        validate_workflow_input("WorkflowPackagePreviewInput", payload)
+        preview = drafts(request).preview_package(context, id, body)
+        return encode_workflow_output(catalog_wire_models.WorkflowPackagePreview, preview)
 
     @router.put(
-        "/applications/{id}/workflow-package", response_model=ApplicationWorkflowView,
+        "/applications/{id}/workflow-package",
+        response_model=catalog_wire_models.ApplicationWorkflowView,
         response_model_exclude_unset=True, operation_id="replaceWorkflowPackage",
         openapi_extra={"x-permission": "application.update_draft"},
     )
     def replace_workflow_package(
         request: Request, response: Response, id: UUID, body: WorkflowPackageReplacement,
-        key: IdempotencyKey, expected: IfMatch = None,
-    ) -> ApplicationWorkflowView:
+        payload: WorkflowPayload, key: IdempotencyKey, expected: IfMatch = None,
+    ) -> catalog_wire_models.ApplicationWorkflowView:
         context = authorize(request, id, "application.update_draft")
+        validate_workflow_input("WorkflowPackageReplacement", payload)
         return workflow_output(
             response, drafts(request).save_workflow(context, id, body, _expected(expected), key),
         )
@@ -429,9 +452,10 @@ def install_catalog(
     )
     def copy_workflow_package(
         request: Request, response: Response, id: UUID, body: WorkflowPackageCopy,
-        key: IdempotencyKey, expected: IfMatch = None,
+        payload: WorkflowPayload, key: IdempotencyKey, expected: IfMatch = None,
     ) -> DraftView:
         context = collection_authority(request, "application.create")
+        validate_workflow_input("WorkflowPackageCopy", payload)
         return output(
             response, drafts(request).copy_package(context, id, body, _expected(expected), key),
         )

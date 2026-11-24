@@ -32,7 +32,7 @@ def declarations(source: str) -> dict[str, str]:
         ("cases", "case_models.py", "Senly事项与交接类型"),
         ("opportunities", "opportunity_models.py", "Senly机会与就绪类型"),
         ("assets", "asset_models.py", "Senly岗位资产与交付类型"),
-        ("catalog", "catalog_models.py", "Senly项目应用与发布类型"),
+        ("catalog", "catalog_wire_models.py", "Senly项目应用与发布类型"),
         ("knowledge", "knowledge_models.py", "Senly知识版本审核与传播类型"),
         ("capabilities", "capability_models.py", "Senly工具模型与访问授权类型"),
         ("data", "data_models.py", "Senly数据来源对象与规则类型"),

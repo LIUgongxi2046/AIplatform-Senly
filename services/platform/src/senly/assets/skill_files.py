@@ -20,7 +20,7 @@ from .revisions import AssetService, require_authority
 def authorize_external_skill_file(
     assets: AssetService, connection: Connection, context: TrustedExecutionContext,
     definition: SkillDefinition, profile: ContextProfileDefinition,
-    file: AssetPackageFileDescriptor,
+    file: AssetPackageFileDescriptor | AssetPackageFile,
 ) -> None:
     if file.resource_id not in definition.supporting_files or definition.purpose != context.purpose:
         raise PermissionError("文件缺少 Skill 发布的资料引用或用途授权")

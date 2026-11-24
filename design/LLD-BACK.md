@@ -559,6 +559,8 @@ F08 使用同一草稿接口保存 `ApplicationDefinition.workflow_triggers`。�
 
 F11 通过 `GET /applications/{id}/workflow-package` 读取指定修订的 `senly-workflow` 应用包，由 Web 转换为 YAML 下载。下载请求独立复验 `application.export`、`application.read` 和所属项目的读取权限。包内包含工作流图、按作用域分组的变量及固定依赖版本。凭证变量以 `UNBOUND` 表示待映射。`POST /applications/{id}/preview-workflow-package` 无写入，核对包版本、节点、连接及变量。`PUT /applications/{id}/workflow-package` 需要明确确认、当前草稿版本、依赖版本、幂等键及应用编辑授权，复用工作流修订事务。系统变量由运行服务提供。
 
+工作流保存、应用包预览、替换和复制使用 `catalog.schema.json` 校验原始 JSON，字段类型或结构不符合登记时返回 `422 CATALOG_WORKFLOW_SCHEMA_INVALID`，保留当前修订。应用包导出、预览及工作流读取使用各自已登记的输出定义校验响应。LogicFlow 包使用 `WorkflowPackagePreviewInput` 的旧版分支，规范化结果使用 `WorkflowPackagePreview`。
+
 包内 `workflow.features` 随图和变量保存到同一应用修订。确认替换时，省略该字段则沿用目标草稿设置，显式空对象会清除目标设置。创建独立副本仅使用包内设置。LogicFlow 旧版功能字段转换为 `ChatflowFeatures`。同时提供 `features` 和 `settings.F12.fields` 时，两处字段须一致，功能中的应用类型须与包内应用类型一致。
 
 包内 `workflow.triggers` 随图和变量保存到同一应用修订。替换时省略字段则保留目标设置，显式空列表清除设置，独立副本使用包内设置。Webhook 和插件所需凭证由包内声明及目标应用的凭证映射核验。LogicFlow 旧版触发器和 F08 快照需内容一致，事件认证需匹配旧版声明的环境凭证变量。导入时使用变量名重新绑定到目标应用。

@@ -14,7 +14,7 @@ from senly.contracts.runtime_models import (
     Kind,
     Run,
     RunStepSpan,
-    Status,
+    RunWaitStatus,
     StepAttemptView,
     StepEvidenceNode,
     StepEvidenceView,
@@ -470,7 +470,7 @@ class RuntimeInspection:
             attempts = [StepAttemptView.model_validate(row) for row in models]
             waits = [
                 StepEvidenceWait(
-                    wait_id=item.wait_id, kind=Kind(item.kind), status=Status(item.status),
+                    wait_id=item.wait_id, kind=Kind(item.kind), status=RunWaitStatus(item.status),
                 )
                 for item in self._waits(connection, [run_id]) if item.step_id == step.step_id
             ]

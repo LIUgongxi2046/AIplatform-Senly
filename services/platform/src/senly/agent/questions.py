@@ -15,8 +15,8 @@ from senly.contracts.runtime_models import (
     Kind,
     Question,
     QuestionType,
+    RunWaitStatus,
     SchemaVersionBinding,
-    Status,
     WaitResult,
 )
 from senly.contracts.tool_models import AskUserQuestionInput, AskUserQuestionResult
@@ -140,7 +140,7 @@ class AgentQuestions:
             wait = WaitResult(
                 schema_version="1.0.0", environment_id=scope.environment_id,
                 organization_id=scope.organization_id, run_id=scope.run_id, step_id=lease.step_id,
-                wait_id=wait_id, version="1", kind=Kind.HUMAN, status=Status.Pending,
+                wait_id=wait_id, version="1", kind=Kind.HUMAN, status=RunWaitStatus.Pending,
                 object_id=binding.object_id, object_version=binding.object_version,
                 parameter_hash=binding.parameter_hash,
                 responsible_principal_id=binding.responsible_principal_id,
@@ -212,7 +212,7 @@ class AgentQuestions:
         ):
             raise PermissionError("原等待与已获准的提问对象不一致")
         if (
-            wait.status is not Status.Resolved or row.status != wait.status.value
+            wait.status is not RunWaitStatus.Resolved or row.status != wait.status.value
             or wait.version != str(row.version) or row.version < 2
             or wait.question is None or wait.decision_ref is None
             or wait.decision_ref != row.decision_ref or wait.resolution_ref != str(row.decision_ref)

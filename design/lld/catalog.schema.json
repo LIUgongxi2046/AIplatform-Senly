@@ -180,9 +180,9 @@
         "system_variables": { "$ref": "#/$defs/WorkflowVariables" },
         "dependencies": { "type": "array", "items": { "$ref": "urn:senly:lld:core:1.0.0#/$defs/DependencyVersion" } },
         "triggers": { "$ref": "#/$defs/WorkflowTriggerDrafts" },
-        "observability": { "type": "object" },
+        "observability": { "type": "object", "additionalProperties": {} },
         "features": { "anyOf": [{ "$ref": "#/$defs/ChatflowFeatures" }, { "$ref": "#/$defs/EmptyPackageFeatures" }] },
-        "settings": { "type": "object" }
+        "settings": { "type": "object", "additionalProperties": {} }
       }
     },
     "WorkflowPackage": {

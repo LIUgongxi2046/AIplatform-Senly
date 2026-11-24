@@ -4,7 +4,7 @@
 
 开发接收责任和两个工作目录的使用范围见实施任务第3.1及7.1节。各记录的证据从其实际执行目录读取。
 
-[S008-C02类型记录](S008-C02.md)维护IdentityDirectoryExportResult、IdentityDirectoryExportItem、身份目录JSON导出及原请求查询、完整可读集合总数、通知来源版本和关联Run、运行与个人模块的共享生成类型及对应消费证据。
+[S008-C02类型记录](S008-C02.md)维护IdentityDirectoryExportResult、IdentityDirectoryExportItem、身份目录JSON导出及原请求查询、完整可读集合总数、通知来源版本和关联Run、运行与个人模块的共享生成类型、应用 Schema 资产和工作流包接口证据。
 
 [S008-FR09工具记录](S008-FR09.md)维护Tool/API持久UUID与原字符串编号的当前版本关联、正式详情读取、T14所需访问授权服务及原工具执行范围，关联C02规范、C03迁移、C04身份和C08组合。
 

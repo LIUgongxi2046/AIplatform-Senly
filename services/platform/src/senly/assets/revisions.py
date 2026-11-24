@@ -16,6 +16,7 @@ from senly.contracts.capability_models import (
     ModelVerificationProfileDefinition,
 )
 from senly.contracts.catalog_models import (
+    ApplicationSchemaDocument,
     AssetContentInput,
     AssetContentView,
     AssetRevisionContentView,
@@ -331,7 +332,7 @@ class AssetService:
         if body.kind == WORKFLOW_KIND:
             validate_workflow(body.content, complete=False)
         if body.kind == "APPLICATION_SCHEMA":
-            schema = cast(dict[str, Any] | bool, body.content["schema"])
+            schema = ApplicationSchemaDocument.model_validate(body.content).schema_
             meta_schema = cast(dict[str, Any], Draft202012Validator.META_SCHEMA)
             if isinstance(schema, dict) and schema.get("$schema", meta_schema["$id"]) != (
                 meta_schema["$id"]

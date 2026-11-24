@@ -343,6 +343,12 @@ def test_application_workflow_editor_saves_graph_and_application_together(
     assert denied.status_code == 403, denied.text
     employee = extend_grants(employee, (app_id, "application.update_draft"))
     environment.store.put_identity(employee)
+    absent = catalog_client.put(path, headers=key)
+    assert absent.status_code == 422, absent.text
+    incorrect_media = catalog_client.put(
+        path, content="工作流", headers={**key, "Content-Type": "text/plain"},
+    )
+    assert incorrect_media.status_code == 422, incorrect_media.text
     forbidden = catalog_client.put(
         path, json={**graph, "variables": system_variables},
         headers={**key, "Idempotency-Key": str(uuid4())},
@@ -358,6 +364,15 @@ def test_application_workflow_editor_saves_graph_and_application_together(
     )
     assert reserved.status_code == 422, reserved.text
     assert reserved.json()["code"] == "CATALOG_WORKFLOW_NAMESPACE_RESERVED"
+    invalid_coordinates = {
+        **graph, "nodes": [{**graph["nodes"][0], "x": "130"}, graph["nodes"][1]],
+    }
+    invalid_wire = catalog_client.put(
+        path, json=invalid_coordinates, headers={**key, "Idempotency-Key": str(uuid4())},
+    )
+    assert invalid_wire.status_code == 422, invalid_wire.text
+    assert invalid_wire.json()["code"] == "CATALOG_WORKFLOW_SCHEMA_INVALID"
+    assert catalog_client.get(path, headers=headers).json() == empty.json()
     saved = catalog_client.put(path, json=graph, headers=key)
     assert saved.status_code == 200, saved.text
     assert saved.headers["ETag"] == '"2"'
@@ -417,6 +432,12 @@ def test_application_workflow_editor_saves_graph_and_application_together(
     preview = catalog_client.post(preview_path, json=package, headers=headers)
     assert preview.status_code == 200, preview.text
     assert preview.json() == package
+    invalid_package = {
+        **package, "workflow": {**package["workflow"], "graph": invalid_coordinates},
+    }
+    invalid_preview = catalog_client.post(preview_path, json=invalid_package, headers=headers)
+    assert invalid_preview.status_code == 422, invalid_preview.text
+    assert invalid_preview.json()["code"] == "CATALOG_WORKFLOW_SCHEMA_INVALID"
     legacy_package: dict[str, Any] = {
         "kind": "senly-workflow", "version": "1.0",
         "app": {"id": "WF-970c412a", "name": "SIMULATED 门店回执", "mode": "Workflow"},
@@ -495,6 +516,12 @@ def test_application_workflow_editor_saves_graph_and_application_together(
         package_path, json={**replacement, "reviewed": False}, headers=replace_headers,
     )
     assert unreviewed.status_code == 422, unreviewed.text
+    invalid_replace = catalog_client.put(
+        package_path, json={**replacement, "package": invalid_package}, headers=replace_headers,
+    )
+    assert invalid_replace.status_code == 422, invalid_replace.text
+    assert invalid_replace.json()["code"] == "CATALOG_WORKFLOW_SCHEMA_INVALID"
+    assert catalog_client.get(path, headers=headers).json() == second.json()
     wrong_dependency = {**package, "workflow": {**package["workflow"], "dependencies": [
         {**package["workflow"]["dependencies"][0], "version": "2"},
     ]}}
@@ -615,6 +642,11 @@ def test_application_workflow_editor_saves_graph_and_application_together(
             copy_path, json=copy_body, headers={**copy_headers, "If-Match": '"4"'},
         )
         assert stale_copy.status_code == 409, stale_copy.text
+        invalid_copy = catalog_client.post(
+            copy_path, json={**copy_body, "package": invalid_package}, headers=copy_headers,
+        )
+        assert invalid_copy.status_code == 422, invalid_copy.text
+        assert invalid_copy.json()["code"] == "CATALOG_WORKFLOW_SCHEMA_INVALID"
         unbound_copy = uuid4()
         wrong_consumer = catalog_client.post(
             copy_path, json={**copy_body, "application_id": str(unbound_copy)},

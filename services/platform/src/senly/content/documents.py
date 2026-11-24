@@ -3,7 +3,11 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
-from senly.contracts.asset_models import AssetPackageFileDescriptor, ContextProfileDefinition
+from senly.contracts.asset_models import (
+    AssetPackageFile,
+    AssetPackageFileDescriptor,
+    ContextProfileDefinition,
+)
 from senly.identity.models import TrustedExecutionContext
 
 from .errors import ContentFailure
@@ -91,7 +95,7 @@ def authorize_parse_document(
 
 def verify_skill_document(
     connection: Connection, context: TrustedExecutionContext,
-    profile: ContextProfileDefinition, file: AssetPackageFileDescriptor,
+    profile: ContextProfileDefinition, file: AssetPackageFileDescriptor | AssetPackageFile,
 ) -> None:
     if not connection.in_transaction():
         raise ValueError("Skill 原件核验需要调用方当前事务")
