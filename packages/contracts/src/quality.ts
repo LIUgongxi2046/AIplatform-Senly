@@ -354,7 +354,10 @@ export interface EvaluationWorkflowExpectation {
 export interface EvaluationWorkflowRule {
   kind: "EVALUATION_WORKFLOW_RULE";
   project_id: QualityId;
-  expectations: [EvaluationWorkflowExpectation, ...EvaluationWorkflowExpectation[]];
+  expectations: [
+    EvaluationWorkflowExpectation,
+    ...EvaluationWorkflowExpectation[],
+  ];
 }
 export interface EvaluationWorkflowObservation {
   sample_id: QualityId;
