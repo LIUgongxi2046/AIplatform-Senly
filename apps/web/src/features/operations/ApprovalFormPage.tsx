@@ -144,7 +144,10 @@ function ApprovalForm({
   const [fields, setFields] = useState<FieldEntry[]>(() => [
     { name: "申请名称", value: `${store} ${product} 补货` },
     { name: "审批人", value: approvers.map((item) => item.approver_name) },
-    { name: "有效期限", value: new Date().toISOString().slice(0, 10) },
+    {
+      name: "有效期限",
+      value: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+    },
     { name: "申请理由", value: "补足安全库存，保障门店可用库存" },
   ]);
   const summary: FieldEntry[] = [

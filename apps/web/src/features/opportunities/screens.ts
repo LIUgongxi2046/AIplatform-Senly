@@ -17,6 +17,18 @@ export const screens: ScreenModules = {
     import("./ScorePage").then((module) => ({ default: module.ScorePage })),
   B06: () =>
     import("./RoadmapPage").then((module) => ({ default: module.RoadmapPage })),
+  B07: () =>
+    import("./ReadinessPages").then((module) => ({
+      default: module.UseCaseDiagnosisPage,
+    })),
+  B08: () =>
+    import("./ReadinessPages").then((module) => ({
+      default: module.ResponsibilityResourcesPage,
+    })),
+  B09: () =>
+    import("./ReadinessPages").then((module) => ({
+      default: module.ReadinessReviewPage,
+    })),
   B10: () =>
     import("./ReviewExitPage").then((module) => ({
       default: module.ReviewExitPage,
@@ -24,5 +36,9 @@ export const screens: ScreenModules = {
   B27: () =>
     import("./RequestProgressPage").then((module) => ({
       default: module.RequestProgressPage,
+    })),
+  B28: () =>
+    import("./ReadinessPages").then((module) => ({
+      default: module.SceneConstructionOverviewPage,
     })),
 };

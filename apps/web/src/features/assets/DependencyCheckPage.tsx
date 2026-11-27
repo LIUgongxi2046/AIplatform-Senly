@@ -130,26 +130,28 @@ export default function DependencyCheckPage({ api, context, params }: ScreenProp
           tag: "依赖清单",
           title: "固定依赖与登记定位",
           body: (
-            <table>
-              <thead>
-                <tr>
-                  <th>类别</th>
-                  <th>资产</th>
-                  <th>固定版本</th>
-                  <th>状态</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((item) => (
-                  <tr key={item.category + item.resource_id}>
-                    <td>{item.category}</td>
-                    <td>{shortId(item.resource_id)}</td>
-                    <td>v{item.version}</td>
-                    <td>{validation ? "已通过" : "待校验"}</td>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">类别</th>
+                    <th scope="col">资产</th>
+                    <th scope="col">固定版本</th>
+                    <th scope="col">状态</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((item) => (
+                    <tr key={item.category + item.resource_id}>
+                      <td>{item.category}</td>
+                      <td>{shortId(item.resource_id)}</td>
+                      <td>v{item.version}</td>
+                      <td>{validation ? "已通过" : "待校验"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ),
         }}
         related={[

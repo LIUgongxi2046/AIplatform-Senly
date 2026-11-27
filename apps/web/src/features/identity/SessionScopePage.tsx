@@ -112,129 +112,164 @@ export function SessionScopePage({
       });
   };
   return (
-    <form aria-label="组织与岗位选择" aria-busy={pending} onSubmit={submit}>
-      <label>
-        当前身份
-        <input readOnly value={session.principal.display_name} />
-      </label>
-      <label>
-        身份编号
-        <input readOnly value={session.principal.principal_id} />
-      </label>
-      <label>
-        授权组织
-        <select
-          required
-          disabled={pending}
-          value={organization}
-          onChange={(event) => {
-            setOrganization(event.target.value);
-            setEnvironment("");
-            setMembership("");
-            setPurpose("");
-          }}
-        >
-          <option value="">请选择组织</option>
-          {organizations.map((id) => (
-            <option key={id} value={id}>
-              {id}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        当前环境
-        <select
-          required
-          disabled={pending}
-          value={environment}
-          onChange={(event) => {
-            setEnvironment(event.target.value);
-            setPurpose("");
-          }}
-        >
-          <option value="">请选择环境</option>
-          {environments.map((id) => (
-            <option key={id} value={id}>
-              {id}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        当前任职
-        <select
-          required
-          disabled={pending}
-          value={membership}
-          onChange={(event) => setMembership(event.target.value)}
-        >
-          <option value="">请选择任职与岗位</option>
-          {memberships.map((item) => (
-            <option key={item.membership_id} value={item.membership_id!}>
-              {item.membership_id} / {item.position_id}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        当前岗位
-        <input readOnly value={member?.position_id ?? ""} />
-      </label>
-      <label>
-        访问用途
-        <select
-          required
-          disabled={pending}
-          value={purpose}
-          onChange={(event) => setPurpose(event.target.value)}
-        >
-          <option value="">请选择用途</option>
-          {purposes.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p>任职与岗位信息来自当前身份服务，资源操作继续复验相应授权。</p>
-      {organizations.length === 0 && <p>当前没有有效任职</p>}
-      {organization && memberships.length === 0 && (
-        <p>当前组织尚未提供可选择的任职与岗位，请联系身份负责人。</p>
-      )}
-      {current && (
-        <p>
-          当前范围版本 {current.scope_version}，有效期限 {current.expires_at}
-        </p>
-      )}
-      {error !== null && <ErrorPanel error={error} />}
-      {error !== null && (
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => {
-            setPending(true);
-            void refresh()
-              .then(() => {
-                action.current = null;
-                setError(null);
-              }, setError)
-              .finally(() => {
-                if (!abort.current.signal.aborted) setPending(false);
-              });
-          }}
-        >
-          重新读取当前身份
-        </button>
-      )}
-      <button
-        type="submit"
-        disabled={
-          blocked || !member || !organization || !environment || !purpose
-        }
-      >
-        进入工作空间
-      </button>
-    </form>
+    <div className="configuration">
+      <section className="panel panel-pad">
+        <form aria-label="组织与岗位选择" aria-busy={pending} onSubmit={submit}>
+          <h2 className="form-heading">选择当前工作范围</h2>
+          <div className="form-grid">
+            <label className="field">
+              当前身份
+              <input readOnly value={session.principal.display_name} />
+            </label>
+            <label className="field">
+              身份编号
+              <input readOnly value={session.principal.principal_id} />
+            </label>
+            <label className="field">
+              授权组织
+              <select
+                required
+                disabled={pending}
+                value={organization}
+                onChange={(event) => {
+                  setOrganization(event.target.value);
+                  setEnvironment("");
+                  setMembership("");
+                  setPurpose("");
+                }}
+              >
+                <option value="">请选择组织</option>
+                {organizations.map((id) => (
+                  <option key={id} value={id}>
+                    {id}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              当前环境
+              <select
+                required
+                disabled={pending}
+                value={environment}
+                onChange={(event) => {
+                  setEnvironment(event.target.value);
+                  setPurpose("");
+                }}
+              >
+                <option value="">请选择环境</option>
+                {environments.map((id) => (
+                  <option key={id} value={id}>
+                    {id}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              当前任职
+              <select
+                required
+                disabled={pending}
+                value={membership}
+                onChange={(event) => setMembership(event.target.value)}
+              >
+                <option value="">请选择任职与岗位</option>
+                {memberships.map((item) => (
+                  <option key={item.membership_id} value={item.membership_id!}>
+                    {item.membership_id} / {item.position_id}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              当前岗位
+              <input readOnly value={member?.position_id ?? ""} />
+            </label>
+            <label className="field full">
+              访问用途
+              <select
+                required
+                disabled={pending}
+                value={purpose}
+                onChange={(event) => setPurpose(event.target.value)}
+              >
+                <option value="">请选择用途</option>
+                {purposes.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {error !== null && (
+            <div className="section-space">
+              <ErrorPanel error={error} />
+            </div>
+          )}
+          <div className="form-actions">
+            {error !== null && (
+              <button
+                type="button"
+                className="button"
+                disabled={pending}
+                onClick={() => {
+                  setPending(true);
+                  void refresh()
+                    .then(() => {
+                      action.current = null;
+                      setError(null);
+                    }, setError)
+                    .finally(() => {
+                      if (!abort.current.signal.aborted) setPending(false);
+                    });
+                }}
+              >
+                重新读取当前身份
+              </button>
+            )}
+            <button
+              type="submit"
+              className="button primary"
+              disabled={
+                blocked || !member || !organization || !environment || !purpose
+              }
+            >
+              进入工作空间
+            </button>
+          </div>
+        </form>
+      </section>
+      <aside>
+        <section className="panel panel-pad">
+          <div className="panel-head">
+            <h2>范围说明</h2>
+          </div>
+          <p className="caption">
+            任职与岗位信息来自当前身份服务，资源操作继续复验相应授权。
+          </p>
+          {organizations.length === 0 && (
+            <p className="caption">当前没有有效任职</p>
+          )}
+          {organization && memberships.length === 0 && (
+            <p className="caption">
+              当前组织尚未提供可选择的任职与岗位，请联系身份负责人。
+            </p>
+          )}
+          {current && (
+            <dl className="facts">
+              <div>
+                <dt>当前范围版本</dt>
+                <dd>{current.scope_version}</dd>
+              </div>
+              <div>
+                <dt>有效期限</dt>
+                <dd>{current.expires_at}</dd>
+              </div>
+            </dl>
+          )}
+        </section>
+      </aside>
+    </div>
   );
 }

@@ -101,6 +101,9 @@ type OriginalWriteLookup = Callable[
     [Request, TrustedExecutionContext, WaitResult, str, str],
     ExternalResolution | OriginalWriteReceipt | None,
 ]
+type OnWaitDecided = Callable[
+    [Request, TrustedExecutionContext, UUID, WaitDecisionInput, WaitDecisionResult], None
+]
 
 
 class CancelInput(BaseModel):
@@ -144,6 +147,7 @@ def install_runtime(
     cron_worker: CronWorker | None = None,
     schema_debug: SchemaDebug | None = None,
     published_workflow_assets: PublishedWorkflowAssets | None = None,
+    on_wait_decided: OnWaitDecided | None = None,
 ) -> None:
     if service.mode != application.state.identity_service.settings.mode:
         raise ValueError("运行服务与可信身份入口的环境模式不一致")
@@ -211,6 +215,7 @@ def install_runtime(
             original_write_lookup=original_write_lookup,
             schema_debug=schema_debug,
             published_workflow_assets=published_workflow_assets,
+            on_wait_decided=on_wait_decided,
         )
     )
 
@@ -228,6 +233,7 @@ def build_router(
     original_write_lookup: OriginalWriteLookup | None = None,
     schema_debug: SchemaDebug | None = None,
     published_workflow_assets: PublishedWorkflowAssets | None = None,
+    on_wait_decided: OnWaitDecided | None = None,
 ) -> APIRouter:
     if source_authorities and direct_decision is None:
         raise ValueError("来源授权需要当前直接权限判定入口")
@@ -1202,7 +1208,10 @@ def build_router(
         revalidate_decider = source.revalidate if source else revalidate_contexts(request, context)
         debug_service = schema_debug or published_executor
         if debug_service is None:
-            return service.decide_wait(context, wait_id, body, key, revalidate=revalidate_decider)
+            result = service.decide_wait(context, wait_id, body, key, revalidate=revalidate_decider)
+            if on_wait_decided is not None:
+                on_wait_decided(request, context, wait_id, body, result)
+            return result
         identity = cast(IdentityService, request.app.state.identity_service)
         request_id = UUID(str(request.state.request_id))
         proof: WorkflowResumeProof | None = None
@@ -1283,6 +1292,8 @@ def build_router(
 
             with bind(binding.authentication):
                 debug_service.complete_models(continuation, actor, request_id, revalidate)
+        if on_wait_decided is not None:
+            on_wait_decided(request, context, wait_id, body, result)
         return result
 
     @router.get("/results/{result_ref}", operation_id="readResult")

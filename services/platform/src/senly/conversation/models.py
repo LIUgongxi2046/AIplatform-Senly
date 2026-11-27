@@ -131,6 +131,26 @@ class RetrievalStep(BaseModel):
     status: Literal["completed", "waiting", "failed"]
     detail: str
     at: AwareDatetime
+    metadata: dict[str, str | int | None] | None = None
+
+
+class ModelUsageSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    run_id: UUID
+    call_id: UUID
+    model_version: str
+    provider_request_id: str | None
+    input_tokens: int | None
+    output_tokens: int | None
+    total_tokens: int | None
+
+
+class GeneratedAnswer(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    text: str
+    usage: ModelUsageSummary
 
 
 class RetrievalResultItem(BaseModel):
@@ -167,6 +187,7 @@ class RetrievalView(BaseModel):
     citations: list[CitationView]
     results: list[RetrievalResultItem]
     steps: list[RetrievalStep]
+    usage: ModelUsageSummary | None = None
     created_at: AwareDatetime
     completed_at: AwareDatetime | None
     version: VersionText

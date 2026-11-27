@@ -48,7 +48,7 @@ def verify_evaluation_completion(connection: Connection, scope: RunScope) -> boo
     if not integrity:
         return False
     pinned = row.dependency_snapshot.get("workflow_execution")
-    if pinned is None:
+    if pinned is None or "sample_input_checksums" not in pinned:
         return all("case_run_id" not in item for item in row.observations.values())
     children = connection.execute(text("""
         SELECT c.run_id,c.status,c.admission->'evaluation_sample'->>'sample_id' AS sample_id,

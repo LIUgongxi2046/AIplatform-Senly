@@ -15,14 +15,17 @@ from senly.identity.organizations import RetentionPolicySource
 from senly.training import store
 from senly.training.models import (
     AttemptInput,
+    AttemptPage,
     AttemptView,
+    CourseExplainInput,
+    CourseExplainView,
     CoursePage,
     CourseView,
     EnrollmentView,
     ExamView,
     ProgressInput,
 )
-from senly.training.service import Training, TrainingFailure
+from senly.training.service import Training, TrainingFailure, TutorAdvisor
 
 type Authorize = Callable[
     [Request, UUID, str, HTTPAuthorizationCredentials | None],
@@ -43,13 +46,16 @@ def install_training(
     policies: RetentionPolicySource,
     authorize: Authorize,
     position_of: Callable[[UUID], str | None] | None = None,
+    tutor_advisor: TutorAdvisor | None = None,
     ensure_tables: bool = False,
-) -> None:
+) -> Training:
     if not isinstance(engine, Engine):
         raise TypeError("training 需要 SQLAlchemy Engine")
     if ensure_tables:
         store.ensure_schema(engine)
-    service = Training(engine, audit, policies, position_of=position_of)
+    service = Training(
+        engine, audit, policies, position_of=position_of, tutor_advisor=tutor_advisor
+    )
     router = APIRouter()
 
     @application.exception_handler(TrainingFailure)
@@ -179,6 +185,41 @@ def install_training(
         return service.submit_attempt(context, course_id, body, key)
 
     @router.get(
+        "/api/v1/training/courses/{course_id}/attempts",
+        response_model=AttemptPage,
+        operation_id="listTrainingAttempts",
+        openapi_extra={"x-permission": "training.attempt.read"},
+    )
+    def list_attempts(
+        course_id: UUID,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+    ) -> AttemptPage:
+        _, context = context_for(
+            request, credentials, cookie, course_id, "training.attempt.read"
+        )
+        return service.list_attempts(context, course_id)
+
+    @router.post(
+        "/api/v1/training/courses/{course_id}/explain",
+        response_model=CourseExplainView,
+        operation_id="explainTrainingCourse",
+        openapi_extra={"x-permission": "training.course.read"},
+    )
+    def explain_course(
+        course_id: UUID,
+        body: CourseExplainInput,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+    ) -> CourseExplainView:
+        _, context = context_for(
+            request, credentials, cookie, course_id, "training.course.read"
+        )
+        return service.explain_course(context, course_id, body)
+
+    @router.get(
         "/api/v1/training/attempts/{attempt_id}",
         response_model=AttemptView,
         operation_id="getTrainingAttempt",
@@ -196,3 +237,4 @@ def install_training(
         return service.get_attempt(context, attempt_id)
 
     application.include_router(router)
+    return service

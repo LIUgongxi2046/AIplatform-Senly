@@ -67,6 +67,7 @@ def install_conversation(
             lambda resource, action: authority(request, resource, action),
             service.audit,
             service.permissions,
+            service.answer_generator,
         )
 
     @router.get("/threads", response_model=ThreadPage, operation_id="listConversationThreads")

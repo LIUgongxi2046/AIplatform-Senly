@@ -103,6 +103,59 @@ export interface ContextGrantCreateInput {
   expires_at: string;
 }
 
+export interface ContextGrantPage {
+  items: ContextGrantView[];
+  next_cursor: string | null;
+  total: number;
+  as_of: string;
+}
+
+export interface ContextGrantRevokeInput {
+  expected_version: string;
+  reason: string;
+}
+
+export interface ContextCaptureView {
+  capture_ref: string;
+  context_grant_id: string;
+  target_ref: string;
+  window_title: string;
+  image_data_url: string;
+  width: number | null;
+  height: number | null;
+  captured_at: string;
+}
+
+export interface GuidanceStepView {
+  step_index: number;
+  title: string;
+  instruction: string;
+  highlight_region: string | null;
+  caution: string | null;
+}
+
+export interface ContextGuidanceInput {
+  context_grant_id: string;
+  target_ref: string;
+  question: string;
+  capture_ref?: string | null;
+  window_title?: string | null;
+  text_excerpt?: string | null;
+}
+
+export interface ContextGuidanceView {
+  guidance_id: string;
+  context_grant_id: string;
+  target_ref: string;
+  summary: string;
+  steps: GuidanceStepView[];
+  model_run_id: string | null;
+  model_call_id: string | null;
+  model_version: string;
+  provider_request_id: string | null;
+  created_at: string;
+}
+
 export interface ContextDraftInput {
   device_session_id: string;
   target_ref: string;
@@ -172,6 +225,15 @@ const contextGrantView = validated<ContextGrantView>(
     nullableText(value.revocation_ref) &&
     nullableText(value.capture_stopped_receipt_ref) &&
     nullableText(value.revoke_reason),
+);
+
+const contextGrantPage = validated<ContextGrantPage>(
+  (value) =>
+    isRecord(value) &&
+    list(value.items, contextGrantView) &&
+    nullableText(value.next_cursor) &&
+    typeof value.total === "number" &&
+    text(value.as_of),
 );
 
 const dataProcessingPolicyView = validated<DataProcessingPolicyView>(
@@ -335,4 +397,97 @@ export function createContextDraft(
   signal: AbortSignal,
 ): Promise<ContextDraftView> {
   return api.write("/api/v1/context/drafts", body, key, contextDraftView, signal);
+}
+
+export function listContextGrants(
+  api: ApiClient,
+  query: {
+    device_session_id?: string | undefined;
+    state?: string | undefined;
+    cursor?: string | undefined;
+    limit?: number | undefined;
+  },
+  signal: AbortSignal,
+): Promise<ContextGrantPage> {
+  const sp = new URLSearchParams();
+  if (query.device_session_id) sp.set("device_session_id", query.device_session_id);
+  if (query.state) sp.set("state", query.state);
+  if (query.cursor) sp.set("cursor", query.cursor);
+  sp.set("limit", String(query.limit ?? 50));
+  return api.read(`/api/v1/context-grants?${sp}`, contextGrantPage, signal);
+}
+
+export function revokeContextGrant(
+  api: ApiClient,
+  contextGrantId: string,
+  body: ContextGrantRevokeInput,
+  key: string,
+  signal: AbortSignal,
+): Promise<ContextGrantView> {
+  return api.write(
+    `/api/v1/context-grants/${encodeURIComponent(contextGrantId)}/revoke`,
+    body,
+    key,
+    contextGrantView,
+    signal,
+  );
+}
+
+const contextCaptureView = validated<ContextCaptureView>(
+  (value) =>
+    isRecord(value) &&
+    text(value.capture_ref) &&
+    text(value.context_grant_id) &&
+    text(value.target_ref) &&
+    text(value.window_title) &&
+    text(value.image_data_url) &&
+    text(value.captured_at),
+);
+
+const guidanceStepView = (value: unknown): boolean =>
+  isRecord(value) &&
+  typeof value.step_index === "number" &&
+  text(value.title) &&
+  text(value.instruction);
+
+const contextGuidanceView = validated<ContextGuidanceView>(
+  (value) =>
+    isRecord(value) &&
+    text(value.guidance_id) &&
+    text(value.context_grant_id) &&
+    text(value.target_ref) &&
+    text(value.summary) &&
+    list(value.steps, guidanceStepView) &&
+    nullableText(value.model_run_id) &&
+    nullableText(value.model_call_id) &&
+    text(value.model_version) &&
+    nullableText(value.provider_request_id) &&
+    text(value.created_at),
+);
+
+export function getContextCapture(
+  api: ApiClient,
+  captureRef: string,
+  signal: AbortSignal,
+): Promise<ContextCaptureView> {
+  return api.read(
+    `/api/v1/context/captures/${encodeURIComponent(captureRef)}`,
+    contextCaptureView,
+    signal,
+  );
+}
+
+export function requestContextGuidance(
+  api: ApiClient,
+  body: ContextGuidanceInput,
+  key: string,
+  signal: AbortSignal,
+): Promise<ContextGuidanceView> {
+  return api.write(
+    "/api/v1/context/guidance",
+    body,
+    key,
+    contextGuidanceView,
+    signal,
+  );
 }

@@ -232,6 +232,8 @@ class MetricValueView(BaseModel):
     denominator: str | None
     delta: str | None
     quality_state: str
+    definition_id: UUID | None = None
+    definition_revision: str | None = None
 
 
 class MetricRankingView(BaseModel):
@@ -302,6 +304,8 @@ class MetricDetailView(BaseModel):
     conclusion_allowed: bool
     values: list[MetricRankingView]
     trend: list[MetricPointView]
+    definition_id: UUID | None = None
+    definition_revision: str | None = None
 
 
 class AnalysisIssueInput(BaseModel):
@@ -347,6 +351,38 @@ class AnalysisIssueView(BaseModel):
     status: str
     status_label: str
     can_assign: bool
+
+
+class AnalysisIssuePage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[AnalysisIssueView]
+    next_cursor: str | None
+    total: int
+    as_of: datetime
+
+
+class MetricExplainInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    query_id: UUID
+    metric_code: Annotated[str, Field(min_length=1, max_length=64, pattern="^[a-z0-9_]+$")]
+
+
+class MetricExplainView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    query_id: UUID
+    metric_code: str
+    metric_name: str
+    metric_version: str
+    data_as_of: datetime
+    summary: str
+    drivers: list[str]
+    recommended_actions: list[str]
+    model_version: str
+    model_call_id: str | None
+    provider_request_id: str | None
 
 
 class InventoryExceptionView(BaseModel):
@@ -525,6 +561,9 @@ class ApprovalView(BaseModel):
     current_stock: str
     safety_stock: str
     approved_quantity: str | None
+    case_number: str | None = None
+    run_id: UUID | None = None
+    wait_id: UUID | None = None
 
 
 class TimelinessView(BaseModel):

@@ -81,8 +81,8 @@ export function RequestsPage({ context, api, params, workbench }: ScreenProps) {
   const counts = summary.data.counts;
   const total = requests.data.total;
   return (
-    <section aria-label="需求管理">
-      <div className="page-actions">
+    <section aria-label="需求管理" data-workspace-v7="">
+      <div className="actions page-actions">
         <Link className="button primary" to="/B02">
           提交需求
         </Link>

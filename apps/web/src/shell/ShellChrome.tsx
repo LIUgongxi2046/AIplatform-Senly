@@ -58,6 +58,16 @@ export function ipArt(className: string) {
   );
 }
 
+export function ipHeadArt(className: string, alt = "Senly 助手") {
+  return (
+    <img
+      className={className}
+      src="/prototype/assets/master/ip-head.png"
+      alt={alt}
+    />
+  );
+}
+
 export function Sidebar({
   role,
   currentId,
@@ -68,7 +78,7 @@ export function Sidebar({
   return (
     <aside id="sidebar" aria-label="主导航">
       <Link className="brand" to="/H01" aria-label="Senly 工作台">
-        <span className="brand-head">{ipArt("brand-character")}</span>
+        <span className="brand-head">{ipHeadArt("brand-character")}</span>
         <img
           className="brand-wordmark"
           src="/prototype/assets/master/brand-logo.png"
@@ -226,7 +236,7 @@ export function PageHead({
         <h1>{title}</h1>
         {breadcrumb.length > 0 && <PageBreadcrumb items={breadcrumb} />}
       </div>
-      {actions !== undefined && <div className="actions">{actions}</div>}
+      <div className="actions">{actions}</div>
     </div>
   );
 }

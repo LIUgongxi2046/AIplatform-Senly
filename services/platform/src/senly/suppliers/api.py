@@ -48,15 +48,25 @@ def install_suppliers(
     authorize: Authorize,
     display_name: Callable[[AuthenticatedIdentity], str] | None = None,
     principal_name: Callable[[UUID], str | None] | None = None,
+    on_review_created: Callable[
+        [TrustedExecutionContext, ProfileView, MaterialView, ReviewView], None
+    ]
+    | None = None,
     ensure_tables: bool = False,
-) -> None:
+) -> SuppliersService:
     from sqlalchemy.engine import Engine
 
     if not isinstance(engine, Engine):
         raise TypeError("suppliers 需要 SQLAlchemy Engine")
     if ensure_tables:
         store.ensure_schema(engine)
-    service = SuppliersService(engine, audit, policies, principal_name=principal_name)
+    service = SuppliersService(
+        engine,
+        audit,
+        policies,
+        principal_name=principal_name,
+        on_review_created=on_review_created,
+    )
 
     router = APIRouter()
 
@@ -260,4 +270,22 @@ def install_suppliers(
         )
         return service.create_submission(context, body, key)
 
+    @router.get(
+        "/api/v1/suppliers/submissions/{submission_id}",
+        response_model=SubmissionView,
+        operation_id="getSupplierSubmission",
+        openapi_extra={"x-permission": "supplier_submission.read"},
+    )
+    def get_submission(
+        submission_id: UUID,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+    ) -> SubmissionView:
+        _, context = context_for(
+            request, credentials, cookie, submission_id, "supplier_submission.read"
+        )
+        return service.get_submission(context, str(submission_id))
+
     application.include_router(router)
+    return service

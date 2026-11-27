@@ -87,7 +87,14 @@ export function EvidencePage({ context, api, params }: ScreenProps) {
           />
           <div className="form-actions section-space">
             <ActionLink href="#I08" label="返回执行记录" />
-            <ActionLink href="#I10" label="查看履约进度" kind="button primary" />
+            <ActionLink href="#I10" label="查看履约进度" kind="button" />
+            {view.document !== null ? (
+              <ActionLink
+                href={`#I11?fulfillment=${encodeURIComponent(view.document.document_number)}&case=${encodeURIComponent(view.case_id)}`}
+                label="查看履约详情"
+                kind="button primary"
+              />
+            ) : null}
           </div>
         </Panel>
         <div>

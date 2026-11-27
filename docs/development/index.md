@@ -2,7 +2,7 @@
 
 任务状态唯一来源：[实施任务](../../planning/implementation-tasks.md)。开发约束：[AGENTS.md](../../AGENTS.md)。需求与验收：[验收映射](../../planning/验收映射.md)。当前上下文：[完成目标](../../planning/完成目标.md)、[LLD索引](../../design/LLD索引.md)、[TRB评审](../../design/TRB评审报告.md)。
 
-开发接收责任和两个工作目录的使用范围见实施任务第3.1及7.1节。各记录的证据从其实际执行目录读取。
+开发接收责任和两个工作目录的使用范围见实施任务第3.1及7.1节。各记录的证据从其实际执行目录读取。全部 47 项 S008 主记录已于 2026-11-27 补齐，新增并归档 [FR16](S008-FR16.md)、[FR17](S008-FR17.md)、[FR25](S008-FR25.md)、[FR34](S008-FR34.md)、[FR35](S008-FR35.md)、[FR36](S008-FR36.md)、[FR37](S008-FR37.md) 与 [FR39](S008-FR39.md)，阶段四最终回归与空库验证证据位于 `.research_work/verification/phase4-step5-20261127/`，本地启动与生产切换说明见 [一键启动与企业生产切换清单](../operations/quickstart-and-switchover.md)。
 
 [S008-C02类型记录](S008-C02.md)维护IdentityDirectoryExportResult、IdentityDirectoryExportItem、身份目录JSON导出及原请求查询、完整可读集合总数、通知来源版本和关联Run、运行与个人模块的共享生成类型、应用 Schema 资产和工作流包接口证据。
 
@@ -17,6 +17,10 @@ T14 的独立登录、工作范围选择、授权状态及同一授权的 `TOOL-
 [S008-FR08 知识记录](S008-FR08.md)维护 K15 本人上报与 K20 审核列表的分页、筛选、原提交版本及既有知识域证据。
 
 [S008-FR19 门店培训记录](S008-FR19.md)维护课程访问、进度、答卷与复训的验证证据。
+
+第四阶段第一组的正式接口、模拟业务记录与 CP01 调用依据见 [FR18](S008-FR18.md)、[FR19](S008-FR19.md)、[FR20](S008-FR20.md)、[FR21](S008-FR21.md)、[FR22](S008-FR22.md)、[FR23](S008-FR23.md) 和 [FR24](S008-FR24.md)。任务状态见[实施任务第 2 节](../../planning/implementation-tasks.md#2-任务总表与实际依赖)。
+
+第四阶段第二组依据保存在 [FR02](S008-FR02.md)、[FR10](S008-FR10.md)、[FR26](S008-FR26.md)、[FR27](S008-FR27.md)、[FR28](S008-FR28.md)、[FR29](S008-FR29.md)、[FR31](S008-FR31.md)、[FR32](S008-FR32.md) 和 [FR33](S008-FR33.md)。
 
 [S008-FR12运行记录](S008-FR12.md)与[S008-C05交互记录](S008-C05.md)维护H01/L04当前本人通知、独立阅读回执及原对象导航、R02、RunArtifactsPanel、PageHead、账户及通知导航、正常登录与组织岗位选择、服务端分页、版本链接、刷新重读及对应DOM计算样式检查。
 
@@ -66,7 +70,7 @@ D11 结构化产物的刷新、运行切换、进入 R09 回读原输入和正�
 | S008-FR08 | knowledge、审核、索引、删除 | FR08 / AX-FR08 | docs/development/S008-FR08.md | S008-FR15 |
 | S008-FR09 | integration、工具、MCP、动作 | FR09 / AX-FR09 | docs/development/S008-FR09.md | S008-C03,S008-C04 |
 | S008-FR10 | semantic、指标、单位、水位 | FR10 / AX-FR10 | docs/development/S008-FR10.md | S008-FR28,S008-FR29 |
-| S008-FR11 | catalog、项目、应用、修订、Workflow、manifest | FR11 / AX-FR11 | [S008-FR11.md](S008-FR11.md) | S008-FR12,S008-FR13,S008-FR31 |
+| S008-FR11 | catalog、项目、应用、修订、Workflow、manifest | FR11 / AX-FR11 | docs/development/S008-FR11.md | S008-FR12,S008-FR13,S008-FR31 |
 | S008-FR12 | runtime、Run、Wait、cursor、原请求核查、迟到回执 | FR12 / AX-FR12 | docs/development/S008-FR12.md | S008-C03,S008-C05 |
 | S008-FR13 | observability、R07、Run 审计、Trace、评估、账单 | FR13 / AX-FR13 | docs/development/S008-FR13.md | S008-FR07,S008-C06,S008-FR12 |
 | S008-FR14 | identity、SSO、L01 登录卡片、工作范围选择、授权、撤权 | FR14 / AX-FR14 | docs/development/S008-FR14.md | S008-C04 |

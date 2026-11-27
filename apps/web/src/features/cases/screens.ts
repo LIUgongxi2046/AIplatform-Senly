@@ -17,6 +17,10 @@ export const screens: ScreenModules = {
     import("./HandoffReceiptPage").then((module) => ({
       default: module.HandoffReceiptPage,
     })),
+  W01: () =>
+    import("./MyTasksPage").then((module) => ({
+      default: module.MyTasksPage,
+    })),
   B19: () =>
     import("./FinanceCheckPage").then((module) => ({
       default: module.FinanceCheckPage,

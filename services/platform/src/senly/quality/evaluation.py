@@ -163,11 +163,22 @@ class EvaluationService:
                     "rule_sha256": rule.content.checksum,
                     "sample_input_checksums": input_checksums,
                 }
+            elif candidate["definition"].get("workflow_revision_ref") is not None:
+                plan, output = self.read_workflow(
+                    connection, context, body.manifest_id, candidate, allow_model_nodes=True,
+                )
+                input_asset = self.read_input_schema(connection, context, candidate)
+                dependencies["workflow_execution"] = {
+                    "workflow_revision_ref": str(plan.revision_ref),
+                    "workflow_sha256": plan.checksum,
+                    "input_schema_sha256": input_asset.checksum,
+                    "output_schema_sha256": output.checksum,
+                }
         return data, method, sample_set, dependencies
 
     def read_workflow(
         self, connection: Connection, context: TrustedExecutionContext, manifest_id: UUID,
-        candidate: RowMapping,
+        candidate: RowMapping, *, allow_model_nodes: bool = False,
     ) -> tuple[WorkflowDebugPlan, AssetContentView]:
         source = connection.execute(text("""
             SELECT * FROM catalog.read_evaluation_workflow(:manifest,:purpose)
@@ -191,7 +202,7 @@ class EvaluationService:
             "asset_revision": str(source.asset_revision), "checksum": source.checksum,
             "workflow": source.graph,
         }), shared)
-        if plan.model_node_ids:
+        if plan.model_node_ids and not allow_model_nodes:
             raise AssetFailure(422, "EVALUATION_WORKFLOW_ASYNC_REQUIRED", "工作流需要异步评估执行")
         output_ref = UUID(candidate["definition"]["output_schema_ref"])
         actor = self.require_current(connection, context, output_ref, "asset_content.read")

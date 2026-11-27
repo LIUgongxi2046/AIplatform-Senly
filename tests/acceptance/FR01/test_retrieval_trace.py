@@ -28,7 +28,7 @@ def test_retrieval_test_returns_current_source_and_multi_round_trace(
     )
     assert first.status_code == 201, first.text
     assert first.json()["status"] == "Completed"
-    assert first.json()["results"][0]["locator_label"].startswith("第 12")
+    assert first.json()["results"][0]["locator_label"] == "第三章 · 经营日报 · 第 12—14 行"
     repeated = fr01.client.post(
         "/api/v1/conversation/retrievals",
         json=first_body,

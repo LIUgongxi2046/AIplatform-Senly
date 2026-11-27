@@ -2,12 +2,21 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
-from uuid import NAMESPACE_URL, UUID, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Connection, Engine, RowMapping
 
+from senly.contracts.data_models import (
+    DataProductDefinition,
+    DataProductPage,
+    DataProductView,
+    DataQualityState,
+    DataResourceStatus,
+    DataSyncInput,
+    DataSyncMode,
+)
 from senly.contracts.governance_models import EvidenceRef, IntegrityState, Outcome
 from senly.contracts.signing import parameter_digest
 from senly.data import store
@@ -245,6 +254,201 @@ class DataOnboarding:
         if fallback is not None and fallback.strip():
             return fallback
         raise DataFailure(422, "PRINCIPAL_NAME_UNAVAILABLE", "当前范围无法确认人员姓名")
+
+    def _product_row(
+        self, connection: Connection, scope: dict[str, str], resource_id: UUID,
+        revision: str | None = None,
+    ) -> RowMapping:
+        table = store.product_revision
+        statement = select(table).where(
+            table.c.environment_id == scope["environment"],
+            table.c.organization_id == scope["organization"],
+            table.c.resource_id == str(resource_id),
+        )
+        if revision is not None:
+            statement = statement.where(table.c.revision == int(revision))
+        row = connection.execute(statement.order_by(table.c.revision.desc()).limit(1)).mappings().one_or_none()
+        if row is None:
+            raise DataFailure(404, DataFailureCode.UNAVAILABLE.value, "当前范围没有该数据产品修订")
+        return row
+
+    def _product_sources(
+        self, connection: Connection, scope: dict[str, str], ids: list[UUID],
+    ) -> dict[UUID, RowMapping]:
+        if len(ids) != len(set(ids)):
+            raise DataFailure(422, DataFailureCode.INVALID.value, "数据产品来源不能重复")
+        source = store.source_connection
+        rows = connection.execute(select(source).where(
+            source.c.environment_id == scope["environment"],
+            source.c.organization_id == scope["organization"],
+            source.c.resource_id.in_(ids),
+        ).order_by(source.c.resource_id).with_for_update(read=True)).mappings().all()
+        if len(rows) != len(ids):
+            raise DataFailure(404, DataFailureCode.UNAVAILABLE.value, "当前范围没有全部数据产品来源")
+        return {row["resource_id"]: row for row in rows}
+
+    def _lock_product(self, connection: Connection, scope: dict[str, str], resource_id: UUID) -> None:
+        lock = f"data:product:{scope['environment']}:{scope['organization']}:{resource_id}"
+        connection.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(lock, 0))))
+
+    def get_product(
+        self, context: TrustedExecutionContext, resource_id: UUID, revision: str | None,
+    ) -> DataProductView:
+        self._require_action(context, "data_product.read")
+        with self.engine.connect() as connection:
+            scope = self._scope(connection, context)
+            return DataProductView.model_validate(
+                self._product_row(connection, scope, resource_id, revision)["payload"]
+            )
+
+    def list_products(
+        self, context: TrustedExecutionContext, *, source_id: UUID | None,
+        owner_id: UUID | None, status: DataResourceStatus | None,
+        quality_state: DataQualityState | None, search: str | None,
+        cursor: UUID | None, limit: int,
+    ) -> DataProductPage:
+        self._require_action(context, "data_product.read")
+        table = store.product_revision
+        with self.engine.connect() as connection:
+            scope = self._scope(connection, context)
+            latest = select(table.c.resource_id, table.c.payload).where(
+                table.c.environment_id == scope["environment"],
+                table.c.organization_id == scope["organization"],
+            ).distinct(table.c.resource_id).order_by(table.c.resource_id, table.c.revision.desc()).subquery()
+            definitions = latest.c.payload["definition"]
+            statement = select(latest.c.payload)
+            if source_id is not None:
+                statement = statement.where(definitions["source_ids"].contains([str(source_id)]))
+            if owner_id is not None:
+                statement = statement.where(definitions["owner_id"].astext == str(owner_id))
+            if status is not None:
+                statement = statement.where(latest.c.payload["status"].astext == status.value)
+            if quality_state is not None:
+                statement = statement.where(latest.c.payload["quality_state"].astext == quality_state.value)
+            if search is not None:
+                statement = statement.where(definitions["name"].astext.icontains(search, autoescape=True))
+            if cursor is not None:
+                statement = statement.where(latest.c.resource_id > str(cursor))
+            payloads = connection.scalars(statement.order_by(latest.c.resource_id).limit(limit + 1)).all()
+        items = [DataProductView.model_validate(payload) for payload in payloads[:limit]]
+        return DataProductPage(items=items, next_cursor=str(items[-1].resource_id) if len(payloads) > limit else None)
+
+    def save_product(
+        self, context: TrustedExecutionContext, definition: DataProductDefinition, key: str,
+        resource_id: UUID | None = None, expected_version: str | None = None,
+    ) -> DataProductView:
+        operation = "data_product.create" if resource_id is None else "data_product.update_draft"
+        self._require_action(context, operation)
+        digest = _digest({"resource_id": str(resource_id), "actor": str(context.executor_id),
+                          "version": expected_version, "definition": definition.model_dump(mode="json")})
+        now = datetime.now(UTC)
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            replay = self._replay(connection, scope, operation, key, digest)
+            if replay is not None:
+                return DataProductView.model_validate(replay)
+            revision = version = 1
+            if resource_id is None:
+                resource_id = uuid4()
+            else:
+                self._lock_product(connection, scope, resource_id)
+                row = self._product_row(connection, scope, resource_id)
+                if expected_version is None:
+                    raise DataFailure(428, DataFailureCode.VERSION_REQUIRED.value, "编辑需要当前版本")
+                if expected_version != row["payload"]["version"]:
+                    raise DataFailure(409, DataFailureCode.CONFLICT.value, "数据产品版本已经变化")
+                revision = int(row["revision"]) + 1
+                version = int(expected_version) + 1
+            self._product_sources(connection, scope, definition.source_ids)
+            view = DataProductView(
+                environment_id=context.environment_id, organization_id=context.organization_id,
+                resource_id=resource_id, revision=str(revision), version=str(version),
+                status=DataResourceStatus.Draft, created_by=context.executor_id, created_at=now,
+                updated_at=now, validation_revision=None, validation_ref=None, active_publication=None,
+                quality_state=DataQualityState.NOT_CHECKED, watermark=None, last_sync_ref=None,
+                operation_result_ref=None, lineage_ref=None, consumer_set_ref=None, restriction_ref=None,
+                definition=definition,
+            )
+            payload = view.model_dump(mode="json")
+            connection.execute(store.product_revision.insert().values(
+                environment_id=scope["environment"], organization_id=scope["organization"],
+                resource_id=str(resource_id), revision=revision, payload=payload, source_snapshot=[],
+            ))
+            self._audit(connection, context, resource_id=str(resource_id), event_type=operation,
+                        object_ref=f"data_product/{resource_id}", object_version=version,
+                        evidence=[str(item) for item in definition.source_ids])
+            self._remember(connection, context, operation=operation, key=key, digest=digest,
+                           resource_id=str(resource_id), version=version, response=payload)
+            return view
+
+    def sync_product(
+        self, context: TrustedExecutionContext, resource_id: UUID, body: DataSyncInput, key: str,
+    ) -> DataProductView:
+        operation = "data_product.sync"
+        self._require_action(context, operation)
+        if body.mode is not DataSyncMode.INCREMENTAL or any((body.cursor_ref, body.range_ref, body.backfill_approval_ref)):
+            raise DataFailure(409, DataFailureCode.DEPENDENCY.value, "当前数据产品只能采集已登记增量批次")
+        digest = _digest({"resource_id": str(resource_id), "actor": str(context.executor_id),
+                          **body.model_dump(mode="json")})
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            replay = self._replay(connection, scope, operation, key, digest)
+            if replay is not None:
+                return DataProductView.model_validate(replay)
+            self._lock_product(connection, scope, resource_id)
+            row = self._product_row(connection, scope, resource_id)
+            product = DataProductView.model_validate(row["payload"])
+            if body.revision != product.revision:
+                raise DataFailure(409, DataFailureCode.CONFLICT.value, "数据产品修订已变化")
+            sources = self._product_sources(connection, scope, product.definition.source_ids)
+            versions = {item.source_id: item.source_version for item in body.source_versions}
+            if set(versions) != set(sources) or len(versions) != len(body.source_versions):
+                raise DataFailure(409, DataFailureCode.DEPENDENCY.value, "批次来源与当前产品定义不一致")
+            batches: list[dict[str, str]] = []
+            batch_table = store.sync_batch
+            checkpoint_table = store.sync_checkpoint
+            for identifier, source in sources.items():
+                if source["status"] != SourceStatus.NORMAL.value or source["schema_version"] != versions[identifier]:
+                    raise DataFailure(409, DataFailureCode.DEPENDENCY.value, "来源不可用或 Schema 版本变化")
+                checkpoint = connection.execute(select(checkpoint_table).where(
+                    checkpoint_table.c.environment_id == scope["environment"],
+                    checkpoint_table.c.organization_id == scope["organization"],
+                    checkpoint_table.c.source_id == source["source_id"],
+                    checkpoint_table.c.partition_key == "default",
+                    checkpoint_table.c.source_version == versions[identifier],
+                )).mappings().one_or_none()
+                if checkpoint is None:
+                    raise DataFailure(409, DataFailureCode.DEPENDENCY.value, "当前来源缺少已核验检查点")
+                batch = connection.execute(select(batch_table).where(
+                    batch_table.c.environment_id == scope["environment"],
+                    batch_table.c.organization_id == scope["organization"],
+                    batch_table.c.source_id == source["source_id"],
+                    batch_table.c.batch_id == checkpoint["batch_id"],
+                    batch_table.c.status == BatchStatus.SUCCEEDED.value,
+                    batch_table.c.counts_reconciled.is_(True),
+                )).mappings().one_or_none()
+                if batch is None:
+                    raise DataFailure(409, DataFailureCode.DEPENDENCY.value, "当前来源缺少已核对原批次")
+                batches.append({"source_id": str(identifier), "schema_version": versions[identifier],
+                                "batch_id": batch["batch_id"], "watermark": checkpoint["watermark"],
+                                "checkpoint": checkpoint["cursor_ref"]})
+            version = int(product.version) + 1
+            sync_ref = f"data_product/{resource_id}/{product.revision}/sync/{version}"
+            view = product.model_copy(update={"version": str(version), "updated_at": datetime.now(UTC),
+                                              "last_sync_ref": sync_ref, "operation_result_ref": sync_ref})
+            payload = view.model_dump(mode="json")
+            table = store.product_revision
+            connection.execute(table.update().where(
+                table.c.environment_id == scope["environment"],
+                table.c.organization_id == scope["organization"],
+                table.c.resource_id == str(resource_id), table.c.revision == int(product.revision),
+            ).values(payload=payload, source_snapshot=batches))
+            self._audit(connection, context, resource_id=str(resource_id), event_type=operation,
+                        object_ref=sync_ref, object_version=version,
+                        evidence=[batch["batch_id"] for batch in batches])
+            self._remember(connection, context, operation=operation, key=key, digest=digest,
+                           resource_id=str(resource_id), version=version, response=payload)
+            return view
 
     # 数据来源
 
@@ -1767,6 +1971,13 @@ def seed_reference_data(
     organization = str(organization_id)
     scope = {"environment_id": environment, "organization_id": organization}
     with engine.begin() as connection:
+        connection.execute(
+            text(
+                "SELECT set_config('senly.environment_id', :env, true), "
+                "set_config('senly.organization_id', :org, true)"
+            ),
+            {"env": environment, "org": organization},
+        )
         existing = connection.execute(
             select(func.count())
             .select_from(store.source_connection)

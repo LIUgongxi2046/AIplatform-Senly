@@ -223,3 +223,26 @@ class AttemptInputRecord(BaseModel):
 
     question_bank_version: str
     answers: tuple[AttemptAnswerInput, ...]
+
+
+class AttemptPage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[AttemptView]
+    total: int
+    as_of: datetime
+
+
+class CourseExplainInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
+class CourseExplainView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    course_id: UUID
+    answer: str
+    basis: list[str]
+    model_call_id: str | None = None

@@ -4,6 +4,7 @@ import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import {
   DetailScreen,
+  PrimaryAction,
   type FieldEntry,
   type PhaseState,
   type ScreenDefinition,
@@ -26,7 +27,13 @@ const sections = [
 ];
 
 function phases(item: InventoryException): PhaseState[] {
-  const afterApproval = ["Approved"].includes(item.status);
+  const inFulfillment = [
+    "SourceAccepted",
+    "PartiallyFulfilled",
+    "Completed",
+  ].includes(item.status);
+  const completed = item.status === "Completed";
+  const afterApproval = item.status === "Approved" || inFulfillment;
   const pendingApproval = item.status === "PendingApproval";
   const returned = ["Returned", "Deferred"].includes(item.status);
   return [
@@ -70,20 +77,29 @@ function phases(item: InventoryException): PhaseState[] {
     {
       id: "submit",
       label: "提交原系统",
-      state: "pending",
-      description: "获得有效批准后进入执行校验",
+      state: inFulfillment ? "completed" : item.status === "Approved" ? "running" : "pending",
+      description: inFulfillment
+        ? "已携带唯一业务键出站建单"
+        : "获得有效批准后进入执行校验",
+      target: "I07",
     },
     {
       id: "receipt",
       label: "接收回执",
-      state: "pending",
-      description: "按原请求编号查询处理结果",
+      state: inFulfillment ? "completed" : "pending",
+      description: inFulfillment
+        ? "原系统已返回单据与出库回执"
+        : "按原请求编号查询处理结果",
+      target: "I08",
     },
     {
       id: "fulfillment",
       label: "履约核对",
-      state: "pending",
-      description: "核对发运、实收与未完成差异",
+      state: completed ? "completed" : inFulfillment ? "running" : "pending",
+      description: completed
+        ? "履约签收已完成并归档"
+        : "核对发运、实收与未完成差异",
+      target: "I10",
     },
   ];
 }
@@ -173,7 +189,24 @@ export function InventoryCasePage({ context, api, params }: ScreenProps) {
         fields={fields}
         sections={sections}
         currentSection="I03"
-        onPrimaryAction={openRecommendation}
+        actions={
+          <>
+            {item.can_recommend && item.latest_recommendation_id ? (
+              <button
+                type="button"
+                className="button"
+                disabled={recommendation.isPending}
+                onClick={() => recommendation.mutate(item)}
+              >
+                重新生成建议
+              </button>
+            ) : null}
+            <PrimaryAction
+              label={screen.primary_action}
+              onClick={openRecommendation}
+            />
+          </>
+        }
         activity={[
           {
             avatar: "系",
@@ -195,6 +228,7 @@ export function InventoryCasePage({ context, api, params }: ScreenProps) {
               ? `#I04?recommendation=${encodeURIComponent(item.latest_recommendation_id)}&case=${encodeURIComponent(item.case_id)}`
               : "#I04",
           },
+          { id: "N10", label: "查看库存规则", href: "#N10" },
         ]}
         timeline={phases(item)}
       />

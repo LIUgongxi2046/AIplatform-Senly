@@ -19,8 +19,9 @@ const screen: ScreenDefinition = {
   fields: [],
   sections: [
     { id: "P01", label: "药事任务", href: "#P01" },
-    { id: "P04", label: "专业资料", href: "#P04" },
-    { id: "P07", label: "服务记录", href: "#P07" },
+    { id: "P04", label: "处方上传提取", href: "#P04" },
+    { id: "P05", label: "药师专业复核", href: "#P05" },
+    { id: "P06", label: "复核归档结果", href: "#P06" },
   ],
   primary_action: "查询资料",
   role: "药师",
@@ -76,13 +77,37 @@ export function PharmacyServicePage({ context, api }: ScreenProps) {
       item.pharmacist_name,
       item.status,
     ],
-    record: { task_id: item.task_id, material_id: item.material_id },
+    record: {
+      task_id: item.task_id,
+      task_number: item.task_number,
+      material_id: item.material_id,
+      status: item.status,
+    },
   }));
   const open = (row: TableRow) => {
     const record = row.record as
-      | { task_id: string; material_id: string | null }
+      | {
+          task_id: string;
+          task_number?: string;
+          material_id: string | null;
+          status?: string;
+        }
       | undefined;
     if (!record) return;
+    if (record.material_id && record.task_number?.startsWith("RX-")) {
+      const terminalOrReviewed =
+        record.status === "已完成" ||
+        record.status === "退回补件" ||
+        record.status === "暂停处理" ||
+        record.status === "待专业复核" ||
+        record.status === "已归档";
+      if (terminalOrReviewed) {
+        navigate(`/P06?material=${record.material_id}&task=${record.task_id}`);
+      } else {
+        navigate(`/P05?material=${record.material_id}&task=${record.task_id}`);
+      }
+      return;
+    }
     if (record.material_id) navigate(`/P03?material=${record.material_id}`);
     else navigate(`/P02`);
   };

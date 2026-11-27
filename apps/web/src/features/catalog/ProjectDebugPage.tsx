@@ -683,7 +683,7 @@ export default function ProjectDebugPage({
     queryKey: resourceKey(context, "project-configuration", projectId),
     enabled: projectId.length > 0,
     queryFn: ({ signal }) =>
-      loadProjectConfiguration(api, context, projectId, signal),
+      loadProjectConfiguration(api, context, projectId, signal, false),
   });
   const application = selectedApp
     ? query.data?.applications.find(

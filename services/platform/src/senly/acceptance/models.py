@@ -1,4 +1,5 @@
 from enum import StrEnum
+from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
@@ -93,6 +94,7 @@ class AcceptanceCreateInput(BaseModel):
     target_environment: str = Field(min_length=1, max_length=32, pattern="\\S")
     task_set_source: str = Field(min_length=1, max_length=4000, pattern="\\S")
     expected_conditions: str = Field(min_length=1, max_length=4000, pattern="\\S")
+    approved_scope_ref: UUID | None = None
 
 
 class AcceptanceReviewInput(BaseModel):
@@ -144,6 +146,7 @@ class AcceptanceView(BaseModel):
     scene_title: str
     name: str
     approved_scope: str
+    approved_scope_ref: UUID | None = None
     owner_id: str
     owner_name: str
     config_version: str

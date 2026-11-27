@@ -60,6 +60,7 @@ acceptance = Table(
     Column("scene_title", String(200), nullable=False),
     Column("name", String(200), nullable=False),
     Column("approved_scope", Text, nullable=False),
+    Column("approved_scope_ref", String(36)),
     Column("owner_id", String(36), nullable=False),
     Column("owner_name", String(200), nullable=False),
     Column("config_version", String(64), nullable=False),

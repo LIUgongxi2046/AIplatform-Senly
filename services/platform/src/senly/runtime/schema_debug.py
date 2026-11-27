@@ -1,3 +1,4 @@
+import json
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
@@ -223,6 +224,32 @@ class ModelWork:
 
 
 @dataclass(frozen=True)
+class ToolWork:
+    node_id: str
+    lease: JobLease
+    tool_id: str
+    inputs: dict[str, JsonValue]
+    arguments: dict[str, JsonValue]
+    started: int
+
+
+@dataclass(frozen=True)
+class WorkflowToolCallResult:
+    call_id: UUID
+    tool_id: str
+    outcome: str
+    http_status: int | None
+    duration_ms: int | None
+    response: dict[str, JsonValue]
+    is_error: bool
+
+
+type WorkflowToolInvoker = Callable[
+    [TrustedExecutionContext, JobLease, str, dict[str, JsonValue]], WorkflowToolCallResult,
+]
+
+
+@dataclass(frozen=True)
 class WorkflowModelExecution:
     application_id: UUID
     policy: ApplicationInferencePolicy
@@ -240,8 +267,8 @@ class WorkflowModelExecution:
 
 @dataclass(frozen=True)
 class WorkflowModelContinuation:
-    work: ModelWork
-    execution: WorkflowModelExecution
+    work: ModelWork | ToolWork
+    execution: WorkflowModelExecution | None
     plan: WorkflowDebugPlan
     report: SchemaDebugReport
     variables: dict[str, JsonValue]
@@ -263,6 +290,7 @@ class SchemaDebug:
         self.runtime = runtime
         self.model_gateway: ModelGateway | None = None
         self.workflow_tools: WorkflowTools | None = None
+        self.tool_invoker: WorkflowToolInvoker | None = None
         self.workflow_skills: SkillResolver | None = None
         self.bind_model_identity: BindModelIdentity | None = None
         runtime.results.registry.require_schema_references((
@@ -549,18 +577,23 @@ class SchemaDebug:
                         lease_seconds=lease_seconds,
                     )
         if work is not None:
-            if model_context is None or workflow is None or self.model_gateway is None:
-                raise ValueError("模型调试缺少当前调用授权和执行服务")
-            assert policy is not None
-            execution = WorkflowModelExecution(
-                application.application_id, policy,
-                application.definition.budget_scope_id, manifest, body.deadline_at,
-                self._model_attribution(scope, application.revision, model_context, model_identity),
-                publications, agent_skills,
-            )
+            if workflow is None:
+                raise ValueError("工作流调试缺少已编译计划")
+            execution: WorkflowModelExecution | None = None
+            if workflow[0].model_node_ids:
+                if model_context is None or self.model_gateway is None or policy is None:
+                    raise ValueError("模型调试缺少当前调用授权和执行服务")
+                execution = WorkflowModelExecution(
+                    application.application_id, policy,
+                    application.definition.budget_scope_id, manifest, body.deadline_at,
+                    self._model_attribution(
+                        scope, application.revision, model_context, model_identity,
+                    ),
+                    publications, agent_skills,
+                )
             self.complete_models(WorkflowModelContinuation(
                 work, execution, workflow[0], report, body.input, asset, workflow[1],
-            ), model_context, request_id, revalidate)
+            ), model_context or context, request_id, revalidate, actor_context=context)
         with self.runtime.engine.begin() as connection:
             rows = self._rows(connection, context, run_id=run.run_id, limit=1)
             if len(rows) != 1:
@@ -637,8 +670,9 @@ class SchemaDebug:
         key: str, project_id: UUID, plan: WorkflowDebugPlan, input_asset: AssetContentView,
         output_asset: AssetContentView, *, authorities: tuple[TrustedExecutionContext, ...],
         origin: WorkflowModelIdentity | None, trigger: TriggerPublication | None = None,
+        release_definition: dict[str, Any] | None = None,
     ) -> RunView:
-        if plan.model_node_ids:
+        if plan.model_node_ids and self.model_gateway is None:
             raise ValueError("当前发布需要模型执行器")
         event = None
         if trigger is not None:
@@ -655,6 +689,16 @@ class SchemaDebug:
             "output_schema_checksum": output_asset.checksum,
             "routes": [route.model_dump(mode="json") for route in plan.routes],
         }
+        if plan.model_node_ids:
+            if (
+                release_definition is None
+                or release_definition.get("inference_policy") is None
+                or release_definition.get("budget_scope_id") is None
+            ):
+                raise ValueError("当前发布缺少模型推理策略或预算范围")
+            proof["model_policy"] = release_definition["inference_policy"]
+            proof["model_nodes"] = list(plan.model_node_ids)
+            proof["model_budget_scope_id"] = str(release_definition["budget_scope_id"])
         if plan.review_node_id is not None or trigger is not None:
             if origin is None or context not in authorities:
                 raise PermissionError("后台工作流需要固定的原应用执行授权")
@@ -703,15 +747,66 @@ class SchemaDebug:
             raise ValueError("当前发布产生未登记的异步任务")
         return self.runtime.stream.snapshot(connection, scope).run
 
+    def start_published_work(
+        self, connection: Connection, scope: RunScope, request: CreateRunRequest,
+        plan: WorkflowDebugPlan, input_asset: AssetContentView, output_asset: AssetContentView,
+        configuration_checksum: str, *, trigger_event: TriggerRunEvent | None = None,
+        lease_seconds: int = 30,
+    ) -> tuple[RunView, ModelWork | ToolWork | None, SchemaDebugReport]:
+        current = self.runtime.stream.locked_run(connection, scope)
+        report = SchemaDebugReport(
+            application_revision=plan.source.application_revision,
+            input_schema_ref=input_asset.content_id, input_schema_checksum=input_asset.checksum,
+            configuration_checksum=configuration_checksum, scenario="standard", passed=False,
+            issues=[], truncated=False,
+        )
+        if current["status"] != "Running":
+            return self.runtime.stream.snapshot(connection, scope).run, None, report
+        work = self._execute_workflow(
+            connection, scope, current["version"],
+            trigger_workflow_variables(request.input.variables, trigger_event), report,
+            scope.run_id, plan, input_asset, output_asset, request.deadline_at, continuing=True,
+            lease_seconds=lease_seconds, queue=PUBLISHED_WORKFLOW_QUEUE,
+        )
+        return self.runtime.stream.snapshot(connection, scope).run, work, report
+
     def complete_models(
         self, continuation: WorkflowModelContinuation, model_context: TrustedExecutionContext,
-        request_id: UUID, revalidate: Callable[[Connection], bool | None],
+        request_id: UUID, revalidate: Callable[[Connection], bool | None], *,
+        actor_context: TrustedExecutionContext | None = None,
+        queue: str = SCHEMA_DEBUG_QUEUE,
     ) -> None:
-        work: ModelWork | None = continuation.work
+        work: ModelWork | ToolWork | None = continuation.work
         execution, plan, report = continuation.execution, continuation.plan, continuation.report
         first = continuation.work.lease
         scope = RunScope(first.environment_id, first.organization_id, first.run_id)
+        tool_actor = actor_context or model_context
+        deadline_at = execution.deadline_at if execution is not None else datetime.now(UTC) + timedelta(minutes=10)
+        lease_seconds = execution.lease_seconds if execution is not None else 30
         while work is not None:
+            if isinstance(work, ToolWork):
+                invoker = self.tool_invoker
+                if invoker is None:
+                    raise AssetFailure(
+                        422, "DEBUG_WORKFLOW_TOOL_UNAVAILABLE", "当前环境缺少工具执行服务",
+                    )
+                tool_result = invoker(tool_actor, work.lease, work.tool_id, work.arguments)
+                with self.runtime.engine.begin() as connection:
+                    set_scope(connection, scope)
+                    if revalidate(connection) is False:
+                        return
+                    if not self._commit_tool(
+                        connection, scope, work, report, plan, request_id, tool_result,
+                    ):
+                        return
+                    work = self._execute_workflow(
+                        connection, scope, work.lease.run_version, continuation.variables, report,
+                        request_id, plan, continuation.input_asset, continuation.output_asset,
+                        deadline_at, continuing=True, lease_seconds=lease_seconds, queue=queue,
+                    )
+                continue
+            if execution is None:
+                raise ValueError("模型执行缺少模型配置上下文")
             node = plan.nodes[work.node_id]
             agent_trace = None
             if node.planner is not None:
@@ -750,6 +845,7 @@ class SchemaDebug:
                     connection, scope, work.lease.run_version, continuation.variables, report,
                     request_id, plan, continuation.input_asset, continuation.output_asset,
                     execution.deadline_at, continuing=True, lease_seconds=execution.lease_seconds,
+                    queue=queue,
                 )
 
     def prepare_terminal_workflow(
@@ -1103,7 +1199,7 @@ class SchemaDebug:
         lease_seconds: int = 30,
         first_lease: JobLease | None = None,
         queue: str = SCHEMA_DEBUG_QUEUE,
-    ) -> ModelWork | None:
+    ) -> ModelWork | ToolWork | None:
         if cleared_wait is None and not continuing:
             self.runtime.activate(scope, version, authorized=True, connection=connection)
         terminal_ref = uuid5(scope.run_id, SCHEMA_DEBUG_NODE)
@@ -1266,6 +1362,20 @@ class SchemaDebug:
                         content=report.model_dump(mode="json", exclude_unset=True),
                     )
                     return ModelWork(node_id, lease, inputs, output, started)
+                if step.tool_node is not None and output is not None:
+                    arguments: dict[str, JsonValue] = {**step.tool_node.static_arguments, **output}
+                    state = trace[node_id]
+                    state.state, state.input = "Running", inputs
+                    report.passed = False
+                    self._finish_trace(connection, scope, plan, result, trace, failed=False)
+                    self.runtime.results.save(
+                        connection, scope, result_ref=uuid5(lease.job_id, f"tool/{lease.fence}"),
+                        resource_type="step_output", object_id=lease.step_id,
+                        version=lease.step_version, schema_id=SCHEMA_DEBUG_REPORT,
+                        schema_version="1.0.0",
+                        content=report.model_dump(mode="json", exclude_unset=True),
+                    )
+                    return ToolWork(node_id, lease, step.tool_node.tool_id, inputs, arguments, started)
                 if terminal and output is not None:
                     issues = application_schema_issues(output_asset, output)
             duration = (monotonic_ns() - started) // 1_000_000
@@ -1639,6 +1749,63 @@ class SchemaDebug:
             object_id=lease.step_id, version=lease.step_version + 1,
             schema_id=WORKFLOW_DEBUG_OUTPUT, schema_version="1.0.0",
             content={"input": work.inputs, "variables": variables},
+        )
+        self.runtime.commit_step_in_transaction(connection, lease, ref, lease.run_version)
+        step.state, step.result_ref = "Succeeded", ref
+        step.input = None
+        return True
+
+    def _commit_tool(
+        self, connection: Connection, scope: RunScope, work: ToolWork,
+        report: SchemaDebugReport, plan: WorkflowDebugPlan, request_id: UUID,
+        result: WorkflowToolCallResult,
+    ) -> bool:
+        run = self.runtime.stream.locked_run(connection, scope)
+        if run["status"] in TERMINAL_STATES or not RuntimeQueue(self.runtime.engine).has_current(
+            connection, work.lease,
+        ):
+            return False
+        lease = work.lease
+        self.runtime.verify_lease_in_transaction(connection, lease, lease.run_version)
+        workflow = report.workflow
+        assert workflow is not None
+        trace = {step.node_id: step for step in workflow.steps}
+        step = trace[work.node_id]
+        step.elapsed_ms = (monotonic_ns() - work.started) // 1_000_000
+        if result.is_error:
+            report.issues = [SchemaDebugIssue(path=[work.node_id], keyword="tool_call_failed")]
+            workflow.failed_at = "node"
+            step.state = "Failed"
+            step.output = {
+                "tool_id": result.tool_id,
+                "call_id": str(result.call_id),
+                "outcome": result.outcome,
+                "http_status": result.http_status,
+                "output": result.response,
+            }
+            step.result_ref = uuid5(scope.run_id, SCHEMA_DEBUG_NODE)
+            self._finish_trace(connection, scope, plan, workflow, trace, failed=True)
+            self._commit_report(connection, scope, lease, report, request_id, error=ErrorEnvelope(
+                code="DEBUG_WORKFLOW_TOOL_FAILED", request_id=request_id,
+                message="工具调用未返回成功结果", recovery_action=RecoveryAction.READ_CURRENT,
+                retryable=False, related_refs=[str(result.call_id)],
+            ))
+            return False
+        variables: dict[str, JsonValue] = {
+            "tool_id": result.tool_id,
+            "call_id": str(result.call_id),
+            "outcome": result.outcome,
+            "http_status": result.http_status,
+            "duration_ms": result.duration_ms,
+            "output": result.response,
+            "text": json.dumps(result.response, ensure_ascii=False),
+        }
+        ref = uuid5(scope.run_id, f"workflow-node/{work.node_id}")
+        self.runtime.results.save(
+            connection, scope, result_ref=ref, resource_type="step_output",
+            object_id=lease.step_id, version=lease.step_version + 1,
+            schema_id=WORKFLOW_DEBUG_OUTPUT, schema_version="1.0.0",
+            content={"input": {"arguments": work.arguments, **work.inputs}, "variables": variables},
         )
         self.runtime.commit_step_in_transaction(connection, lease, ref, lease.run_version)
         step.state, step.result_ref = "Succeeded", ref

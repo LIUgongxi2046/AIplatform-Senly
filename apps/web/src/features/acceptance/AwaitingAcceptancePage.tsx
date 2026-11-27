@@ -64,7 +64,7 @@ export function AwaitingAcceptancePage({ context, api, params }: ScreenProps) {
     });
   };
   return (
-    <section aria-label="确认需求验收">
+    <section aria-label="确认需求验收" data-workspace-v7="">
       <Panel title={current.title}>
         <Facts
           fields={{
@@ -79,16 +79,18 @@ export function AwaitingAcceptancePage({ context, api, params }: ScreenProps) {
       </Panel>
       <div className="section-space">
         <Panel title="验收条件">
-          {current.criteria.map((criterion, index) => (
-            <label className="review-checks" key={criterion.label}>
-              <input
-                type="checkbox"
-                checked={checks[index] ?? false}
-                onChange={(event) => toggle(index, event.target.checked)}
-              />
-              {criterion.label}
-            </label>
-          ))}
+          <div className="work7-checks">
+            {current.criteria.map((criterion, index) => (
+              <label key={criterion.label}>
+                <input
+                  type="checkbox"
+                  checked={checks[index] ?? false}
+                  onChange={(event) => toggle(index, event.target.checked)}
+                />
+                {criterion.label}
+              </label>
+            ))}
+          </div>
         </Panel>
       </div>
       <div className="section-space">

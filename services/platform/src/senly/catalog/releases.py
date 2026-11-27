@@ -1,20 +1,65 @@
+from typing import Any
 from uuid import UUID, uuid4
 
+from senly.assets.revisions import AssetService
+from senly.contracts.capability_models import ModelStatus
 from senly.contracts.catalog_models import CatalogPublishInput
 from senly.identity.models import TrustedExecutionContext
+from senly.model_gateway.cp01 import ModelGateway
 from senly.quality.evaluation import EvaluationService
 from senly.runtime.results import RunScope, set_scope
 from senly.runtime.service import request_digest
 from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.engine import Connection
 
 from .drafts import CatalogFailure
 from .reviews import checked_evaluation
 
 
+def verify_release_dependencies(
+    connection: Connection,
+    assets: AssetService,
+    context: TrustedExecutionContext,
+    definition: dict[str, Any],
+    dependencies: list[dict[str, str]],
+    model_gateway: ModelGateway | None = None,
+) -> None:
+    model_bindings: dict[str, str] = {}
+    policy = definition.get("inference_policy")
+    if isinstance(policy, dict):
+        for key in ("primary_model", "standby_model"):
+            item = policy.get(key)
+            if isinstance(item, dict) and item.get("resource_id") and item.get("version"):
+                model_bindings[str(item["resource_id"])] = str(item["version"])
+
+    asset_dependencies: list[dict[str, str]] = []
+    for dependency in dependencies:
+        rid = str(dependency["resource_id"])
+        ver = str(dependency["version"])
+        if rid in model_bindings:
+            if model_bindings[rid] != ver:
+                raise CatalogFailure(409, "CATALOG_DEPENDENCIES_CHANGED", "发布模型依赖版本不一致")
+            model_id = UUID(rid)
+            model_ctx = assets.authorize(connection, context, model_id, "model.read")
+            if model_gateway is not None:
+                view = model_gateway.registry.get(model_ctx, model_id, ver)
+                if view.status is not ModelStatus.Enabled:
+                    raise CatalogFailure(
+                        409, "CATALOG_MODEL_UNAVAILABLE", "发布依赖的模型当前未启用",
+                    )
+        else:
+            asset_dependencies.append(dependency)
+
+    assets.require_published_dependencies(connection, context, asset_dependencies)
+
+
 class ApplicationReleases:
-    def __init__(self, evaluations: EvaluationService) -> None:
+    def __init__(
+        self, evaluations: EvaluationService, model_gateway: ModelGateway | None = None,
+    ) -> None:
         self.evaluations = evaluations
+        self.model_gateway = model_gateway
 
     def publish(
         self, context: TrustedExecutionContext, application_id: UUID, body: CatalogPublishInput,
@@ -89,7 +134,14 @@ class ApplicationReleases:
                 sorted(dependencies, key=lambda item: item["resource_id"])
             ):
                 raise CatalogFailure(409, "CATALOG_DEPENDENCIES_CHANGED", "发布依赖与原候选不一致")
-            evaluations.assets.require_published_dependencies(connection, context, dependencies)
+            verify_release_dependencies(
+                connection,
+                evaluations.assets,
+                context,
+                candidate["definition"],
+                dependencies,
+                model_gateway=self.model_gateway,
+            )
             if replay is not None:
                 return replay.manifest_id
             manifest_id = uuid4()

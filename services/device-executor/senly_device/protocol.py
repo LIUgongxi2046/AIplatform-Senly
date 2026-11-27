@@ -31,7 +31,10 @@ class NativeProtocol:
         message = self.registry.decode("NativeRequest", payload, NativeRequest)
         if message.deadline <= datetime.now(UTC):
             raise PermissionError("原生消息已经过期")
-        session = self.coordinator.current_session(authorize=message.method != Method.stopInput)
+        session = self.coordinator.current_session(
+            authorize=message.method
+            not in {Method.stopInput, Method.stopCapture, Method.stopSpeech}
+        )
         if message.device_session_id != session.device_session_id:
             raise PermissionError("原生消息与当前设备会话不一致")
         return message

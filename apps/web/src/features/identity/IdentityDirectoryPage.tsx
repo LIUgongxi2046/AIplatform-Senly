@@ -240,13 +240,13 @@ export function IdentityDirectoryPage({
                 <table>
                   <thead>
                     <tr>
-                      <th>员工</th>
-                      <th>员工编号</th>
-                      <th>组织</th>
-                      <th>岗位</th>
-                      <th>状态</th>
-                      <th>地区</th>
-                      <th>
+                      <th scope="col">员工</th>
+                      <th scope="col">员工编号</th>
+                      <th scope="col">组织</th>
+                      <th scope="col">岗位</th>
+                      <th scope="col">状态</th>
+                      <th scope="col">地区</th>
+                      <th scope="col">
                         <span className="sr-only">操作</span>
                       </th>
                     </tr>

@@ -136,6 +136,7 @@ class ExitAuthorityResult(NamedTuple):
 ReadinessReader = Callable[
     [TrustedExecutionContext, UUID, str | None], ReadinessSnapshot | None
 ]
+ReadinessMatch = Callable[[TrustedExecutionContext, UUID, UUID], bool]
 ExitAuthority = Callable[
     [TrustedExecutionContext, UUID, UUID], ExitAuthorityResult
 ]
@@ -151,6 +152,7 @@ class Opportunities:
         *,
         principal_name: PrincipalName | None = None,
         readiness_reader: ReadinessReader | None = None,
+        readiness_match: ReadinessMatch | None = None,
         exit_authority: ExitAuthority | None = None,
     ) -> None:
         self.engine = engine
@@ -158,6 +160,7 @@ class Opportunities:
         self.policies = policies
         self.principal_name = principal_name
         self.readiness_reader = readiness_reader
+        self.readiness_match = readiness_match
         self.exit_authority = exit_authority
 
     def _scope(self, connection: Connection, context: TrustedExecutionContext) -> dict[str, str]:
@@ -1915,15 +1918,20 @@ class Opportunities:
             scene = self._scene_row(connection, context, scene_id, for_update=True)
             if expected is not None and expected != str(scene["version"]):
                 raise OpportunityFailure(412, "SCENE_VERSION_CONFLICT", "场景版本已经变化")
+            bind_current_readiness = False
             if body.readiness_ref is not None and (
                 scene["readiness_ref"] != str(body.readiness_ref)
                 or scene["readiness_revision"] != int(body.readiness_revision or 0)
             ):
-                raise OpportunityFailure(
-                    409,
-                    "READINESS_REFERENCE_STALE",
-                    "引用的准入记录不是当前版本",
+                bind_current_readiness = (
+                    body.decision is ReviewDecision.CONTINUE
+                    and body.readiness_revision is not None and self.readiness_match is not None
+                    and self.readiness_match(context, scene_id, body.readiness_ref)
                 )
+                if not bind_current_readiness:
+                    raise OpportunityFailure(
+                        409, "READINESS_REFERENCE_STALE", "引用的准入记录不是当前场景的生效版本"
+                    )
             if body.value_record_ref is not None and scene["value_record_ref"] != str(
                 body.value_record_ref
             ):
@@ -1935,12 +1943,8 @@ class Opportunities:
             if body.decision is ReviewDecision.CONTINUE:
                 readiness_state, _, missing = self._readiness_for(
                     context,
-                    None
-                    if scene["readiness_ref"] is None
-                    else str(scene["readiness_ref"]),
-                    None
-                    if scene["readiness_revision"] is None
-                    else str(scene["readiness_revision"]),
+                    str(body.readiness_ref),
+                    body.readiness_revision,
                 )
                 if readiness_state != "APPROVED":
                     raise OpportunityFailure(
@@ -1949,6 +1953,14 @@ class Opportunities:
                         "当前准入未通过：" + "；".join(missing),
                     )
             now = datetime.now(UTC)
+            if bind_current_readiness:
+                connection.execute(store.planning_scene.update().where(
+                    store.planning_scene.c.environment_id == str(context.environment_id),
+                    store.planning_scene.c.organization_id == str(context.organization_id),
+                    store.planning_scene.c.scene_id == str(scene_id),
+                ).values(readiness_ref=str(body.readiness_ref),
+                         readiness_revision=int(str(body.readiness_revision)),
+                         version=int(scene["version"]) + 1, updated_at=now))
             review_id = store.new_id()
             connection.execute(
                 store.scene_review.insert().values(

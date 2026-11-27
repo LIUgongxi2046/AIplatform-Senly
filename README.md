@@ -23,6 +23,7 @@ Senly面向大药业集团，按业务、开发、管理三个工作台组织智
 | 建设规划 | [大药业AI中台规划](大药业AI中台规划.md) |
 | 业务目标 | [业务目标与价值测算](planning/业务目标与价值测算.md) |
 | 研究资料 | [竞品比较](competitive-benchmark.md) · [资料目录](research/) |
+| 部署与切换 | [环境变量模板](.env.example) · [一键启动与企业生产切换清单](docs/operations/quickstart-and-switchover.md) |
 
 ## 本地浏览
 

@@ -1,5 +1,6 @@
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
+from threading import RLock
 from typing import Any
 from uuid import UUID
 
@@ -11,6 +12,8 @@ from senly.context import store
 from senly.context.models import (
     CONTEXT_GRANT_STATE_LABELS,
     CONTEXT_TARGET_KIND_LABELS,
+    ContextCaptureInput,
+    ContextCaptureView,
     ContextDraftInput,
     ContextDraftView,
     ContextGrantCreateInput,
@@ -18,6 +21,8 @@ from senly.context.models import (
     ContextGrantRevokeInput,
     ContextGrantState,
     ContextGrantView,
+    ContextGuidanceInput,
+    ContextGuidanceView,
     ContextTargetPage,
     ContextTargetView,
     DataProcessingPolicyInput,
@@ -110,10 +115,15 @@ class Context:
         engine: Engine,
         audit: AuditStore,
         policies: RetentionPolicySource,
+        *,
+        guidance_generator: Callable[..., ContextGuidanceView] | None = None,
     ) -> None:
         self.engine = engine
         self.audit = audit
         self.policies = policies
+        self.guidance_generator = guidance_generator
+        self._capture_lock = RLock()
+        self._captures: dict[tuple[str, str, str, str], ContextCaptureView] = {}
 
     def _scope(self, connection: Connection, context: TrustedExecutionContext) -> dict[str, str]:
         values = {
@@ -458,7 +468,193 @@ class Context:
                 version=version,
                 response=view.model_dump(mode="json"),
             )
+            self._purge_grant_captures(scope, context_grant_id)
             return view
+
+    def _purge_grant_captures(self, scope: dict[str, str], context_grant_id: UUID) -> None:
+        target_grant = str(context_grant_id)
+        with self._capture_lock:
+            stale = [
+                k
+                for k, item in self._captures.items()
+                if k[0] == scope["environment"]
+                and k[1] == scope["organization"]
+                and str(item.context_grant_id) == target_grant
+            ]
+            for k in stale:
+                self._captures.pop(k, None)
+
+    def _require_active_grant(
+        self,
+        connection: Connection,
+        scope: dict[str, str],
+        context: TrustedExecutionContext,
+        context_grant_id: UUID,
+        target_ref: UUID | None,
+    ) -> Any:
+        row = self._grant_row(connection, scope, context_grant_id)
+        if row["principal_id"] != str(context.executor_id):
+            raise ContextFailure(403, "CONTEXT_GRANT_DENIED", "当前授权不属于当前员工")
+        if row["state"] != ContextGrantState.ACTIVE.value:
+            self._purge_grant_captures(scope, context_grant_id)
+            raise ContextFailure(403, "CONTEXT_GRANT_REVOKED", "上下文采集授权已撤销或停用")
+        if _utc(row["expires_at"]) <= datetime.now(UTC):
+            self._purge_grant_captures(scope, context_grant_id)
+            raise ContextFailure(403, "CONTEXT_GRANT_EXPIRED", "上下文采集授权已过期")
+        if target_ref is not None and str(target_ref) not in [str(item) for item in row["targets"]]:
+            raise ContextFailure(403, "CONTEXT_TARGET_OUT_OF_SCOPE", "目标窗口超出授权范围")
+        return row
+
+    def register_capture(
+        self,
+        context: TrustedExecutionContext,
+        body: ContextCaptureInput,
+        key: str,
+    ) -> ContextCaptureView:
+        self._require_action(context, "context_grant.write")
+        digest = _digest(
+            {
+                "capture_ref": str(body.capture_ref),
+                "context_grant_id": str(body.context_grant_id),
+                "target_ref": str(body.target_ref),
+                "window_title": body.window_title,
+            }
+        )
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            replay = self._replay(connection, context, "context.capture.register", key, digest)
+            if replay is not None:
+                return ContextCaptureView.model_validate(replay)
+            self._require_active_grant(
+                connection, scope, context, body.context_grant_id, body.target_ref
+            )
+            view = ContextCaptureView(
+                capture_ref=body.capture_ref,
+                context_grant_id=body.context_grant_id,
+                target_ref=body.target_ref,
+                window_title=body.window_title,
+                image_data_url=body.image_data_url,
+                width=body.width,
+                height=body.height,
+                captured_at=datetime.now(UTC),
+            )
+            cache_key = (
+                scope["environment"],
+                scope["organization"],
+                str(context.executor_id),
+                str(body.capture_ref),
+            )
+            with self._capture_lock:
+                if len(self._captures) >= 64:
+                    oldest_key = next(iter(self._captures))
+                    self._captures.pop(oldest_key, None)
+                self._captures[cache_key] = view
+            self._audit(
+                connection,
+                context,
+                resource_id=body.capture_ref,
+                event_type="context.capture.registered",
+                object_ref=f"context.capture:{body.capture_ref}",
+                object_version=1,
+                evidence=[str(body.context_grant_id), str(body.target_ref)],
+            )
+            metadata_summary = {
+                "capture_ref": str(view.capture_ref),
+                "context_grant_id": str(view.context_grant_id),
+                "target_ref": str(view.target_ref),
+                "window_title": view.window_title,
+                "image_data_url": "data:image/png;base64,REDACTED",
+                "width": view.width,
+                "height": view.height,
+                "captured_at": view.captured_at.isoformat(),
+            }
+            self._remember(
+                connection,
+                context,
+                operation="context.capture.register",
+                key=key,
+                digest=digest,
+                resource_id=str(body.capture_ref),
+                version=1,
+                response=metadata_summary,
+            )
+            return view
+
+    def get_capture(
+        self,
+        context: TrustedExecutionContext,
+        capture_ref: UUID,
+    ) -> ContextCaptureView:
+        self._require_action(context, "context_grant.read")
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            cache_key = (
+                scope["environment"],
+                scope["organization"],
+                str(context.executor_id),
+                str(capture_ref),
+            )
+            with self._capture_lock:
+                view = self._captures.get(cache_key)
+            if view is None:
+                raise ContextFailure(404, "CONTEXT_CAPTURE_UNAVAILABLE", "受控窗口截图不存在或已清理")
+            self._require_active_grant(
+                connection, scope, context, view.context_grant_id, view.target_ref
+            )
+            return view
+
+    def generate_guidance(
+        self,
+        context: TrustedExecutionContext,
+        body: ContextGuidanceInput,
+        key: str,
+    ) -> ContextGuidanceView:
+        del key
+        self._require_action(context, "context_grant.read")
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            self._require_active_grant(
+                connection, scope, context, body.context_grant_id, body.target_ref
+            )
+            target_name = self._target_name(connection, scope, body.target_ref)
+        image_data_url: str | None = None
+        window_title = body.window_title or target_name
+        if body.capture_ref is not None:
+            capture = self.get_capture(context, body.capture_ref)
+            if (
+                capture.context_grant_id != body.context_grant_id
+                or capture.target_ref != body.target_ref
+            ):
+                raise ContextFailure(403, "CONTEXT_CAPTURE_SCOPE_MISMATCH", "截图与当前上下文授权不匹配")
+            image_data_url = capture.image_data_url
+            window_title = capture.window_title
+        if self.guidance_generator is None:
+            raise ContextFailure(
+                503,
+                "GUIDANCE_MODEL_UNAVAILABLE",
+                "当前环境尚未配置真实多模态指导模型通道，无法生成窗口操作指导",
+            )
+        view = self.guidance_generator(
+            context=context,
+            grant_id=body.context_grant_id,
+            target_ref=body.target_ref,
+            question=body.question,
+            window_title=window_title,
+            image_data_url=image_data_url,
+            text_excerpt=body.text_excerpt,
+        )
+        with self.engine.begin() as connection:
+            self._scope(connection, context)
+            self._audit(
+                connection,
+                context,
+                resource_id=view.guidance_id,
+                event_type="context.guidance.generated",
+                object_ref=f"context.guidance:{view.guidance_id}",
+                object_version=1,
+                evidence=[str(body.context_grant_id), str(body.target_ref)],
+            )
+        return view
 
     def get_policy(self, context: TrustedExecutionContext) -> DataProcessingPolicyView:
         self._require_action(context, "context.policy.read")

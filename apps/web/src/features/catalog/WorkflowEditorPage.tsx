@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ModelView } from "@senly/contracts/capabilities";
 import type {
   ApplicationView,
   ApplicationWorkflowInput,
@@ -15,7 +16,9 @@ import { resourceKey } from "../../app/context";
 import { Dialog } from "../../components/Dialog";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { PageHead, icon } from "../../shell/ShellChrome";
+import { modelPageValidator } from "../model_gateway/api";
 import ProjectFlowRunRecords from "../runtime/ProjectFlowRunRecords";
+import { listTools, type ToolView } from "../tooling/api";
 import WorkflowFeaturesWorkbench from "./WorkflowFeaturesWorkbench";
 import WorkflowTriggerWorkbench from "./WorkflowTriggerWorkbench";
 import { WorkflowPackageWorkbench } from "./WorkflowPackageWorkbench";
@@ -23,7 +26,9 @@ import "../../../../../design/ui/new/Senly_AIplatform_v10/assets/vendor/editors.
 import {
   getApplicationWorkflow,
   loadProjectConfiguration,
+  readAll,
   saveApplicationWorkflow,
+  scopeAllows,
 } from "./api";
 import { projectStage, projectTypes } from "./project-directory";
 import {
@@ -156,6 +161,36 @@ function WorkflowEditor({
     queryFn: loadWorkflowEditor,
     staleTime: Infinity,
     retry: false,
+  });
+  const runtimeOptions = useQuery({
+    queryKey: resourceKey(context, "workflow-editor-runtime-options"),
+    queryFn: async ({ signal }) => {
+      const session = await api.session(signal);
+      const canReadModels = session.capabilities.some(
+        (grant) =>
+          grant.action === "model.read" &&
+          grant.environment_id === context.environment_id &&
+          grant.organization_id === context.organization_id &&
+          grant.purpose === context.purpose,
+      );
+      const canReadTools = scopeAllows(
+        session,
+        context,
+        context.organization_id,
+        "tool.read",
+      );
+      const [models, tools] = await Promise.all([
+        canReadModels
+          ? readAll((q) =>
+              api.read(`/api/v1/models?${q}`, modelPageValidator, signal),
+            )
+          : ([] as ModelView[]),
+        canReadTools
+          ? listTools(api, signal).then((page) => page.items)
+          : ([] as ToolView[]),
+      ]);
+      return { models, tools };
+    },
   });
 
   function capture() {
@@ -489,6 +524,8 @@ function WorkflowEditor({
           graph={graph}
           editable={canEdit}
           editors={library.data}
+          models={runtimeOptions.data?.models ?? []}
+          tools={runtimeOptions.data?.tools ?? []}
           apply={(value) => {
             editor.current?.graph.updateText(value.id, value.title);
             editor.current?.graph.setProperties(value.id, { workflow: value });

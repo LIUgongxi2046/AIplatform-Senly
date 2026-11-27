@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Annotated, Any
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ContextGrantState(StrEnum):
@@ -184,4 +184,77 @@ class ContextDraftView(BaseModel):
     transcript: str
     key_fields: dict[str, Any]
     verified: bool
+    created_at: datetime
+
+
+class ContextCaptureInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    capture_ref: UUID
+    context_grant_id: UUID
+    target_ref: UUID
+    window_title: Annotated[str, Field(min_length=1, max_length=256)]
+    image_data_url: Annotated[str, Field(min_length=32, max_length=6_000_000)]
+    width: Annotated[int | None, Field(ge=1, le=8192)] = None
+    height: Annotated[int | None, Field(ge=1, le=8192)] = None
+
+    @field_validator("image_data_url")
+    @classmethod
+    def validate_image_data_url(cls, value: str) -> str:
+        prefixes = (
+            "data:image/png;base64,",
+            "data:image/jpeg;base64,",
+            "data:image/webp;base64,",
+        )
+        if not value.startswith(prefixes):
+            raise ValueError("截图载荷必须为 base64 PNG/JPEG/WEBP Data URL")
+        return value
+
+
+class ContextCaptureView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    capture_ref: UUID
+    context_grant_id: UUID
+    target_ref: UUID
+    window_title: str
+    image_data_url: str
+    width: int | None
+    height: int | None
+    captured_at: datetime
+
+
+class GuidanceStepView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    step_index: Annotated[int, Field(ge=1)]
+    title: Annotated[str, Field(min_length=1, max_length=200)]
+    instruction: Annotated[str, Field(min_length=1, max_length=2000)]
+    highlight_region: Annotated[str | None, Field(max_length=200)] = None
+    caution: Annotated[str | None, Field(max_length=500)] = None
+
+
+class ContextGuidanceInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    context_grant_id: UUID
+    target_ref: UUID
+    question: Annotated[str, Field(min_length=1, max_length=2000)]
+    capture_ref: UUID | None = None
+    window_title: Annotated[str | None, Field(max_length=256)] = None
+    text_excerpt: Annotated[str | None, Field(max_length=4000)] = None
+
+
+class ContextGuidanceView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    guidance_id: UUID
+    context_grant_id: UUID
+    target_ref: UUID
+    summary: str
+    steps: list[GuidanceStepView]
+    model_run_id: UUID | None
+    model_call_id: UUID | None
+    model_version: str
+    provider_request_id: str | None
     created_at: datetime

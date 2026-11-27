@@ -113,3 +113,32 @@ def test_duplicate_identifier_conflict(env: Any) -> None:
     )
     assert second.status_code == 409, second.text
     assert second.json()["code"] == "SEMANTICS_IDENTIFIER_CONFLICT"
+
+
+def test_publishing_replacement_preserves_previous_metric_definition(env: Any) -> None:
+    path = "/api/v1/semantics/metrics"
+    created = env.client.post(path, json=metric_payload(), headers=env.headers({"metric.create"}, key="v1"))
+    assert created.status_code == 201, created.text
+    original = f"{path}/{created.json()['metric_id']}"
+    published = env.client.post(f"{original}/publish", json={"reason": "第一版指标口径已核验"},
+                                headers=env.headers({"metric.publish"}, key="publish-v1"))
+    assert published.status_code == 200, published.text
+    revision_headers = env.headers({"metric.update_draft"}, key="draft-v2")
+    revision_headers["If-Match"] = published.headers["ETag"]
+    draft = env.client.post(f"{original}/revisions", json=metric_payload(name="门店净销售额"),
+                            headers=revision_headers)
+    assert draft.status_code == 201, draft.text
+    assert draft.json()["version"] == "2"
+    assert draft.json()["status"] == "Draft"
+    read = env.headers({"metric.read"})
+    listed = env.client.get(path, params={"status": "Published"}, headers=read).json()["items"]
+    assert [item["metric_id"] for item in listed] == [created.json()["metric_id"]]
+    replacement = env.client.post(f"{path}/{draft.json()['metric_id']}/publish",
+                                  json={"reason": "新修订已经独立核验"},
+                                  headers=env.headers({"metric.publish"}, key="publish-v2"))
+    assert replacement.status_code == 200, replacement.text
+    listed = env.client.get(path, params={"status": "Published"}, headers=read).json()["items"]
+    assert [item["metric_id"] for item in listed] == [draft.json()["metric_id"]]
+    historical = env.client.get(original, headers=read).json()
+    assert historical["name"] == "净销售额" and historical["formula"] == metric_payload()["formula"]
+    assert historical["status"] == "Disabled"

@@ -17,10 +17,13 @@ from senly.training.models import (
     COURSE_STATUS_LABELS,
     ENROLLMENT_STATE_LABELS,
     AttemptInput,
+    AttemptPage,
     AttemptState,
     AttemptView,
     Chapter,
     ChapterView,
+    CourseExplainInput,
+    CourseExplainView,
     CoursePage,
     CourseStatus,
     CourseSummaryView,
@@ -36,6 +39,7 @@ from senly.training.models import (
 )
 
 PrincipalPosition = Callable[[UUID], str | None]
+TutorAdvisor = Callable[[TrustedExecutionContext, CourseView, str], dict[str, Any]]
 
 
 class TrainingFailure(Exception):
@@ -72,11 +76,13 @@ class Training:
         policies: RetentionPolicySource,
         *,
         position_of: PrincipalPosition | None = None,
+        tutor_advisor: TutorAdvisor | None = None,
     ) -> None:
         self.engine = engine
         self.audit = audit
         self.policies = policies
         self.position_of = position_of
+        self.tutor_advisor = tutor_advisor
 
     def _scope(self, connection: Connection, context: TrustedExecutionContext) -> dict[str, str]:
         values = {
@@ -800,6 +806,85 @@ class Training:
                 version=str(row["version"]),
                 submitted_at=_utc(row["submitted_at"]),
             )
+
+    def list_attempts(self, context: TrustedExecutionContext, course_id: UUID) -> AttemptPage:
+        self._require_action(context, "training.attempt.read")
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            course_row = self._course_row(connection, scope, course_id)
+            self._guard_course(context, course_row)
+            rows = (
+                connection.execute(
+                    select(store.attempt)
+                    .where(
+                        store.attempt.c.environment_id == scope["environment"],
+                        store.attempt.c.organization_id == scope["organization"],
+                        store.attempt.c.course_id == str(course_id),
+                        store.attempt.c.principal_id == str(context.executor_id),
+                    )
+                    .order_by(
+                        store.attempt.c.submitted_at.desc(),
+                        store.attempt.c.attempt_id.desc(),
+                    )
+                )
+                .mappings()
+                .all()
+            )
+            items = [
+                AttemptView(
+                    environment_id=UUID(row["environment_id"]),
+                    organization_id=UUID(row["organization_id"]),
+                    attempt_id=UUID(row["attempt_id"]),
+                    attempt_number=row["attempt_number"],
+                    course_id=UUID(row["course_id"]),
+                    principal_id=UUID(row["principal_id"]),
+                    question_bank_version=row["question_bank_version"],
+                    score=row["score"],
+                    pass_score=row["pass_score"],
+                    passed=row["passed"] == "true",
+                    state=row["state"],
+                    state_label=ATTEMPT_STATE_LABELS[AttemptState(row["state"])],
+                    score_basis=[
+                        ScoreBasisView.model_validate(dict(item)) for item in row["score_basis"]
+                    ],
+                    retraining_requirement=row["retraining_requirement"],
+                    version=str(row["version"]),
+                    submitted_at=_utc(row["submitted_at"]),
+                )
+                for row in rows
+            ]
+            return AttemptPage(items=items, total=len(items), as_of=datetime.now(UTC))
+
+    def explain_course(
+        self, context: TrustedExecutionContext, course_id: UUID, body: CourseExplainInput
+    ) -> CourseExplainView:
+        self._require_action(context, "training.course.read")
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            row = self._course_row(connection, scope, course_id)
+            self._guard_course(context, row)
+        course_view = self.get_course(context, course_id)
+        if self.tutor_advisor is None:
+            raise TrainingFailure(
+                503,
+                "MODEL_ADAPTER_UNAVAILABLE",
+                "真实大模型通道未就绪，无法提供课程讲解",
+            )
+        result = self.tutor_advisor(context, course_view, body.question)
+        raw_basis = result.get("basis")
+        basis = (
+            [str(item) for item in raw_basis]
+            if isinstance(raw_basis, list)
+            else [f"{course_view.title} {course_view.syllabus_version}"]
+        )
+        return CourseExplainView(
+            course_id=course_id,
+            answer=str(result["answer"]),
+            basis=basis,
+            model_call_id=(
+                str(result["model_call_id"]) if result.get("model_call_id") is not None else None
+            ),
+        )
 
 
 def _attempt_number(connection: Connection, scope: dict[str, str]) -> str:

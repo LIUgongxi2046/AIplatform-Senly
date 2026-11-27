@@ -68,7 +68,7 @@ def install_tooling(
     mode: str = "SIMULATED",
     ensure_tables: bool = False,
     grant_consumer: AccessGrantConsumer | None = None,
-) -> None:
+) -> Tooling:
     if not isinstance(engine, Engine):
         raise TypeError("tooling 需要 SQLAlchemy Engine")
     if ensure_tables:
@@ -649,3 +649,4 @@ def install_tooling(
         return tooling.create_draft(context, body, name_of(authenticated))
 
     application.include_router(router)
+    return tooling

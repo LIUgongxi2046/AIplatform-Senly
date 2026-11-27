@@ -123,7 +123,7 @@ def test_body_and_download_recheck_independent_current_permissions(
     assert fr01.client.get(endpoint, headers=fr01.headers()).status_code == 200
     denied_download = fr01.client.get(endpoint + "/download", headers=fr01.headers())
     assert denied_download.status_code == 403
-    assert denied_download.json()["code"] == "CONVERSATION_DENIED"
+    assert denied_download.json()["code"] == "RESOURCE_ACCESS_DENIED"
 
     current = fr01.environment.identity
     without_read = tuple(
@@ -143,7 +143,7 @@ def test_body_and_download_recheck_independent_current_permissions(
     fr01.environment.identity = updated
     denied_read = fr01.client.get(endpoint, headers=fr01.headers())
     assert denied_read.status_code == 403, denied_read.text
-    assert denied_read.json()["code"] == "CONVERSATION_DENIED"
+    assert denied_read.json()["code"] == "RESOURCE_ACCESS_DENIED"
 
 
 def test_reference_scope_and_unknown_identifiers_do_not_leak_content(

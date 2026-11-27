@@ -1,9 +1,11 @@
-from datetime import UTC, datetime
+import re
+from collections.abc import Callable
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.engine import Connection, Engine, RowMapping
 from sqlalchemy.sql import text
 
@@ -48,11 +50,27 @@ class SuppliersService:
         policies: RetentionPolicySource,
         *,
         principal_name: Any | None = None,
+        on_review_created: Callable[
+            [TrustedExecutionContext, ProfileView, MaterialView, ReviewView], None
+        ]
+        | None = None,
     ) -> None:
         self.engine = engine
         self.audit = audit
         self.policies = policies
         self.principal_name = principal_name
+        self.on_review_created = on_review_created
+
+    @staticmethod
+    def _is_expired(expiry: str) -> bool:
+        raw = expiry.strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+            raise SuppliersFailure(
+                422,
+                SuppliersFailureCode.INVALID.value,
+                "资质有效期格式无效，应为 YYYY-MM-DD",
+            )
+        return date.fromisoformat(raw) < datetime.now(UTC).date()
 
     def _scope(self, connection: Connection, context: TrustedExecutionContext) -> dict[str, str]:
         values = {
@@ -180,7 +198,7 @@ class SuppliersService:
     def _time(value: Any) -> datetime:
         if not isinstance(value, datetime):
             raise TypeError("时间字段类型无效")
-        return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
+        return value.astimezone(UTC) if value.tzinfo is not None else value.replace(tzinfo=UTC)
 
     @staticmethod
     def _definition(body: BaseModel) -> dict[str, Any]:
@@ -389,7 +407,6 @@ class SuppliersService:
         self, context: TrustedExecutionContext, body: MaterialCreateInput, key: str
     ) -> MaterialView:
         self._require_action(context, "supplier_material.create")
-        now = datetime.now(UTC)
         digest = parameter_digest({"body": body.model_dump(mode="json")})
         with self.engine.begin() as connection:
             scope = self._scope(connection, context)
@@ -397,6 +414,8 @@ class SuppliersService:
             if replay is not None:
                 return MaterialView.model_validate(replay)
             material_id = str(store.new_id())
+            self._profile_row(connection, scope, body.supplier_id, lock=True)
+            now = datetime.now(UTC)
             connection.execute(
                 store.supplier_material.insert().values(
                     environment_id=scope["environment"],
@@ -414,6 +433,15 @@ class SuppliersService:
                     updated_at=now,
                     created_by=str(context.executor_id),
                 )
+            )
+            connection.execute(
+                store.supplier_profile.update()
+                .where(
+                    store.supplier_profile.c.environment_id == scope["environment"],
+                    store.supplier_profile.c.organization_id == scope["organization"],
+                    store.supplier_profile.c.supplier_id == body.supplier_id,
+                )
+                .values(status=SupplierStatus.PENDING_REVIEW.value, updated_at=now)
             )
             self._audit(
                 connection,
@@ -439,6 +467,26 @@ class SuppliersService:
             )
             return view
 
+    def _require_current_material(
+        self, connection: Connection, scope: dict[str, str], material: RowMapping
+    ) -> None:
+        table = store.supplier_material
+        current_id = connection.scalar(
+            select(table.c.material_id)
+            .where(
+                table.c.environment_id == scope["environment"],
+                table.c.organization_id == scope["organization"],
+                table.c.supplier_id == material["supplier_id"],
+                table.c.material_type == material["material_type"],
+            )
+            .order_by(table.c.created_at.desc(), table.c.material_id.desc())
+            .limit(1)
+        )
+        if current_id != material["material_id"]:
+            raise SuppliersFailure(
+                409, SuppliersFailureCode.CONFLICT.value, "证照已有新版本，请读取当前材料并复核"
+            )
+
     def _review_view(self, row: RowMapping) -> ReviewView:
         return ReviewView(
             review_id=str(row["review_id"]),
@@ -457,13 +505,27 @@ class SuppliersService:
         self._require_action(context, "supplier_review.create")
         now = datetime.now(UTC)
         digest = parameter_digest({"body": body.model_dump(mode="json")})
+        profile_view: ProfileView | None = None
+        material_view: MaterialView | None = None
+        created_view: ReviewView | None = None
         with self.engine.begin() as connection:
             scope = self._scope(connection, context)
             replay = self._replay(connection, context, "create_review", key, digest)
             if replay is not None:
                 return ReviewView.model_validate(replay)
-            material = self._material_row(connection, scope, body.material_id, lock=True)
+            material = self._material_row(connection, scope, body.material_id, lock=False)
             supplier_id = str(material["supplier_id"])
+            self._profile_row(connection, scope, supplier_id, lock=True)
+            self._require_current_material(connection, scope, material)
+            if (
+                body.decision is ReviewDecision.CONFIRM
+                and self._is_expired(str(material["expiry"]))
+            ):
+                raise SuppliersFailure(
+                    409,
+                    SuppliersFailureCode.EXPIRED.value,
+                    "当前供应商证照已过期，不能确认为有效",
+                )
             review_id = str(store.new_id())
             connection.execute(
                 store.supplier_review.insert().values(
@@ -479,16 +541,20 @@ class SuppliersService:
                     reviewed_at=now,
                 )
             )
-            if body.decision is ReviewDecision.CONFIRM:
-                connection.execute(
-                    store.supplier_profile.update()
-                    .where(
-                        store.supplier_profile.c.supplier_id == supplier_id,
-                        store.supplier_profile.c.environment_id == scope["environment"],
-                        store.supplier_profile.c.organization_id == scope["organization"],
-                    )
-                    .values(status=SupplierStatus.VERIFIED.value, updated_at=now)
+            next_status = (
+                SupplierStatus.VERIFIED.value
+                if body.decision is ReviewDecision.CONFIRM
+                else SupplierStatus.PENDING_REVIEW.value
+            )
+            connection.execute(
+                store.supplier_profile.update()
+                .where(
+                    store.supplier_profile.c.supplier_id == supplier_id,
+                    store.supplier_profile.c.environment_id == scope["environment"],
+                    store.supplier_profile.c.organization_id == scope["organization"],
                 )
+                .values(status=next_status, updated_at=now)
+            )
             self._audit(
                 connection,
                 context,
@@ -498,7 +564,7 @@ class SuppliersService:
                 object_version=1,
                 evidence=[body.basis],
             )
-            view = ReviewView(
+            created_view = ReviewView(
                 review_id=review_id,
                 supplier_id=supplier_id,
                 material_id=body.material_id,
@@ -516,9 +582,20 @@ class SuppliersService:
                 digest=digest,
                 resource_id=review_id,
                 version=1,
-                response=view.model_dump(mode="json"),
+                response=created_view.model_dump(mode="json"),
             )
-            return view
+            profile_view = self._profile_view(
+                self._profile_row(connection, scope, supplier_id, lock=False)
+            )
+            material_view = self._material_view_with_supplier(connection, scope, material)
+        if (
+            self.on_review_created is not None
+            and profile_view is not None
+            and material_view is not None
+            and created_view is not None
+        ):
+            self.on_review_created(context, profile_view, material_view, created_view)
+        return created_view
 
     def get_submission_context(
         self, context: TrustedExecutionContext, supplier_id: str, material_id: str
@@ -532,6 +609,10 @@ class SuppliersService:
             material = self._material_view_with_supplier(
                 connection, scope, self._material_row(connection, scope, material_id, lock=False)
             )
+            if material.supplier_id != supplier_id:
+                raise SuppliersFailure(
+                    404, SuppliersFailureCode.UNAVAILABLE.value, "当前供应商没有对应材料"
+                )
             review_row = (
                 connection.execute(
                     select(store.supplier_review)
@@ -561,18 +642,32 @@ class SuppliersService:
                 .mappings()
                 .one_or_none()
             )
-            submission = None if submission_row is None else self._submission_view(submission_row)
+            submission = (
+                None
+                if submission_row is None
+                else self._submission_view(
+                    submission_row,
+                    supplier_name=profile.supplier_name,
+                    material_version=material.material_version,
+                )
+            )
             return SubmissionContext(
                 profile=profile, material=material, review=review, submission=submission
             )
 
-    def _submission_view(self, row: RowMapping) -> SubmissionView:
+    def _submission_view(
+        self,
+        row: RowMapping,
+        *,
+        supplier_name: str = "",
+        material_version: str = "",
+    ) -> SubmissionView:
         return SubmissionView(
             submission_id=str(row["submission_id"]),
             supplier_id=str(row["supplier_id"]),
-            supplier_name="",
+            supplier_name=supplier_name,
             material_id=str(row["material_id"]),
-            material_version="",
+            material_version=material_version,
             confirmant_name=str(row["confirmant_name"]),
             conclusion=str(row["conclusion"]),
             original_application=str(row["original_application"]),
@@ -583,6 +678,35 @@ class SuppliersService:
             created_at=self._time(row["created_at"]),
             updated_at=self._time(row["updated_at"]),
         )
+
+    def get_submission(
+        self, context: TrustedExecutionContext, submission_id: str
+    ) -> SubmissionView:
+        self._require_action(context, "supplier_submission.read")
+        with self.engine.connect() as connection:
+            scope = self._scope(connection, context)
+            row = (
+                connection.execute(
+                    select(store.supplier_submission).where(
+                        store.supplier_submission.c.environment_id == scope["environment"],
+                        store.supplier_submission.c.organization_id == scope["organization"],
+                        store.supplier_submission.c.submission_id == submission_id,
+                    )
+                )
+                .mappings()
+                .one_or_none()
+            )
+            if row is None:
+                raise SuppliersFailure(
+                    404, SuppliersFailureCode.UNAVAILABLE.value, "当前范围没有对应采购提交记录"
+                )
+            profile = self._profile_row(connection, scope, str(row["supplier_id"]), lock=False)
+            material = self._material_row(connection, scope, str(row["material_id"]), lock=False)
+            return self._submission_view(
+                row,
+                supplier_name=str(profile["supplier_name"]),
+                material_version=str(material["material_version"]),
+            )
 
     def create_submission(
         self, context: TrustedExecutionContext, body: SubmissionCreateInput, key: str
@@ -596,7 +720,18 @@ class SuppliersService:
             if replay is not None:
                 return SubmissionView.model_validate(replay)
             profile = self._profile_row(connection, scope, body.supplier_id, lock=True)
-            material = self._material_row(connection, scope, body.material_id, lock=True)
+            material = self._material_row(connection, scope, body.material_id, lock=False)
+            if str(material["supplier_id"]) != body.supplier_id:
+                raise SuppliersFailure(
+                    404, SuppliersFailureCode.UNAVAILABLE.value, "当前供应商没有对应材料"
+                )
+            self._require_current_material(connection, scope, material)
+            if self._is_expired(str(material["expiry"])):
+                raise SuppliersFailure(
+                    409,
+                    SuppliersFailureCode.EXPIRED.value,
+                    "当前供应商证照已过期，不能提交原系统",
+                )
             review_row = (
                 connection.execute(
                     select(store.supplier_review)
@@ -682,3 +817,119 @@ class SuppliersService:
             if name is not None and name.strip():
                 return name
         return str(context.executor_id)
+
+
+def seed_reference_data(
+    engine: Engine,
+    environment_id: UUID,
+    organization_id: UUID,
+    *,
+    actor_id: UUID,
+) -> None:
+    now = datetime.now(UTC)
+    environment = str(environment_id)
+    organization = str(organization_id)
+    scope = {"environment_id": environment, "organization_id": organization}
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "SELECT set_config('senly.environment_id',:environment_id,true),"
+                "set_config('senly.organization_id',:organization_id,true)"
+            ),
+            scope,
+        )
+        existing = int(
+            connection.execute(
+                select(func.count())
+                .select_from(store.supplier_profile)
+                .where(
+                    store.supplier_profile.c.environment_id == environment,
+                    store.supplier_profile.c.organization_id == organization,
+                )
+            ).scalar_one()
+        )
+        if existing > 0:
+            return
+        suppliers = [
+            (
+                "华南医药供应有限公司",
+                "SUP-00246",
+                12,
+                "2027-06-30",
+                "经营资质",
+                "v2.3",
+                "一致",
+                "经营资质.pdf 第 2 页",
+                "2027-06-30",
+                "2027-06-30",
+            ),
+            (
+                "粤康医疗用品有限公司",
+                "SUP-00247",
+                8,
+                "2027-09-15",
+                "医疗器械经营备案",
+                "v1.5",
+                "一致",
+                "医疗器械经营备案.pdf 第 1 页",
+                "2027-09-15",
+                "2027-09-15",
+            ),
+            (
+                "岭南康源医药有限公司",
+                "SUP-00248",
+                10,
+                "2025-12-31",
+                "药品经营许可证",
+                "v1.1",
+                "证件已过期",
+                "药品经营许可证.pdf 第 3 页",
+                "2025-12-31",
+                "2025-12-31",
+            ),
+        ]
+        for (
+            name,
+            archive_number,
+            material_count,
+            expiry,
+            material_type,
+            material_version,
+            check_result,
+            source_location,
+            extracted_value,
+            audited_value,
+        ) in suppliers:
+            supplier_id = str(store.new_id())
+            material_id = str(store.new_id())
+            connection.execute(
+                store.supplier_profile.insert().values(
+                    **scope,
+                    supplier_id=supplier_id,
+                    supplier_name=name,
+                    archive_number=archive_number,
+                    material_count=material_count,
+                    qualification_expiry=expiry,
+                    status=SupplierStatus.PENDING_REVIEW.value,
+                    created_at=now,
+                    updated_at=now,
+                    created_by=str(actor_id),
+                )
+            )
+            connection.execute(
+                store.supplier_material.insert().values(
+                    **scope,
+                    material_id=material_id,
+                    supplier_id=supplier_id,
+                    material_type=material_type,
+                    material_version=material_version,
+                    expiry=expiry,
+                    check_result=check_result,
+                    source_location=source_location,
+                    extracted_value=extracted_value,
+                    audited_value=audited_value,
+                    created_at=now,
+                    updated_at=now,
+                    created_by=str(actor_id),
+                )
+            )

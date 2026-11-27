@@ -1,3 +1,4 @@
+import type { ModelCallView } from "@senly/contracts/metering";
 import type { StepEvidenceView } from "@senly/contracts/runtime";
 import { parseRoute, routeHref } from "../../app/routes";
 import type { ScreenProps } from "../../app/SenlyApplication";
@@ -11,6 +12,7 @@ import {
   Pill,
   StatusPanel,
 } from "../../components/screen";
+import { listCalls } from "../model_gateway/api";
 import { getStepEvidence, readStepOutput } from "./api";
 import {
   formatMoment,
@@ -48,6 +50,63 @@ function elapsed(started: string | null, finished: string | null) {
   return started !== null && finished !== null
     ? `${Date.parse(finished) - Date.parse(started)} ms`
     : "未记录";
+}
+
+function formatCallUsage(call: ModelCallView) {
+  if (!call.native_usage.length) {
+    return call.usage_state === "Unknown" ? "供应商未返回，待核对" : "未记录";
+  }
+  return call.native_usage
+    .map(
+      (entry) =>
+        `${entry.source_field}: ${entry.quantity ?? "未知"} ${entry.native_unit} (${entry.state})`,
+    )
+    .join(" / ");
+}
+
+function SpanUsageFacts({
+  api,
+  runId,
+  callId,
+}: {
+  api: ScreenProps["api"];
+  runId: string;
+  callId: string;
+}) {
+  const callData = useLoad(
+    async (signal) => {
+      const page = await listCalls(api, signal, {
+        call_id: callId,
+        run_id: runId,
+      });
+      return page.items.find((item) => item.call_id === callId) ?? null;
+    },
+    [api, callId, runId],
+  );
+  if (callData.status === "loading") {
+    return <p className="caption">正在读取模型计量明细...</p>;
+  }
+  if (callData.status === "error") {
+    return <ErrorPanel error={callData.error} />;
+  }
+  const record = callData.data;
+  if (!record) {
+    return <p className="caption">暂未查询到对应模型调用计量记录。</p>;
+  }
+  return (
+    <Facts
+      fields={{
+        模型版本: `${record.configuration.provider} · ${record.configuration.model_version}`,
+        计量状态: `${record.send_state} / ${record.usage_state}`,
+        请求回执: record.provider_request_id ?? "未记录",
+        原生用量: formatCallUsage(record),
+        确认费用:
+          record.actual_amount === null
+            ? "待核对"
+            : `${record.actual_amount} ${record.currency}`,
+      }}
+    />
+  );
 }
 
 function OriginalDocuments({
@@ -318,6 +377,11 @@ function EvidencePanels({
             <Panel title="计量回执">
               <div className="obs-call">
                 <strong>{span.call_id}</strong>
+                <SpanUsageFacts
+                  api={api}
+                  runId={run.run_id}
+                  callId={span.call_id}
+                />
                 <ActionLink
                   href={relatedHref("U04", { call: span.call_id })}
                   label="查看调用费用"

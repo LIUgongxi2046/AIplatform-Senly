@@ -32,6 +32,14 @@ export const screens: ScreenModules = {
     import("./UsagePages").then((module) => ({
       default: module.TokenCostPage,
     })),
+  U02: () =>
+    import("./DeveloperUsagePages").then((module) => ({
+      default: module.PersonalUsagePage,
+    })),
+  U03: () =>
+    import("./DeveloperUsagePages").then((module) => ({
+      default: module.OrganizationUsagePage,
+    })),
   U04: () =>
     import("./UsagePages").then((module) => ({
       default: module.UsageDetailPage,
@@ -39,6 +47,22 @@ export const screens: ScreenModules = {
   U05: () =>
     import("./UsagePages").then((module) => ({
       default: module.BudgetConfigPage,
+    })),
+  U06: () =>
+    import("./DeveloperUsagePages").then((module) => ({
+      default: module.BillReconciliationPage,
+    })),
+  U07: () =>
+    import("./DeveloperUsagePages").then((module) => ({
+      default: module.MeteringCorrectionPage,
+    })),
+  U08: () =>
+    import("./EmployeeUsagePages").then((module) => ({
+      default: module.EmployeeUsageRankingPage,
+    })),
+  U09: () =>
+    import("./EmployeeUsagePages").then((module) => ({
+      default: module.EmployeeUsageDetailPage,
     })),
   L13: () =>
     import("./UsagePages").then((module) => ({

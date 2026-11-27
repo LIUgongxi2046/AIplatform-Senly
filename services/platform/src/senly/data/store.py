@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     MetaData,
     Numeric,
+    PrimaryKeyConstraint,
     String,
     Table,
     Text,
@@ -103,6 +104,18 @@ source_connection = Table(
     UniqueConstraint(
         "environment_id", "organization_id", "resource_id", name="source_resource_identity"
     ),
+)
+
+product_revision = Table(
+    "product_revision",
+    metadata,
+    *scope_columns(),
+    Column("resource_id", String(36), nullable=False),
+    Column("revision", BigInteger, nullable=False),
+    Column("payload", JSONB, nullable=False),
+    Column("source_snapshot", JSONB, nullable=False),
+    PrimaryKeyConstraint("environment_id", "organization_id", "resource_id", "revision"),
+    CheckConstraint("revision>0", name="data_product_positive_revision"),
 )
 
 source_quality_rule = Table(

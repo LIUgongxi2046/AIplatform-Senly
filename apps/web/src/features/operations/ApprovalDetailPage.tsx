@@ -2,7 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import {
+  ActionLink,
   DetailScreen,
+  PrimaryAction,
   type FieldEntry,
   type PhaseState,
   type ScreenDefinition,
@@ -99,6 +101,8 @@ export function ApprovalDetailPage({ context, api, params }: ScreenProps) {
   const item = query.data;
   const fields: FieldEntry[] = [
     { name: "审批编号", value: item.approval_number },
+    ...(item.case_number ? [{ name: "业务对象", value: item.case_number }] : []),
+    ...(item.run_id ? [{ name: "关联审批任务", value: item.run_id }] : []),
     { name: "申请人", value: item.applicant_name },
     { name: "审批人", value: item.approver_name },
     { name: "决定", value: item.decision === null ? "尚未决定" : item.decision === "approve" ? "同意" : "拒绝" },
@@ -125,6 +129,15 @@ export function ApprovalDetailPage({ context, api, params }: ScreenProps) {
     primary_action: "核验执行条件",
     role: "申请及审批人员",
   };
+  const timelinessHref = `#L11?approval=${encodeURIComponent(item.approval_id)}&case=${encodeURIComponent(item.case_id)}`;
+  const r03Href =
+    item.run_id && item.wait_id
+      ? `#R03?run=${encodeURIComponent(item.run_id)}&wait=${encodeURIComponent(item.wait_id)}&return=${encodeURIComponent(`#I06?approval=${item.approval_id}&case=${item.case_id}`)}`
+      : null;
+  const i07Href =
+    item.status === "Approved" && item.case_number
+      ? `#I07?case=${encodeURIComponent(item.case_number)}${item.run_id ? `&run=${encodeURIComponent(item.run_id)}` : ""}`
+      : null;
   return (
     <DetailScreen
       screen={screen}
@@ -132,7 +145,25 @@ export function ApprovalDetailPage({ context, api, params }: ScreenProps) {
       fields={fields}
       sections={sections}
       currentSection="I06"
-      primaryHref={`#L11?approval=${encodeURIComponent(item.approval_id)}&case=${encodeURIComponent(item.case_id)}`}
+      actions={
+        <>
+          <PrimaryAction label={screen.primary_action} href={timelinessHref} />
+          {item.status === "Pending" && r03Href ? (
+            <ActionLink
+              href={r03Href}
+              label="前往 R03 人工审批"
+              kind="button primary"
+            />
+          ) : null}
+          {i07Href ? (
+            <ActionLink
+              href={i07Href}
+              label="前往 I07 提交业务单据"
+              kind="button primary"
+            />
+          ) : null}
+        </>
+      }
       activity={[
         {
           avatar: "李",
@@ -156,8 +187,14 @@ export function ApprovalDetailPage({ context, api, params }: ScreenProps) {
         {
           id: "L11",
           label: "审批时效核查",
-          href: `#L11?approval=${encodeURIComponent(item.approval_id)}&case=${encodeURIComponent(item.case_id)}`,
+          href: timelinessHref,
         },
+        ...(r03Href
+          ? [{ id: "R03", label: "R03 人工审批", href: r03Href }]
+          : []),
+        ...(i07Href
+          ? [{ id: "I07", label: "提交业务单据", href: i07Href }]
+          : []),
       ]}
       timeline={phases(item)}
     />

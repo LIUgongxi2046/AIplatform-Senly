@@ -146,6 +146,28 @@ export class ApiClient {
     );
   }
 
+  async putBinary(
+    path: string,
+    body: Uint8Array | ArrayBuffer | Blob,
+    contentType: string,
+    signal: AbortSignal,
+  ): Promise<void> {
+    const csrf = await this.csrf();
+    if (!csrf) throw new Error("当前会话缺少CSRF凭证");
+    const payload =
+      body instanceof Uint8Array
+        ? new Blob([new Uint8Array(body)], { type: contentType })
+        : body;
+    await this.response(path, signal, {
+      method: "PUT",
+      headers: {
+        "Content-Type": contentType,
+        "X-CSRF-Token": csrf,
+      },
+      body: payload,
+    });
+  }
+
   putVersioned<T>(
     path: string,
     body: unknown,

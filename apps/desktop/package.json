@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc"
+    "build": "tsc",
+    "start": "electron dist/cli.js"
   },
   "devDependencies": {
     "electron": "45.2.3"

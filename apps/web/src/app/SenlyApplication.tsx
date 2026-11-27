@@ -74,24 +74,296 @@ export type ScreenLoader = () => Promise<{
 export type ScreenModules = Partial<Record<string, ScreenLoader>>;
 export { contextStore } from "./context";
 
-const screensWithOwnHeading = new Set([
+export const screensWithOwnHeading = new Set([
   "A01",
   "A02",
-  "H01",
+  "B07",
+  "B08",
+  "B09",
+  "B19",
+  "B20",
+  "B21",
+  "B22",
+  "B23",
+  "B24",
+  "B28",
+  "C01",
+  "C02",
+  "C03",
+  "C04",
+  "C05",
+  "C06",
+  "C07",
+  "C08",
+  "C09",
+  "C10",
+  "C11",
+  "C12",
+  "C13",
   "D01",
   "D02",
   "D03",
+  "D04",
+  "D05",
+  "D06",
+  "D07",
+  "D08",
+  "D09",
+  "D10",
   "D11",
+  "D12",
+  "D13",
+  "D14",
+  "D15",
+  "E01",
+  "E02",
+  "E03",
+  "F01",
   "F02",
+  "F03",
+  "F04",
+  "F05",
+  "F06",
+  "F07",
   "F09",
   "F10",
   "F11",
   "F12",
+  "F13",
+  "F14",
+  "G01",
+  "G02",
+  "G04",
+  "G05",
+  "G06",
+  "G07",
+  "G08",
+  "H01",
+  "H02",
+  "I01",
+  "I02",
+  "I03",
+  "I04",
+  "I05",
+  "I06",
+  "I07",
+  "I08",
+  "I09",
+  "I10",
+  "I11",
+  "I12",
+  "I13",
+  "I14",
+  "I15",
+  "I16",
+  "I17",
+  "I18",
+  "J01",
+  "J02",
+  "J03",
+  "J04",
+  "J05",
+  "J06",
+  "J07",
+  "J08",
+  "K10",
+  "K13",
   "K15",
   "K20",
   "L01",
   "L04",
   "L05",
+  "L07",
+  "L08",
+  "L10",
+  "L11",
+  "L12",
+  "L14",
+  "L15",
+  "L17",
+  "L18",
+  "M01",
+  "M04",
+  "N01",
+  "N02",
+  "N03",
+  "N04",
+  "N05",
+  "N06",
+  "N07",
+  "N08",
+  "N12",
+  "N15",
+  "N16",
+  "O01",
+  "O02",
+  "O03",
+  "O04",
+  "O05",
+  "P01",
+  "P02",
+  "P03",
+  "P04",
+  "P05",
+  "P06",
+  "P07",
+  "P08",
+  "P09",
+  "P10",
+  "Q01",
+  "Q02",
+  "Q03",
+  "Q04",
+  "R01",
+  "R02",
+  "R03",
+  "R04",
+  "R05",
+  "R06",
+  "R07",
+  "R08",
+  "R09",
+  "S01",
+  "S02",
+  "S03",
+  "S04",
+  "S05",
+  "S06",
+  "T01",
+  "T02",
+  "T03",
+  "T04",
+  "T05",
+  "T06",
+  "T07",
+  "T08",
+  "T09",
+  "T10",
+  "T11",
+  "T12",
+  "T13",
+  "T14",
+  "U02",
+  "U03",
+  "U06",
+  "U07",
+  "U08",
+  "U09",
+  "V01",
+  "V02",
+  "V03",
+  "V04",
+  "V05",
+  "V06",
+  "W01",
+  "W04",
+  "W05",
+  "W06",
+  "W07",
+  "W08",
+  "W09",
+  "W10",
+  "W11",
+  "W12",
+  "W13",
+  "W14",
+  "X02",
+  "X03",
+  "Y01",
+  "Y02",
+  "Y03",
+  "Y04",
+  "Y05",
+  "Y06",
+  "Y07",
+  "Y08",
+  "Y09",
+  "Y10",
+  "Y11",
+  "Y12",
+  "Y13",
+  "Y14",
+  "Y15",
+  "Y16",
+  "Y17",
+  "Y18",
+  "Y19",
+  "Y20",
+  "Y21",
+  "Y22",
+  "Y23",
+  "Z01",
+  "Z02",
+  "Z03",
+  "Z04",
+  "Z05",
+  "Z06",
+  "Z07",
+  "Z08",
+]);
+
+export const screensWithOwnSecondaryNav = new Set([
+  "B07",
+  "B08",
+  "B09",
+  "B28",
+  "C06",
+  "C07",
+  "C08",
+  "C09",
+  "D02",
+  "D03",
+  "D05",
+  "D06",
+  "D07",
+  "D09",
+  "D10",
+  "D11",
+  "D12",
+  "D13",
+  "D14",
+  "D15",
+  "F01",
+  "F02",
+  "F04",
+  "F06",
+  "F09",
+  "F10",
+  "F11",
+  "F12",
+  "F14",
+  "G01",
+  "G02",
+  "G06",
+  "G08",
+  "H02",
+  "I16",
+  "I17",
+  "I18",
+  "J01",
+  "J02",
+  "J03",
+  "J04",
+  "J05",
+  "J06",
+  "J07",
+  "J08",
+  "L04",
+  "L14",
+  "L15",
+  "M01",
+  "M04",
+  "N12",
+  "N15",
+  "N16",
+  "P07",
+  "P08",
+  "P09",
+  "P10",
+  "Q01",
+  "Q02",
+  "Q03",
+  "Q04",
   "R01",
   "R02",
   "R03",
@@ -100,22 +372,49 @@ const screensWithOwnHeading = new Set([
   "R07",
   "R08",
   "R09",
-  "M01",
-  "M04",
-  "G01",
-  "G02",
-  "G04",
-  "G05",
-  "G06",
-  "G07",
-  "L08",
-  "L17",
-  "O01",
-  "O02",
-  "O03",
-  "O04",
-  "O05",
-  "T14",
+  "S02",
+  "T01",
+  "T02",
+  "T03",
+  "T04",
+  "T05",
+  "T06",
+  "T07",
+  "T08",
+  "T09",
+  "T10",
+  "T11",
+  "T12",
+  "T13",
+  "U02",
+  "U03",
+  "U06",
+  "U07",
+  "U08",
+  "U09",
+  "V01",
+  "V02",
+  "V03",
+  "V04",
+  "V05",
+  "V06",
+  "W06",
+  "W07",
+  "W08",
+  "W09",
+  "W10",
+  "W11",
+  "W14",
+  "Y22",
+  "Y23",
+  "Z01",
+  "Z02",
+  "Z03",
+  "Z04",
+  "Z05",
+  "Z06",
+  "Z07",
+  "Z08",
 ]);
 
 class ErrorBoundary extends Component<
@@ -195,7 +494,10 @@ function Workspace({
   });
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [menu, setMenu] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => window.sessionStorage.getItem("senly.sidebar.collapsed") === "true",
+  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationExportDenial, setNotificationExportDenial] = useState<{
     locationKey: string;
     principalId: string;
@@ -213,10 +515,27 @@ function Workspace({
       ? notificationExportDenial.error
       : null;
   useEffect(() => {
-    document.body.classList.toggle("compact", menu);
-    document.body.classList.toggle("mobile-open", menu);
-    return () => document.body.classList.remove("compact", "mobile-open");
-  }, [menu]);
+    setMobileMenuOpen(false);
+  }, [route.screen_id, location.pathname, location.search]);
+  useEffect(() => {
+    document.body.classList.toggle("compact", sidebarCollapsed);
+    return () => document.body.classList.remove("compact");
+  }, [sidebarCollapsed]);
+  useEffect(() => {
+    document.body.classList.toggle("mobile-open", mobileMenuOpen);
+    return () => document.body.classList.remove("mobile-open");
+  }, [mobileMenuOpen]);
+  useEffect(() => {
+    document.body.classList.toggle("auth-page", route.screen_id === "L01");
+    document.body.classList.toggle(
+      "hey-launcher-page",
+      /^Y/.test(route.screen_id) && !["Y22", "Y23"].includes(route.screen_id),
+    );
+    document.title = screen ? `Senly · ${screen.page_name}` : "Senly · 工作台";
+    return () => {
+      document.body.classList.remove("auth-page", "hey-launcher-page");
+    };
+  }, [route.screen_id, screen]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -368,6 +687,12 @@ function Workspace({
       (item.page_name.includes(search) ||
         item.screen_id.includes(search.toUpperCase())),
   );
+  const workspaceShellV9 =
+    route.screen_id === "H01" ||
+    (workbench === "employee" &&
+      ["W01", "W06", "W12", "W10"].includes(route.screen_id))
+      ? workbench
+      : undefined;
   return (
     <>
       <a
@@ -400,31 +725,53 @@ function Workspace({
           onLogin={() => navigate("/L01")}
           onAccount={() => navigate("/X04")}
           onNotifications={() => navigate("/L04")}
-          menuOpen={menu}
-          onToggleMenu={() => setMenu(!menu)}
+          menuOpen={
+            window.innerWidth <= 960 ? mobileMenuOpen : !sidebarCollapsed
+          }
+          onToggleMenu={() => {
+            if (window.innerWidth <= 960) {
+              setMobileMenuOpen((current) => !current);
+              return;
+            }
+            setSidebarCollapsed((current) => {
+              const next = !current;
+              window.sessionStorage.setItem(
+                "senly.sidebar.collapsed",
+                String(next),
+              );
+              return next;
+            });
+          }}
         />
         <main
           id="content"
           tabIndex={-1}
           data-page={route.screen_id}
-          data-workspace-shell-v9={
-            route.screen_id === "H01" ||
-            (workbench === "employee" &&
-              ["W01", "W06", "W12", "W10"].includes(route.screen_id))
-              ? workbench
-              : undefined
+          data-workspace-shell-v9={workspaceShellV9}
+          data-workspace-section-v9={
+            workspaceShellV9 ? route.screen_id : undefined
           }
         >
           {session.isPending && <StatusPanel state="loading" />}
           {notificationDelivery.error !== null && (
             <section aria-label="通知连接状态">
               <ErrorPanel error={notificationDelivery.error} />
-              <button type="button" onClick={notificationDelivery.readOriginal}>
-                查询原送达结果
-              </button>
-              <button type="button" onClick={notificationDelivery.reconnect}>
-                重新连接通知
-              </button>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="button"
+                  onClick={notificationDelivery.readOriginal}
+                >
+                  查询原送达结果
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={notificationDelivery.reconnect}
+                >
+                  重新连接通知
+                </button>
+              </div>
             </section>
           )}
           {session.isError && !publicPage && !showPublicTerms && (
@@ -458,30 +805,7 @@ function Workspace({
               />
             )}
           {!projectTriggers &&
-            ![
-              "D02",
-              "D03",
-              "D11",
-              "F02",
-              "F09",
-              "F10",
-              "F11",
-              "F12",
-              "M01",
-              "M04",
-              "R01",
-              "R02",
-              "R03",
-              "R04",
-              "R06",
-              "R07",
-              "R08",
-              "R09",
-              "L04",
-              "G01",
-              "G02",
-              "G06",
-            ].includes(route.screen_id) && (
+            !screensWithOwnSecondaryNav.has(route.screen_id) && (
               <SecondaryNav
                 role={workbench}
                 currentId={route.screen_id}
@@ -731,6 +1055,7 @@ function Workspace({
           </div>
         </Dialog>
       )}
+      <div id="toast" role="status" aria-live="polite" />
     </>
   );
 }
@@ -786,14 +1111,21 @@ function NavigationGuard({
       <Workspace api={api} modules={modules} location={admitted} />
       {dirty && changed && (
         <Dialog title="处理未保存编辑" close={keep}>
-          <button type="button" onClick={keep}>
-            继续保留本次编辑
-          </button>
-          <button type="button" onClick={() => setAdmitted(location)}>
-            放弃编辑并离开
-          </button>
+          <div className="form-actions">
+            <button type="button" className="button primary" onClick={keep}>
+              继续保留本次编辑
+            </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() => setAdmitted(location)}
+            >
+              放弃编辑并离开
+            </button>
+          </div>
         </Dialog>
       )}
+      <div id="toast" role="status" aria-live="polite" />
     </>
   );
 }

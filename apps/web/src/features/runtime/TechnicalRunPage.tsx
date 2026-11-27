@@ -1,9 +1,11 @@
+import type { ModelCallView } from "@senly/contracts/metering";
 import {
   getTechnical,
   listStepSpans,
   readStepOutput,
   type TechnicalView,
 } from "./api";
+import { listCalls } from "../model_gateway/api";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { parseRoute, routeHref } from "../../app/routes";
 import {
@@ -20,6 +22,47 @@ import { ArtifactPreview } from "./ArtifactPreview";
 import { StepEvidenceLinks } from "./StepEvidenceLinks";
 import { formatMoment, statusClass, useLoad } from "./common";
 import { screenDefinition } from "./screens-data";
+
+function summarizeUsage(calls: ModelCallView[]) {
+  let promptTokens = 0;
+  let completionTokens = 0;
+  let totalTokens = 0;
+  let knownPrompt = false;
+  let knownCompletion = false;
+  let knownTotal = false;
+  for (const call of calls) {
+    for (const entry of call.native_usage) {
+      const qty = entry.quantity !== null ? Number(entry.quantity) : NaN;
+      if (entry.state !== "Known" || !Number.isFinite(qty)) continue;
+      if (
+        entry.source_field === "prompt_tokens" ||
+        entry.category === "INPUT"
+      ) {
+        promptTokens += qty;
+        knownPrompt = true;
+      } else if (
+        entry.source_field === "completion_tokens" ||
+        entry.category === "OUTPUT"
+      ) {
+        completionTokens += qty;
+        knownCompletion = true;
+      } else if (entry.category === "TOTAL") {
+        totalTokens += qty;
+        knownTotal = true;
+      }
+    }
+  }
+  if (!knownTotal && (knownPrompt || knownCompletion)) {
+    totalTokens = promptTokens + completionTokens;
+    knownTotal = true;
+  }
+  return {
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    hasKnown: knownPrompt || knownCompletion || knownTotal,
+  };
+}
 
 function StepEvidence({
   api,
@@ -138,7 +181,10 @@ export default function TechnicalRunPage({
       ) {
         throw new Error("调用 Span 与当前运行不一致");
       }
-      return { view, spans: spans.items };
+      const calls: ModelCallView[] = spans.items.length
+        ? (await listCalls(api, signal, { run_id })).items
+        : [];
+      return { view, spans: spans.items, calls };
     },
     [api, run_id, debugRun, serviceRun, project, kind, context.request_epoch],
   );
@@ -173,7 +219,8 @@ export default function TechnicalRunPage({
         )}
       </>
     );
-  const { view, spans } = data.data;
+  const { view, spans, calls } = data.data;
+  const usage = summarizeUsage(calls);
   const inspected = view.steps.filter(
     (item) =>
       (selectedStep === null || item.step_id === selectedStep) &&
@@ -314,6 +361,15 @@ export default function TechnicalRunPage({
               { name: "结果数量", value: String(view.results.length) },
               { name: "等待数量", value: String(view.waits.length) },
               { name: "事件数量", value: String(view.events.length) },
+              { name: "模型调用", value: String(calls.length) },
+              {
+                name: "Token 消耗",
+                value: calls.length
+                  ? usage.hasKnown
+                    ? `输入 ${usage.promptTokens} / 输出 ${usage.completionTokens} / 合计 ${usage.totalTokens}`
+                    : "待核对"
+                  : "—",
+              },
               { name: "输入快照", value: "已固定" },
               {
                 name: "业务接收",
@@ -386,6 +442,75 @@ export default function TechnicalRunPage({
           </div>
         </Panel>
       </div>
+      {calls.length > 0 && (
+        <div className="section-space">
+          <Panel title="模型调用与 Token 消耗">
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "调用编号",
+                      "模型 / 供应商",
+                      "状态",
+                      "原生 Token 明细",
+                      "确认费用",
+                      "操作",
+                    ].map((label) => (
+                      <th key={label} scope="col">
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {calls.map((call) => (
+                    <tr key={call.call_id}>
+                      <td>
+                        <code>{call.call_id}</code>
+                        <small>{call.provider_request_id ?? "未记录回执"}</small>
+                      </td>
+                      <td>
+                        {call.configuration.provider} ·{" "}
+                        {call.configuration.model_version}
+                      </td>
+                      <td>
+                        <Pill value={call.usage_state} />
+                        <small>{call.send_state}</small>
+                      </td>
+                      <td>
+                        {call.native_usage.length
+                          ? call.native_usage
+                              .map(
+                                (entry) =>
+                                  `${entry.source_field}: ${entry.quantity ?? "未知"} ${entry.native_unit}`,
+                              )
+                              .join(" / ")
+                          : call.usage_state === "Unknown"
+                            ? "待核对"
+                            : "—"}
+                      </td>
+                      <td>
+                        {call.actual_amount === null
+                          ? "待核对"
+                          : `${call.actual_amount} ${call.currency}`}
+                      </td>
+                      <td>
+                        <a
+                          className="text-button"
+                          href={`#${routeHref("U04", new URLSearchParams({ call: call.call_id }))}`}
+                        >
+                          查看调用费用（U04）
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+        </div>
+      )}
       {explicitStep && !node && (
         <ErrorPanel error={new Error("当前运行没有唯一匹配的步骤")} />
       )}

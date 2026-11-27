@@ -1,4 +1,5 @@
 from typing import Any
+from uuid import uuid4
 
 from tests.acceptance.operations_support import (
     EMPLOYEE,
@@ -159,6 +160,14 @@ def test_unauthorized_store_is_rejected_without_leaking_values(
     assert "281740" not in denied.text
     assert environment.table_count("metric_query") == 0
 
+    unknown_store = environment.client.post(
+        "/api/v1/metrics/query",
+        json=metric_payload(store_ids=[str(uuid4())]),
+        headers=environment.headers(EMPLOYEE, GRANTS),
+    )
+    assert unknown_store.status_code == 403
+    assert unknown_store.json()["code"] == "METRIC_SCOPE_DENIED"
+
     missing_grant = environment.client.post(
         "/api/v1/metrics/query",
         json=metric_payload(),
@@ -180,3 +189,45 @@ def test_issue_requires_matching_metric_version(
     assert mismatched.status_code == 422
     assert mismatched.json()["code"] == "METRIC_VERSION_MISMATCH"
     assert environment.table_count("analysis_issue") == 0
+
+
+def test_list_issues_and_explain_metric_report(
+    operations_environment: OperationsEnvironment,
+) -> None:
+    environment = operations_environment
+    result = query(environment)
+    explain_ok = environment.client.post(
+        "/api/v1/metrics/explain",
+        json={"query_id": result["query_id"], "metric_code": "net_sales"},
+        headers=environment.headers(EMPLOYEE, GRANTS),
+    )
+    assert explain_ok.status_code == 200, explain_ok.text
+    explained = explain_ok.json()
+    assert explained["metric_code"] == "net_sales"
+    assert explained["model_call_id"] == "call-sim-metric-001"
+    assert "281740" in explained["summary"]
+    assert environment.count_audit("explainMetricReport") == 1
+
+    created = environment.client.post(
+        "/api/v1/analysis/issues",
+        json=issue_payload(str(result["query_id"])),
+        headers=environment.headers(EMPLOYEE, GRANTS, key="issue-list-1"),
+    )
+    assert created.status_code == 201
+    listed = environment.client.get(
+        "/api/v1/analysis/issues?metric_code=net_sales&status=PendingVerification",
+        headers=environment.headers(EMPLOYEE, {"analysis.issue.read"}),
+    )
+    assert listed.status_code == 200, listed.text
+    page = listed.json()
+    assert page["total"] == 1
+    assert page["items"][0]["issue_id"] == created.json()["issue_id"]
+
+    stale_result = query(environment, from_date="2026-10-01")
+    explain_blocked = environment.client.post(
+        "/api/v1/metrics/explain",
+        json={"query_id": stale_result["query_id"], "metric_code": "net_sales"},
+        headers=environment.headers(EMPLOYEE, GRANTS),
+    )
+    assert explain_blocked.status_code == 409
+    assert explain_blocked.json()["code"] == "METRIC_CONCLUSION_BLOCKED"

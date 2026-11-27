@@ -238,6 +238,11 @@ def create_runtime_roles(engine: Engine, expected_database: str) -> None:
             "adoption",
             "tooling",
             "personal-notification",
+            "membership",
+            "recall",
+            "replenishment",
+            "followup",
+            "readiness",
         ):
             connection.exec_driver_sql(
                 (Path(__file__).resolve().parent / "roles" / (name + ".sql")).read_text(

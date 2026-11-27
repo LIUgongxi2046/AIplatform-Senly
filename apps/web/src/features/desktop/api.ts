@@ -210,8 +210,56 @@ const clientReleasePage = validated<ClientReleasePage>(
     text(value.as_of),
 );
 
+const desktopSessionPage = validated<DesktopSessionPage>(
+  (value) =>
+    isRecord(value) &&
+    list(value.items, desktopSessionView) &&
+    nullableText(value.next_cursor) &&
+    typeof value.total === "number" &&
+    text(value.as_of),
+);
+
 export function idempotencyKey(prefix: string): string {
   return `${prefix}-${crypto.randomUUID()}`;
+}
+
+export function listDesktopSessions(
+  api: ApiClient,
+  query: {
+    device_id?: string | undefined;
+    state?: string | undefined;
+    cursor?: string | undefined;
+    limit?: number | undefined;
+  },
+  signal: AbortSignal,
+): Promise<DesktopSessionPage> {
+  const sp = new URLSearchParams();
+  if (query.device_id) sp.set("device_id", query.device_id);
+  if (query.state) sp.set("state", query.state);
+  if (query.cursor) sp.set("cursor", query.cursor);
+  sp.set("limit", String(query.limit ?? 50));
+  return api.read(`/api/v1/desktop/sessions?${sp}`, desktopSessionPage, signal);
+}
+
+export function getDesktopSession(
+  api: ApiClient,
+  desktopSessionId: string,
+  signal: AbortSignal,
+): Promise<DesktopSessionView> {
+  return api.read(
+    `/api/v1/desktop/sessions/${encodeURIComponent(desktopSessionId)}`,
+    desktopSessionView,
+    signal,
+  );
+}
+
+export function createDesktopSession(
+  api: ApiClient,
+  body: DesktopSessionCreateInput,
+  key: string,
+  signal: AbortSignal,
+): Promise<DesktopSessionView> {
+  return api.write("/api/v1/desktop/sessions", body, key, desktopSessionView, signal);
 }
 
 export function getCurrentSession(

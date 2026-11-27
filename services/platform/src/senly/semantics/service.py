@@ -1,9 +1,9 @@
 from datetime import UTC, datetime
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.engine import Connection, Engine, RowMapping
 from sqlalchemy.sql import text
 
@@ -131,6 +131,8 @@ class SemanticsService:
         key: str,
         digest: str,
     ) -> dict[str, Any] | None:
+        lock = f"semantics:command:{context.environment_id}:{context.organization_id}:{operation}:{key}"
+        connection.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(lock, 0))))
         row = (
             connection.execute(
                 select(store.command).where(
@@ -377,39 +379,80 @@ class SemanticsService:
             scope = self._scope(connection, context)
             return self._metric_view(self._metric_row(connection, scope, metric_id, lock=False))
 
+    def read_published_metrics(
+        self, context: TrustedExecutionContext, identifiers: tuple[str, ...]
+    ) -> dict[str, MetricView]:
+        self._require_action(context, "metric.read")
+        metric = store.metric_definition
+        with self.engine.connect() as connection:
+            scope = self._scope(connection, context)
+            rows = connection.execute(
+                select(metric).where(
+                    metric.c.environment_id == scope["environment"],
+                    metric.c.organization_id == scope["organization"],
+                    metric.c.identifier.in_(identifiers),
+                    metric.c.status == MetricStatus.PUBLISHED.value,
+                )
+            ).mappings().all()
+        result = {str(row["identifier"]): self._metric_view(row) for row in rows}
+        if len(result) != len(rows):
+            raise SemanticsFailure(409, SemanticsFailureCode.CONFLICT.value, "指标生效定义不唯一")
+        return result
+
+    def _lock_metric_identifier(
+        self, connection: Connection, scope: dict[str, str], identifier: str
+    ) -> None:
+        lock = f"semantics:metric:{scope['environment']}:{scope['organization']}:{identifier}"
+        connection.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(lock, 0))))
+
     def create_metric(
-        self, context: TrustedExecutionContext, body: MetricCreateInput, key: str
+        self, context: TrustedExecutionContext, body: MetricCreateInput, key: str,
+        *, previous_id: str | None = None, expected_version: str | None = None,
     ) -> MetricView:
-        self._require_action(context, "metric.create")
+        action = "metric.create" if previous_id is None else "metric.update_draft"
+        operation = "create_metric" if previous_id is None else "revise_metric"
+        self._require_action(context, action)
         now = datetime.now(UTC)
-        digest = parameter_digest({"body": body.model_dump(mode="json")})
+        command: dict[str, Any] = {"body": body.model_dump(mode="json")}
+        if previous_id is not None:
+            command.update(previous_id=previous_id, expected_version=expected_version,
+                           actor=str(context.executor_id))
+        digest = parameter_digest(command)
         with self.engine.begin() as connection:
             scope = self._scope(connection, context)
-            replay = self._replay(connection, context, "create_metric", key, digest)
+            replay = self._replay(connection, context, operation, key, digest)
             if replay is not None:
                 return MetricView.model_validate(replay)
-            existing = (
-                connection.execute(
-                    select(store.metric_definition).where(
-                        store.metric_definition.c.environment_id == scope["environment"],
-                        store.metric_definition.c.organization_id == scope["organization"],
-                        store.metric_definition.c.identifier == body.identifier,
-                    )
-                )
-                .mappings()
-                .one_or_none()
-            )
-            if existing is not None:
+            self._lock_metric_identifier(connection, scope, body.identifier)
+            metric = store.metric_definition
+            existing = connection.execute(select(metric).where(
+                metric.c.environment_id == scope["environment"],
+                metric.c.organization_id == scope["organization"],
+                metric.c.identifier == body.identifier,
+            ).order_by(metric.c.version.desc(), metric.c.created_at.desc())).mappings().all()
+            version = 1
+            if previous_id is None and existing:
                 raise SemanticsFailure(
                     409, SemanticsFailureCode.IDENTIFIER_CONFLICT.value, "指标标识已经存在"
                 )
+            if previous_id is not None:
+                previous = self._metric_row(connection, scope, previous_id, lock=True)
+                if (
+                    not existing or str(existing[0]["metric_id"]) != previous_id
+                    or str(previous["version"]) != expected_version
+                    or previous["status"] == MetricStatus.DRAFT.value
+                ):
+                    raise SemanticsFailure(
+                        409, SemanticsFailureCode.CONFLICT.value, "指标修订需要引用该标识的当前有效版本"
+                    )
+                version = int(previous["version"]) + 1
             metric_id = str(store.new_id())
             connection.execute(
                 store.metric_definition.insert().values(
                     environment_id=scope["environment"],
                     organization_id=scope["organization"],
                     metric_id=metric_id,
-                    version=1,
+                    version=version,
                     name=body.name,
                     identifier=body.identifier,
                     formula=body.formula,
@@ -434,10 +477,10 @@ class SemanticsService:
                 connection,
                 context,
                 resource_id=metric_id,
-                event_type="semantics.metric.created",
+                event_type="semantics.metric.created" if previous_id is None else "semantics.metric.revised",
                 object_ref=f"semantics:{metric_id}",
-                object_version=1,
-                evidence=[body.source_ref],
+                object_version=version,
+                evidence=[body.source_ref] if previous_id is None else [body.source_ref, previous_id],
             )
             view = self._metric_view(
                 self._metric_row(connection, scope, metric_id, lock=True)
@@ -445,11 +488,11 @@ class SemanticsService:
             self._remember(
                 connection,
                 context,
-                operation="create_metric",
+                operation=operation,
                 key=key,
                 digest=digest,
                 resource_id=metric_id,
-                version=1,
+                version=version,
                 response=view.model_dump(mode="json"),
             )
             return view
@@ -473,6 +516,10 @@ class SemanticsService:
             if MetricStatus(str(row["status"])) is not MetricStatus.DRAFT:
                 raise SemanticsFailure(
                     409, SemanticsFailureCode.CONFLICT.value, "仅草稿指标可以修改"
+                )
+            if body.identifier != row["identifier"]:
+                raise SemanticsFailure(
+                    409, SemanticsFailureCode.IDENTIFIER_CONFLICT.value, "已登记的指标标识不能改用其他标识"
                 )
             connection.execute(
                 store.metric_definition.update()
@@ -534,11 +581,21 @@ class SemanticsService:
             replay = self._replay(connection, context, "publish_metric", key, digest)
             if replay is not None:
                 return MetricView.model_validate(replay)
+            target = self._metric_row(connection, scope, metric_id, lock=False)
+            self._lock_metric_identifier(connection, scope, str(target["identifier"]))
             row = self._metric_row(connection, scope, metric_id, lock=True)
             if MetricStatus(str(row["status"])) is MetricStatus.DISABLED:
                 raise SemanticsFailure(
                     409, SemanticsFailureCode.CONFLICT.value, "已停用指标不能发布"
                 )
+            metric = store.metric_definition
+            previous = connection.scalars(metric.update().where(
+                metric.c.environment_id == scope["environment"],
+                metric.c.organization_id == scope["organization"],
+                metric.c.identifier == row["identifier"],
+                metric.c.metric_id != metric_id,
+                metric.c.status == MetricStatus.PUBLISHED.value,
+            ).values(status=MetricStatus.DISABLED.value, updated_at=now).returning(metric.c.metric_id)).all()
             connection.execute(
                 store.metric_definition.update()
                 .where(
@@ -555,7 +612,7 @@ class SemanticsService:
                 event_type="semantics.metric.published",
                 object_ref=f"semantics:{metric_id}",
                 object_version=int(row["version"]),
-                evidence=[body.reason],
+                evidence=[body.reason, *(str(reference) for reference in previous)],
             )
             view = self._metric_view(
                 self._metric_row(connection, scope, metric_id, lock=True)
@@ -752,3 +809,192 @@ class SemanticsService:
                 response=view.model_dump(mode="json"),
             )
             return view
+
+
+def seed_reference_data(
+    engine: Engine,
+    environment_id: UUID,
+    organization_id: UUID,
+    *,
+    actor_id: UUID,
+) -> None:
+    now = datetime.now(UTC)
+    env = str(environment_id)
+    org = str(organization_id)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "SELECT set_config('senly.environment_id', :env, true), "
+                "set_config('senly.organization_id', :org, true)"
+            ),
+            {"env": env, "org": org},
+        )
+        existing = set(connection.scalars(
+            select(store.metric_definition.c.identifier)
+            .where(
+                store.metric_definition.c.environment_id == env,
+                store.metric_definition.c.organization_id == org,
+            )
+        ))
+        if not {"net_sales", "gross_margin_rate", "inventory_turnover_days", "orders",
+                "average_order_value", "gross_margin"}.issubset(existing):
+            metrics = [
+                {
+                    "metric_id": str(
+                        uuid5(organization_id, "SIMULATED:semantics:metric:net_sales")
+                    ),
+                    "name": "净销售额",
+                    "identifier": "net_sales",
+                    "formula": "销售实收金额 - 已完成退款金额",
+                    "dimensions": "组织、门店、日期",
+                    "unit": "元",
+                    "currency": "CNY",
+                    "time_boundary": "自然日 00:00:00 至 23:59:59",
+                    "timezone": "Asia/Shanghai",
+                    "source_ref": "SRC-SALES",
+                    "source_version": "erp-sales-v1.6",
+                    "calculation_scope": "全集团已日结直营及加盟门店",
+                },
+                {
+                    "metric_id": str(
+                        uuid5(organization_id, "SIMULATED:semantics:metric:gross_margin_rate")
+                    ),
+                    "name": "毛利率",
+                    "identifier": "gross_margin_rate",
+                    "formula": "(净销售额 - 销售成本) / 净销售额 * 100%",
+                    "dimensions": "组织、门店、品类、日期",
+                    "unit": "%",
+                    "currency": "CNY",
+                    "time_boundary": "自然日 00:00:00 至 23:59:59",
+                    "timezone": "Asia/Shanghai",
+                    "source_ref": "SRC-SALES",
+                    "source_version": "erp-sales-v1.6",
+                    "calculation_scope": "已核算含税成本的零售订单",
+                },
+                {
+                    "metric_id": str(
+                        uuid5(
+                            organization_id,
+                            "SIMULATED:semantics:metric:inventory_turnover_days",
+                        )
+                    ),
+                    "name": "库存周转天数",
+                    "identifier": "inventory_turnover_days",
+                    "formula": "期末可用库存金额 / 近7天日均销售成本",
+                    "dimensions": "仓库、门店、SKU",
+                    "unit": "天",
+                    "currency": "CNY",
+                    "time_boundary": "每日日末库存快照",
+                    "timezone": "Asia/Shanghai",
+                    "source_ref": "SRC-INV",
+                    "source_version": "erp-inv-v1.4",
+                    "calculation_scope": "在库有效批次药品及健康品",
+                },
+            ]
+            for identifier, name, formula, unit in (
+                ("orders", "成交订单", "已完成支付且未全额退款的订单数", "笔"),
+                ("average_order_value", "客单价", "净销售额 ÷ 成交订单数", "元"),
+                ("gross_margin", "毛利率", "(净销售额 − 销售成本) ÷ 净销售额", "%"),
+            ):
+                metrics.append({
+                    **metrics[0],
+                    "metric_id": str(uuid5(organization_id, f"SIMULATED:semantics:metric:{identifier}")),
+                    "identifier": identifier,
+                    "name": name,
+                    "formula": formula,
+                    "unit": unit,
+                })
+            for m in metrics:
+                if m["identifier"] in existing:
+                    continue
+                definition = {
+                    "name": m["name"],
+                    "identifier": m["identifier"],
+                    "formula": m["formula"],
+                    "dimensions": m["dimensions"],
+                    "unit": m["unit"],
+                    "currency": m["currency"],
+                    "time_boundary": m["time_boundary"],
+                    "timezone": m["timezone"],
+                    "owner_id": str(actor_id),
+                    "owner_name": "SIMULATED数据负责人",
+                    "source_ref": m["source_ref"],
+                    "source_version": m["source_version"],
+                    "calculation_scope": m["calculation_scope"],
+                }
+                connection.execute(
+                    store.metric_definition.insert().values(
+                        environment_id=env,
+                        organization_id=org,
+                        metric_id=m["metric_id"],
+                        version=1,
+                        name=m["name"],
+                        identifier=m["identifier"],
+                        formula=m["formula"],
+                        dimensions=m["dimensions"],
+                        unit=m["unit"],
+                        currency=m["currency"],
+                        time_boundary=m["time_boundary"],
+                        timezone=m["timezone"],
+                        owner_id=str(actor_id),
+                        owner_name="SIMULATED数据负责人",
+                        source_ref=m["source_ref"],
+                        source_version=m["source_version"],
+                        calculation_scope=m["calculation_scope"],
+                        status=MetricStatus.PUBLISHED.value,
+                        definition=definition,
+                        created_at=now,
+                        updated_at=now,
+                        created_by=str(actor_id),
+                    )
+                )
+
+        existing_map = connection.execute(
+            select(func.count())
+            .select_from(store.object_mapping)
+            .where(
+                store.object_mapping.c.environment_id == env,
+                store.object_mapping.c.organization_id == org,
+            )
+        ).scalar_one()
+        if int(existing_map) == 0:
+            mapping_id = str(uuid5(organization_id, "SIMULATED:semantics:mapping:store_sales"))
+            mapping_def = {
+                "name": "门店日结与库存对象映射",
+                "identifier": "store_daily_inventory_map",
+                "source_id": "ERP.pos_daily_settlement",
+                "unified_id": "ontology.inventory_exception",
+                "unit_rule": "盒 / 元统一口径换算",
+                "constraint_text": "须核对门店主数据编码与批次单位一致",
+                "valid_from": now.isoformat(),
+                "valid_until": None,
+                "source_ref": "SRC-SALES",
+                "source_version": "map-2026.11",
+                "owner_id": str(actor_id),
+                "owner_name": "SIMULATED数据负责人",
+            }
+            connection.execute(
+                store.object_mapping.insert().values(
+                    environment_id=env,
+                    organization_id=org,
+                    mapping_id=mapping_id,
+                    version=1,
+                    name="门店日结与库存对象映射",
+                    identifier="store_daily_inventory_map",
+                    source_id="ERP.pos_daily_settlement",
+                    unified_id="ontology.inventory_exception",
+                    unit_rule="盒 / 元统一口径换算",
+                    constraint_text="须核对门店主数据编码与批次单位一致",
+                    valid_from=now,
+                    valid_until=None,
+                    source_ref="SRC-SALES",
+                    source_version="map-2026.11",
+                    status=MappingStatus.PUBLISHED.value,
+                    owner_id=str(actor_id),
+                    owner_name="SIMULATED数据负责人",
+                    definition=mapping_def,
+                    created_at=now,
+                    updated_at=now,
+                    created_by=str(actor_id),
+                )
+            )

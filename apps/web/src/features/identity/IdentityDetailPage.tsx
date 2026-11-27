@@ -36,7 +36,7 @@ export function IdentityDetailPage({ context, api, params }: ScreenProps) {
     return <StatusPanel state="empty">请选择员工身份映射</StatusPanel>;
   return (
     <section aria-label="员工身份与组织映射">
-      <nav aria-label="身份映射导航">
+      <nav aria-label="身份映射导航" className="section-nav">
         <Link to="/G02">成员与组织</Link>
         <Link to="/G04">角色</Link>
         <Link to="/G05">服务身份</Link>
@@ -47,54 +47,60 @@ export function IdentityDetailPage({ context, api, params }: ScreenProps) {
       {query.isError && <ErrorPanel error={query.error} />}
       {query.data && !query.isError && !query.isFetching && (
         <>
-          <h2>{query.data.definition.display_name}</h2>
-          <dl>
-            <dt>员工编号</dt>
-            <dd>{query.data.definition.employee_id}</dd>
-            <dt>主体编号</dt>
-            <dd>{query.data.principal_id}</dd>
-            <dt>身份映射编号</dt>
-            <dd>{query.data.resource_id}</dd>
-            <dt>资源版本</dt>
-            <dd>{query.data.version}</dd>
-            <dt>任职状态</dt>
-            <dd>{query.data.definition.employment_state}</dd>
-            <dt>映射状态</dt>
-            <dd>{query.data.status}</dd>
-            <dt>认证版本</dt>
-            <dd>{query.data.authentication_version}</dd>
-            <dt>策略版本</dt>
-            <dd>{query.data.policy_version}</dd>
-            <dt>身份来源</dt>
-            <dd>{query.data.definition.source.source_record_ref}</dd>
-            <dt>来源版本</dt>
-            <dd>{query.data.definition.source.source_version}</dd>
-          </dl>
-          <table>
-            <caption>当前记录的任职与岗位</caption>
-            <thead>
-              <tr>
-                <th>组织</th>
-                <th>岗位</th>
-                <th>有效开始</th>
-                <th>有效结束</th>
-              </tr>
-            </thead>
-            <tbody>
-              {query.data.definition.memberships.map((item) => (
-                <tr key={item.membership_id}>
-                  <td>{item.organization_id}</td>
-                  <td>{item.position_id}</td>
-                  <td>{item.valid_from}</td>
-                  <td>{item.valid_until ?? "未提供结束时间"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {query.data.definition.memberships.length === 0 && (
-            <p>当前记录没有任职</p>
-          )}
-          <p>历史调用归属及授权决定需要相应记录与权限。</p>
+          <div className="panel panel-pad">
+            <h2>{query.data.definition.display_name}</h2>
+            <dl className="facts">
+              <dt>员工编号</dt>
+              <dd>{query.data.definition.employee_id}</dd>
+              <dt>主体编号</dt>
+              <dd>{query.data.principal_id}</dd>
+              <dt>身份映射编号</dt>
+              <dd>{query.data.resource_id}</dd>
+              <dt>资源版本</dt>
+              <dd>{query.data.version}</dd>
+              <dt>任职状态</dt>
+              <dd>{query.data.definition.employment_state}</dd>
+              <dt>映射状态</dt>
+              <dd>{query.data.status}</dd>
+              <dt>认证版本</dt>
+              <dd>{query.data.authentication_version}</dd>
+              <dt>策略版本</dt>
+              <dd>{query.data.policy_version}</dd>
+              <dt>身份来源</dt>
+              <dd>{query.data.definition.source.source_record_ref}</dd>
+              <dt>来源版本</dt>
+              <dd>{query.data.definition.source.source_version}</dd>
+            </dl>
+          </div>
+          <div className="panel section-space">
+            <div className="table-wrap">
+              <table>
+                <caption>当前记录的任职与岗位</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">组织</th>
+                    <th scope="col">岗位</th>
+                    <th scope="col">有效开始</th>
+                    <th scope="col">有效结束</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {query.data.definition.memberships.map((item) => (
+                    <tr key={item.membership_id}>
+                      <td>{item.organization_id}</td>
+                      <td>{item.position_id}</td>
+                      <td>{item.valid_from}</td>
+                      <td>{item.valid_until ?? "未提供结束时间"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {query.data.definition.memberships.length === 0 && (
+              <p>当前记录没有任职</p>
+            )}
+            <p className="caption">历史调用归属及授权决定需要相应记录与权限。</p>
+          </div>
         </>
       )}
     </section>

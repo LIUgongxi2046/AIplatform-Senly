@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import {
@@ -11,7 +11,14 @@ import {
   type ScreenDefinition,
   type TableRow,
 } from "../../components/screen";
-import { queryMetrics, type MetricQueryInput, type MetricReport } from "./api";
+import { ErrorPanel } from "../../components/States";
+import {
+  explainMetric,
+  listIssues,
+  queryMetrics,
+  type MetricQueryInput,
+  type MetricReport,
+} from "./api";
 import {
   drawTrend,
   exportCsv,
@@ -86,6 +93,18 @@ export function AnalysisReportPage({ context, api }: ScreenProps) {
   const query = useQuery({
     queryKey: resourceKey(context, "metric-report", input),
     queryFn: ({ signal }) => queryMetrics(api, input, signal),
+  });
+  const explainMutation = useMutation({
+    mutationFn: (qId: string) =>
+      explainMetric(
+        api,
+        { query_id: qId, metric_code: "net_sales" },
+        new AbortController().signal,
+      ),
+  });
+  const issuesMutation = useMutation({
+    mutationFn: () =>
+      listIssues(api, { limit: 10 }, new AbortController().signal),
   });
 
   if (query.isPending) return <StateView pending error={null}>{null}</StateView>;
@@ -197,6 +216,52 @@ export function AnalysisReportPage({ context, api }: ScreenProps) {
                   target="E03"
                   href={`#E03?query=${encodeURIComponent(queryId)}&metric=net_sales`}
                 />
+              ) : null}
+              <div className="form-actions">
+                <ActionButton
+                  action="explain-metric"
+                  label={explainMutation.isPending ? "模型解读中..." : "模型解读指标"}
+                  onClick={() => explainMutation.mutate(queryId)}
+                />
+                <ActionButton
+                  action="list-issues"
+                  label={issuesMutation.isPending ? "加载事项..." : "查看已建事项"}
+                  onClick={() => issuesMutation.mutate()}
+                />
+              </div>
+              {explainMutation.error ? <ErrorPanel error={explainMutation.error} /> : null}
+              {explainMutation.data ? (
+                <div className="panel-note">
+                  <strong>
+                    {explainMutation.data.metric_name}（{explainMutation.data.model_version}）
+                  </strong>
+                  <p>{explainMutation.data.summary}</p>
+                  <p className="caption">
+                    驱动因素：{explainMutation.data.drivers.join("；") || "无"}
+                  </p>
+                  <p className="caption">
+                    建议动作：{explainMutation.data.recommended_actions.join("；") || "无"}
+                  </p>
+                </div>
+              ) : null}
+              {issuesMutation.error ? <ErrorPanel error={issuesMutation.error} /> : null}
+              {issuesMutation.data ? (
+                <div className="panel-note">
+                  <strong>已建经营事项（共 {issuesMutation.data.total} 项）</strong>
+                  {issuesMutation.data.items.length === 0 ? (
+                    <p className="caption">暂无已建异常核查事项。</p>
+                  ) : (
+                    issuesMutation.data.items.map((item) => (
+                      <InsightRow
+                        key={item.issue_id}
+                        label={`${item.issue_number} · ${item.status_label}`}
+                        text={`${item.name}（负责人：${item.owner_name}）`}
+                        target="E03"
+                        href={`#E03?issue=${encodeURIComponent(item.issue_id)}&query=${encodeURIComponent(item.query_id)}&metric=${encodeURIComponent(item.metric_code)}`}
+                      />
+                    ))
+                  )}
+                </div>
               ) : null}
             </>
           ),

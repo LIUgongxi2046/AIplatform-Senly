@@ -752,7 +752,7 @@ export function ModelVerificationPage({ api, context, params }: Props) {
               </Link>
             </Panel>
           </aside>
-        <div className="section-space" style={{ gridColumn: "1 / -1" }}>
+        <div className="section-space span-full">
           <Panel title="当前服务与核查记录">
             <ModelState model={model.data} />
             <div className="table-wrap">
@@ -1468,6 +1468,7 @@ export function CredentialRotationPage({ api, context, params }: Props) {
         <Panel title="选择关联模型">
           <button
             type="button"
+            className="button"
             onClick={() => void matchingModels.refetch()}
             disabled={matchingModels.isFetching}
           >

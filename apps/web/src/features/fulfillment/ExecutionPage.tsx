@@ -165,7 +165,12 @@ export function ExecutionPage({ context, api, params }: ScreenProps) {
             </form>
           ) : view.document !== null ? (
             <div className="form-actions section-space">
-              <ActionLink href="#I10" label="查看履约进度" kind="button primary" />
+              <ActionLink href="#I10" label="查看履约进度" kind="button" />
+              <ActionLink
+                href={`#I11?fulfillment=${encodeURIComponent(view.document.document_number)}&case=${encodeURIComponent(view.case_id)}`}
+                label="查看履约详情"
+                kind="button primary"
+              />
             </div>
           ) : (
             <div className="form-actions section-space">

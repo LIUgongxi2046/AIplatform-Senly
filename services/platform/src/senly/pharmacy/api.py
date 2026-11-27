@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request
@@ -13,6 +13,8 @@ from senly.identity.models import AuthenticatedIdentity, TrustedExecutionContext
 from senly.identity.organizations import RetentionPolicySource
 from senly.pharmacy import store
 from senly.pharmacy.models import (
+    IntakeInput,
+    IntakeResult,
     MaterialCreateInput,
     MaterialView,
     PharmacyFailureCode,
@@ -48,14 +50,36 @@ def install_pharmacy(
     display_name: Callable[[AuthenticatedIdentity], str] | None = None,
     principal_name: Callable[[UUID], str | None] | None = None,
     ensure_tables: bool = False,
-) -> None:
+    content_reader: Callable[[TrustedExecutionContext, UUID], tuple[str, str, str]] | None = None,
+    material_extractor: Callable[[TrustedExecutionContext, str, str, str, str], dict[str, Any]]
+    | None = None,
+    default_pharmacist: Callable[[], tuple[UUID, str]] | None = None,
+    on_task_created: Callable[[TrustedExecutionContext, TaskView, MaterialView], str | None]
+    | None = None,
+    on_review_created: Callable[
+        [TrustedExecutionContext, TaskView, MaterialView, ReviewView], None
+    ]
+    | None = None,
+    on_task_archived: Callable[[TrustedExecutionContext, TaskView], None] | None = None,
+) -> PharmacyService:
     from sqlalchemy.engine import Engine
 
     if not isinstance(engine, Engine):
         raise TypeError("pharmacy 需要 SQLAlchemy Engine")
     if ensure_tables:
         store.ensure_schema(engine)
-    service = PharmacyService(engine, audit, policies, principal_name=principal_name)
+    service = PharmacyService(
+        engine,
+        audit,
+        policies,
+        principal_name=principal_name,
+        content_reader=content_reader,
+        material_extractor=material_extractor,
+        default_pharmacist=default_pharmacist,
+        on_task_created=on_task_created,
+        on_review_created=on_review_created,
+        on_task_archived=on_task_archived,
+    )
 
     router = APIRouter()
 
@@ -238,4 +262,42 @@ def install_pharmacy(
         )
         return service.create_review(context, body, key)
 
+    @router.post(
+        "/api/v1/pharmacy/intake",
+        response_model=IntakeResult,
+        status_code=201,
+        operation_id="intakePharmacyMaterial",
+        openapi_extra={"x-permission": "pharmacy_material.create"},
+    )
+    def intake_material(
+        body: IntakeInput,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        key: IdempotencyKey,
+    ) -> IntakeResult:
+        _, context = context_for(
+            request, credentials, cookie, COLLECTION_RESOURCE, "pharmacy_material.create"
+        )
+        return service.intake_material(context, body, key)
+
+    @router.post(
+        "/api/v1/pharmacy/tasks/{task_id}/archive",
+        response_model=TaskView,
+        operation_id="archivePharmacyTask",
+        openapi_extra={"x-permission": "pharmacy_review.create"},
+    )
+    def archive_task(
+        task_id: UUID,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        key: IdempotencyKey,
+    ) -> TaskView:
+        _, context = context_for(
+            request, credentials, cookie, COLLECTION_RESOURCE, "pharmacy_review.create"
+        )
+        return service.archive_task(context, str(task_id), key)
+
     application.include_router(router)
+    return service

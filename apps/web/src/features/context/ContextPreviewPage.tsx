@@ -12,6 +12,7 @@ import {
   listContextTargets,
 } from "./api";
 import { DesktopStage } from "../desktop/DesktopStage";
+import { hasNativeBridge } from "../desktop/native";
 import { StateView } from "./support";
 
 export function ContextPreviewPage({ context, api, params }: ScreenProps) {
@@ -45,7 +46,15 @@ export function ContextPreviewPage({ context, api, params }: ScreenProps) {
         idempotencyKey("grant"),
         new AbortController().signal,
       ),
-    onSuccess: () => navigate("/Y01"),
+    onSuccess: (grant) => {
+      if (hasNativeBridge()) {
+        navigate(
+          `/Y05?grant=${encodeURIComponent(grant.context_grant_id)}&target=${encodeURIComponent(targetId)}`,
+        );
+        return;
+      }
+      navigate("/Y01");
+    },
   });
   const target = targets.data?.items.find((item) => item.target_id === targetId);
   return (

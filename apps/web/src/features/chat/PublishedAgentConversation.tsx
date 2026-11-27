@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { CreateRunRequest } from "@senly/contracts";
+import type { CreateRunRequest, RunView } from "@senly/contracts";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
@@ -11,6 +11,13 @@ import { createRun } from "../runtime/api";
 import { stateLabel } from "../runtime/common";
 
 const workflowDuration = 60 * 60 * 1000;
+const acceptedRuns = new Map<string, { scope: string; run: RunView }>();
+const inFlightRuns = new Set<string>();
+const receiptListeners = new Set<() => void>();
+
+function notifyReceiptListeners() {
+  for (const listener of receiptListeners) listener();
+}
 
 function readVariables(value: string): Record<string, unknown> {
   const json: unknown = JSON.parse(value);
@@ -32,13 +39,24 @@ export function PublishedAgentConversation({
   const [draft, setDraft] = useState("");
   const [variables, setVariables] = useState("{}");
   const [showSchema, setShowSchema] = useState(false);
+  const [, setReceiptRevision] = useState(0);
+  const scopeTag = `${context.principal_id}:${context.environment_id}:${context.organization_id}`;
+  const receiptKey = `${scopeTag}:${agent}`;
   const command = useRef<{
     signature: string;
     key: string;
     body: CreateRunRequest;
   } | null>(null);
-  const submission = useRef<AbortController | null>(null);
-  useEffect(() => () => submission.current?.abort(), []);
+  useEffect(() => {
+    for (const [key, entry] of acceptedRuns) {
+      if (entry.scope !== scopeTag) acceptedRuns.delete(key);
+    }
+    const listener = () => setReceiptRevision((value) => value + 1);
+    receiptListeners.add(listener);
+    return () => {
+      receiptListeners.delete(listener);
+    };
+  }, [scopeTag]);
   const release = useQuery({
     queryKey: resourceKey(context, "published-agent-input", agent),
     queryFn: async ({ signal }) => {
@@ -79,31 +97,41 @@ export function PublishedAgentConversation({
             input,
           },
         };
-      submission.current = new AbortController();
       const current = command.current;
-      const run = await createRun(api, current.body, current.key, submission.current.signal);
-      if (
-        run.manifest_id !== published.manifest_id ||
-        run.initiator_id !== context.principal_id ||
-        run.environment_id !== context.environment_id ||
-        run.organization_id !== context.organization_id
-      ) throw new Error("任务回执与当前发布版本不一致");
-      return run;
-    },
-    onSettled: () => {
-      submission.current = null;
+      inFlightRuns.add(receiptKey);
+      notifyReceiptListeners();
+      try {
+        const run = await createRun(
+          api,
+          current.body,
+          current.key,
+          new AbortController().signal,
+        );
+        if (
+          run.manifest_id !== published.manifest_id ||
+          run.initiator_id !== context.principal_id ||
+          run.environment_id !== context.environment_id ||
+          run.organization_id !== context.organization_id
+        ) throw new Error("任务回执与当前发布版本不一致");
+        acceptedRuns.set(receiptKey, { scope: scopeTag, run });
+        return run;
+      } finally {
+        inFlightRuns.delete(receiptKey);
+        notifyReceiptListeners();
+      }
     },
   });
+  const pending = launch.isPending || inFlightRuns.has(receiptKey);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!launch.isPending && draft.trim()) launch.mutate({ text: draft.trim(), raw: variables });
+    if (!pending && draft.trim()) launch.mutate({ text: draft.trim(), raw: variables });
   };
   if (release.isPending) return <StatusPanel state="loading" />;
   if (release.isError) return <ErrorPanel error={release.error} />;
   const { entry, schema } = release.data;
   const features = entry.definition.chatflow_features;
   const details = `/A02?${new URLSearchParams({ agent })}`;
-  const accepted = launch.data;
+  const accepted = launch.data ?? acceptedRuns.get(receiptKey)?.run;
   return <>
     <div className="product-chat-agent">
       <span className="icon-tile"><Icon name="workflow" /></span>
@@ -131,9 +159,14 @@ export function PublishedAgentConversation({
         <div className="panel" role="status" aria-label="任务受理回执">
           <h2>任务已受理</h2>
           <p>{stateLabel(accepted.execution_state)} · {accepted.run_id}</p>
-          <Link className="button" to={`/R02?${new URLSearchParams({ run: accepted.run_id })}`}>
-            查看任务详情
-          </Link>
+          <div className="form-actions">
+            <Link className="button primary" to={`/R09?${new URLSearchParams({ run: accepted.run_id })}`}>
+              查看运行追踪（R09）
+            </Link>
+            <Link className="button" to={`/R02?${new URLSearchParams({ run: accepted.run_id })}`}>
+              查看任务详情
+            </Link>
+          </div>
         </div>
       ) : <div className="conversation-welcome">
         <img src="/prototype/assets/master/ip-welcome.png" alt="Senly 助手" />
@@ -149,7 +182,7 @@ export function PublishedAgentConversation({
           </div>
         )}
       </div>}
-      {launch.isPending && <StatusPanel state="waiting">正在提交任务</StatusPanel>}
+      {pending && <StatusPanel state="waiting">正在提交任务</StatusPanel>}
       {launch.isError && <ErrorPanel error={launch.error} />}
     </div>
     <form className="composer" id="chat-form" onSubmit={submit}>
@@ -161,7 +194,7 @@ export function PublishedAgentConversation({
         required
         maxLength={32000}
         value={draft}
-        disabled={launch.isPending}
+        disabled={pending}
         onChange={(event) => setDraft(event.target.value)}
       />
       <label className="field">
@@ -169,7 +202,7 @@ export function PublishedAgentConversation({
         <textarea
           aria-label="任务变量（JSON）"
           value={variables}
-          disabled={launch.isPending}
+          disabled={pending}
           onChange={(event) => setVariables(event.target.value)}
         />
       </label>
@@ -190,7 +223,7 @@ export function PublishedAgentConversation({
           className="button primary send-button"
           type="submit"
           aria-label="发送问题"
-          disabled={!draft.trim() || launch.isPending}
+          disabled={!draft.trim() || pending}
         >
           <Icon name="arrow-up" />
         </button>

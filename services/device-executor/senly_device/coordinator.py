@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event, RLock
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID, uuid4
 
 from senly.contracts.native_models import DeviceCommand, ExecutionLease
@@ -38,6 +38,10 @@ class Coordinator:
         self._lock = RLock()
         self._stopped = Event()
         self._stopped.set()
+        self._capture_stopped = Event()
+        self._capture_stopped.set()
+        self._speech_stopped = Event()
+        self._speech_stopped.set()
         self.session: LocalSession | None = None
         self._observe: Callable[[], LocalSession] | None = None
         self._active: str | None = None
@@ -73,6 +77,8 @@ class Coordinator:
             self._observe = observe
             self._bound_at = datetime.now(UTC)
             self._stopped.clear()
+            self._capture_stopped.clear()
+            self._speech_stopped.clear()
 
     def invalidate(self) -> None:
         self.stop(str(UUID(int=0)))
@@ -268,6 +274,8 @@ class Coordinator:
     def stop(self, action_id: str) -> dict[str, Any]:
         # 独立信号立即阻止下次输入，无需等待云端、适配器或网络。
         self._stopped.set()
+        self._capture_stopped.set()
+        self._speech_stopped.set()
         with self._lock, closing(self._connect()) as connection, connection:
             connection.execute(
                 "INSERT OR IGNORE INTO revoked_leases SELECT lease_id FROM device_input"
@@ -296,6 +304,62 @@ class Coordinator:
             ).fetchone()
             assert row is not None
             return json.loads(row["result"])
+
+    def stop_capability(
+        self, action_id: str, capability: Literal["capture", "speech", "input"]
+    ) -> dict[str, Any]:
+        if capability == "input":
+            return self.stop(action_id)
+        if capability == "capture":
+            self._capture_stopped.set()
+        else:
+            self._speech_stopped.set()
+        with self._lock, closing(self._connect()) as connection, connection:
+            result = {
+                "device_session_id": (
+                    str(self.session.device_session_id) if self.session else str(UUID(int=0))
+                ),
+                "action_id": action_id,
+                "stopped_capabilities": [capability],
+                "stopped_at": datetime.now(UTC).isoformat(),
+                "cloud_delivery_state": "Pending",
+            }
+            connection.execute(
+                "INSERT OR IGNORE INTO stops VALUES (?, ?)", (action_id, json.dumps(result))
+            )
+            row = connection.execute(
+                "SELECT result FROM stops WHERE action_id=?", (action_id,)
+            ).fetchone()
+            assert row is not None
+            return json.loads(row["result"])
+
+    def record_native_event(
+        self,
+        event_type: str,
+        action_id: str,
+        deadline: str,
+        result_schema_ref: str,
+        result_ref: str,
+    ) -> None:
+        session = self.current_session(authorize=False)
+        cursor = str(uuid4())
+        event = {
+            "protocol_version": "1.0.0",
+            "message_id": str(uuid4()),
+            "device_session_id": str(session.device_session_id),
+            "action_id": action_id,
+            "deadline": deadline,
+            "event_type": event_type,
+            "cursor": cursor,
+            "result_schema_ref": result_schema_ref,
+            "result_ref": result_ref,
+        }
+        with self._lock, closing(self._connect()) as connection, connection:
+            connection.execute(
+                "INSERT INTO native_events(cursor, device_session_id, content) "
+                "VALUES (?, ?, ?)",
+                (cursor, str(session.device_session_id), json.dumps(event)),
+            )
 
     def save_result(
         self,

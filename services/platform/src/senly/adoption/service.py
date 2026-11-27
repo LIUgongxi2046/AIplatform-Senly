@@ -1,7 +1,7 @@
 from collections.abc import Callable, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from sqlalchemy import func, select, text
 from sqlalchemy.engine import Connection, Engine
@@ -45,6 +45,7 @@ from senly.governance.audit import AuditEventDraft, AuditStore
 from senly.identity.models import TrustedExecutionContext
 
 PrincipalName = Callable[[UUID], str | None]
+AdoptionHandoverReader = Callable[[TrustedExecutionContext, UUID, UUID], str]
 
 
 def evidence_texts(items: Sequence[ValueEvidenceItem]) -> list[str]:
@@ -59,11 +60,13 @@ class AdoptionService:
         policies: RetentionPolicySource,
         *,
         principal_name: PrincipalName | None = None,
+        handover_reader: AdoptionHandoverReader | None = None,
     ) -> None:
         self.engine = engine
         self.audit = audit
         self.policies = policies
         self.principal_name = principal_name
+        self.handover_reader = handover_reader
 
     def _scope(
         self, connection: Connection, context: TrustedExecutionContext
@@ -338,6 +341,9 @@ class AdoptionService:
             replay = self._replay(connection, context, "adoption.create", key, digest)
             if replay is not None:
                 return AdoptionView.model_validate(replay)
+            evidence = [body.task_set_snapshot_ref.hex, body.eligibility_rule_version.hex]
+            if self.handover_reader is not None and body.use_case_id is not None:
+                evidence.append(self.handover_reader(context, body.use_case_id, body.scope_ref))
             connection.execute(
                 store.adoption_cohort.insert().values(
                     environment_id=str(context.environment_id),
@@ -366,7 +372,7 @@ class AdoptionService:
                 event_type="adoption.cohort_created",
                 object_ref=str(cohort_id),
                 object_version=1,
-                evidence=[body.task_set_snapshot_ref.hex, body.eligibility_rule_version.hex],
+                evidence=evidence,
             )
             row = self._cohort_row(connection, context, cohort_id)
             view = self._cohort_view(connection, context, row)
@@ -1529,3 +1535,130 @@ class AdoptionService:
                     404, "EXPANSION_REVIEW_UNAVAILABLE", "当前范围没有对应扩展评审记录"
                 )
             return self._expansion_view(dict(row))
+
+
+def seed_reference_data(
+    engine: Engine,
+    environment_id: UUID,
+    organization_id: UUID,
+    *,
+    actor_id: UUID,
+) -> None:
+    now = datetime.now(UTC)
+    env = str(environment_id)
+    org = str(organization_id)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "SELECT set_config('senly.environment_id', :env, true), "
+                "set_config('senly.organization_id', :org, true)"
+            ),
+            {"env": env, "org": org},
+        )
+        existing = connection.execute(
+            select(func.count())
+            .select_from(store.adoption_cohort)
+            .where(
+                store.adoption_cohort.c.environment_id == env,
+                store.adoption_cohort.c.organization_id == org,
+            )
+        ).scalar_one()
+        if int(existing) > 0:
+            return
+
+        cohort_id = uuid5(organization_id, "SIMULATED:adoption:cohort:SCENE-REPORT")
+        use_case_id = uuid5(organization_id, "SIMULATED:readiness:use_case:SCENE-REPORT")
+        baseline_ref = uuid5(organization_id, "SIMULATED:baseline:SCENE-REPORT")
+        policy_ref = uuid5(organization_id, "SIMULATED:measurement_policy:SCENE-REPORT")
+        start_at = now - timedelta(days=14)
+        end_at = now + timedelta(days=14)
+
+        connection.execute(
+            store.adoption_cohort.insert().values(
+                environment_id=env,
+                organization_id=org,
+                cohort_id=str(cohort_id),
+                version=1,
+                created_at=now,
+                created_by=str(actor_id),
+                updated_at=now,
+                name="门店经营日报 广东 128 店采用队列（SIMULATED）",
+                scope_ref=org,
+                use_case_id=str(use_case_id),
+                start_at=start_at,
+                end_at=end_at,
+                task_set_snapshot_ref=str(
+                    uuid5(organization_id, "SIMULATED:task_set:SCENE-REPORT")
+                ),
+                eligibility_rule_version=str(
+                    uuid5(organization_id, "SIMULATED:eligibility:SCENE-REPORT")
+                ),
+                baseline_ref=str(baseline_ref),
+                comparison_ref=None,
+                measurement_policy_ref=str(policy_ref),
+                verification_ref=None,
+                business_confirmation_ref=None,
+            )
+        )
+        connection.execute(
+            store.adoption_task.insert().values(
+                environment_id=env,
+                organization_id=org,
+                record_id=str(uuid5(organization_id, "SIMULATED:adoption:task:1")),
+                task_cohort_id=str(cohort_id),
+                recorded_by=str(actor_id),
+                recorded_at=now,
+                business_key="SCENE-REPORT-STORE-A-20261107",
+                source_task_ref="ERP-DAILY-REPORT-20261107",
+                run_id=None,
+                eligible=True,
+                entered_ai=True,
+                adoption=Adoption.ORIGINAL.value,
+                business_complete=True,
+                quality_accepted=True,
+                reason="门店主管在 SIMULATED 环境直接采纳日报异常跟进建议并完成核对",
+                evidence_refs=["EVI-ADOPT-REPORT-01"],
+                occurred_at=now,
+                supersedes_record_id=None,
+            )
+        )
+        connection.execute(
+            store.value_record.insert().values(
+                environment_id=env,
+                organization_id=org,
+                value_record_id=str(
+                    uuid5(organization_id, "SIMULATED:adoption:value:SCENE-REPORT")
+                ),
+                version=1,
+                created_at=now,
+                created_by=str(actor_id),
+                updated_at=now,
+                task_cohort_id=str(cohort_id),
+                scope_ref=org,
+                start_at=start_at,
+                end_at=end_at,
+                measurement_policy_ref=str(policy_ref),
+                baseline_ref=str(baseline_ref),
+                comparison_ref=None,
+                full_time_ref=None,
+                cost_ref=None,
+                cash_benefit_ref=None,
+                released_hours_ref=None,
+                working_capital_ref=None,
+                incremental_revenue_ref=None,
+                profit_contribution_ref=None,
+                allocation_policy_ref=str(
+                    uuid5(organization_id, "SIMULATED:allocation_policy:SCENE-REPORT")
+                ),
+                attribution_limits="仅记录 SIMULATED 观察窗口对照结果，未发生真实财务入账核算",
+                measurement_kind=MeasurementKind.ESTIMATE.value,
+                assumptions_ref=None,
+                calculation_state=CalculationState.INSUFFICIENT_EVIDENCE.value,
+                calculation_result_ref=None,
+                verification_ref=None,
+                finance_decision_ref=None,
+                confirmed_by=None,
+                confirmed_at=None,
+                evidence_refs=[],
+            )
+        )

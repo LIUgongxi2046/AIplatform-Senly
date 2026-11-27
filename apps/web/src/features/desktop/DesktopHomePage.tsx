@@ -5,6 +5,7 @@ import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ActionButton, Icon } from "../../components/screen";
 import { listClientReleases } from "./api";
+import { hasNativeBridge } from "./native";
 import { AssistantCharacter, AssistantOption, DesktopStage } from "./DesktopStage";
 import { StateView } from "./support";
 
@@ -81,7 +82,10 @@ export function DesktopHomePage(props: ScreenProps) {
             <AssistantOption key={item.target} {...item} />
           ))}
           <div className="assistant-status">
-            <Icon name="shield-check" /> 当前未采集窗口内容
+            <Icon name="shield-check" />{" "}
+            {hasNativeBridge()
+              ? "HeySenly 受控桌面端已连接（全局唤起: Cmd/Ctrl+Shift+Space · 独立停止: Cmd/Ctrl+Shift+Esc）"
+              : "当前未采集窗口内容"}
           </div>
           <div className="section-space actions">
             <ActionButton

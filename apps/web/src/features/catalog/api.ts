@@ -6,6 +6,10 @@ import type {
   ApplicationWorkflowInput,
   ApplicationWorkflowView,
   AssetContentView,
+  AssetRevisionPage,
+  CatalogPublishInput,
+  CatalogReviewInput,
+  CatalogSubmitInput,
   ProjectCreateInput,
   ProjectPage,
   ProjectView,
@@ -15,6 +19,11 @@ import type {
   WorkflowPackagePreviewInput,
   WorkflowPackageReplacement,
 } from "@senly/contracts/catalog";
+import type {
+  StartEvaluationInput,
+  StartEvaluationResult,
+} from "@senly/contracts/core";
+import type { EvaluationView } from "@senly/contracts/quality";
 import type {
   SchemaDebugHistory,
   SchemaDebugInput,
@@ -26,11 +35,19 @@ import { checked, validator } from "../../lib/schema";
 import { modelCallValidator, modelPageValidator } from "../model_gateway/api";
 
 const catalog = "urn:senly:lld:catalog:1.0.0";
+const core = "urn:senly:lld:core:1.0.0";
+const quality = "urn:senly:lld:quality:1.0.0";
 const runtime = "urn:senly:lld:runtime:1.0.0";
 const projectView = validator<ProjectView>(catalog, "ProjectView");
 const applicationView = validator<ApplicationView>(catalog, "ApplicationView");
 const projectPage = validator<ProjectPage>(catalog, "ProjectPage");
 const applicationPage = validator<ApplicationPage>(catalog, "ApplicationPage");
+const assetRevisionPage = validator<AssetRevisionPage>(catalog, "AssetRevisionPage");
+const startEvaluationResult = validator<StartEvaluationResult>(
+  core,
+  "StartEvaluationResult",
+);
+const evaluationView = validator<EvaluationView>(quality, "EvaluationView");
 const assetContentView = validator<AssetContentView>(
   catalog,
   "AssetContentView",
@@ -467,5 +484,97 @@ export function updateApplication(
     application.version,
     applicationView,
     signal,
+  );
+}
+
+export function submitApplication(
+  api: ApiClient,
+  application: ApplicationView,
+  body: CatalogSubmitInput,
+  key: string,
+  signal: AbortSignal,
+) {
+  return api.writeVersioned(
+    `/api/v1/applications/${encodeURIComponent(application.application_id)}/submit`,
+    body,
+    key,
+    application.version,
+    applicationView,
+    signal,
+  );
+}
+
+export function reviewApplication(
+  api: ApiClient,
+  application: ApplicationView,
+  body: CatalogReviewInput,
+  key: string,
+  signal: AbortSignal,
+) {
+  return api.writeVersioned(
+    `/api/v1/applications/${encodeURIComponent(application.application_id)}/review`,
+    body,
+    key,
+    application.version,
+    applicationView,
+    signal,
+  );
+}
+
+export function publishApplication(
+  api: ApiClient,
+  application: ApplicationView,
+  body: CatalogPublishInput,
+  key: string,
+  signal: AbortSignal,
+) {
+  return api.writeVersioned(
+    `/api/v1/applications/${encodeURIComponent(application.application_id)}/publish`,
+    body,
+    key,
+    application.version,
+    applicationView,
+    signal,
+  );
+}
+
+export function startEvaluation(
+  api: ApiClient,
+  body: StartEvaluationInput,
+  key: string,
+  signal: AbortSignal,
+) {
+  return api.write(
+    "/api/v1/evaluations",
+    body,
+    key,
+    startEvaluationResult,
+    signal,
+  );
+}
+
+export function getEvaluation(
+  api: ApiClient,
+  evaluationId: string,
+  signal: AbortSignal,
+) {
+  return api.read(
+    `/api/v1/evaluations/${encodeURIComponent(evaluationId)}`,
+    evaluationView,
+    signal,
+  );
+}
+
+export function listPublishedAssets(
+  api: ApiClient,
+  kind: string,
+  signal: AbortSignal,
+) {
+  return readAll((query) =>
+    api.read(
+      `/api/v1/asset-revisions?${query}&kind=${encodeURIComponent(kind)}&status=Published`,
+      assetRevisionPage,
+      signal,
+    ),
   );
 }

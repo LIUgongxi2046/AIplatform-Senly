@@ -1,0 +1,118 @@
+# Senly / HeySenly 一键启动与企业生产切换清单
+
+本文档提供当前 SIMULATED 环境的本地一键启动说明，以及面向 ENV01—ENV06 企业真实环境切换时的核查清单。项目环境变量模板位于 [环境变量示例](../../.env.example)。
+
+## 1. 运行环境前提
+
+| 组件 | 固定版本 / 要求 | 说明 |
+|---|---|---|
+| Python | 3.12.7 | 通过项目根目录 `.venv`（`uv.lock` 锁定 116+ 依赖）运行 |
+| Node.js | 24.13.0 | 覆盖 Web、Electron 桌面端与浏览器扩展编译与测试 |
+| PostgreSQL | 18 系列 | 本机验证启用 Unix Socket（禁用 TCP 暴露）及行级隔离与租约触发器 |
+| 包管理器 | `uv` / `npm` | 所有依赖、锁文件与脚本严格从项目根目录维护 |
+
+## 2. 本地 SIMULATED 一键启动步骤
+
+以下命令均在项目根目录执行，临时缓存写入 `.research_work/`。
+
+### 2.1 安装工程依赖并初始化配置
+
+```bash
+mkdir -p .research_work/engineering/temp .research_work/local-device .s
+export TMPDIR="$PWD/.research_work/engineering/temp"
+export TIKTOKEN_CACHE_DIR="$PWD/.research_work/tiktoken-cache"
+uv sync --frozen
+npm ci
+cp .env.example .env
+```
+
+按需在 `.env` 中填入本机数据库路径及受控后端模型凭证（仅限后端读取，禁止写入前端构建物）。
+
+### 2.2 从零初始化 PostgreSQL 18 空库并迁移
+
+```bash
+export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+mkdir -p .s/pg-local
+chmod 700 .s .s/pg-local
+initdb -D .research_work/local-pgdata --username=senly_owner --auth-local=trust --auth-host=reject --encoding=UTF8 --locale=C
+pg_ctl -D .research_work/local-pgdata -l .research_work/local-pg.log -o "-k $PWD/.s/pg-local -p 55455 -h ''" -w start
+createdb --host="$PWD/.s/pg-local" --port=55455 --username=senly_owner --no-password senly_local
+
+export SENLY_DATABASE_URL="postgresql+psycopg://senly_owner@/senly_local?host=$PWD/.s/pg-local&port=55455"
+export SENLY_TEST_DATABASE_URL="$SENLY_DATABASE_URL"
+.venv/bin/python -m alembic upgrade head
+.venv/bin/python -m alembic current
+.venv/bin/python -c 'import os; from sqlalchemy import create_engine; from deploy.database import create_runtime_roles; e = create_engine(os.environ["SENLY_DATABASE_URL"], hide_parameters=True); create_runtime_roles(e, "senly_local"); e.dispose()'
+export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/senly_local?host=$PWD/.s/pg-local&port=55455"
+```
+
+预期迁移至当前最新头部修订 `0142_data_product_revisions (head)`（共 285 张业务与治理表），并创建全部受限运行角色（`NOSUPERUSER NOBYPASSRLS`）。
+
+### 2.3 启动后端平台服务、Web 前端与 HeySenly 桌面端
+
+分别在不同终端窗口执行（确保均已继承上述 `SENLY_DATABASE_URL`、`SENLY_TEST_DATABASE_URL`、`SENLY_IDENTITY_DATABASE_URL` 与 `TIKTOKEN_CACHE_DIR`；首次启动不预创建 `.research_work/local-run`，若需重启已有实例则追加 `--resume`）：
+
+```bash
+# 终端 1：启动平台模拟与真实 CP01 模型网关服务（默认端口 8780）
+.venv/bin/python -m deploy.simulation \
+  --mode SIMULATED \
+  --port 8780 \
+  --web-origin https://localhost:5173 \
+  --output .research_work/local-run \
+  --preview-accounts
+
+# 终端 2：构建并启动前端三大工作台（默认端口 5173）
+npm --prefix apps/web run build
+npm --prefix apps/web run dev -- --host 127.0.0.1 --port 5173
+
+# 终端 3：启动本地设备执行服务（Device Executor）
+SENLY_NATIVE_SOCKET=".s/executor.sock" \
+SENLY_NATIVE_DB=".research_work/local-device/device-executor.sqlite3" \
+SENLY_NATIVE_ORIGINS='["http://127.0.0.1:8780","senly://desktop"]' \
+.venv/bin/python -m senly_device.cli --replace-socket
+
+# 终端 4：构建并启动受控 HeySenly Electron 桌面助手（420×720）
+npm --prefix apps/desktop run build
+SENLY_PLATFORM_ORIGIN="http://127.0.0.1:8780" \
+SENLY_DESKTOP_START_HASH="#/Y01" \
+SENLY_NATIVE_SOCKET=".s/executor.sock" \
+npm --prefix apps/desktop run start
+```
+
+说明：若仅从本机直连已开启静态/同源托管的 8780 端口，可将 Electron 的 `SENLY_PLATFORM_ORIGIN` 指向 `http://127.0.0.1:8780`。在 macOS 首次开启窗口采集（FR35/FR36）或快捷键时，按系统提示在“系统设置 -> 隐私与安全性 -> 录屏与系统录音 / 辅助功能”中放行 Electron 运行宿主。
+
+### 2.4 本地回归与前置核验命令
+
+```bash
+# 后端迁移与测试套件
+.venv/bin/python -m pytest -q --identity-store=postgres tests/security
+.venv/bin/python -m pytest -q tests/engineering tests/device
+.venv/bin/python -m pytest -q tests/acceptance/S008-FR23/test_replenishment.py
+
+# 前端及桌面端检查、构建与测试
+npm --prefix apps/desktop run typecheck && npm --prefix apps/desktop run build
+npm --prefix apps/web run typecheck && npm --prefix apps/web run build && npm --prefix apps/web test
+
+# 规划与追溯核验
+.venv/bin/python planning/validate_plan.py
+```
+
+---
+
+## 3. ENV01—ENV06 企业生产切换清单
+
+以下全部企业生产切换条件当前均保持 **NOT_RUN**，须由对应企业负责人按顺序提供正式凭据、网络可达性与书面签收后再行切换，禁止绕过安全边界或复用 SIMULATED 测试数据。
+
+| 编号 | 责任域与接入对象 | 切换前必需核验项 | 当前状态 |
+|---|---|---|---|
+| `ENV01` | 基础设施、IAM 与受控存储 | 1. 接入企业正式 OIDC/SSO 身份提供方与测试账号，替换 `.env` 中模拟登录入口；<br>2. 注入企业 PostgreSQL 18 生产实例与独立受限数据库角色（执行 `deploy/roles/*.sql`，禁止使用 SUPERUSER/BYPASSRLS）；<br>3. 配置批准区域的 S3 兼容 HTTPS 对象存储与 KMS/IAM 密钥，执行 `.venv/bin/python -m senly.preflight` 返回通过。 | NOT_RUN |
+| `ENV02` | 企业业务系统（ERP/POS/WMS/CRM/OA/SRM/财税） | 1. 按系统登记正式读写 Schema、限流阈值、回调验签公钥与审批权威责任；<br>2. 将各领域 `Simulated*Adapter` 切换为企业真实系统适配器，验证业务唯一键去重、`CP03` Ask/Allow/Deny 守卫与原结果对账查询（`Unknown` 禁止自动重发）；<br>3. 完成至少 1 笔受控审批写单回读验收。 | NOT_RUN |
+| `ENV03` | CP01 模型服务、预算与定价目录 | 1. 由企业安全与预算负责人批准正式模型端点、版本、处理区域及定价目录版本；<br>2. 仅通过受控环境变量/秘密引用向后端注入 `SENLY_REAL_MODEL_API_KEY`，核验模型网关调用凭证不出现在前端响应、Bundle 与普通日志；<br>3. 核对 Token 计量账单、预算预占与独立财务核对流程。 | NOT_RUN |
+| `ENV04` | 企业知识资料与解析制品 | 1. 确认各类文档、制度与培训资料的商用许可、敏感分类与保留/删除期限；<br>2. 验证来源撤权与删除向知识索引、个人记忆及成果引用的即时传播；<br>3. 接入获准 MinerU 制品或复杂文档解析环境并固定解析器版本。 | NOT_RUN |
+| `ENV05` | 受控终端与软件兼容矩阵 | 1. 固定企业目标 OS、浏览器、VDI 与安全软件兼容矩阵（Windows/macOS）；<br>2. 使用企业代码签名证书签发 HeySenly 桌面端安装包与浏览器扩展，登记设备准入校验与受控更新通道；<br>3. 在获准受控终端完成锁屏、换班、多显示器 DPI 与独立停止信号实机验收。 | NOT_RUN |
+| `ENV06` | 业务验收、观测阈值与运营值班 | 1. 锁定全量 39 项功能生产验收任务集、专业复核阈值（药师、财务、质检、法务）与运营接收账号；<br>2. 配置 OpenTelemetry 导出端点、采样白名单、告警阈值与值班备岗机制；<br>3. 开启观察窗口收集完整采用与财务价值基线（S009-V06）。 | NOT_RUN |
+
+## 4. FR16 停用守卫与回滚约束
+
+1. **FR16 独立预测服务保持 INACTIVE**：`GET /api/v1/replenishment/forecast-profile` 固定返回 `service_status = "INACTIVE"`，`POST /api/v1/forecast/invoke` 及启用独立预测服务创建补货计划统一返回 `409 FORECAST_SERVICE_INACTIVE`。未经 TRB 与业务范围正式决策批准，严禁打开该开关。
+2. **安全切换与回滚原则**：每次环境切换前必须保留库级物理备份与 `alembic current` 修订记录；外部写操作若出现 `Unknown` 状态或模型超时，严禁重发或回退已登记业务唯一键，仅允许通过原请求记录对账接口收敛终态。

@@ -98,7 +98,7 @@ function AssistantAnswer({
           }
         />
       </div>
-      <p style={{ whiteSpace: "pre-wrap" }}>{message.text}</p>
+      <p className="message-body">{message.text}</p>
       {message.citations.map((item, index) => (
         <Link
           className="citation"
@@ -190,6 +190,20 @@ function AssistantAnswer({
       {citation && (
         <p className="caption">
           引用来源 {citation.source_ref} · 固定版本 v{citation.doc_version}
+        </p>
+      )}
+      {retrieval.data?.usage && (
+        <p className="caption" data-testid="chat-model-usage">
+          模型 {retrieval.data.usage.model_version} · Token 消耗：输入{" "}
+          {retrieval.data.usage.input_tokens ?? "未知"} / 输出{" "}
+          {retrieval.data.usage.output_tokens ?? "未知"} / 合计{" "}
+          {retrieval.data.usage.total_tokens ?? "未知"} ·{" "}
+          <Link
+            className="text-button"
+            to={`/R02?run=${encodeURIComponent(retrieval.data.usage.run_id)}`}
+          >
+            查看运行记录
+          </Link>
         </p>
       )}
     </article>

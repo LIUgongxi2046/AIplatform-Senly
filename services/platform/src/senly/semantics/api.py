@@ -51,7 +51,7 @@ def install_semantics(
     authorize: Authorize,
     display_name: Callable[[AuthenticatedIdentity], str] | None = None,
     ensure_tables: bool = False,
-) -> None:
+) -> SemanticsService:
     from sqlalchemy.engine import Engine
 
     if not isinstance(engine, Engine):
@@ -208,6 +208,32 @@ def install_semantics(
         return view
 
     @router.post(
+        "/api/v1/semantics/metrics/{metric_id}/revisions",
+        response_model=MetricView,
+        operation_id="reviseMetric",
+        status_code=201,
+        openapi_extra={"x-permission": "metric.update_draft"},
+    )
+    def revise_metric(
+        metric_id: UUID,
+        body: MetricCreateInput,
+        request: Request,
+        response: Response,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        key: IdempotencyKey,
+        if_match: ExpectedVersion = None,
+    ) -> MetricView:
+        _, context = context_for(request, credentials, cookie, metric_id, "metric.update_draft")
+        if if_match is None:
+            raise SemanticsFailure(428, "SEMANTICS_VERSION_REQUIRED", "登记修订需要当前发布版本")
+        view = service.create_metric(
+            context, body, key, previous_id=str(metric_id), expected_version=expected(if_match),
+        )
+        etag(response, view.version)
+        return view
+
+    @router.post(
         "/api/v1/semantics/metrics/{metric_id}/publish",
         response_model=MetricView,
         operation_id="publishMetric",
@@ -296,3 +322,4 @@ def install_semantics(
         return view
 
     application.include_router(router)
+    return service

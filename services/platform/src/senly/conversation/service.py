@@ -29,6 +29,7 @@ from .models import (
     FeedbackInput,
     FeedbackStatus,
     FeedbackView,
+    GeneratedAnswer,
     HandoffActionInput,
     HandoffCreateInput,
     HandoffPage,
@@ -39,6 +40,7 @@ from .models import (
     MessageRole,
     MessageStatus,
     MessageView,
+    ModelUsageSummary,
     ReferenceView,
     RetrievalInput,
     RetrievalPage,
@@ -60,6 +62,9 @@ from .models import (
 )
 
 type Authorize = Callable[[UUID | None, str], TrustedExecutionContext]
+type AnswerGenerator = Callable[
+    [TrustedExecutionContext, str, Sequence[CitationView]], GeneratedAnswer
+]
 MAX_LIMIT = 100
 DEFAULT_LIMIT = 8
 CHUNKER_VERSION = "knowledge-chunker-v1"
@@ -152,11 +157,13 @@ class ConversationService:
         authorize: Authorize,
         audit: AuditStore,
         permissions: Callable[[], frozenset[str]] | None = None,
+        answer_generator: AnswerGenerator | None = None,
     ) -> None:
         self.engine = engine
         self.authorize = authorize
         self.audit = audit
         self.permissions = permissions or (lambda: frozenset[str]())
+        self.answer_generator = answer_generator
 
     def _set_scope(self, connection: Connection, context: TrustedExecutionContext) -> None:
         connection.execute(
@@ -586,6 +593,7 @@ class ConversationService:
         document_id: UUID | None,
         doc_version: int | None,
         now: datetime,
+        generate_answer: bool = True,
     ) -> RetrievalView:
         connection.execute(
             text(
@@ -733,17 +741,18 @@ class ConversationService:
                 at=now,
             )
         )
-        answer = self._answer(citations) if sufficient else None
-        steps.append(
-            RetrievalStep(
-                name="有依据回答",
-                status="completed",
-                detail="按引用片段生成回答，停止生成无来源结论"
-                if sufficient
-                else "未生成确定回答，保留未回答状态",
-                at=now,
+        answer = self._answer(citations) if (sufficient and generate_answer) else None
+        if generate_answer or not sufficient:
+            steps.append(
+                RetrievalStep(
+                    name="有依据回答",
+                    status="completed",
+                    detail="按引用片段生成回答，停止生成无来源结论"
+                    if sufficient
+                    else "未生成确定回答，保留未回答状态",
+                    at=now,
+                )
             )
-        )
         view = RetrievalView(
             environment_id=context.environment_id,
             organization_id=context.organization_id,
@@ -804,7 +813,15 @@ class ConversationService:
             + "\n以上内容按原文片段引用，请结合资料适用范围和有效期核对。"
         )
 
+    @staticmethod
+    def _extract_usage(steps: Sequence[RetrievalStep]) -> ModelUsageSummary | None:
+        for step in reversed(steps):
+            if step.name == "模型生成与计量" and step.metadata is not None:
+                return ModelUsageSummary.model_validate(step.metadata)
+        return None
+
     def _retrieval_view(self, row: RowMapping) -> RetrievalView:
+        steps = [RetrievalStep.model_validate(item) for item in row["steps"]]
         return RetrievalView(
             environment_id=row["environment_id"],
             organization_id=row["organization_id"],
@@ -823,7 +840,8 @@ class ConversationService:
             profile_version=row["profile_version"],
             citations=[CitationView.model_validate(item) for item in row["citations"]],
             results=[RetrievalResultItem.model_validate(item) for item in row["results"]],
-            steps=[RetrievalStep.model_validate(item) for item in row["steps"]],
+            steps=steps,
+            usage=self._extract_usage(steps),
             created_at=_aware(row["created_at"]),
             completed_at=None if row["completed_at"] is None else _aware(row["completed_at"]),
             version=str(row["version"]),
@@ -891,6 +909,7 @@ class ConversationService:
                 },
             )
             retrieval_id = uuid4()
+            use_external_model = self.answer_generator is not None
             retrieval = self._retrieve(
                 connection,
                 read_context,
@@ -901,7 +920,111 @@ class ConversationService:
                 document_id=body.document_id,
                 doc_version=None if body.doc_version is None else int(body.doc_version),
                 now=now,
+                generate_answer=not use_external_model,
             )
+            if not use_external_model:
+                return self._finalize_turn_in_transaction(
+                    connection,
+                    context,
+                    thread=thread,
+                    thread_id=thread_id,
+                    user_message_id=user_message_id,
+                    ordinal=ordinal,
+                    body=body,
+                    retrieval=retrieval,
+                    now=now,
+                    key=key,
+                    digest=digest,
+                )
+
+        generated: GeneratedAnswer | None = None
+        if retrieval.evidence_sufficient and self.answer_generator is not None:
+            generated = self.answer_generator(read_context, body.question, retrieval.citations)
+        completed_at = datetime.now(UTC)
+        with self.engine.begin() as connection:
+            self._set_scope(connection, context)
+            thread = self._thread_row(connection, context, thread_id, lock=True)
+            if generated is not None:
+                usage = generated.usage
+                usage_meta: dict[str, str | int | None] = {
+                    "run_id": str(usage.run_id),
+                    "call_id": str(usage.call_id),
+                    "model_version": usage.model_version,
+                    "provider_request_id": usage.provider_request_id,
+                    "input_tokens": usage.input_tokens,
+                    "output_tokens": usage.output_tokens,
+                    "total_tokens": usage.total_tokens,
+                }
+                token_text = (
+                    f"输入 {usage.input_tokens} / 输出 {usage.output_tokens} / "
+                    f"合计 {usage.total_tokens} tokens"
+                    if usage.input_tokens is not None and usage.output_tokens is not None
+                    else "用量未知"
+                )
+                steps = [
+                    *retrieval.steps,
+                    RetrievalStep(
+                        name="模型生成与计量",
+                        status="completed",
+                        detail=f"模型 {usage.model_version} · {token_text} · Run {usage.run_id}",
+                        at=completed_at,
+                        metadata=usage_meta,
+                    ),
+                ]
+                connection.execute(
+                    text(
+                        "UPDATE conversation.retrieval SET answer=:answer,"
+                        "steps=CAST(:steps AS jsonb),completed_at=:completed_at "
+                        "WHERE environment_id=:environment AND organization_id=:organization "
+                        "AND retrieval_id=:retrieval"
+                    ),
+                    {
+                        "environment": context.environment_id,
+                        "organization": context.organization_id,
+                        "retrieval": retrieval_id,
+                        "answer": generated.text,
+                        "steps": _json([item.model_dump(mode="json") for item in steps]),
+                        "completed_at": completed_at,
+                    },
+                )
+                retrieval = retrieval.model_copy(
+                    update={
+                        "answer": generated.text,
+                        "steps": steps,
+                        "usage": usage,
+                        "completed_at": completed_at,
+                    }
+                )
+            return self._finalize_turn_in_transaction(
+                connection,
+                context,
+                thread=thread,
+                thread_id=thread_id,
+                user_message_id=user_message_id,
+                ordinal=ordinal,
+                body=body,
+                retrieval=retrieval,
+                now=completed_at,
+                key=key,
+                digest=digest,
+            )
+
+    def _finalize_turn_in_transaction(
+        self,
+        connection: Connection,
+        context: TrustedExecutionContext,
+        *,
+        thread: RowMapping,
+        thread_id: UUID,
+        user_message_id: UUID,
+        ordinal: int,
+        body: TurnInput,
+        retrieval: RetrievalView,
+        now: datetime,
+        key: str,
+        digest: str,
+    ) -> TurnResult:
+            retrieval_id = retrieval.retrieval_id
             assistant_id = uuid4()
             message_status = (
                 MessageStatus.Completed

@@ -35,7 +35,7 @@ from senly.runtime.service import request_digest
 from .artifacts import ArtifactService
 from .definitions import DefinitionService
 from .delivery import DeliveryService
-from .domain_api import install_asset_domains
+from .domain_api import OnAssetRegistered, install_asset_domains
 from .errors import AssetFailure
 from .exports import AssetExportService, ObjectReader
 from .revisions import AssetService
@@ -61,6 +61,7 @@ def install_assets(
     delivery: DeliveryService | None = None,
     artifact_sources: ArtifactSourceResolver | None = None,
     object_reader: ObjectReader | None = None,
+    on_asset_registered: OnAssetRegistered | None = None,
 ) -> None:
     @application.exception_handler(AssetFailure)
     @application.exception_handler(ContentFailure)
@@ -400,6 +401,7 @@ def install_assets(
         authorize=authorize,
         collection_authority=collection_authority,
         cursors=cursors,
+        on_asset_registered=on_asset_registered,
     )
 
     application.include_router(router)

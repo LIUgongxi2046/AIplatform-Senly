@@ -49,11 +49,27 @@ export function Dialog({
         if (!closeDisabled) close();
       }}
     >
-      <h2>{title}</h2>
-      {children}
-      <button type="button" onClick={close} disabled={closeDisabled}>
-        {closeLabel}
-      </button>
+      <div id="dialog-content">
+        <div className="dialog-head">
+          <h2>{title}</h2>
+          <button
+            type="button"
+            className="icon-button"
+            data-action="close"
+            aria-label={closeLabel}
+            onClick={close}
+            disabled={closeDisabled}
+          >
+            <img
+              src="/prototype/assets/icons/x.svg"
+              alt=""
+              width={18}
+              height={18}
+            />
+          </button>
+        </div>
+        {children}
+      </div>
     </dialog>
   );
 }

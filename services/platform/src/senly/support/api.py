@@ -14,13 +14,15 @@ from senly.identity.models import AuthenticatedIdentity, TrustedExecutionContext
 from senly.identity.organizations import RetentionPolicySource
 from senly.support import store
 from senly.support.models import (
+    DraftReplyView,
+    OrderFactsRefreshInput,
     ReplyConfirmInput,
     ReplyCreateInput,
     ReplyView,
     TicketPage,
     TicketView,
 )
-from senly.support.service import Support, SupportFailure
+from senly.support.service import ReplyDrafter, Support, SupportFailure
 
 type Authorize = Callable[
     [Request, UUID, str, HTTPAuthorizationCredentials | None],
@@ -41,13 +43,16 @@ def install_support(
     policies: RetentionPolicySource,
     authorize: Authorize,
     principal_name: Callable[[UUID], str | None] | None = None,
+    reply_drafter: ReplyDrafter | None = None,
     ensure_tables: bool = False,
-) -> None:
+) -> Support:
     if not isinstance(engine, Engine):
         raise TypeError("support 需要 SQLAlchemy Engine")
     if ensure_tables:
         store.ensure_schema(engine)
-    service = Support(engine, audit, policies, principal_name=principal_name)
+    service = Support(
+        engine, audit, policies, principal_name=principal_name, reply_drafter=reply_drafter
+    )
     router = APIRouter()
 
     @application.exception_handler(SupportFailure)
@@ -192,4 +197,59 @@ def install_support(
         )
         return service.reply_result(context, reply_id)
 
+    @router.post(
+        "/api/v1/support/tickets/{ticket_id}/refresh-facts",
+        response_model=TicketView,
+        operation_id="refreshSupportOrderFacts",
+        openapi_extra={"x-permission": "support.reply.write"},
+    )
+    def refresh_facts(
+        ticket_id: UUID,
+        body: OrderFactsRefreshInput,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        key: IdempotencyKey,
+    ) -> TicketView:
+        _, context = context_for(
+            request, credentials, cookie, ticket_id, "support.reply.write"
+        )
+        return service.refresh_order_facts(context, ticket_id, body, key)
+
+    @router.post(
+        "/api/v1/support/replies/{reply_id}/query-receipt",
+        response_model=ReplyView,
+        operation_id="querySupportReplyReceipt",
+        openapi_extra={"x-permission": "support.reply.read"},
+    )
+    def query_receipt(
+        reply_id: UUID,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        key: IdempotencyKey,
+    ) -> ReplyView:
+        _, context = context_for(
+            request, credentials, cookie, reply_id, "support.reply.read"
+        )
+        return service.query_receipt(context, reply_id, key)
+
+    @router.post(
+        "/api/v1/support/tickets/{ticket_id}/draft-reply",
+        response_model=DraftReplyView,
+        operation_id="draftSupportReply",
+        openapi_extra={"x-permission": "support.reply.write"},
+    )
+    def draft_reply(
+        ticket_id: UUID,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+    ) -> DraftReplyView:
+        _, context = context_for(
+            request, credentials, cookie, ticket_id, "support.reply.write"
+        )
+        return service.draft_reply(context, ticket_id)
+
     application.include_router(router)
+    return service

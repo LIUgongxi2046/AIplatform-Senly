@@ -234,6 +234,14 @@ export default function HumanTaskPage({
 
   const { run, wait, question } = data.data;
   const requestedReturn = params.get("return");
+  const approvalReturn =
+    requestedReturn?.startsWith("#I06?") || requestedReturn?.startsWith("#/I06?")
+      ? new URLSearchParams(
+          requestedReturn.slice(requestedReturn.indexOf("?") + 1),
+        )
+      : null;
+  const approvalId = approvalReturn?.get("approval");
+  const approvalCaseId = approvalReturn?.get("case");
   const history = requestedReturn?.startsWith("#/F10?")
     ? new URLSearchParams(requestedReturn.slice("#/F10?".length))
     : null;
@@ -241,7 +249,18 @@ export default function HumanTaskPage({
   const application = history?.get("application");
   const runParameter = history?.has("devrun") ? "devrun" : "run";
   const returnLink =
-    project && application && history?.get(runParameter) === run.run_id
+    approvalId && approvalCaseId
+      ? {
+          href: `#${routeHref(
+            "I06",
+            new URLSearchParams({
+              approval: approvalId,
+              case: approvalCaseId,
+            }),
+          )}`,
+          label: "返回审批详情",
+        }
+      : project && application && history?.get(runParameter) === run.run_id
       ? {
           href: `#${routeHref(
             "F10",

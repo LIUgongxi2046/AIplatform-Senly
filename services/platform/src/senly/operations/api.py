@@ -13,6 +13,7 @@ from senly.identity.models import AuthenticatedIdentity, TrustedExecutionContext
 from senly.identity.organizations import RetentionPolicySource
 from senly.operations.models import (
     AnalysisIssueInput,
+    AnalysisIssuePage,
     AnalysisIssueView,
     ApprovalCancelInput,
     ApprovalCreateInput,
@@ -24,7 +25,10 @@ from senly.operations.models import (
     InventoryStatus,
     InventorySummaryView,
     InventorySyncView,
+    IssueStatus,
     MetricDetailView,
+    MetricExplainInput,
+    MetricExplainView,
     MetricQueryInput,
     MetricReportView,
     RecommendationCreateInput,
@@ -34,11 +38,17 @@ from senly.operations.models import (
 )
 from senly.operations.service import (
     ApprovalAuthority,
+    ApprovalRuntimeLink,
     InventorySource,
+    MetricDefinitions,
+    MetricExplainer,
     MetricSource,
+    OnApprovalCreated,
+    OnIssueCreated,
     Operations,
     OperationsFailure,
     PrincipalName,
+    RecommendationAdvisor,
 )
 
 type Authorize = Callable[
@@ -65,8 +75,14 @@ def install_operations(
     authorize: Authorize,
     display_name: Callable[[AuthenticatedIdentity], str] | None = None,
     principal_name: PrincipalName | None = None,
+    recommendation_advisor: RecommendationAdvisor | None = None,
+    on_approval_created: OnApprovalCreated | None = None,
+    approval_runtime_link: ApprovalRuntimeLink | None = None,
+    metric_explainer: MetricExplainer | None = None,
+    metric_definitions: MetricDefinitions | None = None,
+    on_issue_created: OnIssueCreated | None = None,
     ensure_tables: bool = False,
-) -> None:
+) -> Operations:
     from sqlalchemy.engine import Engine
 
     if not isinstance(engine, Engine):
@@ -83,6 +99,12 @@ def install_operations(
         inventory_source=inventory_source,
         approval_authority=approval_authority,
         principal_name=principal_name,
+        recommendation_advisor=recommendation_advisor,
+        on_approval_created=on_approval_created,
+        approval_runtime_link=approval_runtime_link,
+        metric_explainer=metric_explainer,
+        metric_definitions=metric_definitions,
+        on_issue_created=on_issue_created,
     )
 
     def principal_label(identity: AuthenticatedIdentity) -> str:
@@ -146,6 +168,21 @@ def install_operations(
         _, context = context_for(request, credentials, cookie, COLLECTION_RESOURCE, "metric.read")
         return service.query_metrics(context, body)
 
+    @router.post(
+        "/api/v1/metrics/explain",
+        response_model=MetricExplainView,
+        operation_id="explainMetricReport",
+        openapi_extra={"x-permission": "metric.read"},
+    )
+    def explain_metric(
+        body: MetricExplainInput,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+    ) -> MetricExplainView:
+        _, context = context_for(request, credentials, cookie, COLLECTION_RESOURCE, "metric.read")
+        return service.explain_metric(context, body)
+
     @router.get(
         "/api/v1/metrics/{metric_code}",
         response_model=MetricDetailView,
@@ -163,6 +200,34 @@ def install_operations(
             request, credentials, cookie, COLLECTION_RESOURCE, "metric.read"
         )
         return service.metric_detail(context, metric_code, query)
+
+    @router.get(
+        "/api/v1/analysis/issues",
+        response_model=AnalysisIssuePage,
+        operation_id="listAnalysisIssues",
+        openapi_extra={"x-permission": "analysis.issue.read"},
+    )
+    def list_issues(
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        status: IssueStatus | None = None,
+        metric_code: Annotated[str | None, Query(max_length=64)] = None,
+        query: Annotated[str | None, Query(max_length=200)] = None,
+        cursor: Annotated[str | None, Query(pattern="^[0-9]+$")] = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    ) -> AnalysisIssuePage:
+        _, context = context_for(
+            request, credentials, cookie, COLLECTION_RESOURCE, "analysis.issue.read"
+        )
+        return service.list_issues(
+            context,
+            status=status,
+            metric_code=metric_code,
+            query=query,
+            cursor=cursor,
+            limit=limit,
+        )
 
     @router.post(
         "/api/v1/analysis/issues",
@@ -487,3 +552,4 @@ def install_operations(
         return view
 
     application.include_router(router)
+    return service

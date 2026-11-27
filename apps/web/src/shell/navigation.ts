@@ -193,6 +193,9 @@ export function activeNav(id: string, who: Workbench): string {
     return who === "governance" && ["K20", "K21"].includes(id) ? "K20" : "K01";
   }
   if (["U08", "U09"].includes(id)) return "U08";
+  if (/^I1[0-2]$/.test(id) || ["L10", "L12", "L18"].includes(id)) return "I10";
+  if (/^I0[1-9]$/.test(id) || id === "L11") return "I01";
+  if (/^P/.test(id)) return "P01";
   if (/^[OEIPCQ]/.test(id)) return "A01";
   return rootOf(id);
 }
@@ -248,8 +251,26 @@ export function secondary(
       { id: "W10", label: "个人记忆" },
     ];
   }
-  if (who === "employee" && /^W0[1-9]$|^W1[0-2]$/.test(id)) {
-    return ["H01", "W01", "W06", "W12", "W10"].map((key) => ({
+  if (who === "employee" && /^W0[1-9]$|^W1[0-4]$/.test(id)) {
+    return ["H01", "W01", "W06", "W12", "W10", "W14"].map((key) => ({
+      id: key,
+      label: screenById.get(key)?.page_name ?? key,
+    }));
+  }
+  if (/^H0[12]$/.test(id)) {
+    return ["H01", "H02"].map((key) => ({
+      id: key,
+      label: screenById.get(key)?.page_name ?? key,
+    }));
+  }
+  if (/^Q0[1-4]$/.test(id)) {
+    return ["Q01", "Q02", "Q03", "Q04"].map((key) => ({
+      id: key,
+      label: screenById.get(key)?.page_name ?? key,
+    }));
+  }
+  if (/^I1[6-8]$/.test(id)) {
+    return ["I01", "I10", "I13", "I16", "I17", "I18"].map((key) => ({
       id: key,
       label: screenById.get(key)?.page_name ?? key,
     }));
@@ -260,17 +281,31 @@ export function secondary(
       label: screenById.get(key)?.page_name ?? key,
     }));
   }
+  if (/^C0[6-9]$/.test(id)) {
+    return ["C01", "C06", "C07", "C08", "C09", "C10"].map((key) => ({
+      id: key,
+      label: screenById.get(key)?.page_name ?? key,
+    }));
+  }
   if (/^C/.test(id)) {
     return ["C01", "C06", "C10"].map((key) => ({
       id: key,
       label: screenById.get(key)?.page_name ?? key,
     }));
   }
-  if (/^P/.test(id)) {
-    return ["P01", "P04", "P07"].map((key) => ({
+  if (/^(P0[7-9]|P10)$/.test(id)) {
+    return ["P01", "P07", "P08", "P09", "P10"].map((key) => ({
       id: key,
       label: screenById.get(key)?.page_name ?? key,
     }));
+  }
+  if (/^P/.test(id)) {
+    return [
+      { id: "P01", label: "药事台账" },
+      { id: "P04", label: "处方上传提取" },
+      { id: "P05", label: "药师专业复核" },
+      { id: "P06", label: "复核归档结果" },
+    ];
   }
   if (/^O/.test(id)) {
     return ["O01", "O02"].map((key) => ({

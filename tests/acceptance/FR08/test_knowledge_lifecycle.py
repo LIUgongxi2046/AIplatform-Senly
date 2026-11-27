@@ -252,7 +252,16 @@ def test_import_parse_and_promote_bind_source_version(
     )
     assert parsed.status_code == 202, parsed.text
     assert parsed.json()["status"] == "Ready"
-    assert parsed.json()["fields"]
+    extracted_fields = parsed.json()["fields"]
+    assert extracted_fields == [
+        {
+            "field": "责任人",
+            "original_locator": "第 3 行",
+            "extracted_value": "周敏",
+            "reviewed_value": "周敏",
+            "basis": "原文一致",
+        }
+    ]
 
     retry = knowledge_client.post(
         f"/api/v1/knowledge/imports/{record['import_id']}/parse",
@@ -268,10 +277,10 @@ def test_import_parse_and_promote_bind_source_version(
         json={
             "fields": [
                 {
-                    "field": "日报复核",
-                    "original_locator": "第 5 行",
-                    "extracted_value": "运营主管",
-                    "reviewed_value": "运营主管",
+                    "field": "责任人",
+                    "original_locator": "第 3 行",
+                    "extracted_value": "周敏",
+                    "reviewed_value": "周敏",
                     "basis": "原文一致",
                 }
             ],

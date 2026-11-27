@@ -1,10 +1,11 @@
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
 from senly.assets.revisions import AssetService
-from senly.contracts.catalog_models import AssetContentView
+from senly.contracts.catalog_models import ApplicationInferencePolicy, AssetContentView
 from senly.contracts.models import CreateRunRequest, RunState, RunView
 from senly.contracts.runtime_models import WaitResult
 from senly.identity.authorization import require_current_authorization
@@ -16,7 +17,13 @@ from senly.quality.evaluation import EvaluationService
 from senly.runtime.admission import PUBLISHED_WORKFLOW_QUEUE
 from senly.runtime.errors import IdempotencyConflict
 from senly.runtime.results import RunScope, set_scope
-from senly.runtime.schema_debug import SchemaDebug, WorkflowModelIdentity, WorkflowResumeProof
+from senly.runtime.schema_debug import (
+    SchemaDebug,
+    WorkflowModelContinuation,
+    WorkflowModelExecution,
+    WorkflowModelIdentity,
+    WorkflowResumeProof,
+)
 from senly.runtime.service import PublishedContinuation, request_digest
 from senly.runtime.trigger_events import (
     TriggerPublication,
@@ -27,6 +34,8 @@ from senly.runtime.workflow_authority import check_workflow_authority, original_
 from senly.runtime.workflow_debug import WorkflowDebugPlan
 from sqlalchemy import text
 from sqlalchemy.engine import Connection, RowMapping
+
+from .releases import verify_release_dependencies
 
 
 class PublishedWorkflowRuns:
@@ -49,6 +58,7 @@ class PublishedWorkflowRuns:
         lock = f"workflow-run:{scope.environment_id}:{scope.organization_id}:"
         lock += f"{context.initiator_id}:{request.application_id}:{key}"
         serialize = text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))")
+        model_context: TrustedExecutionContext | None = None
         with runtime.engine.begin() as connection:
             set_scope(connection, scope)
             catalog_release = connection.scalar(text("""
@@ -72,6 +82,14 @@ class PublishedWorkflowRuns:
             (release, plan, source, output), authorities = self.capture_release(
                 connection, context, request, replay=previous is not None,
             )
+            if plan.model_node_ids:
+                policy = ApplicationInferencePolicy.model_validate(
+                    release["definition"]["inference_policy"]
+                )
+                model_context = self.evaluations.assets.authorize(
+                    connection, context, policy.primary_model.resource_id, "model.call",
+                )
+            origin: WorkflowModelIdentity | None = None
             if previous is not None:
                 if previous.executor_id != context.executor_id:
                     raise PermissionError("原发布任务超出当前执行主体")
@@ -82,11 +100,13 @@ class PublishedWorkflowRuns:
                 run = self.executor.schedule_published_workflow(
                     connection, context, request, key, release["project_id"], plan, source, output,
                     authorities=authorities, origin=origin,
+                    release_definition=release["definition"],
                 )
         if plan.review_node_id is not None or run.execution_state is not RunState.Running:
             return run
 
         original = RunScope(scope.environment_id, scope.organization_id, run.run_id)
+        execution: WorkflowModelExecution | None = None
         with runtime.engine.begin() as connection:
             set_scope(connection, original)
             revalidate(connection)
@@ -94,10 +114,67 @@ class PublishedWorkflowRuns:
             release, plan, source, output = self.load_release(
                 connection, context, request, replay=True,
             )
-            return self.executor.execute_published_workflow(
+            lease_seconds = 30
+            if plan.model_node_ids:
+                if origin is None:
+                    origin = read_origin(connection)
+                policy = ApplicationInferencePolicy.model_validate(
+                    release["definition"]["inference_policy"]
+                )
+                lease_seconds = max(30, policy.timeout_seconds + 5)
+                if model_context is None:
+                    model_context = self.evaluations.assets.authorize(
+                        connection, context, policy.primary_model.resource_id, "model.call",
+                    )
+                else:
+                    self.evaluations.assets.authorize(
+                        connection, context, policy.primary_model.resource_id, "model.call",
+                    )
+                attribution = self.executor._model_attribution(
+                    original, str(release["revision"]), model_context, origin,
+                )
+                if attribution.captured_at > run.created_at:
+                    attribution = attribution.model_copy(update={"captured_at": run.created_at})
+                budget_scope_id = UUID(str(release["definition"]["budget_scope_id"]))
+                execution = WorkflowModelExecution(
+                    request.application_id,
+                    policy,
+                    budget_scope_id,
+                    request.manifest_id,
+                    request.deadline_at,
+                    attribution,
+                    {},
+                    {},
+                )
+            run, work, report = self.executor.start_published_work(
                 connection, original, request, plan, source,
-                output, release["checksum"],
+                output, release["checksum"], lease_seconds=lease_seconds,
             )
+        if work is not None:
+            def revalidate_bool(conn: Connection) -> bool:
+                revalidate(conn)
+                return True
+
+            binding = (
+                self.executor.bind_model_identity(origin.authentication)
+                if self.executor.bind_model_identity is not None and origin is not None
+                else nullcontext()
+            )
+            with binding:
+                self.executor.complete_models(
+                    WorkflowModelContinuation(
+                        work, execution, plan, report, request.input.variables, source, output,
+                    ),
+                    model_context or context,
+                    run.run_id,
+                    revalidate_bool,
+                    actor_context=context,
+                    queue=PUBLISHED_WORKFLOW_QUEUE,
+                )
+            with runtime.engine.begin() as connection:
+                set_scope(connection, original)
+                run = runtime.stream.snapshot(connection, original).run
+        return run
 
     def capture_release(
         self, connection: Connection, context: TrustedExecutionContext, request: CreateRunRequest,
@@ -217,11 +294,20 @@ class PublishedWorkflowRuns:
     ) -> tuple[RowMapping, WorkflowDebugPlan, AssetContentView, AssetContentView]:
         release = self.lock_release(connection, context, request, replay=replay)
         evaluations = self.evaluations
-        evaluations.assets.require_published_dependencies(
-            connection, context, release["dependencies"],
+        verify_release_dependencies(
+            connection,
+            evaluations.assets,
+            context,
+            release["definition"],
+            release["dependencies"],
+            model_gateway=self.executor.model_gateway,
         )
         plan, output = evaluations.read_workflow(
-            connection, context, release["candidate_id"], release,
+            connection,
+            context,
+            release["candidate_id"],
+            release,
+            allow_model_nodes=self.executor.model_gateway is not None,
         )
         source = evaluations.read_input_schema(connection, context, release)
         self.require_evaluated_workflow(release, plan, source, output)
@@ -369,7 +455,11 @@ class PublishedWorkflowWorker:
         ):
             return False
         plan, output = launcher.evaluations.read_workflow(
-            connection, context, release["candidate_id"], release,
+            connection,
+            context,
+            release["candidate_id"],
+            release,
+            allow_model_nodes=self.executor.model_gateway is not None,
         )
         source = launcher.evaluations.read_input_schema(connection, context, release)
         launcher.require_evaluated_workflow(release, plan, source, output)

@@ -25,6 +25,7 @@ class SuppliersFailureCode(StrEnum):
     DENIED = "SUPPLIERS_SCOPE_DENIED"
     INVALID = "SUPPLIERS_INPUT_INVALID"
     CONFLICT = "SUPPLIERS_STATE_CONFLICT"
+    EXPIRED = "SUPPLIERS_MATERIAL_EXPIRED"
 
 
 class ProfileCreateInput(BaseModel):

@@ -29,6 +29,7 @@ from senly.fulfillment.models import (
     SourceEventInput,
     SubmissionCreateInput,
     SubmissionQueryInput,
+    SubmissionState,
     SubmissionView,
 )
 from senly.fulfillment.service import Fulfillment, FulfillmentFailure
@@ -45,6 +46,8 @@ type Authorize = Callable[
 type SubmitForRun = Callable[
     [Fulfillment, Request, TrustedExecutionContext, SubmissionCreateInput, str], SubmissionView
 ]
+type OnSubmissionAccepted = Callable[[TrustedExecutionContext, SubmissionView], None]
+type OnFulfillmentUpdated = Callable[[TrustedExecutionContext, FulfillmentView], None]
 
 COLLECTION_RESOURCE = UUID(int=0)
 IdempotencyKey = Annotated[
@@ -66,6 +69,8 @@ def install_fulfillment(
     run_states: RunStateReader | None = None,
     display_name: Callable[[AuthenticatedIdentity], str] | None = None,
     principal_name: Callable[[UUID], str | None] | None = None,
+    on_submission_accepted: OnSubmissionAccepted | None = None,
+    on_fulfillment_updated: OnFulfillmentUpdated | None = None,
     ensure_tables: bool = False,
 ) -> Fulfillment:
     from sqlalchemy.engine import Engine
@@ -190,6 +195,8 @@ def install_fulfillment(
             if body.run_ref is not None and submit_for_run is not None
             else service.create_submission(context, body, key, body.run_ref)
         )
+        if view.state is SubmissionState.ACCEPTED and on_submission_accepted is not None:
+            on_submission_accepted(context, view)
         if view.version != "0":
             etag(response, view.version)
         return view
@@ -238,6 +245,8 @@ def install_fulfillment(
             "fulfillment.submission.query",
         )
         view = service.query_submission(context, request_id, body, key)
+        if view.state is SubmissionState.ACCEPTED and on_submission_accepted is not None:
+            on_submission_accepted(context, view)
         etag(response, view.version)
         return view
 
@@ -497,6 +506,8 @@ def install_fulfillment(
             "fulfillment.record.ingest",
         )
         view = service.ingest_event(context, fulfillment_id, body, key)
+        if on_fulfillment_updated is not None:
+            on_fulfillment_updated(context, view)
         etag(response, view.version)
         return view
 
@@ -524,6 +535,8 @@ def install_fulfillment(
             "fulfillment.record.receive",
         )
         view = service.receive(context, fulfillment_id, body, key)
+        if on_fulfillment_updated is not None:
+            on_fulfillment_updated(context, view)
         etag(response, view.version)
         return view
 

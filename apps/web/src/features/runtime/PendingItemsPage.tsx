@@ -548,18 +548,27 @@ function OriginalWriteList({
       />
       <Panel title="未知提交结果">
         <p>选择已登记的业务对象并查询原请求。</p>
-        {cursor && (
-          <button type="button" onClick={() => setCursor(null)}>
-            返回首页
-          </button>
-        )}
-        {waits.data.next_cursor && (
-          <button
-            type="button"
-            onClick={() => setCursor(waits.data.next_cursor)}
-          >
-            下一页
-          </button>
+        {(cursor || waits.data.next_cursor) && (
+          <div className="form-actions">
+            {cursor && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => setCursor(null)}
+              >
+                返回首页
+              </button>
+            )}
+            {waits.data.next_cursor && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => setCursor(waits.data.next_cursor)}
+              >
+                下一页
+              </button>
+            )}
+          </div>
         )}
       </Panel>
       <OriginalWriteTable items={items} />

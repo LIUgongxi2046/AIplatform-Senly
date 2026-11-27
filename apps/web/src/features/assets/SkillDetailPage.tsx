@@ -133,24 +133,26 @@ export default function SkillDetailPage({ api, context, params }: ScreenProps) {
       {packageQuery.data && (
         <div className="section-space">
           <Panel title="配套文件">
-            <table>
-              <thead>
-                <tr>
-                  <th>文件</th>
-                  <th>类型</th>
-                  <th>大小</th>
-                </tr>
-              </thead>
-              <tbody>
-                {files.map((file) => (
-                  <tr key={file.path}>
-                    <td>{file.path}</td>
-                    <td>{file.media_type}</td>
-                    <td>{file.byte_length}</td>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">文件</th>
+                    <th scope="col">类型</th>
+                    <th scope="col">大小</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {files.map((file) => (
+                    <tr key={file.path}>
+                      <td>{file.path}</td>
+                      <td>{file.media_type}</td>
+                      <td>{file.byte_length}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Panel>
         </div>
       )}

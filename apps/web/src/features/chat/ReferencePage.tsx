@@ -88,7 +88,7 @@ export default function ReferencePage({ api, context, params }: ScreenProps) {
   return (
     <section aria-label="引用原文">
       <div className="page-head">
-        <div className="title-group">
+        <div className="title-group heading-with-path">
           <h1>{document.title}</h1>
           <p className="page-breadcrumb">
             引用原文 · 固定版本 v{document.doc_version}
@@ -125,7 +125,7 @@ export default function ReferencePage({ api, context, params }: ScreenProps) {
                 ? document.section_path.join(" / ")
                 : "发布正文"}
             </h3>
-            <p style={{ whiteSpace: "pre-wrap" }}>{document.body}</p>
+            <p className="message-body">{document.body}</p>
             <p>引用位置：{document.locator_label}。</p>
             <div className="document-source">
               <Icon name="file-text" alt="" />

@@ -83,6 +83,17 @@ export interface RetrievalStep {
   status: "completed" | "waiting" | "failed";
   detail: string;
   at: string;
+  metadata?: Record<string, string | number | null> | null;
+}
+
+export interface ConversationModelUsage {
+  run_id: string;
+  call_id: string;
+  model_version: string;
+  provider_request_id: string | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  total_tokens: number | null;
 }
 
 export interface RetrievalResult {
@@ -115,6 +126,7 @@ export interface Retrieval {
   citations: Citation[];
   results: RetrievalResult[];
   steps: RetrievalStep[];
+  usage?: ConversationModelUsage | null;
   created_at: string;
   completed_at: string | null;
   version: string;

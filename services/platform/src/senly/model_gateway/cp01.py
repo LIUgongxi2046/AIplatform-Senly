@@ -799,7 +799,10 @@ class ModelGateway:
     ) -> None:
         scope = RunScope(lease.environment_id, lease.organization_id, lease.run_id)
         row = connection.scalar(text("""
-            SELECT admission->'schema_debug'->'workflow' FROM runtime.run
+            SELECT COALESCE(
+                admission->'schema_debug'->'workflow',
+                admission->'published_workflow'->'workflow'
+            ) FROM runtime.run
             WHERE environment_id=:environment_id AND organization_id=:organization_id
               AND run_id=:run_id
         """), scope.parameters())
@@ -975,7 +978,9 @@ class ModelGateway:
                 raise ModelInputError("模型服务超时与登记配置不一致")
             if isinstance(request, WorkflowGatewayRequest):
                 assert profile is not None
-                if endpoint.model_dump(mode="json") != profile.endpoint.model_dump(mode="json"):
+                if endpoint.model_dump(mode="json", exclude={"protocol"}) != profile.endpoint.model_dump(
+                    mode="json"
+                ):
                     raise ModelInputError("模型服务地址与已验证配置不一致")
                 endpoint = endpoint.model_copy(update={
                     "timeout_ms": min(endpoint.timeout_ms, request.timeout_seconds * 1000),

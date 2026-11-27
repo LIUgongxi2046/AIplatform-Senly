@@ -147,6 +147,63 @@ export interface ExpansionReviewInput {
   confirmed: boolean;
 }
 
+export type SupportCategory =
+  | "CONTENT"
+  | "DATA"
+  | "RULE"
+  | "INTERFACE"
+  | "PERMISSION"
+  | "PRODUCT"
+  | "DEVICE"
+  | "VOICE"
+  | "USAGE"
+  | "TRAINING";
+
+export type SupportItemState =
+  | "Open"
+  | "Assigned"
+  | "Resolved"
+  | "VerificationFailed"
+  | "Verified"
+  | "Closed";
+
+export interface SupportDefinition {
+  category: SupportCategory;
+  description: string;
+  scope_ref: string;
+  run_id: string | null;
+  device_id: string | null;
+  task_cohort_id: string | null;
+  evidence_permission_ref: string | null;
+  contact_ref: string;
+}
+
+export interface SupportItemView {
+  environment_id: string;
+  organization_id: string;
+  resource_id: string;
+  version: string;
+  created_by: string;
+  created_at: string;
+  definition: SupportDefinition;
+  requester_id: string;
+  owner_id: string | null;
+  state: SupportItemState;
+  resolution_ref: string | null;
+  asset_version_ref: string | null;
+  support_effort_ref: string | null;
+  notification_ref: string | null;
+  verification_ref: string | null;
+  confirmation_ref: string | null;
+  confirmed_by: string | null;
+}
+
+export interface SupportItemPage {
+  items: SupportItemView[];
+  next_cursor: string | null;
+  as_of: string;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -388,4 +445,59 @@ export function createExpansionReview(
   signal: AbortSignal,
 ): Promise<ExpansionReviewView> {
   return api.write("/api/v1/expansion-reviews", body, key, expansionView, signal);
+}
+
+const supportItemView = validated<SupportItemView>(
+  (value) =>
+    isRecord(value) &&
+    text(value.environment_id) &&
+    text(value.organization_id) &&
+    text(value.resource_id) &&
+    text(value.version) &&
+    text(value.created_by) &&
+    text(value.created_at) &&
+    isRecord(value.definition) &&
+    text(value.definition.category) &&
+    text(value.definition.description) &&
+    text(value.requester_id) &&
+    text(value.state),
+);
+
+const supportItemPage = validated<SupportItemPage>(
+  (value) =>
+    isRecord(value) &&
+    list(value.items, (item) => supportItemView(item)) &&
+    nullableText(value.next_cursor) &&
+    text(value.as_of),
+);
+
+export function listSupportItems(
+  api: ApiClient,
+  input: {
+    run_id?: string | undefined;
+    device_id?: string | undefined;
+    cursor?: string | undefined;
+    limit?: number | undefined;
+  },
+  signal: AbortSignal,
+): Promise<SupportItemPage> {
+  return api.read(
+    `/api/v1/support-items?${search({
+      run_id: input.run_id,
+      device_id: input.device_id,
+      cursor: input.cursor,
+      limit: input.limit ?? 50,
+    })}`,
+    supportItemPage,
+    signal,
+  );
+}
+
+export function createSupportItem(
+  api: ApiClient,
+  body: SupportDefinition,
+  key: string,
+  signal: AbortSignal,
+): Promise<SupportItemView> {
+  return api.write("/api/v1/support-items", body, key, supportItemView, signal);
 }

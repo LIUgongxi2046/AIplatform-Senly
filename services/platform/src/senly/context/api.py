@@ -9,12 +9,16 @@ from sqlalchemy.engine import Engine
 
 from senly.context import store
 from senly.context.models import (
+    ContextCaptureInput,
+    ContextCaptureView,
     ContextDraftInput,
     ContextDraftView,
     ContextGrantCreateInput,
     ContextGrantPage,
     ContextGrantRevokeInput,
     ContextGrantView,
+    ContextGuidanceInput,
+    ContextGuidanceView,
     ContextTargetPage,
     DataProcessingPolicyInput,
     DataProcessingPolicyView,
@@ -47,12 +51,13 @@ def install_context(
     policies: RetentionPolicySource,
     authorize: Authorize,
     ensure_tables: bool = False,
+    guidance_generator: Callable[..., ContextGuidanceView] | None = None,
 ) -> None:
     if not isinstance(engine, Engine):
         raise TypeError("context 需要 SQLAlchemy Engine")
     if ensure_tables:
         store.ensure_schema(engine)
-    service = Context(engine, audit, policies)
+    service = Context(engine, audit, policies, guidance_generator=guidance_generator)
     router = APIRouter()
 
     @application.exception_handler(ContextFailure)
@@ -262,5 +267,59 @@ def install_context(
             request, credentials, cookie, COLLECTION_RESOURCE, "context.draft.write"
         )
         return service.create_draft(context, body, key)
+
+    @router.post(
+        "/api/v1/context/captures",
+        response_model=ContextCaptureView,
+        status_code=201,
+        operation_id="registerContextCapture",
+        openapi_extra={"x-permission": "context_grant.write"},
+    )
+    def register_capture(
+        body: ContextCaptureInput,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        key: IdempotencyKey,
+    ) -> ContextCaptureView:
+        _, context = context_for(
+            request, credentials, cookie, COLLECTION_RESOURCE, "context_grant.write"
+        )
+        return service.register_capture(context, body, key)
+
+    @router.get(
+        "/api/v1/context/captures/{capture_ref}",
+        response_model=ContextCaptureView,
+        operation_id="getContextCapture",
+        openapi_extra={"x-permission": "context_grant.read"},
+    )
+    def get_capture(
+        capture_ref: UUID,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+    ) -> ContextCaptureView:
+        _, context = context_for(
+            request, credentials, cookie, capture_ref, "context_grant.read"
+        )
+        return service.get_capture(context, capture_ref)
+
+    @router.post(
+        "/api/v1/context/guidance",
+        response_model=ContextGuidanceView,
+        operation_id="generateContextGuidance",
+        openapi_extra={"x-permission": "context_grant.read"},
+    )
+    def generate_guidance(
+        body: ContextGuidanceInput,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        key: IdempotencyKey,
+    ) -> ContextGuidanceView:
+        _, context = context_for(
+            request, credentials, cookie, COLLECTION_RESOURCE, "context_grant.read"
+        )
+        return service.generate_guidance(context, body, key)
 
     application.include_router(router)

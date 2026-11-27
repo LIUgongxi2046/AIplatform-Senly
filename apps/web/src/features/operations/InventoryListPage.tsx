@@ -1,17 +1,20 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import {
   ALL_FILTER,
   ListScreen,
+  PrimaryAction,
   type ScreenDefinition,
   type TableRow,
 } from "../../components/screen";
+import { ErrorPanel } from "../../components/States";
 import {
   inventorySummaryOf,
   listInventory,
+  syncInventory,
   type InventoryException,
 } from "./api";
 import {
@@ -77,6 +80,15 @@ function InventoryList({
     queryFn: ({ signal }) => inventorySummaryOf(api, signal),
     enabled: root,
   });
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const sync = useMutation({
+    mutationFn: () => syncInventory(api, new AbortController().signal),
+    onSuccess: async (result) => {
+      setSyncMessage(`已同步 ${result.synced} 项库存异常（${result.source_version}）`);
+      await list.refetch();
+      if (root) await summary.refetch();
+    },
+  });
   const screen: ScreenDefinition = useMemo(
     () => ({
       screen_id: root ? "I01" : "I02",
@@ -135,16 +147,35 @@ function InventoryList({
     setPage(1);
   };
   return (
-    <ListScreen
-      screen={screen}
-      parent={root ? undefined : { id: "I01", label: "库存供应链" }}
-      sections={sections}
-      currentSection={screen.screen_id}
-      metrics={metrics}
-      onPrimaryAction={() => {
-        const first = items[0];
-        if (first) navigate(`/I03?case=${encodeURIComponent(first.case_id)}`);
-      }}
+    <>
+      <ListScreen
+        screen={screen}
+        parent={root ? undefined : { id: "I01", label: "库存供应链" }}
+        actions={
+          <>
+            <button
+              type="button"
+              className="button"
+              disabled={sync.isPending}
+              onClick={() => {
+                setSyncMessage(null);
+                sync.mutate();
+              }}
+            >
+              {sync.isPending ? "正在同步..." : "同步库存异常"}
+            </button>
+            <PrimaryAction
+              label={screen.primary_action}
+              onClick={() => {
+                const first = items[0];
+                if (first) navigate(`/I03?case=${encodeURIComponent(first.case_id)}`);
+              }}
+            />
+          </>
+        }
+        sections={sections}
+        currentSection={screen.screen_id}
+        metrics={metrics}
       toolbar={{
         statuses: [ALL_FILTER, ...INVENTORY_STATUS_OPTIONS.map((item) => item.label)],
         activeStatus: status,
@@ -204,6 +235,13 @@ function InventoryList({
         onClear: clear,
       }}
     />
+      {syncMessage ? (
+        <p className="caption" role="status">
+          {syncMessage}
+        </p>
+      ) : null}
+      {sync.error ? <ErrorPanel error={sync.error} /> : null}
+    </>
   );
 }
 

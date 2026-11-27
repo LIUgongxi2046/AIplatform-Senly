@@ -783,3 +783,20 @@ export function revokeModelAccess(
     signal,
   );
 }
+
+export function reconcileUsageCall(
+  api: Api,
+  callId: string,
+  version: string,
+  key: string,
+  signal: AbortSignal,
+) {
+  return api.writeVersioned(
+    `/api/v1/usage/calls/${encodeURIComponent(callId)}/original-receipt`,
+    {},
+    key,
+    version,
+    modelCallValidator,
+    signal,
+  );
+}

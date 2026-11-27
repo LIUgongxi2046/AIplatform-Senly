@@ -136,26 +136,28 @@ export default function ArtifactReviewPage({ api, context, params }: ScreenProps
       {error !== null && <ErrorPanel error={error} />}
       <div className="section-space">
         <Panel title="交付记录">
-          <table>
-            <thead>
-              <tr>
-                <th>交付编号</th>
-                <th>交付版本</th>
-                <th>接收人</th>
-                <th>结果</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(deliveries.data?.items ?? []).map((item) => (
-                <tr key={item.delivery_id}>
-                  <td>{shortId(item.delivery_id)}</td>
-                  <td>v{item.artifact_version}</td>
-                  <td>{shortId(item.receiver_id)}</td>
-                  <td>{label(item.status)}</td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">交付编号</th>
+                  <th scope="col">交付版本</th>
+                  <th scope="col">接收人</th>
+                  <th scope="col">结果</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {(deliveries.data?.items ?? []).map((item) => (
+                  <tr key={item.delivery_id}>
+                    <td>{shortId(item.delivery_id)}</td>
+                    <td>v{item.artifact_version}</td>
+                    <td>{shortId(item.receiver_id)}</td>
+                    <td>{label(item.status)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Panel>
       </div>
     </>

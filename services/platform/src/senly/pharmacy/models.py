@@ -1,4 +1,6 @@
 from enum import StrEnum
+from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
@@ -66,6 +68,7 @@ class TaskView(BaseModel):
     subject: str
     purpose: str
     material_id: str | None
+    case_id: str | None = None
     pharmacist_id: str
     pharmacist_name: str
     status: str
@@ -95,6 +98,7 @@ class MaterialView(BaseModel):
     pharmacist_name: str
     version_status: str
     conflict: str
+    extracted_fields: dict[str, Any] | None = None
     updated_at: AwareDatetime
 
 
@@ -155,3 +159,20 @@ class ReviewContext(BaseModel):
     material: MaterialView
     task: TaskView
     review: ReviewView | None
+
+
+class IntakeInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    subject: str = Field(min_length=1, max_length=200, pattern="\\S")
+    material_kind: Literal["商品说明书审核资料", "处方材料完整性记录"] = "处方材料完整性记录"
+    document_id: UUID
+    filename: str | None = Field(default=None, max_length=255)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class IntakeResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    task: TaskView
+    material: MaterialView

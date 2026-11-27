@@ -346,7 +346,10 @@ def install_catalog(
             raise PermissionError("应用发布需要员工身份")
         validated(body)
         revision = _expected(expected)
-        manifest_id = ApplicationReleases(evaluations(request)).publish(
+        manifest_id = ApplicationReleases(
+            evaluations(request),
+            model_gateway=schema_debug.model_gateway if schema_debug is not None else None,
+        ).publish(
             context, id, body, revision, key,
         )
         read = authorize(request, id, "application.read")

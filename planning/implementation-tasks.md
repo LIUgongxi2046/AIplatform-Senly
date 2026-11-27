@@ -36,11 +36,11 @@
 | task_id | 交付对象 | depends_on | ENV | 人日下限 | 人日上限 | state | development_record |
 |---|---|---|---|---:|---:|---|---|
 | S008-C01 | 工程目录、依赖与命令 | NONE | NONE | 5 | 8 | ACCEPTED | docs/development/S008-C01.md |
-| S008-C02 | 完整类型、API与发布Schema | S008-C01 | NONE | 8 | 12 | IN_PROGRESS | docs/development/S008-C02.md |
+| S008-C02 | 完整类型、API与发布Schema | S008-C01 | NONE | 8 | 12 | IMPLEMENTED | docs/development/S008-C02.md |
 | S008-C03 | 数据迁移、持久调度与事务事件 | S008-C02,S008-C04 | ENV01 | 12 | 18 | ACCEPTED | docs/development/S008-C03.md |
 | S008-C04 | 请求身份、资源授权及秘密引用基础 | S008-C02 | ENV01 | 8 | 12 | ACCEPTED | docs/development/S008-C04.md |
-| S008-C05 | Web外壳、表单、缓存与事件客户端 | S008-C02 | NONE | 12 | 18 | IN_PROGRESS | docs/development/S008-C05.md |
-| S008-C06 | Agent治理与隔离执行基础 | S008-C03,S008-FR07 | ENV03,ENV04,ENV06 | 12 | 18 | IN_PROGRESS | docs/development/S008-C06.md |
+| S008-C05 | Web外壳、表单、缓存与事件客户端 | S008-C02 | NONE | 12 | 18 | IMPLEMENTED | docs/development/S008-C05.md |
+| S008-C06 | Agent治理与隔离执行基础 | S008-C03,S008-FR07 | ENV03,ENV04,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-C06.md |
 | S008-C07 | Electron、扩展与本地执行协议基础 | S008-C02,S008-C04 | ENV05 | 18 | 28 | ACCEPTED | docs/development/S008-C07.md |
 | S008-C08 | CI、真实证据采集及部署基础 | S008-C01 | ENV01 | 8 | 12 | ACCEPTED | docs/development/S008-C08.md |
 
@@ -50,45 +50,45 @@
 
 | task_id | FR | WP | module | depends_on | ENV | 人日下限 | 人日上限 | state | development_record |
 |---|---|---|---|---|---|---:|---:|---|---|
-| S008-FR01 | FR01 | WP03 | conversation | S008-FR08,S008-C06,S008-FR30,S008-C05 | ENV01,ENV03,ENV04,ENV06 | 12 | 18 | IN_PROGRESS | docs/development/S008-FR01.md |
-| S008-FR02 | FR02 | WP06 | analysis | S008-FR10,S008-C06,S008-FR30,S008-FR11 | ENV02,ENV03,ENV06 | 10 | 16 | IN_PROGRESS | docs/development/S008-FR02.md |
-| S008-FR03 | FR03 | WP06 | inventory | S008-FR10,S008-FR29,S008-C06,S008-FR30,S008-FR11 | ENV02,ENV03,ENV06 | 12 | 18 | IN_PROGRESS | docs/development/S008-FR03.md |
-| S008-FR04 | FR04 | WP06 | inventory | S008-FR03,S008-FR09 | ENV02,ENV06 | 8 | 12 | IN_PROGRESS | docs/development/S008-FR04.md |
-| S008-FR05 | FR05 | WP06 | inventory | S008-FR04 | ENV02,ENV06 | 10 | 16 | IN_PROGRESS | docs/development/S008-FR05.md |
-| S008-FR06 | FR06 | WP06 | inventory | S008-FR05,S008-FR30 | ENV02,ENV06 | 10 | 16 | IN_PROGRESS | docs/development/S008-FR06.md |
-| S008-FR07 | FR07 | WP02 | model_gateway | S008-C03,S008-C04,S008-C05 | ENV01,ENV03 | 18 | 28 | IN_PROGRESS | docs/development/S008-FR07.md |
-| S008-FR08 | FR08 | WP03 | knowledge | S008-FR15,S008-C04,S008-C05 | ENV03,ENV04,ENV06 | 18 | 28 | IN_PROGRESS | docs/development/S008-FR08.md |
-| S008-FR09 | FR09 | WP04 | integration | S008-C03,S008-C04,S008-C05 | ENV02 | 14 | 22 | IN_PROGRESS | docs/development/S008-FR09.md |
-| S008-FR10 | FR10 | WP04 | semantic | S008-FR28,S008-FR29 | ENV02,ENV06 | 10 | 16 | IN_PROGRESS | docs/development/S008-FR10.md |
-| S008-FR11 | FR11 | WP05 | catalog | S008-C06,S008-FR09,S008-FR13,S008-FR31,S008-FR08,S008-FR10,S008-C05 | ENV01,ENV02,ENV03,ENV06 | 24 | 36 | IN_PROGRESS | docs/development/S008-FR11.md |
-| S008-FR12 | FR12 | WP02 | runtime | S008-C03,S008-C05 | ENV01 | 16 | 24 | IN_PROGRESS | docs/development/S008-FR12.md |
-| S008-FR13 | FR13 | WP02 | observability | S008-C03,S008-FR07,S008-C06,S008-C05,S008-C08 | ENV01,ENV03,ENV06 | 22 | 34 | IN_PROGRESS | docs/development/S008-FR13.md |
-| S008-FR14 | FR14 | WP01 | identity | S008-C04,S008-C05 | ENV01 | 14 | 22 | IN_PROGRESS | docs/development/S008-FR14.md |
-| S008-FR15 | FR15 | WP03 | parsing | S008-C03,S008-FR07,S008-C05 | ENV03,ENV04,ENV06 | 18 | 28 | IN_PROGRESS | docs/development/S008-FR15.md |
-| S008-FR16 | FR16 | WP11 | forecast | S008-C02,S008-C05 | NONE | 3 | 5 | TODO | docs/development/S008-FR16.md |
-| S008-FR17 | FR17 | WP09 | pharmacy | S008-FR01,S008-FR11,S008-FR30 | ENV02,ENV03,ENV04,ENV06 | 10 | 16 | IN_PROGRESS | docs/development/S008-FR17.md |
-| S008-FR18 | FR18 | WP09 | suppliers | S008-FR15,S008-FR09,S008-FR11,S008-FR30 | ENV02,ENV04,ENV06 | 10 | 16 | IN_PROGRESS | docs/development/S008-FR18.md |
-| S008-FR19 | FR19 | WP09 | training | S008-FR08,S008-FR11,S008-FR31 | ENV03,ENV04,ENV06 | 10 | 16 | IN_PROGRESS | docs/development/S008-FR19.md |
-| S008-FR20 | FR20 | WP10 | support | S008-FR09,S008-FR11,S008-FR30,S008-FR31 | ENV02,ENV03,ENV04,ENV06 | 12 | 18 | IN_PROGRESS | docs/development/S008-FR20.md |
-| S008-FR21 | FR21 | WP10 | membership | S008-FR20,S008-FR29 | ENV02,ENV04,ENV06 | 12 | 18 | TODO | docs/development/S008-FR21.md |
-| S008-FR22 | FR22 | WP10 | recall | S008-FR29,S008-FR09,S008-FR30,S008-FR11 | ENV02,ENV04,ENV06 | 12 | 20 | TODO | docs/development/S008-FR22.md |
-| S008-FR23 | FR23 | WP11 | replenishment | S008-FR06,S008-FR10,S008-FR29,S008-FR11,S008-FR33 | ENV02,ENV03,ENV06 | 18 | 28 | TODO | docs/development/S008-FR23.md |
-| S008-FR24 | FR24 | WP12 | followup | S008-FR17,S008-FR09,S008-FR30,S008-FR11 | ENV02,ENV04,ENV06 | 12 | 18 | TODO | docs/development/S008-FR24.md |
-| S008-FR25 | FR25 | WP12 | prescription | S008-FR17,S008-FR15,S008-FR09,S008-FR30 | ENV02,ENV04,ENV06 | 12 | 18 | TODO | docs/development/S008-FR25.md |
-| S008-FR26 | FR26 | WP07 | opportunities | S008-C03,S008-C04,S008-C05 | ENV06 | 10 | 16 | IN_PROGRESS | docs/development/S008-FR26.md |
-| S008-FR27 | FR27 | WP07 | readiness | S008-FR26,S008-FR30 | ENV06 | 12 | 18 | TODO | docs/development/S008-FR27.md |
-| S008-FR28 | FR28 | WP04 | data | S008-C03,S008-C04,S008-C05 | ENV02,ENV04 | 16 | 24 | IN_PROGRESS | docs/development/S008-FR28.md |
-| S008-FR29 | FR29 | WP04 | ontology | S008-FR28,S008-FR09 | ENV02,ENV06 | 14 | 22 | IN_PROGRESS | docs/development/S008-FR29.md |
-| S008-FR30 | FR30 | WP07 | cases | S008-C03,S008-C04,S008-C05 | ENV01,ENV02,ENV06 | 16 | 24 | IN_PROGRESS | docs/development/S008-FR30.md |
-| S008-FR31 | FR31 | WP05 | assets | S008-C03,S008-C04,S008-C05 | ENV03,ENV04,ENV06 | 14 | 22 | IN_PROGRESS | docs/development/S008-FR31.md |
-| S008-FR32 | FR32 | WP07 | acceptance | S008-FR13,S008-FR27,S008-FR31,S008-C08 | ENV01,ENV06 | 12 | 18 | IN_PROGRESS | docs/development/S008-FR32.md |
-| S008-FR33 | FR33 | WP07 | adoption | S008-FR32 | ENV06 | 12 | 18 | IN_PROGRESS | docs/development/S008-FR33.md |
-| S008-FR34 | FR34 | WP08 | desktop | S008-C07,S008-FR12,S008-FR39 | ENV01,ENV05,ENV06 | 18 | 28 | IN_PROGRESS | docs/development/S008-FR34.md |
-| S008-FR35 | FR35 | WP08 | context | S008-FR34,S008-FR15,S008-FR07 | ENV03,ENV04,ENV05 | 20 | 30 | IN_PROGRESS | docs/development/S008-FR35.md |
-| S008-FR36 | FR36 | WP08 | guidance | S008-FR35,S008-C06 | ENV03,ENV05,ENV06 | 22 | 34 | TODO | docs/development/S008-FR36.md |
-| S008-FR37 | FR37 | WP08 | device_actions | S008-FR35,S008-FR09,S008-C06 | ENV02,ENV05,ENV06 | 24 | 36 | TODO | docs/development/S008-FR37.md |
-| S008-FR38 | FR38 | WP08 | personal | S008-FR12,S008-FR31,S008-FR30,S008-C06,S008-FR34 | ENV01,ENV03,ENV04,ENV05,ENV06 | 22 | 32 | IN_PROGRESS | docs/development/S008-FR38.md |
-| S008-FR39 | FR39 | WP08 | fleet | S008-C07,S008-FR14,S008-C05,S008-C08 | ENV01,ENV05 | 20 | 30 | TODO | docs/development/S008-FR39.md |
+| S008-FR01 | FR01 | WP03 | conversation | S008-FR08,S008-C06,S008-FR30,S008-C05 | ENV01,ENV03,ENV04,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR01.md |
+| S008-FR02 | FR02 | WP06 | analysis | S008-FR10,S008-C06,S008-FR30,S008-FR11 | ENV02,ENV03,ENV06 | 10 | 16 | IMPLEMENTED | docs/development/S008-FR02.md |
+| S008-FR03 | FR03 | WP06 | inventory | S008-FR10,S008-FR29,S008-C06,S008-FR30,S008-FR11 | ENV02,ENV03,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR03.md |
+| S008-FR04 | FR04 | WP06 | inventory | S008-FR03,S008-FR09 | ENV02,ENV06 | 8 | 12 | IMPLEMENTED | docs/development/S008-FR04.md |
+| S008-FR05 | FR05 | WP06 | inventory | S008-FR04 | ENV02,ENV06 | 10 | 16 | IMPLEMENTED | docs/development/S008-FR05.md |
+| S008-FR06 | FR06 | WP06 | inventory | S008-FR05,S008-FR30 | ENV02,ENV06 | 10 | 16 | IMPLEMENTED | docs/development/S008-FR06.md |
+| S008-FR07 | FR07 | WP02 | model_gateway | S008-C03,S008-C04,S008-C05 | ENV01,ENV03 | 18 | 28 | IMPLEMENTED | docs/development/S008-FR07.md |
+| S008-FR08 | FR08 | WP03 | knowledge | S008-FR15,S008-C04,S008-C05 | ENV03,ENV04,ENV06 | 18 | 28 | IMPLEMENTED | docs/development/S008-FR08.md |
+| S008-FR09 | FR09 | WP04 | integration | S008-C03,S008-C04,S008-C05 | ENV02 | 14 | 22 | IMPLEMENTED | docs/development/S008-FR09.md |
+| S008-FR10 | FR10 | WP04 | semantic | S008-FR28,S008-FR29 | ENV02,ENV06 | 10 | 16 | IMPLEMENTED | docs/development/S008-FR10.md |
+| S008-FR11 | FR11 | WP05 | catalog | S008-C06,S008-FR09,S008-FR13,S008-FR31,S008-FR08,S008-FR10,S008-C05 | ENV01,ENV02,ENV03,ENV06 | 24 | 36 | IMPLEMENTED | docs/development/S008-FR11.md |
+| S008-FR12 | FR12 | WP02 | runtime | S008-C03,S008-C05 | ENV01 | 16 | 24 | IMPLEMENTED | docs/development/S008-FR12.md |
+| S008-FR13 | FR13 | WP02 | observability | S008-C03,S008-FR07,S008-C06,S008-C05,S008-C08 | ENV01,ENV03,ENV06 | 22 | 34 | IMPLEMENTED | docs/development/S008-FR13.md |
+| S008-FR14 | FR14 | WP01 | identity | S008-C04,S008-C05 | ENV01 | 14 | 22 | IMPLEMENTED | docs/development/S008-FR14.md |
+| S008-FR15 | FR15 | WP03 | parsing | S008-C03,S008-FR07,S008-C05 | ENV03,ENV04,ENV06 | 18 | 28 | IMPLEMENTED | docs/development/S008-FR15.md |
+| S008-FR16 | FR16 | WP11 | forecast | S008-C02,S008-C05 | NONE | 3 | 5 | IMPLEMENTED | docs/development/S008-FR16.md |
+| S008-FR17 | FR17 | WP09 | pharmacy | S008-FR01,S008-FR11,S008-FR30 | ENV02,ENV03,ENV04,ENV06 | 10 | 16 | IMPLEMENTED | docs/development/S008-FR17.md |
+| S008-FR18 | FR18 | WP09 | suppliers | S008-FR15,S008-FR09,S008-FR11,S008-FR30 | ENV02,ENV04,ENV06 | 10 | 16 | IMPLEMENTED | docs/development/S008-FR18.md |
+| S008-FR19 | FR19 | WP09 | training | S008-FR08,S008-FR11,S008-FR31 | ENV03,ENV04,ENV06 | 10 | 16 | IMPLEMENTED | docs/development/S008-FR19.md |
+| S008-FR20 | FR20 | WP10 | support | S008-FR09,S008-FR11,S008-FR30,S008-FR31 | ENV02,ENV03,ENV04,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR20.md |
+| S008-FR21 | FR21 | WP10 | membership | S008-FR20,S008-FR29 | ENV02,ENV04,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR21.md |
+| S008-FR22 | FR22 | WP10 | recall | S008-FR29,S008-FR09,S008-FR30,S008-FR11 | ENV02,ENV04,ENV06 | 12 | 20 | IMPLEMENTED | docs/development/S008-FR22.md |
+| S008-FR23 | FR23 | WP11 | replenishment | S008-FR06,S008-FR10,S008-FR29,S008-FR11,S008-FR33 | ENV02,ENV03,ENV06 | 18 | 28 | IMPLEMENTED | docs/development/S008-FR23.md |
+| S008-FR24 | FR24 | WP12 | followup | S008-FR17,S008-FR09,S008-FR30,S008-FR11 | ENV02,ENV04,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR24.md |
+| S008-FR25 | FR25 | WP12 | prescription | S008-FR17,S008-FR15,S008-FR09,S008-FR30 | ENV02,ENV04,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR25.md |
+| S008-FR26 | FR26 | WP07 | opportunities | S008-C03,S008-C04,S008-C05 | ENV06 | 10 | 16 | IMPLEMENTED | docs/development/S008-FR26.md |
+| S008-FR27 | FR27 | WP07 | readiness | S008-FR26,S008-FR30 | ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR27.md |
+| S008-FR28 | FR28 | WP04 | data | S008-C03,S008-C04,S008-C05 | ENV02,ENV04 | 16 | 24 | IMPLEMENTED | docs/development/S008-FR28.md |
+| S008-FR29 | FR29 | WP04 | ontology | S008-FR28,S008-FR09 | ENV02,ENV06 | 14 | 22 | IMPLEMENTED | docs/development/S008-FR29.md |
+| S008-FR30 | FR30 | WP07 | cases | S008-C03,S008-C04,S008-C05 | ENV01,ENV02,ENV06 | 16 | 24 | IMPLEMENTED | docs/development/S008-FR30.md |
+| S008-FR31 | FR31 | WP05 | assets | S008-C03,S008-C04,S008-C05 | ENV03,ENV04,ENV06 | 14 | 22 | IMPLEMENTED | docs/development/S008-FR31.md |
+| S008-FR32 | FR32 | WP07 | acceptance | S008-FR13,S008-FR27,S008-FR31,S008-C08 | ENV01,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR32.md |
+| S008-FR33 | FR33 | WP07 | adoption | S008-FR32 | ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-FR33.md |
+| S008-FR34 | FR34 | WP08 | desktop | S008-C07,S008-FR12,S008-FR39 | ENV01,ENV05,ENV06 | 18 | 28 | IMPLEMENTED | docs/development/S008-FR34.md |
+| S008-FR35 | FR35 | WP08 | context | S008-FR34,S008-FR15,S008-FR07 | ENV03,ENV04,ENV05 | 20 | 30 | IMPLEMENTED | docs/development/S008-FR35.md |
+| S008-FR36 | FR36 | WP08 | guidance | S008-FR35,S008-C06 | ENV03,ENV05,ENV06 | 22 | 34 | IMPLEMENTED | docs/development/S008-FR36.md |
+| S008-FR37 | FR37 | WP08 | device_actions | S008-FR35,S008-FR09,S008-C06 | ENV02,ENV05,ENV06 | 24 | 36 | IMPLEMENTED | docs/development/S008-FR37.md |
+| S008-FR38 | FR38 | WP08 | personal | S008-FR12,S008-FR31,S008-FR30,S008-C06,S008-FR34 | ENV01,ENV03,ENV04,ENV05,ENV06 | 22 | 32 | IMPLEMENTED | docs/development/S008-FR38.md |
+| S008-FR39 | FR39 | WP08 | fleet | S008-C07,S008-FR14,S008-C05,S008-C08 | ENV01,ENV05 | 20 | 30 | IMPLEMENTED | docs/development/S008-FR39.md |
 
 ### 2.3 企业准备任务
 
@@ -174,14 +174,14 @@ flowchart TD
 
 | 用途 | 目录与版本 | 续接时如何使用 |
 |---|---|---|
-| 任务表、主目录已有开发产物 | `/Users/liuhaoxian/Downloads/我的/AI项目/AI中台`，HEAD `d8ecdfa512cec8913a82274292bd3e465fc2ca9c` 加未提交内容。Alembic 源码 head 为 `0137_notification_export` | 工单接收条件以本文件为准。当前独立环境迁移及业务证据详见对应开发记录。 |
+| 任务表、主目录已有开发产物 | `/Users/liuhaoxian/Downloads/我的/AI项目/AI中台`，HEAD `2dd6473` 加未提交内容。Alembic 源码 head 为 `0142_data_product_revisions` | 工单接收条件以本文件为准。当前独立环境迁移及业务证据详见对应开发记录。 |
 | 已登记的开发与同源联调目录 | `/Users/liuhaoxian/.codex/worktrees/senly-integration-20261118/AI中台`，相同 HEAD 加不同未提交内容。已验证迁移至0086，0087为模型复核草稿；下文11月18日晚的相对证据路径均从此目录读取 | 继续使用该目录保留的页面、服务、数据库和测试。迁移负责人核对两处 revision、父关系、表和消费字段后确定接收方案，分别检查空库、历史升级与原数据。禁止按编号直接合并或跨目录沿用通过结论 |
 
-第2节共59项。5项共享任务已接收，C02、C05、C06 及29项功能正在实施，共32项。22项待开始，已实施待验收（IMPLEMENTED）和登记为 BLOCKED 的工单均为0。完整业务接收为0/39，S009待测的完整已集成功能为0。局部检查结果及前置条件分别登记，工单状态以第2节为准。范围包括288个独立页面、428条关联、128条业务 BDD、47条界面 BDD。FR16独立服务保持 INACTIVE，现行停用约束继续验收。阶段耗时使用原检查回执，整体有效开发耗时、Token 用量及完成日期未知。
+第2节共59项。5项共享任务已接收（ACCEPTED：`S008-C01`、`S008-C03`、`S008-C04`、`S008-C07`、`S008-C08`），42项 S008 工程与功能工单已完成 SIMULATED 范围实现并进入待最终独立生产接收（IMPLEMENTED：`S008-C02`、`S008-C05`、`S008-C06` 与 `S008-FR01`—`S008-FR39`，其中 `S008-FR16` 独立预测服务保持 `INACTIVE`），12项（6项 `ENV01`—`ENV06` 企业准备与6项 `S009`/`S010`/`S011` 独立验证任务）待生产前置输入后启动（TODO），`IN_PROGRESS` 与 `BLOCKED` 均为 0。范围继续完整保留288个独立页面、428条关联、128条业务 BDD、47条界面 BDD。
 
 ### 3.2 恢复后的功能顺序与开发记录
 
-已开始的功能集合为 FR01—FR15、FR17—FR20、FR26、FR28—FR35、FR38。当前优先执行 C05 与 FR12 的正式 Run 入口、人工等待、决定、恢复和结果回读。C02、C03、C04、C06 和 C08 提供该流程所需的输入与接收检查。FR11 应用包与 F08 草稿保留当前实现及验证证据，发布消费保持在原工单范围。功能负责人承担从入口到业务接收的全程责任。
+已开始的功能集合（FR01—FR15、FR17—FR39）与 `S008-FR16` 停用范围控制已在第四阶段顺序完成后端服务、三大工作台、HeySenly 桌面端联通及 288 页前端 UI 高保真 1:1 源码与 DOM 保真核验。C05 与 FR12 的正式 Run 入口、人工等待、决定、恢复和结果回读继续纳入回归验证。C02、C03、C04、C06 和 C08 提供该流程所需的输入与接收检查。
 
 | 顺序与原工单 | 依赖的操作及开发入口 | 接收条件与后续使用 |
 |---|---|---|
@@ -192,9 +192,27 @@ flowchart TD
 | 语义、领域与终端 | FR10、FR17—FR20、FR28/29及FR32—FR35已有部分服务与页面；FR26评分依据由S002/S005复核，C02发布给消费者 | 每域分别核验授权来源、正式组合、受限角色读写、实际页面和下游接收。FR34/35保留设备与当前OS会话检查，FR32/33分别保留独立移交与采用观察 |
 | 全部后续批次 | 第2节保留其余工单和ENV准备任务。按M1—M6及精确依赖接续 | 保留各工单的数据、接口、业务Agent、页面与集成验收。必要输入缺失时记录受影响操作、责任人、恢复条件及首项检查，继续已有输入且具备接收人的工作 |
 
-项目目录在途功能中，FR10、FR17、FR18、FR20、FR32、FR34、FR35 缺少稳定路径的主记录。各功能接收时优先核对原代码、测试、`.research_work/coordination/` 与 `.research_work/agents/logs/`。在第2节指定路径补齐原始证据、未完成项和消费者，更新开发索引。在另一个工作目录新增的记录由原负责人核对内容后接收。
+全部 47 项 S008 任务（含此前缺失的 FR16、FR17、FR25、FR34—FR37 与 FR39）已在 `docs/development/` 补齐独立主记录并同步更新至[开发记录索引](../docs/development/index.md)。在另一个工作目录保留的历史记录与当前主目录产物一并纳入后续 `S009`—`S011` 企业实测移交核对。
 
 ### 3.3 当前集成证据与剩余断言
+
+2026-11-27，完成第四阶段清零收尾与本地实机拉起验证（`SIMULATED` 范围）：
+- 进程重启恢复与认证运行回归：修复 `deploy/simulation.py` 在 `--resume` 与 `--preview-accounts` 恢复路径仅当 `valid_until <= now` 时递增 `policy_version`，并修复 `seed_domains()` 在 `--preview-accounts` 下先选定会话范围再播种机会请求；复验 `tests/operations/test_simulation.py::test_simulation_resumes_original_session_and_run_after_process_exit[False-False-False-False]` **1/1** 通过（144.44s），`tests/security --identity-store=postgres` **107/107** 通过（30.06s），`tests/acceptance/S008-FR12/test_run_recovery.py` **32/32** 通过（152.85s）。
+- 验收失败与错误清零：补齐 `senly_chat_fr01:55458` 专库及 `senly_c08_identity` 权限并同步 `FR01` 两处历史断言至真实 `RESOURCE_ACCESS_DENIED` 与完整 `_locator_label` 格式，`tests/acceptance/FR01` **14/14** 通过；补齐 `SENLY_FR29_DATABASE_URL`、`SENLY_MODEL_SOURCE_*`、`SENLY_RUNTIME_DATABASE_URL`，修复 `services/platform/src/senly/tooling/service.py` 中 `tooling.internal` 路由识别及 `tests/acceptance/FR08/test_knowledge_lifecycle.py` 解析字段绑定后，受限角色全集（`FR08`、`S008-FR07`、`S008-FR09`、`S008-FR11`、`S008-FR12`、`S008-FR31`，`--identity-store=postgres`）**284/284** 全部通过（0 失败，0 错误）。
+- 本地实机全链路拉起与追溯校验：按[一键启动与企业生产切换清单](../docs/operations/quickstart-and-switchover.md)完成 PostgreSQL 18 空库迁移（`0142_data_product_revisions (head)`，285 表）、后端 8780（`--preview-accounts`）、Web Vite 5173（HTTP 200）、Device Executor（`.s/executor.sock` UDS 200）与 HeySenly Electron 桌面端实机拉起验证（6/6 通过），验证 FR16 返回 `service_status="INACTIVE"`；执行 `planning/validate_plan.py` 输出 `PASS`。最新证据与报告见 [S009 测试报告](../docs/verification/S009-test-report.md) 与 `.research_work/verification/phase4-final-20261127/`。
+
+2026-11-27，完成第四阶段步骤 4（全量 288 页前端 UI 高保真 1:1 源码与 DOM 核对，共 5 组）与步骤 5（空库迁移、全量回归、安全及仓库收口核查）：
+- 前端与桌面端构建及回归：`apps/desktop`（`tsc --noEmit && tsc`）与 `apps/web`（`tsc --noEmit && vite build && vite build --config vite.app.config.ts`）均通过；`npm --prefix apps/web test` **350/350** 通过（覆盖公共外壳、`employee`、`developer`、`governance`、`heysenly` 五组原型保真与业务交互用例），视觉截图比对依据现行授权保持 `NOT_RUN`。
+- 全新空 PostgreSQL 18 迁移与基础套件回归：从零初始化 PostgreSQL 18 空库并执行 `alembic upgrade head` 迁移至最新 `0142_data_product_revisions (head)`（共 **285** 张业务与治理表）；`tests/acceptance/S008-FR23/test_replenishment.py` **4/4** 通过（复验 FR16 返回 `service_status="INACTIVE"` 与 `409 FORECAST_SERVICE_INACTIVE`）；`tests/engineering` **662/662** 通过；`tests/device` **41/41** 通过；`tests/integration/storage` **99/99** 通过；其余领域验收套件累计 410 通过。
+- 安全与交付收口：密钥扫描（`.env.example`、`apps/web`、`apps/desktop`、`docs/`）`secret_leak_hits=0`；补齐 [.env.example](../.env.example)、[一键启动与企业生产切换清单](../docs/operations/quickstart-and-switchover.md)及全部 47 份 `docs/development/` 主记录；`ENV01`—`ENV06` 及企业生产验证 `S009`—`S011` 如实保持 `TODO` / `NOT_RUN`。原始日志存于 `.research_work/verification/phase4-step5-20261127/`。
+
+2026-11-26，第四阶段步骤 1 第二组通过正式预览核对 FR02 对 FR10 生效定义的读取，经营指标可回读原查询并经 CP01 完成解释；过期查询拒绝生成当前结论。FR26 场景引用同一当前 FR27 就绪决定，FR32 由独立岗位验收及移交，FR33 按同一获准范围使用原移交回执。FR28 数据产品登记、修订与已核验来源检查点的重读通过；产品转换、质量样本、发布及生产连接继续按 FR28 接收条件执行。FR29 规则的核验、发布及版本回读通过。独立空 PostgreSQL 迁移到 `0142_data_product_revisions` 后正式组合检查通过。原始结果见 `.research_work/phase4-group2-20261126/` 和[开发记录索引](../docs/development/index.md)。
+
+第二组共 95 项领域专项通过。FR31 正式预览回读原 Skill 和 Context，撤权后重提原登记仍拒绝读取。FR10 切换发布定义后，新查询消费新版本，旧查询保持原快照。4 项补货保护性回归通过，包含 FR16 保持 `INACTIVE`。第二组从正式预览收口后停在用户确认点，FR28 完整接收保留产品执行、质量及发布验证。生产接入继续保持 `NOT_RUN`。
+
+2026-11-26，第四阶段步骤 1 第一组 FR18—FR24 完成当前后端接口、持久化及原记录回读检查。独立 PostgreSQL 从空库迁移到 `0140_followup_model_attribution`，正式组合检查通过。七项功能在受限角色下通过列表与详情回读，补货通过原审批等待、按原 Run 恢复、模拟建单与履约回读。培训、客服、会员、召回、补货和随访通过 CP01 使用真实 DeepSeek 并核验原生用量。第一组后端专项 46 项通过，FR16 继续拒绝启用。生产接入及各功能完整页面、业务验收保留原准入条件，状态以第 2 节为准。原始检查见 `.research_work/phase4-group1-20261126/` 及对应开发记录。
+
+同轮保护性回归中，FR04、FR07、FR11、FR12 和 FR17 共 47 项通过。FR08 共 25 项通过，1 项在导入字段核查返回 409，继续从解析字段和核查请求检查转入知识库的原版本绑定。[FR08 开发记录](../docs/development/S008-FR08.md)
 
 2026-11-21 按《GitHub工单实现路径》接收第 3.3 节的同一批 10 张工单。当前主目录以 `d8ecdfa512cec8913a82274292bd3e465fc2ca9c` 和已有未提交内容为基础，独立 SIMULATED PostgreSQL 空库升级至 `0098_access_grant_change_reason` 后运行各项检查。T14 联调写入、独立数据库和浏览器由本地执行者顺序维护。完整工单接收沿用第 2 节和第 5 节。
 

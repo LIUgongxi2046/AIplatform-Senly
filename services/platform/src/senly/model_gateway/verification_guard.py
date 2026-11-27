@@ -168,7 +168,9 @@ class VerificationGuard:
             or request.capacity.model_dump() != profile.capacity.model_dump()
             or request.currency != profile.pricing.currency
             or request.reservation_amount != Decimal(profile.reservation_amount)
-            or endpoint.model_dump(mode="json") != profile.endpoint.model_dump(mode="json")
+            or endpoint.model_dump(mode="json", exclude={"protocol"}) != profile.endpoint.model_dump(
+                mode="json"
+            )
             or tokenizer.definition.model_dump(mode="json")
             != profile.tokenizer.model_dump(mode="json")
             or price.model_dump(mode="json") != profile.pricing.model_dump(mode="json")

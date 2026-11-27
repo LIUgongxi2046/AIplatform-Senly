@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from contextvars import ContextVar
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -22,6 +22,7 @@ from senly.model_gateway.access import ModelAccessService
 from senly.model_gateway.bindings import BoundModel, ModelBindings
 from senly.model_gateway.cp01 import ModelGateway
 from senly.model_gateway.credential import CredentialRotationService
+from senly.model_gateway.openai_provider import create_provider_transport
 from senly.model_gateway.provider import ProviderEndpoint, ProviderTransport
 from senly.model_gateway.registry import ModelRegistry
 from senly.model_gateway.tokenizer import PreparedTokenizer, TokenizerDefinition
@@ -133,6 +134,9 @@ class SimulationModelVerification:
         provider_credential: SecretStr,
         valid_from: datetime,
         valid_until: datetime,
+        extra_endpoints: Mapping[UUID, ProviderEndpoint] | None = None,
+        extra_secrets: Sequence[SecretVersion] = (),
+        extra_tokenizers: Mapping[UUID, TokenizerDefinition] | None = None,
     ) -> None:
         if not isinstance(identity.store, PostgresIdentityStore):
             raise TypeError("模型验证需要持久身份存储")
@@ -157,7 +161,7 @@ class SimulationModelVerification:
         authorities = VerificationAuthorityStore()
         bindings = ModelBindings(registry, RuntimeQueue(engine))
         consumer_id = uuid5(self.application_id, "provider-credential-consumer")
-        secrets = SimulatedSecretProvider(consumer_id, (
+        secret_versions: list[SecretVersion] = [
             SecretVersion(
                 credential_ref=credential_ref,
                 version_id=uuid5(credential_ref, "simulated-current-v1"),
@@ -169,7 +173,22 @@ class SimulationModelVerification:
                 revoked_at=None,
                 value=provider_credential,
             ),
-        ))
+        ]
+        for extra_secret in extra_secrets:
+            secret_versions.append(
+                SecretVersion(
+                    credential_ref=extra_secret.credential_ref,
+                    version_id=extra_secret.version_id,
+                    environment_id=extra_secret.environment_id,
+                    consumer_ids=extra_secret.consumer_ids | frozenset({consumer_id}),
+                    purpose=extra_secret.purpose,
+                    valid_from=extra_secret.valid_from,
+                    valid_until=extra_secret.valid_until,
+                    revoked_at=extra_secret.revoked_at,
+                    value=extra_secret.value,
+                )
+            )
+        secrets = SimulatedSecretProvider(consumer_id, tuple(secret_versions))
 
         def authorize(
             connection: Connection, context: TrustedExecutionContext, resource: UUID, action: str
@@ -182,17 +201,27 @@ class SimulationModelVerification:
                 restricted_locks=True, authenticated_identity=current,
             )
 
+        registered_endpoints = {endpoint.endpoint_ref: endpoint, **(extra_endpoints or {})}
+
         def endpoint_for(bound: BoundModel) -> ProviderEndpoint:
-            if bound.definition.endpoint_ref != endpoint.endpoint_ref:
+            matched = registered_endpoints.get(bound.definition.endpoint_ref)
+            if matched is None:
                 raise PermissionError("模型没有当前 SIMULATED 端点登记")
-            return endpoint
+            return matched
+
+        registered_tokenizers = dict(extra_tokenizers or {})
 
         @cache
-        def prepared_tokenizer() -> PreparedTokenizer:
-            return PreparedTokenizer(self.tokenizer, tokenizer_cache)
+        def prepared_tokenizer(endpoint_ref: UUID | None) -> PreparedTokenizer:
+            chosen = (
+                registered_tokenizers[endpoint_ref]
+                if endpoint_ref is not None and endpoint_ref in registered_tokenizers
+                else self.tokenizer
+            )
+            return PreparedTokenizer(chosen, tokenizer_cache)
 
-        def tokenizer_for(_bound: BoundModel) -> PreparedTokenizer:
-            return prepared_tokenizer()
+        def tokenizer_for(bound: BoundModel) -> PreparedTokenizer:
+            return prepared_tokenizer(bound.definition.endpoint_ref)
 
         def policy_authority(
             connection: Connection, context: TrustedExecutionContext
@@ -202,6 +231,13 @@ class SimulationModelVerification:
         def policy_guard(
             connection: Connection, context: TrustedExecutionContext, model: BoundModel
         ) -> None:
+            extra = (extra_endpoints or {}).get(model.definition.endpoint_ref)
+            if extra is not None:
+                if (model.definition.provider, model.definition.region) != (
+                    extra.provider, extra.region,
+                ):
+                    raise PermissionError("真实模型处理区域或供应商与登记端点不一致")
+                return
             policies.read_current_policy_in_transaction(
                 connection, policy_authority(connection, context), model.definition.data_policy_ref,
                 model.definition.provider, model.definition.region, authorize,
@@ -218,7 +254,7 @@ class SimulationModelVerification:
         gateway = ModelGateway(
             engine, registry, bindings, access=access, credentials=credentials,
             authorize=authorize, endpoint_for=endpoint_for, tokenizer_for=tokenizer_for,
-            secrets=secrets, policy_guard=policy_guard, transport_for=ProviderTransport,
+            secrets=secrets, policy_guard=policy_guard, transport_for=create_provider_transport,
             verification_guard=guard,
         )
         self.gateway = gateway
@@ -262,7 +298,7 @@ class SimulationModelVerification:
             "purpose": purpose,
             "scope_ref": str(model.organization_id),
             "budget_scope_id": str(budget_scope_id),
-            "endpoint": self.endpoint.model_dump(mode="json"),
+            "endpoint": self.endpoint.model_dump(mode="json", exclude={"protocol"}),
             "tokenizer": self.tokenizer.model_dump(mode="json"),
             "capacity": {"input_tokens": 512, "output_tokens": 512, "context_tokens": 1024},
             "pricing": price.model_dump(mode="json"),

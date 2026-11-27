@@ -318,102 +318,108 @@ export function RoleAuthorizationScreen({ context, api }: ScreenProps) {
           />
         ) : (
           <>
-            <table>
-              <caption>角色授权</caption>
-              <thead>
-                <tr>
-                  <th>角色名称</th>
-                  <th>负责人</th>
-                  <th>可授范围</th>
-                  <th>定义版本</th>
-                  <th>状态</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, index) => {
-                  const role = roles.data!.items[index]!;
-                  return (
-                    <tr key={role.resource_id}>
-                      {row.cells.map((cell) => (
-                        <td key={String(cell)}>{cell}</td>
-                      ))}
-                      <td>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPending(true);
-                            setError(null);
-                            void approveAuthorizationRole(
-                              api,
-                              role.resource_id,
-                              {
-                                expected_version: role.version,
-                                decision_ref: crypto.randomUUID(),
-                                reason: "SIMULATED审批角色授权",
-                                evidence_refs: [
-                                  "urn:senly:simulation:role-approval",
-                                ],
-                              },
-                              role.version,
-                              crypto.randomUUID(),
-                              new AbortController().signal,
-                            ).then(
-                              async () => {
-                                await client.invalidateQueries({
-                                  queryKey: resourceKey(
-                                    context,
-                                    "authorization-roles",
-                                  ),
-                                });
-                              },
-                              setError,
-                            ).finally(() => setPending(false));
-                          }}
-                          disabled={role.status !== "Pending"}
-                        >
-                          批准角色
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPending(true);
-                            setError(null);
-                            void disableAuthorizationRole(
-                              api,
-                              role.resource_id,
-                              {
-                                expected_version: role.version,
-                                decision_ref: crypto.randomUUID(),
-                                reason: "SIMULATED停用当前角色",
-                                evidence_refs: [
-                                  "urn:senly:simulation:role-disable",
-                                ],
-                              },
-                              role.version,
-                              crypto.randomUUID(),
-                              new AbortController().signal,
-                            ).then(
-                              async () => {
-                                await client.invalidateQueries({
-                                  queryKey: resourceKey(
-                                    context,
-                                    "authorization-roles",
-                                  ),
-                                });
-                              },
-                              setError,
-                            ).finally(() => setPending(false));
-                          }}
-                        >
-                          停用
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="table-wrap">
+              <table>
+                <caption>角色授权</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">角色名称</th>
+                    <th scope="col">负责人</th>
+                    <th scope="col">可授范围</th>
+                    <th scope="col">定义版本</th>
+                    <th scope="col">状态</th>
+                    <th scope="col">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, index) => {
+                    const role = roles.data!.items[index]!;
+                    return (
+                      <tr key={role.resource_id}>
+                        {row.cells.map((cell) => (
+                          <td key={String(cell)}>{cell}</td>
+                        ))}
+                        <td>
+                          <div className="actions">
+                            <button
+                              type="button"
+                              className="button primary"
+                              onClick={() => {
+                                setPending(true);
+                                setError(null);
+                                void approveAuthorizationRole(
+                                  api,
+                                  role.resource_id,
+                                  {
+                                    expected_version: role.version,
+                                    decision_ref: crypto.randomUUID(),
+                                    reason: "SIMULATED审批角色授权",
+                                    evidence_refs: [
+                                      "urn:senly:simulation:role-approval",
+                                    ],
+                                  },
+                                  role.version,
+                                  crypto.randomUUID(),
+                                  new AbortController().signal,
+                                ).then(
+                                  async () => {
+                                    await client.invalidateQueries({
+                                      queryKey: resourceKey(
+                                        context,
+                                        "authorization-roles",
+                                      ),
+                                    });
+                                  },
+                                  setError,
+                                ).finally(() => setPending(false));
+                              }}
+                              disabled={role.status !== "Pending"}
+                            >
+                              批准角色
+                            </button>
+                            <button
+                              type="button"
+                              className="button"
+                              onClick={() => {
+                                setPending(true);
+                                setError(null);
+                                void disableAuthorizationRole(
+                                  api,
+                                  role.resource_id,
+                                  {
+                                    expected_version: role.version,
+                                    decision_ref: crypto.randomUUID(),
+                                    reason: "SIMULATED停用当前角色",
+                                    evidence_refs: [
+                                      "urn:senly:simulation:role-disable",
+                                    ],
+                                  },
+                                  role.version,
+                                  crypto.randomUUID(),
+                                  new AbortController().signal,
+                                ).then(
+                                  async () => {
+                                    await client.invalidateQueries({
+                                      queryKey: resourceKey(
+                                        context,
+                                        "authorization-roles",
+                                      ),
+                                    });
+                                  },
+                                  setError,
+                                ).finally(() => setPending(false));
+                              }}
+                            >
+                              停用
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
             <p>数据时点 {stamped(roles.data.as_of)}</p>
           </>
         )}
@@ -889,72 +895,76 @@ export function AuthorizationChangeScreen({ context, api }: ScreenProps) {
               当前授权 {selected.resource_id} ·{" "}
               {GRANT_STATUS[selected.status] ?? selected.status}
             </p>
-            {selected.status === "Pending" && (
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => {
-                  setPending(true);
-                  setError(null);
-                  void approveResourceAuthorization(
-                    api,
-                    selected.resource_id,
-                    {
-                      grant_id: selected.grant_id,
-                      request_version: selected.version,
-                      resource_revision: selected.version,
-                      decision: "APPROVE",
-                      scope_ref: selected.definition.boundary.scope_ref,
-                      expires_at: selected.definition.boundary.expires_at,
-                      reason: "SIMULATED管理岗位批准",
-                      evidence_refs: [
-                        "urn:senly:simulation:access-approval",
-                      ],
-                    },
-                    selected.version,
-                    crypto.randomUUID(),
-                    new AbortController().signal,
-                  ).then(
-                    (view) => setSelected(view),
-                    (failure: unknown) => setError(failure),
-                  ).finally(() => setPending(false));
-                }}
-              >
-                批准待处理申请
-              </button>
-            )}
-            {selected.status === "Approved" && selected.effective && (
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => {
-                  setPending(true);
-                  setError(null);
-                  void revokeResourceAuthorization(
-                    api,
-                    selected.resource_id,
-                    {
-                      grant_id: selected.grant_id,
-                      request_version: selected.version,
-                      scope_ref:
-                        selected.approved_scope_ref ??
-                        selected.definition.boundary.scope_ref,
-                      policy_ref:
-                        selected.definition.separation_policy_ref,
-                      reason: "SIMULATED撤权",
-                    },
-                    selected.version,
-                    crypto.randomUUID(),
-                    new AbortController().signal,
-                  ).then(
-                    (view) => setSelected(view),
-                    (failure: unknown) => setError(failure),
-                  ).finally(() => setPending(false));
-                }}
-              >
-                收回当前授权
-              </button>
-            )}
+            <div className="actions section-space">
+              {selected.status === "Pending" && (
+                <button
+                  type="button"
+                  className="button primary"
+                  disabled={pending}
+                  onClick={() => {
+                    setPending(true);
+                    setError(null);
+                    void approveResourceAuthorization(
+                      api,
+                      selected.resource_id,
+                      {
+                        grant_id: selected.grant_id,
+                        request_version: selected.version,
+                        resource_revision: selected.version,
+                        decision: "APPROVE",
+                        scope_ref: selected.definition.boundary.scope_ref,
+                        expires_at: selected.definition.boundary.expires_at,
+                        reason: "SIMULATED管理岗位批准",
+                        evidence_refs: [
+                          "urn:senly:simulation:access-approval",
+                        ],
+                      },
+                      selected.version,
+                      crypto.randomUUID(),
+                      new AbortController().signal,
+                    ).then(
+                      (view) => setSelected(view),
+                      (failure: unknown) => setError(failure),
+                    ).finally(() => setPending(false));
+                  }}
+                >
+                  批准待处理申请
+                </button>
+              )}
+              {selected.status === "Approved" && selected.effective && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={pending}
+                  onClick={() => {
+                    setPending(true);
+                    setError(null);
+                    void revokeResourceAuthorization(
+                      api,
+                      selected.resource_id,
+                      {
+                        grant_id: selected.grant_id,
+                        request_version: selected.version,
+                        scope_ref:
+                          selected.approved_scope_ref ??
+                          selected.definition.boundary.scope_ref,
+                        policy_ref:
+                          selected.definition.separation_policy_ref,
+                        reason: "SIMULATED撤权",
+                      },
+                      selected.version,
+                      crypto.randomUUID(),
+                      new AbortController().signal,
+                    ).then(
+                      (view) => setSelected(view),
+                      (failure: unknown) => setError(failure),
+                    ).finally(() => setPending(false));
+                  }}
+                >
+                  收回当前授权
+                </button>
+              )}
+            </div>
             {pending && <StatusPanel state="loading" />}
             {error !== null && <ErrorPanel error={error} />}
             {history.isPending && <StatusPanel state="loading" />}

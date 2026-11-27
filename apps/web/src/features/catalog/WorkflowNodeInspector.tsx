@@ -1,9 +1,11 @@
 import type { FormEvent } from "react";
+import type { ModelView } from "@senly/contracts/capabilities";
 import type {
   WorkflowEdge,
   WorkflowGraph,
   WorkflowNode,
 } from "@senly/contracts/catalog";
+import type { ToolView } from "../tooling/api";
 import { WorkflowCodeField } from "./WorkflowCodeField";
 import type { PrototypeEditors } from "./workflow-diagram";
 import { workflowNodes } from "./workflow-nodes";
@@ -18,6 +20,8 @@ export default function WorkflowNodeInspector({
   graph,
   editable,
   editors,
+  models,
+  tools,
   apply,
   addConnection,
   removeConnection,
@@ -28,6 +32,8 @@ export default function WorkflowNodeInspector({
   graph: WorkflowGraph;
   editable: boolean;
   editors: PrototypeEditors | undefined;
+  models?: ModelView[];
+  tools?: ToolView[];
   apply: (node: WorkflowNode) => void;
   addConnection: (source: string, target: string, condition: string) => void;
   removeConnection: (edge: WorkflowEdge) => void;
@@ -143,40 +149,117 @@ export default function WorkflowNodeInspector({
               disabled={!editable}
             />
           </label>
-          {fields.map((field) =>
-            field === "代码" ? (
-              <WorkflowCodeField
-                key={field + ":" + textFor(field)}
-                initial={textFor(field)}
-                editable={editable}
-                editors={editors}
-              />
-            ) : (
+          {fields.map((field) => {
+            const currentVal = textFor(field);
+            if (field === "代码") {
+              return (
+                <WorkflowCodeField
+                  key={field + ":" + currentVal}
+                  initial={currentVal}
+                  editable={editable}
+                  editors={editors}
+                />
+              );
+            }
+            if (
+              node.kind === "llm" &&
+              field === "模型" &&
+              models &&
+              models.length > 0
+            ) {
+              const enabledModels = models.filter(
+                (item) => item.status === "Enabled",
+              );
+              const modelOptions = enabledModels.length ? enabledModels : models;
+              const optionValues = new Set(
+                modelOptions.map((m) => `${m.model_id}@${m.revision}`),
+              );
+              return (
+                <label className="field" key={field}>
+                  <span>{field}</span>
+                  <select
+                    name="parameter-模型"
+                    defaultValue={currentVal}
+                    disabled={!editable}
+                  >
+                    <option value="">选择已启用模型</option>
+                    {currentVal && !optionValues.has(currentVal) && (
+                      <option value={currentVal}>{currentVal}</option>
+                    )}
+                    {modelOptions.map((m) => {
+                      const val = `${m.model_id}@${m.revision}`;
+                      return (
+                        <option key={val} value={val}>
+                          {m.name} ({m.definition.provider} ·{" "}
+                          {m.definition.model_version} · r{m.revision})
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
+              );
+            }
+            if (
+              node.kind === "tool" &&
+              field === "工具" &&
+              tools &&
+              tools.length > 0
+            ) {
+              const readTools = tools.filter((item) => item.mode === "Read");
+              const toolOptions = readTools.length ? readTools : tools;
+              const toolValues = new Set(toolOptions.map((t) => t.tool_id));
+              return (
+                <label className="field" key={field}>
+                  <span>{field}</span>
+                  <select
+                    name="parameter-工具"
+                    defaultValue={currentVal}
+                    disabled={!editable}
+                  >
+                    <option value="">选择只读工具</option>
+                    {currentVal && !toolValues.has(currentVal) && (
+                      <option value={currentVal}>{currentVal}</option>
+                    )}
+                    {toolOptions.map((t) => (
+                      <option key={t.tool_id} value={t.tool_id}>
+                        {t.name} ({t.tool_id} · {t.status_label})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              );
+            }
+            const placeholder =
+              node.kind === "agent-v2" && field === "Skills"
+                ? "Skill 编号@修订，可用逗号分隔"
+                : node.kind === "tool" && field === "参数"
+                  ? '{"query":"{{llm_node.text}}","tag":"m2-workflow"}'
+                  : node.kind === "end" && field === "输出变量"
+                    ? "llm_answer={{llm_node.text}},tool_echo={{tool_node.output}},tool_call_id={{tool_node.call_id}}"
+                    : undefined;
+            return (
               <label className="field" key={field}>
                 <span>{field}</span>
-                {/模板|System|表单|请求体|结构/.test(field) ||
-                textFor(field).length > 70 ? (
+                {/模板|System|表单|请求体|结构|参数|输出变量/.test(field) ||
+                currentVal.length > 70 ? (
                   <textarea
                     name={"parameter-" + field}
                     rows={4}
-                    defaultValue={textFor(field)}
+                    defaultValue={currentVal}
+                    placeholder={placeholder}
                     disabled={!editable}
                   />
                 ) : (
                   <input
                     name={"parameter-" + field}
-                    defaultValue={textFor(field)}
-                    placeholder={
-                      node.kind === "agent-v2" && field === "Skills"
-                        ? "Skill 编号@修订，可用逗号分隔"
-                        : undefined
-                    }
+                    defaultValue={currentVal}
+                    placeholder={placeholder}
                     disabled={!editable}
                   />
                 )}
               </label>
-            ),
-          )}
+            );
+          })}
           {node.kind === "loop" && (
             <label className="field">
               <span>最大次数</span>

@@ -6,6 +6,15 @@ from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Respons
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials
 
+from senly.contracts.data_models import (
+    DataProductCreateInput,
+    DataProductPage,
+    DataProductPatchInput,
+    DataProductView,
+    DataQualityState,
+    DataResourceStatus,
+    DataSyncInput,
+)
 from senly.contracts.models import ErrorEnvelope, RecoveryAction
 from senly.data import store
 from senly.data.models import (
@@ -119,6 +128,70 @@ def install_data(
 
     def expected(header: str | None) -> str | None:
         return None if header is None else header[1:-1]
+
+    @router.get("/api/v1/data-products", response_model=DataProductPage,
+                operation_id="listDataProducts", openapi_extra={"x-permission": "data_product.read"})
+    def list_products(
+        request: Request, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        source_id: UUID | None = None, owner_id: UUID | None = None, status: DataResourceStatus | None = None,
+        quality_state: DataQualityState | None = None, search: Annotated[str | None, Query(max_length=200)] = None,
+        cursor: UUID | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    ) -> DataProductPage:
+        _, context = context_for(request, credentials, cookie, "data_product.read")
+        return service.list_products(context, source_id=source_id, owner_id=owner_id, status=status,
+                                     quality_state=quality_state, search=search, cursor=cursor, limit=limit)
+
+    @router.get("/api/v1/data-products/{resource_id}", response_model=DataProductView,
+                operation_id="getDataProduct", openapi_extra={"x-permission": "data_product.read"})
+    def get_product(
+        resource_id: UUID, request: Request, response: Response,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+        revision: Annotated[str | None, Query(pattern=r"^[1-9][0-9]{0,17}$")] = None,
+    ) -> DataProductView:
+        _, context = context_for(request, credentials, cookie, "data_product.read")
+        view = service.get_product(context, resource_id, revision)
+        etag(response, view.version)
+        return view
+
+    @router.post("/api/v1/data-products", response_model=DataProductView, status_code=201,
+                 operation_id="createDataProduct", openapi_extra={"x-permission": "data_product.create"})
+    def create_product(
+        body: DataProductCreateInput, request: Request, response: Response,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)], key: IdempotencyKey,
+    ) -> DataProductView:
+        _, context = context_for(request, credentials, cookie, "data_product.create")
+        view = service.save_product(context, body.definition, key)
+        etag(response, view.version)
+        return view
+
+    @router.patch("/api/v1/data-products/{resource_id}", response_model=DataProductView,
+                  operation_id="patchDataProduct", openapi_extra={"x-permission": "data_product.update_draft"})
+    def patch_product(
+        resource_id: UUID, body: DataProductPatchInput, request: Request, response: Response,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)], key: IdempotencyKey,
+        if_match: ExpectedVersion = None,
+    ) -> DataProductView:
+        _, context = context_for(request, credentials, cookie, "data_product.update_draft")
+        view = service.save_product(context, body.definition, key, resource_id, expected(if_match))
+        etag(response, view.version)
+        return view
+
+    @router.post("/api/v1/data-products/{resource_id}/sync", response_model=DataProductView,
+                 status_code=202, operation_id="syncDataProduct",
+                 openapi_extra={"x-permission": "data_product.sync"})
+    def sync_product(
+        resource_id: UUID, body: DataSyncInput, request: Request, response: Response,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)], key: IdempotencyKey,
+    ) -> DataProductView:
+        _, context = context_for(request, credentials, cookie, "data_product.sync")
+        view = service.sync_product(context, resource_id, body, key)
+        etag(response, view.version)
+        return view
 
     # 数据来源
 

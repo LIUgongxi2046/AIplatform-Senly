@@ -419,3 +419,22 @@ def test_missing_grant_is_denied(training: Any) -> None:
     )
     assert denied.status_code == 403
     assert denied.json()["code"] == "TRAINING_SCOPE_DENIED"
+
+
+def test_list_attempts_supports_refresh_reread(training: Any) -> None:
+    identifier = first_course_id(training)
+    submitted = training.client.post(
+        f"/api/v1/training/courses/{identifier}/attempts",
+        json=correct_answers(),
+        headers=training.headers(EXAM_GRANTS, key="attempt-list-1"),
+    )
+    assert submitted.status_code == 201, submitted.text
+    listed = training.client.get(
+        f"/api/v1/training/courses/{identifier}/attempts",
+        headers=training.headers({"training.attempt.read"}),
+    )
+    assert listed.status_code == 200, listed.text
+    body = listed.json()
+    assert body["total"] == 1
+    assert body["items"][0]["attempt_id"] == submitted.json()["attempt_id"]
+    assert body["items"][0]["passed"] is True

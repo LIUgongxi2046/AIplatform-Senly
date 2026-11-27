@@ -48,6 +48,7 @@ from senly.opportunities.service import (
     Opportunities,
     OpportunityFailure,
     PrincipalName,
+    ReadinessMatch,
     ReadinessReader,
 )
 
@@ -82,6 +83,7 @@ def install_opportunities(
     display_name: Callable[[AuthenticatedIdentity], str] | None = None,
     principal_name: PrincipalName | None = None,
     readiness_reader: ReadinessReader | None = None,
+    readiness_match: ReadinessMatch | None = None,
     exit_authority: ExitAuthority | None = None,
     ensure_tables: bool = False,
 ) -> None:
@@ -97,6 +99,7 @@ def install_opportunities(
         policies,
         principal_name=principal_name,
         readiness_reader=readiness_reader,
+        readiness_match=readiness_match,
         exit_authority=exit_authority,
     )
 

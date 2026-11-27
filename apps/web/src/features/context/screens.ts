@@ -5,6 +5,10 @@ export const screens: ScreenModules = {
     import("./DataProcessingPolicyPage").then((module) => ({
       default: module.DataProcessingPolicyPage,
     })),
+  X03: () =>
+    import("./HelpSupportPage").then((module) => ({
+      default: module.HelpSupportPage,
+    })),
   Y03: () =>
     import("./ContextSelectionPage").then((module) => ({
       default: module.ContextSelectionPage,

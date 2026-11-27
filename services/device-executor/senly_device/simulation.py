@@ -1,9 +1,11 @@
 from collections.abc import Callable
-from uuid import UUID
+from typing import Any
+from uuid import UUID, uuid4
 
 from senly.contracts.native_models import DeviceCommand, ExecutionLease
 
 from .binding import OSObservation
+from .coordinator import LocalSession
 
 
 class SimulatedOSObserver:
@@ -55,3 +57,46 @@ class SimulatedInputAdapter:
 
     def execute(self, before_input: Callable[[Callable[[], str]], str]) -> str:
         return before_input(self.apply)
+
+
+class LocalCaptureAdapter:
+    environment_mode = "SIMULATED"
+
+    def __init__(self) -> None:
+        self._versions: dict[UUID, int] = {}
+
+    def __call__(
+        self, session: LocalSession, context_grant_id: UUID, target_ref: UUID
+    ) -> dict[str, Any]:
+        del session
+        next_version = self._versions.get(target_ref, 0) + 1
+        self._versions[target_ref] = next_version
+        return {
+            "context_grant_id": str(context_grant_id),
+            "target_ref": str(target_ref),
+            "resource_versions": [
+                {"resource_id": str(target_ref), "version": str(next_version)},
+            ],
+        }
+
+
+class LocalDictationAdapter:
+    environment_mode = "SIMULATED"
+
+    def __init__(self) -> None:
+        self._versions: dict[UUID, int] = {}
+
+    def __call__(
+        self, session: LocalSession, context_grant_id: UUID, target_ref: UUID
+    ) -> dict[str, Any]:
+        del session
+        next_version = self._versions.get(target_ref, 0) + 1
+        self._versions[target_ref] = next_version
+        draft_id = uuid4()
+        return {
+            "draft_id": str(draft_id),
+            "version": str(next_version),
+            "target_ref": str(target_ref),
+            "content_ref": f"dictation:{context_grant_id}:{draft_id}",
+            "confirmed": False,
+        }

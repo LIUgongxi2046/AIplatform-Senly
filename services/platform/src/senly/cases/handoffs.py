@@ -30,7 +30,12 @@ type CreateAuthority = Callable[
 
 class CaseHandoffs:
     def __init__(
-        self, reader: CaseReader, audit: AuditStore, policies: RetentionPolicySource
+        self,
+        reader: CaseReader,
+        audit: AuditStore,
+        policies: RetentionPolicySource,
+        *,
+        on_handoff_created: Callable[[TrustedExecutionContext, HandoffView], None] | None = None,
     ) -> None:
         if policies.mode != reader.authority.settings.mode:
             raise ValueError("事项审计政策与当前运行环境不一致")
@@ -38,6 +43,7 @@ class CaseHandoffs:
         self.reader = reader
         self.audit = audit
         self.policies = policies
+        self.on_handoff_created = on_handoff_created
         self.notifications = CaseNotifications(reader.engine)
         metadata = MetaData(schema="cases")
         self.command = Table("command", metadata, autoload_with=reader.engine)
@@ -254,7 +260,9 @@ class CaseHandoffs:
                 event_id,
                 OPERATION,
             )
-            return view
+        if self.on_handoff_created is not None:
+            self.on_handoff_created(context, view)
+        return view
 
 
 def install_handoff_creation(

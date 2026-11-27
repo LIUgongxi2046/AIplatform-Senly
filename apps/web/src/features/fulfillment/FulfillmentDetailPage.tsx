@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ActionLink, Facts, PageHead, Panel } from "../../components/screen";
+import { idempotencyKey, ingestFulfillmentEvent } from "./api";
 import { formatTime, resolveFulfillment, StateView } from "./support";
 
 export function FulfillmentDetailPage({ context, api, params }: ScreenProps) {
@@ -10,6 +11,31 @@ export function FulfillmentDetailPage({ context, api, params }: ScreenProps) {
     queryKey: resourceKey(context, "fulfillment-detail", { value }),
     queryFn: ({ signal }) => resolveFulfillment(api, value!, signal),
     enabled: value !== null,
+  });
+  const completeMutation = useMutation({
+    mutationFn: () => {
+      const current = query.data;
+      if (!current) throw new Error("缺少履约单信息");
+      const nextVersion = Number(current.source_version) + 1;
+      return ingestFulfillmentEvent(
+        api,
+        current.fulfillment_id,
+        {
+          source_event_id: `WMS-COMPLETE-${current.document_number}-V${nextVersion}`,
+          source_version: nextVersion,
+          kind: "completed",
+          occurred_at: new Date().toISOString(),
+          detail: "门店全部实收完成且无未结差异，SIMULATED-WMS 确认履约完成",
+          source_system: current.source_system,
+          payload: { document_number: current.document_number },
+        },
+        idempotencyKey("fulfillment-complete"),
+        new AbortController().signal,
+      );
+    },
+    onSuccess: () => {
+      void query.refetch();
+    },
   });
   if (value === null)
     return (
@@ -114,7 +140,26 @@ export function FulfillmentDetailPage({ context, api, params }: ScreenProps) {
                 当前履约单已经终止，不能登记新的签收或差异。
               </p>
             )}
+            {item.status === "Received" && item.open_difference_count === 0 ? (
+              <button
+                type="button"
+                className="button primary"
+                disabled={completeMutation.isPending}
+                onClick={() => completeMutation.mutate()}
+              >
+                {completeMutation.isPending
+                  ? "正在确认完成..."
+                  : "确认履约完成"}
+              </button>
+            ) : null}
           </div>
+          {completeMutation.error ? (
+            <p className="error-message" role="alert">
+              {completeMutation.error instanceof Error
+                ? completeMutation.error.message
+                : "确认履约完成失败"}
+            </p>
+          ) : null}
         </Panel>
       </div>
       <div className="section-space">

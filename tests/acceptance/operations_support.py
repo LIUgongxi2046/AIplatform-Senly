@@ -96,6 +96,8 @@ class SimulatedMetricSource:
             (STORE_C, "佛山禅城祖庙店", Decimal("62180"), Decimal("911"), "−2.6%", "需关注"),
             (STORE_D, "东莞南城鸿福店", Decimal("58460"), Decimal("768"), "+6.8%", "正常"),
         ]
+        if set(request.store_ids).difference(str(item[0]) for item in all_stores):
+            raise OperationsFailure(403, "METRIC_SCOPE_DENIED", "当前范围无权读取该门店")
         selected = (
             all_stores
             if not request.store_ids
@@ -570,6 +572,23 @@ def build_environment() -> OperationsEnvironment:
         )
         return identity, context
 
+    def simulate_metric_explain(
+        context: TrustedExecutionContext, report_context: dict[str, Any]
+    ) -> dict[str, Any]:
+        del context
+        return {
+            "summary": (
+                f"SIMULATED 指标解读：{report_context['metric_name']}"
+                f"（{report_context['metric_version']}）当前值 {report_context['value']}"
+                f"{report_context['unit']}"
+            ),
+            "drivers": ["天河区域门店客单稳步回升", "禅城店退款波动需核查"],
+            "recommended_actions": ["对佛山禅城祖庙店发起库存与退款核对事项"],
+            "model_version": "simulated-cp01-explainer",
+            "model_call_id": "call-sim-metric-001",
+            "provider_request_id": "req-sim-metric-001",
+        }
+
     install_operations(
         app,
         engine=engine,
@@ -581,6 +600,7 @@ def build_environment() -> OperationsEnvironment:
         authorize=authorize,
         display_name=lambda identity: names.get(identity.principal_id, str(identity.principal_id)),
         principal_name=names.get,
+        metric_explainer=simulate_metric_explain,
         ensure_tables=True,
     )
     client = TestClient(app, base_url="https://localhost")

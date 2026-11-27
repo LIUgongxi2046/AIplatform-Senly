@@ -124,6 +124,12 @@ class TransportUnavailable(Exception):
     pass
 
 
+def _is_external_http_url(url: str) -> bool:
+    if not url.startswith(("http://", "https://")):
+        return False
+    return httpx.URL(url).host != "tooling.internal"
+
+
 class ApplicationTransport:
     """通过当前服务的真实路由执行工具调用，网络请求在数据库事务之外。"""
 
@@ -137,21 +143,38 @@ class ApplicationTransport:
         headers: dict[str, str],
         json_body: dict[str, Any] | None,
     ) -> tuple[int, dict[str, Any]]:
-        transport = httpx.ASGITransport(app=self.application)
-        async with httpx.AsyncClient(
-            transport=transport,
-            base_url="http://tooling.internal",
-            timeout=5.0,
-            follow_redirects=False,
-        ) as client:
-            try:
-                response = await client.request(
-                    method, url, headers=headers, json=json_body
-                )
-            except httpx.TimeoutException as error:
-                raise TransportTimeout("上游请求超时") from error
-            except httpx.HTTPError as error:
-                raise TransportUnavailable("上游请求无法建立") from error
+        if _is_external_http_url(url):
+            outbound_headers = {"Accept": "application/json"}
+            async with httpx.AsyncClient(
+                transport=httpx.AsyncHTTPTransport(retries=0, trust_env=False),
+                timeout=10.0,
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                try:
+                    response = await client.request(
+                        method, url, headers=outbound_headers, json=json_body
+                    )
+                except httpx.TimeoutException as error:
+                    raise TransportTimeout("上游请求超时") from error
+                except httpx.HTTPError as error:
+                    raise TransportUnavailable("上游请求无法建立") from error
+        else:
+            transport = httpx.ASGITransport(app=self.application)
+            async with httpx.AsyncClient(
+                transport=transport,
+                base_url="http://tooling.internal",
+                timeout=5.0,
+                follow_redirects=False,
+            ) as client:
+                try:
+                    response = await client.request(
+                        method, url, headers=headers, json=json_body
+                    )
+                except httpx.TimeoutException as error:
+                    raise TransportTimeout("上游请求超时") from error
+                except httpx.HTTPError as error:
+                    raise TransportUnavailable("上游请求无法建立") from error
         try:
             payload = response.json()
         except ValueError as error:
@@ -1025,9 +1048,10 @@ class Tooling:
                 if authenticated is None:
                     raise ToolingFailure(403, "TOOL_SCOPE_DENIED", "缺少当前工具调用身份")
                 api = self._api_row(connection, context, row["api_id"])
-                grant_access = self.grant_consumer.authorize_api_read(
-                    connection, authenticated, context, api["resource_id"], api["revision"]
-                )
+                if not _is_external_http_url(api["path"]):
+                    grant_access = self.grant_consumer.authorize_api_read(
+                        connection, authenticated, context, api["resource_id"], api["revision"]
+                    )
             existing = (
                 connection.execute(
                     select(store.call_record).where(
@@ -1344,6 +1368,62 @@ class Tooling:
             tool_id_value = row["tool_id"]
             tool_version = row["tool_version"]
             mode = ToolMode(row["mode"])
+            api_id_value = row["api_id"]
+        if mode is ToolMode.READ and api_id_value is not None:
+            api_row = self._api_for_tool(context, tool_id_value)
+            if api_row["path"].startswith(("http://", "https://")):
+                executed_at = datetime.now(UTC)
+                probe_status: int | None = None
+                probe_payload: dict[str, Any] | None = None
+                passed = False
+                check_msg = ""
+                try:
+                    probe_status, probe_payload = await self.transport.request(
+                        api_row["method"], api_row["path"], {}, None
+                    )
+                    passed = 200 <= probe_status < 300
+                    check_msg = (
+                        f"HTTP {probe_status} 响应正常，已启用只读工具"
+                        if passed
+                        else f"HTTP {probe_status} 响应异常"
+                    )
+                except (TransportTimeout, TransportUnavailable) as error:
+                    check_msg = str(error)
+                cases = [
+                    VerificationCaseView(
+                        case_code="CASE-HTTP-001",
+                        scenario="只读 HTTP 工具连通验证",
+                        parameters={},
+                        http_status=probe_status,
+                        response=probe_payload,
+                        check_result=check_msg,
+                        conclusion=(
+                            VerificationConclusion.PASSED
+                            if passed
+                            else VerificationConclusion.FAILED
+                        ),
+                        call_id=None,
+                        executed_at=executed_at,
+                    )
+                ]
+                if passed:
+                    with self.engine.begin() as connection:
+                        self.scope(connection, context)
+                        connection.execute(
+                            store.tool.update()
+                            .where(
+                                store.tool.c.environment_id == str(context.environment_id),
+                                store.tool.c.organization_id == str(context.organization_id),
+                                store.tool.c.tool_id == tool_id_value,
+                            )
+                            .values(
+                                status=ToolStatus.ENABLED.value,
+                                updated_at=executed_at,
+                            )
+                        )
+                return self._store_verification(
+                    context, tool_id_value, tool_version, cases, executed_at
+                )
         base_arguments = self._sample_arguments(
             dict(row["input_schema"]), sample_store, inventory
         )
@@ -1904,16 +1984,17 @@ class Tooling:
     ) -> ApiDetailView:
         if context.action != "api.write":
             raise ToolingFailure(403, "API_SCOPE_DENIED", "当前请求超出授权动作")
-        document = self.openapi_provider()
-        operation = _json_object(
-            document.get("paths", {}).get(body.path, {}).get(body.method.lower())
-        )
-        if operation is None:
-            raise ToolingFailure(
-                409, "API_OPERATION_UNREGISTERED", "服务 OpenAPI 中没有对应方法与路径"
+        if not body.path.startswith(("http://", "https://")):
+            document = self.openapi_provider()
+            operation = _json_object(
+                document.get("paths", {}).get(body.path, {}).get(body.method.lower())
             )
-        if operation.get("operationId") != body.operation_id:
-            raise ToolingFailure(409, "API_OPERATION_MISMATCH", "操作标识与服务 OpenAPI 不一致")
+            if operation is None:
+                raise ToolingFailure(
+                    409, "API_OPERATION_UNREGISTERED", "服务 OpenAPI 中没有对应方法与路径"
+                )
+            if operation.get("operationId") != body.operation_id:
+                raise ToolingFailure(409, "API_OPERATION_MISMATCH", "操作标识与服务 OpenAPI 不一致")
         digest = parameter_digest(body.model_dump(mode="json"))
         with self.engine.begin() as connection:
             self.scope(connection, context)

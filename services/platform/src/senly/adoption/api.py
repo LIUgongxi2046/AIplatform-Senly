@@ -15,7 +15,7 @@ from senly.adoption.models import (
     ExpansionReviewView,
     RetentionPolicySource,
 )
-from senly.adoption.service import AdoptionService
+from senly.adoption.service import AdoptionHandoverReader, AdoptionService
 from senly.contracts.models import ErrorEnvelope, RecoveryAction
 from senly.contracts.value_models import (
     Adoption,
@@ -58,6 +58,7 @@ def install_adoption(
     authorize: Authorize,
     display_name: Callable[[AuthenticatedIdentity], str] | None = None,
     ensure_tables: bool = False,
+    handover_reader: AdoptionHandoverReader | None = None,
 ) -> None:
     from sqlalchemy.engine import Engine
 
@@ -66,7 +67,7 @@ def install_adoption(
     if ensure_tables:
         store.ensure_schema(engine)
     del display_name
-    service = AdoptionService(engine, audit, policies, principal_name=None)
+    service = AdoptionService(engine, audit, policies, handover_reader=handover_reader)
     router = APIRouter()
 
     @application.exception_handler(AdoptionFailure)

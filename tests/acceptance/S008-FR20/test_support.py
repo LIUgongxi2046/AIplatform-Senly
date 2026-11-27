@@ -265,3 +265,45 @@ def test_missing_grant_is_denied(support: Any) -> None:
     )
     assert denied.status_code == 403
     assert denied.json()["code"] == "SUPPORT_SCOPE_DENIED"
+
+
+def test_refresh_facts_and_query_receipt_without_closing_ticket(support: Any) -> None:
+    ticket_id = first_ticket_id(support)
+    refreshed = support.client.post(
+        f"/api/v1/support/tickets/{ticket_id}/refresh-facts",
+        json={"source_version": "OMS-20261125-0900", "valid_hours": 12},
+        headers=support.headers(REPLY_GRANTS, key="refresh-facts-1"),
+    )
+    assert refreshed.status_code == 200, refreshed.text
+    assert refreshed.json()["order_facts_version"] == "OMS-20261125-0900"
+
+    reply = create_reply(support, key="reply-for-receipt")
+    confirmed = support.client.post(
+        f"/api/v1/support/replies/{reply['reply_id']}/confirm",
+        json={"decision": "approved", "reason": "已核对最新订单快照", "verified": True},
+        headers=support.headers(CONFIRM_GRANTS, key="confirm-for-receipt"),
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["receipt_state"] == "Unknown"
+
+    queried = support.client.post(
+        f"/api/v1/support/replies/{reply['reply_id']}/query-receipt",
+        headers=support.headers(REPLY_GRANTS, key="query-receipt-1"),
+    )
+    assert queried.status_code == 200, queried.text
+    assert queried.json()["receipt_state"] == "Received"
+    assert queried.json()["channel_request_id"] == confirmed.json()["channel_request_id"]
+    readback = support.client.get(
+        f"/api/v1/support/replies/{reply['reply_id']}/result",
+        headers=support.headers(REPLY_GRANTS),
+    )
+    assert readback.status_code == 200, readback.text
+    assert readback.json() == queried.json()
+
+    ticket_after = support.client.get(
+        f"/api/v1/support/tickets/{ticket_id}",
+        headers=support.headers(READ_GRANTS),
+    )
+    assert ticket_after.status_code == 200
+    assert ticket_after.json()["status"] == "Pending"
+    assert ticket_after.json()["status"] != "Completed"

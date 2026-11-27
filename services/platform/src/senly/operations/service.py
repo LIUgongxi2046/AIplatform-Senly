@@ -15,6 +15,7 @@ from senly.identity.organizations import RetentionPolicySource
 from senly.operations import store
 from senly.operations.models import (
     AnalysisIssueInput,
+    AnalysisIssuePage,
     AnalysisIssueView,
     ApprovalCancelInput,
     ApprovalCreateInput,
@@ -34,6 +35,8 @@ from senly.operations.models import (
     IssueStatus,
     MetricAggregate,
     MetricDetailView,
+    MetricExplainInput,
+    MetricExplainView,
     MetricPointView,
     MetricQuality,
     MetricQueryInput,
@@ -51,7 +54,21 @@ from senly.operations.models import (
     TimelinessView,
 )
 
+from senly.semantics.models import MetricView as PublishedMetricView
+
 PrincipalName = Callable[[UUID], str | None]
+RecommendationAdvisor = Callable[
+    [TrustedExecutionContext, InventoryFact, Decimal, str | None], tuple[Decimal, str]
+]
+OnApprovalCreated = Callable[
+    [TrustedExecutionContext, ApprovalView, InventoryFact], tuple[UUID, UUID] | None
+]
+ApprovalRuntimeLink = Callable[[UUID, UUID, UUID], tuple[UUID, UUID] | None]
+MetricExplainer = Callable[[TrustedExecutionContext, dict[str, Any]], dict[str, Any]]
+MetricDefinitions = Callable[
+    [TrustedExecutionContext, MetricSnapshot, tuple[str, ...]], dict[str, PublishedMetricView]
+]
+OnIssueCreated = Callable[[TrustedExecutionContext, AnalysisIssueView], None]
 
 ISSUE_LABELS = {
     IssueStatus.PENDING_VERIFICATION: "待验证",
@@ -189,6 +206,12 @@ class Operations:
         inventory_source: InventorySource,
         approval_authority: ApprovalAuthority,
         principal_name: PrincipalName | None = None,
+        recommendation_advisor: RecommendationAdvisor | None = None,
+        on_approval_created: OnApprovalCreated | None = None,
+        approval_runtime_link: ApprovalRuntimeLink | None = None,
+        metric_explainer: MetricExplainer | None = None,
+        metric_definitions: MetricDefinitions | None = None,
+        on_issue_created: OnIssueCreated | None = None,
     ) -> None:
         self.engine = engine
         self.audit = audit
@@ -197,6 +220,12 @@ class Operations:
         self.inventory_source = inventory_source
         self.approval_authority = approval_authority
         self.principal_name = principal_name
+        self.recommendation_advisor = recommendation_advisor
+        self.on_approval_created = on_approval_created
+        self.approval_runtime_link = approval_runtime_link
+        self.metric_explainer = metric_explainer
+        self.metric_definitions = metric_definitions
+        self.on_issue_created = on_issue_created
 
     def _scope(self, connection: Connection, context: TrustedExecutionContext) -> dict[str, str]:
         values = {
@@ -346,14 +375,16 @@ class Operations:
                 503, "METRIC_SOURCE_INVALID", "指标服务返回的质量状态无效"
             ) from error
 
-    def _metric_values(self, aggregate: MetricAggregate) -> MetricValueView:
+    def _metric_values(
+        self, aggregate: MetricAggregate, definition: PublishedMetricView | None
+    ) -> MetricValueView:
         quality = self._quality(aggregate.quality_state.value)
         return MetricValueView(
             code=aggregate.code,
-            label=aggregate.label,
+            label=aggregate.label if definition is None else definition.name,
             unit=aggregate.unit,
             precision=aggregate.precision,
-            formula=aggregate.formula,
+            formula=aggregate.formula if definition is None else definition.formula,
             source=aggregate.source,
             value=decimal_text(aggregate.value),
             numerator=(
@@ -364,6 +395,8 @@ class Operations:
             ),
             delta=aggregate.delta,
             quality_state=quality.value,
+            definition_id=None if definition is None else UUID(definition.metric_id),
+            definition_revision=None if definition is None else definition.version,
         )
 
     def _ranking(self, item: dict[str, Any]) -> MetricRankingView:
@@ -398,10 +431,20 @@ class Operations:
         if missing_codes:
             raise OperationsFailure(422, "METRIC_UNAVAILABLE", "当前范围没有对应指标结果")
         aggregates = [item for item in snapshot.metrics if item.code in set(body.metric_codes)]
+        definitions = (
+            self.metric_definitions(context, snapshot, tuple(body.metric_codes))
+            if self.metric_definitions is not None else {}
+        )
+        metric_views = [self._metric_values(item, definitions.get(item.code)) for item in aggregates]
         query_id = store.new_id()
         now = datetime.now(UTC)
         conclusion_allowed = quality is MetricQuality.VERIFIED and not missing
-        metrics_json = [self._metric_values(item).model_dump(mode="json") for item in aggregates]
+        metrics_json: list[dict[str, Any]] = []
+        for view in metric_views:
+            entry = view.model_dump(mode="json")
+            if view.code in definitions:
+                entry["definition_dimensions"] = definitions[view.code].dimensions.split("、")
+            metrics_json.append(entry)
         ranking_json = [
             {
                 "store_id": item.store_id,
@@ -510,7 +553,7 @@ class Operations:
                 )
                 for item in snapshot.stores
             ],
-            metrics=[self._metric_values(item) for item in aggregates],
+            metrics=metric_views,
             ranking=[self._ranking(item) for item in ranking_json],
             trend=[
                 MetricPointView(label=item.label, value=decimal_text(item.value))
@@ -568,9 +611,9 @@ class Operations:
             precision=int(aggregate["precision"]),
             formula=str(aggregate["formula"]),
             dimensions=(
-                [str(item) for item in definition["dimensions"]]
-                if definition is not None
-                else ["组织", "门店", "日期"]
+                aggregate.get("definition_dimensions")
+                or ([str(item) for item in definition["dimensions"]]
+                    if definition is not None else ["组织", "门店", "日期"])
             ),
             metric_version=str(row["metric_version"]),
             mapping_version=str(row["mapping_version"]),
@@ -585,6 +628,8 @@ class Operations:
                 MetricPointView(label=str(item["label"]), value=str(item["value"]))
                 for item in row["trend"]
             ],
+            definition_id=aggregate.get("definition_id"),
+            definition_revision=aggregate.get("definition_revision"),
         )
 
     def create_issue(
@@ -685,7 +730,141 @@ class Operations:
                 version=1,
                 response=view.model_dump(mode="json"),
             )
-            return view
+        if self.on_issue_created is not None:
+            self.on_issue_created(context, view)
+        return view
+
+    def list_issues(
+        self,
+        context: TrustedExecutionContext,
+        *,
+        status: IssueStatus | None = None,
+        metric_code: str | None = None,
+        query: str | None = None,
+        cursor: str | None = None,
+        limit: int = 50,
+    ) -> AnalysisIssuePage:
+        self._require_action(context, "analysis.issue.read")
+        offset = 0 if cursor is None else int(cursor)
+        with self.engine.connect() as connection:
+            scope = self._scope(connection, context)
+            statement = select(store.analysis_issue).where(
+                store.analysis_issue.c.environment_id == scope["environment"],
+                store.analysis_issue.c.organization_id == scope["organization"],
+            )
+            if status is not None:
+                statement = statement.where(store.analysis_issue.c.status == status.value)
+            if metric_code is not None:
+                statement = statement.where(store.analysis_issue.c.metric_code == metric_code)
+            if query:
+                pattern = f"%{query}%"
+                statement = statement.where(
+                    store.analysis_issue.c.name.ilike(pattern)
+                    | store.analysis_issue.c.issue_number.ilike(pattern)
+                    | store.analysis_issue.c.hypothesis.ilike(pattern)
+                )
+            total = len(connection.execute(statement).all())
+            rows = (
+                connection.execute(
+                    statement.order_by(store.analysis_issue.c.created_at.desc())
+                    .offset(offset)
+                    .limit(limit)
+                )
+                .mappings()
+                .all()
+            )
+            items = [self._issue_view(row) for row in rows]
+            next_cursor = str(offset + limit) if offset + limit < total else None
+            return AnalysisIssuePage(
+                items=items, next_cursor=next_cursor, total=total, as_of=datetime.now(UTC)
+            )
+
+    def explain_metric(
+        self, context: TrustedExecutionContext, body: MetricExplainInput
+    ) -> MetricExplainView:
+        self._require_action(context, "metric.read")
+        with self.engine.connect() as connection:
+            scope = self._scope(connection, context)
+            row = (
+                connection.execute(
+                    select(store.metric_query).where(
+                        store.metric_query.c.environment_id == scope["environment"],
+                        store.metric_query.c.organization_id == scope["organization"],
+                        store.metric_query.c.query_id == str(body.query_id),
+                    )
+                )
+                .mappings()
+                .one_or_none()
+            )
+            if row is None:
+                raise OperationsFailure(404, "METRIC_QUERY_UNAVAILABLE", "当前范围没有指标查询记录")
+            if not row["conclusion_allowed"]:
+                raise OperationsFailure(
+                    409,
+                    "METRIC_CONCLUSION_BLOCKED",
+                    "当前数据水位或质量不允许生成指标分析结论",
+                )
+            matches = [item for item in row["metrics"] if item.get("code") == body.metric_code]
+            if not matches:
+                raise OperationsFailure(404, "METRIC_UNAVAILABLE", "当前查询没有对应指标")
+            aggregate = matches[0]
+        if self.metric_explainer is None:
+            raise OperationsFailure(
+                503, "METRIC_EXPLAINER_UNAVAILABLE", "当前未接通经营指标大模型解释能力"
+            )
+        report_context = {
+            "query_id": str(row["query_id"]),
+            "metric_code": body.metric_code,
+            "metric_name": str(aggregate["label"]),
+            "metric_version": str(row["metric_version"]),
+            "mapping_version": str(row["mapping_version"]),
+            "scope_label": str(row["scope_label"]),
+            "period_from": str(row["period_from"]),
+            "period_to": str(row["period_to"]),
+            "data_as_of": self._time(row["data_as_of"]).isoformat(),
+            "value": str(aggregate["value"]),
+            "unit": str(aggregate["unit"]),
+            "formula": str(aggregate["formula"]),
+            "delta": aggregate.get("delta"),
+            "ranking": row["ranking"],
+            "trend": row["trend"],
+        }
+        explained = self.metric_explainer(context, report_context)
+        with self.engine.begin() as connection:
+            self._scope(connection, context)
+            self._audit(
+                connection,
+                context,
+                resource_id=self._uuid(row["query_id"]),
+                event_type="explainMetricReport",
+                object_ref=f"metric_query/{row['query_id']}:{body.metric_code}",
+                object_version=int(row["version"]),
+                evidence=[
+                    str(row["query_id"]),
+                    str(explained.get("model_call_id") or body.metric_code),
+                ],
+            )
+        return MetricExplainView(
+            query_id=self._uuid(row["query_id"]),
+            metric_code=body.metric_code,
+            metric_name=str(aggregate["label"]),
+            metric_version=str(row["metric_version"]),
+            data_as_of=self._time(row["data_as_of"]),
+            summary=str(explained["summary"]),
+            drivers=[str(item) for item in explained.get("drivers", [])],
+            recommended_actions=[str(item) for item in explained.get("recommended_actions", [])],
+            model_version=str(explained.get("model_version") or "model"),
+            model_call_id=(
+                None
+                if explained.get("model_call_id") is None
+                else str(explained["model_call_id"])
+            ),
+            provider_request_id=(
+                None
+                if explained.get("provider_request_id") is None
+                else str(explained["provider_request_id"])
+            ),
+        )
 
     def get_issue(self, context: TrustedExecutionContext, issue_id: UUID) -> AnalysisIssueView:
         self._require_action(context, "analysis.issue.read")
@@ -1108,6 +1287,12 @@ class Operations:
         digest = _digest(
             {"case_id": str(case_id), "reason": body.reason, "operation": "recommend"}
         )
+        allowed_statuses = {
+            InventoryStatus.PENDING,
+            InventoryStatus.RETURNED,
+            InventoryStatus.DEFERRED,
+            InventoryStatus.PENDING_APPROVAL,
+        }
         with self.engine.begin() as connection:
             replay = self._replay(
                 connection, context, "createInventoryRecommendation", key, digest
@@ -1115,14 +1300,9 @@ class Operations:
             if replay is not None:
                 return RecommendationView.model_validate(replay)
             scope = self._scope(connection, context)
-            row = self._exception_row(connection, scope, case_id, for_update=True)
+            row = self._exception_row(connection, scope, case_id, for_update=False)
             status = InventoryStatus(str(row["status"]))
-            if status not in {
-                InventoryStatus.PENDING,
-                InventoryStatus.RETURNED,
-                InventoryStatus.DEFERRED,
-                InventoryStatus.PENDING_APPROVAL,
-            }:
+            if status not in allowed_statuses:
                 raise OperationsFailure(
                     409, "INVENTORY_CASE_STATE_BLOCKED", "当前库存异常状态不允许重新计算建议"
                 )
@@ -1135,8 +1315,38 @@ class Operations:
                 raise OperationsFailure(
                     409, "INVENTORY_SHORTAGE_RESOLVED", "当前库存已达到安全库存，不需要补货建议"
                 )
+        base_quantity = (fact.safety_stock - fact.current_stock).quantize(Decimal("0.01"))
+        if self.recommendation_advisor is not None:
+            quantity, basis = self.recommendation_advisor(
+                context, fact, base_quantity, body.reason
+            )
+            quantity = quantity.quantize(Decimal("0.01"))
+        else:
+            quantity = base_quantity
+            basis = (
+                f"按 {fact.rule_version}：安全库存 {decimal_text(fact.safety_stock)}{fact.unit}"
+                f" − 当前可用 {decimal_text(fact.current_stock)}{fact.unit}；"
+                f"近 7 天日均销售 {decimal_text(fact.daily_sales)}{fact.unit}。"
+            )
+        with self.engine.begin() as connection:
+            replay = self._replay(
+                connection, context, "createInventoryRecommendation", key, digest
+            )
+            if replay is not None:
+                return RecommendationView.model_validate(replay)
+            scope = self._scope(connection, context)
+            row = self._exception_row(connection, scope, case_id, for_update=True)
+            status = InventoryStatus(str(row["status"]))
+            if status not in allowed_statuses:
+                raise OperationsFailure(
+                    409, "INVENTORY_CASE_STATE_BLOCKED", "当前库存异常状态不允许重新计算建议"
+                )
+            current_fact = self.inventory_source.read(context, case_id)
+            if current_fact.source_version != fact.source_version:
+                raise OperationsFailure(
+                    409, "RECOMMENDATION_STALE", "库存源数据已经变化，需要重新计算建议"
+                )
             now = datetime.now(UTC)
-            quantity = (fact.safety_stock - fact.current_stock).quantize(Decimal("0.01"))
             revision = int(
                 connection.execute(
                     select(func.coalesce(func.max(store.inventory_recommendation.c.revision), 0))
@@ -1174,11 +1384,6 @@ class Operations:
                 .values(status=ApprovalStatus.SUPERSEDED.value, updated_at=now)
             )
             recommendation_id = store.new_id()
-            basis = (
-                f"按 {fact.rule_version}：安全库存 {decimal_text(fact.safety_stock)}{fact.unit}"
-                f" − 当前可用 {decimal_text(fact.current_stock)}{fact.unit}；"
-                f"近 7 天日均销售 {decimal_text(fact.daily_sales)}{fact.unit}。"
-            )
             connection.execute(
                 store.inventory_recommendation.insert().values(
                     environment_id=scope["environment"],
@@ -1191,11 +1396,11 @@ class Operations:
                     case_id=str(case_id),
                     revision=revision,
                     quantity=quantity,
-                    unit=fact.unit,
+                    unit=current_fact.unit,
                     basis=basis,
-                    rule_version=fact.rule_version,
-                    snapshot_version=fact.source_version,
-                    source_as_of=fact.data_as_of,
+                    rule_version=current_fact.rule_version,
+                    snapshot_version=current_fact.source_version,
+                    source_as_of=current_fact.data_as_of,
                     valid_until=now + timedelta(hours=8),
                     status=RecommendationStatus.PENDING.value,
                     modification_reason=body.reason or "按当前库存快照计算",
@@ -1213,13 +1418,13 @@ class Operations:
                 )
                 .values(
                     version=int(row["version"]) + 1,
-                    current_stock=fact.current_stock,
-                    safety_stock=fact.safety_stock,
-                    daily_sales=fact.daily_sales,
-                    unit_price=fact.unit_price,
-                    data_as_of=fact.data_as_of,
-                    source_version=fact.source_version,
-                    rule_version=fact.rule_version,
+                    current_stock=current_fact.current_stock,
+                    safety_stock=current_fact.safety_stock,
+                    daily_sales=current_fact.daily_sales,
+                    unit_price=current_fact.unit_price,
+                    data_as_of=current_fact.data_as_of,
+                    source_version=current_fact.source_version,
+                    rule_version=current_fact.rule_version,
                     updated_at=now,
                 )
             )
@@ -1230,10 +1435,10 @@ class Operations:
                 event_type="createInventoryRecommendation",
                 object_ref=f"inventory_recommendation/{recommendation_id}",
                 object_version=1,
-                evidence=[fact.source_version, fact.rule_version],
+                evidence=[current_fact.source_version, current_fact.rule_version],
             )
             view = self._recommendation_view(
-                self._recommendation_row(connection, scope, recommendation_id), fact
+                self._recommendation_row(connection, scope, recommendation_id), current_fact
             )
             self._remember(
                 connection,
@@ -1465,7 +1670,7 @@ class Operations:
         with self.engine.begin() as connection:
             replay = self._replay(connection, context, "createInventoryApproval", key, digest)
             if replay is not None:
-                return ApprovalView.model_validate(replay)
+                return self._with_approval_runtime_link(ApprovalView.model_validate(replay))
             scope = self._scope(connection, context)
             recommendation = (
                 connection.execute(
@@ -1614,7 +1819,11 @@ class Operations:
                 version=1,
                 response=view.model_dump(mode="json"),
             )
-            return view
+        if self.on_approval_created is not None:
+            linked = self.on_approval_created(context, view, fact)
+            if linked is not None:
+                view = view.model_copy(update={"run_id": linked[0], "wait_id": linked[1]})
+        return view
 
     def _approval_digest(
         self,
@@ -1697,10 +1906,18 @@ class Operations:
         approved_quantity = (
             decimal_text(row["quantity"]) if status is ApprovalStatus.APPROVED else None
         )
+        env_id = self._uuid(row["environment_id"])
+        org_id = self._uuid(row["organization_id"])
+        approval_id = self._uuid(row["approval_id"])
+        linked = (
+            self.approval_runtime_link(env_id, org_id, approval_id)
+            if self.approval_runtime_link is not None
+            else None
+        )
         return ApprovalView(
-            environment_id=self._uuid(row["environment_id"]),
-            organization_id=self._uuid(row["organization_id"]),
-            approval_id=self._uuid(row["approval_id"]),
+            environment_id=env_id,
+            organization_id=org_id,
+            approval_id=approval_id,
             case_id=self._uuid(row["case_id"]),
             recommendation_id=self._uuid(row["recommendation_id"]),
             recommendation_revision=str(row["recommendation_revision"]),
@@ -1757,7 +1974,54 @@ class Operations:
             current_stock=decimal_text(fact.current_stock),
             safety_stock=decimal_text(fact.safety_stock),
             approved_quantity=approved_quantity,
+            case_number=fact.case_number,
+            run_id=None if linked is None else linked[0],
+            wait_id=None if linked is None else linked[1],
         )
+
+    def sync_exception_status(
+        self,
+        context: TrustedExecutionContext,
+        case_id: UUID,
+        next_status: InventoryStatus,
+    ) -> None:
+        self._require_action(context, "inventory.read")
+        now = datetime.now(UTC)
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            row = self._exception_row(connection, scope, case_id, for_update=True)
+            if str(row["status"]) == next_status.value:
+                return
+            next_version = int(row["version"]) + 1
+            connection.execute(
+                update(store.inventory_exception)
+                .where(
+                    store.inventory_exception.c.environment_id == scope["environment"],
+                    store.inventory_exception.c.organization_id == scope["organization"],
+                    store.inventory_exception.c.case_id == str(case_id),
+                )
+                .values(status=next_status.value, version=next_version, updated_at=now)
+            )
+            self._audit(
+                connection,
+                context,
+                resource_id=case_id,
+                event_type="syncInventoryStatus",
+                object_ref=f"inventory_exception/{case_id}",
+                object_version=next_version,
+                evidence=[next_status.value],
+            )
+
+    def _with_approval_runtime_link(self, approval: ApprovalView) -> ApprovalView:
+        if approval.run_id is not None or self.approval_runtime_link is None:
+            return approval
+        linked = self.approval_runtime_link(
+            approval.environment_id, approval.organization_id, approval.approval_id
+        )
+        if linked is None:
+            return approval
+        run_id, wait_id = linked
+        return approval.model_copy(update={"run_id": run_id, "wait_id": wait_id})
 
     def get_approval(
         self, context: TrustedExecutionContext, approval_id: UUID
@@ -1767,7 +2031,8 @@ class Operations:
             scope = self._scope(connection, context)
             row = self._approval_row(connection, scope, approval_id)
             fact = self.inventory_source.read(context, self._uuid(row["case_id"]))
-            return self._approval_view(row, fact, datetime.now(UTC))
+            view = self._approval_view(row, fact, datetime.now(UTC))
+        return self._with_approval_runtime_link(view)
 
     def decide_approval(
         self,

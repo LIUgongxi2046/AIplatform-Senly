@@ -102,15 +102,15 @@ function CursorFooter({
   onBack: () => void;
 }) {
   return (
-    <p>
-      <button type="button" onClick={onBack} disabled={!hasBack}>
+    <div className="form-actions">
+      <button type="button" className="button" onClick={onBack} disabled={!hasBack}>
         上一页
       </button>
-      <button type="button" onClick={onNext} disabled={!hasNext}>
+      <button type="button" className="button" onClick={onNext} disabled={!hasNext}>
         下一页
       </button>
       {!next && <span>已到最后一页</span>}
-    </p>
+    </div>
   );
 }
 
@@ -167,24 +167,28 @@ function GrantOperations({
 
   return (
     <div>
-      <button type="button" onClick={() => setOpen(open === view.grant_id ? null : view.grant_id)}>
+      <button
+        type="button"
+        className="button"
+        onClick={() => setOpen(open === view.grant_id ? null : view.grant_id)}
+      >
         处理此授权
       </button>
       {open === view.grant_id && (
-        <div aria-busy={busy}>
-          <label>
+        <div className="form-grid section-space" aria-busy={busy}>
+          <label className="field">
             原因
             <input value={reason} onChange={(event) => setReason(event.target.value)} />
           </label>
-          <label>
+          <label className="field">
             政策引用
             <input value={policyRef} onChange={(event) => setPolicyRef(event.target.value)} />
           </label>
-          <label>
+          <label className="field">
             授权作用范围
             <input value={scopeRef} onChange={(event) => setScopeRef(event.target.value)} />
           </label>
-          <label>
+          <label className="field">
             有效期限
             <input
               type="datetime-local"
@@ -192,13 +196,14 @@ function GrantOperations({
               onChange={(event) => setExpiresAt(event.target.value)}
             />
           </label>
-          <label>
+          <label className="field">
             证据引用
             <input value={evidenceRef} onChange={(event) => setEvidenceRef(event.target.value)} />
           </label>
           {view.status === "Pending" && (
             <button
               type="button"
+              className="button primary"
               disabled={busy || !reason.trim() || !scopeRef.trim() || !evidenceRef.trim()}
               onClick={() =>
                 void send("approve", {
@@ -218,6 +223,7 @@ function GrantOperations({
           {view.status === "Pending" && (
             <button
               type="button"
+              className="button"
               disabled={busy || !reason.trim() || !evidenceRef.trim()}
               onClick={() =>
                 void send("approve", {
@@ -235,11 +241,12 @@ function GrantOperations({
             </button>
           )}
           {view.status === "Approved" && view.verification_state !== "Passed" && (
-            <label>
+            <label className="field">
               核查说明引用
               <input value={profileRef} onChange={(event) => setProfileRef(event.target.value)} />
               <button
                 type="button"
+                className="button"
                 disabled={busy || !profileRef.trim()}
                 onClick={() =>
                   void send("verify", {
@@ -256,6 +263,7 @@ function GrantOperations({
           {view.status === "Approved" && view.verification_state === "Passed" && !view.effective && (
             <button
               type="button"
+              className="button primary"
               disabled={busy || !reason.trim() || !policyRef.trim()}
               onClick={() =>
                 void send("enable", {
@@ -273,6 +281,7 @@ function GrantOperations({
           {view.status === "Approved" && view.effective && (
             <button
               type="button"
+              className="button"
               disabled={busy || !reason.trim() || !policyRef.trim()}
               onClick={() =>
                 void send("disable", {
@@ -289,6 +298,7 @@ function GrantOperations({
           {view.status !== "Revoked" && view.status !== "Rejected" && (
             <button
               type="button"
+              className="button"
               disabled={busy || !reason.trim() || !policyRef.trim()}
               onClick={() =>
                 void send("revoke", {
@@ -331,53 +341,55 @@ function GrantTable({
       (!filter?.resource || item.definition.boundary.resource_id === filter.resource),
   );
   return (
-    <section aria-label="资源访问授权记录">
-      <table>
-        <caption>资源访问授权</caption>
-        <thead>
-          <tr>
-            <th>授权资源</th>
-            <th>申请主体</th>
-            <th>允许动作</th>
-            <th>作用范围</th>
-            <th>用途</th>
-            <th>有效期</th>
-            <th>状态</th>
-            <th>生效</th>
-            <th>决定人</th>
-            <th>决定时间</th>
-            <th>证据</th>
-            {actions && <th>操作</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.resource_id}>
-              <td>
-                {row.definition.boundary.resource_kind} {row.resource_id}
-              </td>
-              <td>{row.definition.boundary.subject_id}</td>
-              <td>{row.definition.boundary.actions.join("、")}</td>
-              <td>{row.definition.boundary.scope_ref}</td>
-              <td>{row.definition.boundary.purpose}</td>
-              <td>
-                {stamped(row.definition.boundary.valid_from)} 至
-                {stamped(row.definition.boundary.expires_at)}
-              </td>
-              <td>{GRANT_STATUS[row.status] ?? row.status}</td>
-              <td>{row.effective ? "已生效" : "未生效"}</td>
-              <td>{row.decided_by ?? "未决定"}</td>
-              <td>{stamped(row.decided_at)}</td>
-              <td>{row.decision_ref ?? "未提供"}</td>
-              {actions && (
-                <td>
-                  <GrantOperations api={api} context={context} view={row} />
-                </td>
-              )}
+    <section aria-label="资源访问授权记录" className="panel section-space">
+      <div className="table-wrap">
+        <table>
+          <caption>资源访问授权</caption>
+          <thead>
+            <tr>
+              <th scope="col">授权资源</th>
+              <th scope="col">申请主体</th>
+              <th scope="col">允许动作</th>
+              <th scope="col">作用范围</th>
+              <th scope="col">用途</th>
+              <th scope="col">有效期</th>
+              <th scope="col">状态</th>
+              <th scope="col">生效</th>
+              <th scope="col">决定人</th>
+              <th scope="col">决定时间</th>
+              <th scope="col">证据</th>
+              {actions && <th scope="col">操作</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.resource_id}>
+                <td>
+                  {row.definition.boundary.resource_kind} {row.resource_id}
+                </td>
+                <td>{row.definition.boundary.subject_id}</td>
+                <td>{row.definition.boundary.actions.join("、")}</td>
+                <td>{row.definition.boundary.scope_ref}</td>
+                <td>{row.definition.boundary.purpose}</td>
+                <td>
+                  {stamped(row.definition.boundary.valid_from)} 至
+                  {stamped(row.definition.boundary.expires_at)}
+                </td>
+                <td>{GRANT_STATUS[row.status] ?? row.status}</td>
+                <td>{row.effective ? "已生效" : "未生效"}</td>
+                <td>{row.decided_by ?? "未决定"}</td>
+                <td>{stamped(row.decided_at)}</td>
+                <td>{row.decision_ref ?? "未提供"}</td>
+                {actions && (
+                  <td>
+                    <GrantOperations api={api} context={context} view={row} />
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {rows.length === 0 && <StatusPanel state="empty" />}
       <CursorFooter
         next={query.data.next_cursor}
@@ -491,7 +503,7 @@ export function AccessRequestPage({ context, api, params }: ScreenProps) {
         {cases.isPending && <StatusPanel state="loading" />}
         {cases.data && (
           <><div className="table-wrap"><table>
-            <thead><tr><th>业务对象</th><th>状态</th><th>操作</th></tr></thead>
+            <thead><tr><th scope="col">业务对象</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
             <tbody>{cases.data.items.map((item) => (
               <tr key={item.case_id}>
                 <td>{item.title}<small>{item.case_id}</small></td>
@@ -540,39 +552,43 @@ export function AuthorizationRolePage({ context, api }: ScreenProps) {
   return (
     <section aria-label="角色授权">
       <h1>角色授权</h1>
-      <table>
-        <caption>授权角色</caption>
-        <thead>
-          <tr>
-            <th>角色名称</th>
-            <th>负责人</th>
-            <th>权限集合</th>
-            <th>职责分隔策略</th>
-            <th>可授范围</th>
-            <th>定义版本</th>
-            <th>变更原因</th>
-            <th>状态</th>
-            <th>原决定</th>
-          </tr>
-        </thead>
-        <tbody>
-          {query.data.items.map((row) => (
-            <tr key={row.resource_id}>
-              <td>{row.definition.name}</td>
-              <td>{row.definition.owner_id}</td>
-              <td>{row.definition.permission_set_ref}</td>
-              <td>{row.definition.separation_policy_ref}</td>
-              <td>{row.definition.grantable_scope_ref}</td>
-              <td>{row.definition.definition_revision}</td>
-              <td>{row.definition.reason}</td>
-              <td>{LIFECYCLE[row.status] ?? row.status}</td>
-              <td>{row.decision_ref ?? "未提供"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {query.data.items.length === 0 && <StatusPanel state="empty" />}
-      <p>数据时点 {stamped(query.data.as_of)}</p>
+      <div className="panel section-space">
+        <div className="table-wrap">
+          <table>
+            <caption>授权角色</caption>
+            <thead>
+              <tr>
+                <th scope="col">角色名称</th>
+                <th scope="col">负责人</th>
+                <th scope="col">权限集合</th>
+                <th scope="col">职责分隔策略</th>
+                <th scope="col">可授范围</th>
+                <th scope="col">定义版本</th>
+                <th scope="col">变更原因</th>
+                <th scope="col">状态</th>
+                <th scope="col">原决定</th>
+              </tr>
+            </thead>
+            <tbody>
+              {query.data.items.map((row) => (
+                <tr key={row.resource_id}>
+                  <td>{row.definition.name}</td>
+                  <td>{row.definition.owner_id}</td>
+                  <td>{row.definition.permission_set_ref}</td>
+                  <td>{row.definition.separation_policy_ref}</td>
+                  <td>{row.definition.grantable_scope_ref}</td>
+                  <td>{row.definition.definition_revision}</td>
+                  <td>{row.definition.reason}</td>
+                  <td>{LIFECYCLE[row.status] ?? row.status}</td>
+                  <td>{row.decision_ref ?? "未提供"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {query.data.items.length === 0 && <StatusPanel state="empty" />}
+        <p className="caption">数据时点 {stamped(query.data.as_of)}</p>
+      </div>
     </section>
   );
 }
@@ -589,42 +605,46 @@ export function ServiceIdentityPage({ context, api }: ScreenProps) {
   return (
     <section aria-label="服务身份">
       <h1>服务身份</h1>
-      <table>
-        <caption>受托服务身份</caption>
-        <thead>
-          <tr>
-            <th>身份名称</th>
-            <th>用途</th>
-            <th>责任部门</th>
-            <th>负责人</th>
-            <th>成本中心</th>
-            <th>服务主体</th>
-            <th>有效期</th>
-            <th>认证版本</th>
-            <th>状态</th>
-          </tr>
-        </thead>
-        <tbody>
-          {query.data.items.map((row) => (
-            <tr key={row.resource_id}>
-              <td>{row.definition.name}</td>
-              <td>{row.definition.purpose}</td>
-              <td>{row.definition.department_id}</td>
-              <td>{row.definition.responsible_employee_id}</td>
-              <td>{row.definition.cost_center_id}</td>
-              <td>{row.definition.external_subject}</td>
-              <td>
-                {stamped(row.definition.valid_from)} 至
-                {stamped(row.definition.valid_until)}
-              </td>
-              <td>{row.authentication_version}</td>
-              <td>{LIFECYCLE[row.status] ?? row.status}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {query.data.items.length === 0 && <StatusPanel state="empty" />}
-      <p>数据时点 {stamped(query.data.as_of)}</p>
+      <div className="panel section-space">
+        <div className="table-wrap">
+          <table>
+            <caption>受托服务身份</caption>
+            <thead>
+              <tr>
+                <th scope="col">身份名称</th>
+                <th scope="col">用途</th>
+                <th scope="col">责任部门</th>
+                <th scope="col">负责人</th>
+                <th scope="col">成本中心</th>
+                <th scope="col">服务主体</th>
+                <th scope="col">有效期</th>
+                <th scope="col">认证版本</th>
+                <th scope="col">状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {query.data.items.map((row) => (
+                <tr key={row.resource_id}>
+                  <td>{row.definition.name}</td>
+                  <td>{row.definition.purpose}</td>
+                  <td>{row.definition.department_id}</td>
+                  <td>{row.definition.responsible_employee_id}</td>
+                  <td>{row.definition.cost_center_id}</td>
+                  <td>{row.definition.external_subject}</td>
+                  <td>
+                    {stamped(row.definition.valid_from)} 至
+                    {stamped(row.definition.valid_until)}
+                  </td>
+                  <td>{row.authentication_version}</td>
+                  <td>{LIFECYCLE[row.status] ?? row.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {query.data.items.length === 0 && <StatusPanel state="empty" />}
+        <p className="caption">数据时点 {stamped(query.data.as_of)}</p>
+      </div>
     </section>
   );
 }

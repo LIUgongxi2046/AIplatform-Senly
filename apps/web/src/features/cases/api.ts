@@ -875,3 +875,39 @@ export function acknowledgeNotification(
     signal,
   );
 }
+
+export function acceptWorkItem(
+  api: ApiClient,
+  work_item_id: string,
+  input: AcceptResourceInput,
+  key: string,
+  version: string,
+  signal: AbortSignal,
+) {
+  return api.writeVersioned(
+    `/api/v1/work-items/${encodeURIComponent(work_item_id)}/accept`,
+    input,
+    key,
+    version,
+    workItemView,
+    signal,
+  );
+}
+
+export function returnWorkItem(
+  api: ApiClient,
+  work_item_id: string,
+  input: ReturnResourceInput,
+  key: string,
+  version: string,
+  signal: AbortSignal,
+) {
+  return api.writeVersioned(
+    `/api/v1/work-items/${encodeURIComponent(work_item_id)}/return`,
+    input,
+    key,
+    version,
+    workItemView,
+    signal,
+  );
+}

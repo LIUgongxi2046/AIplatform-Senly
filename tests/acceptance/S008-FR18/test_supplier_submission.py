@@ -108,3 +108,104 @@ def test_permission_denied(env: Any) -> None:
     )
     assert denied.status_code == 403, denied.text
     assert denied.json()["code"] == "SUPPLIERS_SCOPE_DENIED"
+
+
+def test_expired_material_blocked_and_material_update_resets_status(env: Any) -> None:
+    supplier_id, material_id = seed_supplier_and_material(env)
+    review = env.client.post(
+        "/api/v1/suppliers/reviews",
+        json={
+            "material_id": material_id,
+            "decision": "确认当前记录",
+            "basis": "首版资质有效",
+        },
+        headers=env.headers({"supplier_review.create"}, key="review-valid-1"),
+    )
+    assert review.status_code == 201, review.text
+
+    submission = env.client.post(
+        "/api/v1/suppliers/submissions",
+        json={
+            "supplier_id": supplier_id,
+            "material_id": material_id,
+            "scope": "确认当前提交范围",
+            "condition": "首版有效",
+        },
+        headers=env.headers({"supplier_submission.create"}, key="sub-valid-1"),
+    )
+    assert submission.status_code == 201, submission.text
+    sub_id = submission.json()["submission_id"]
+    read_sub = env.client.get(
+        f"/api/v1/suppliers/submissions/{sub_id}",
+        headers=env.headers({"supplier_submission.read"}),
+    )
+    assert read_sub.status_code == 200, read_sub.text
+    assert read_sub.json()["supplier_name"] == "华南医药供应有限公司"
+    assert read_sub.json()["material_version"] == "v2.3"
+    assert read_sub.json() == submission.json()
+
+    # 上传新材料版本后，供应商档案状态应重置为待复核，过期证照禁止确认
+    expired_material = env.client.post(
+        "/api/v1/suppliers/materials",
+        json={
+            "supplier_id": supplier_id,
+            "material_type": "经营资质",
+            "material_version": "v2.4",
+            "expiry": "2024-01-01",
+            "check_result": "证件已过期",
+            "source_location": "经营资质-v2.4.pdf 第 1 页",
+            "extracted_value": "2024-01-01",
+            "audited_value": "2024-01-01",
+        },
+        headers=env.headers({"supplier_material.create"}, key="material-expired"),
+    )
+    assert expired_material.status_code == 201, expired_material.text
+    expired_id = expired_material.json()["material_id"]
+    profile_after = env.client.get(
+        f"/api/v1/suppliers/profiles/{supplier_id}",
+        headers=env.headers({"supplier_profile.read"}),
+    )
+    assert profile_after.status_code == 200
+    assert profile_after.json()["status"] == "待复核"
+
+    stale_submission = env.client.post(
+        "/api/v1/suppliers/submissions",
+        json={
+            "supplier_id": supplier_id,
+            "material_id": material_id,
+            "scope": "确认当前提交范围",
+            "condition": "旧版证照已经被替换",
+        },
+        headers=env.headers({"supplier_submission.create"}, key="stale-material-submit"),
+    )
+    assert stale_submission.status_code == 409, stale_submission.text
+    assert stale_submission.json()["code"] == "SUPPLIERS_STATE_CONFLICT"
+    preserved = env.client.get(
+        f"/api/v1/suppliers/submissions/{sub_id}",
+        headers=env.headers({"supplier_submission.read"}),
+    )
+    assert preserved.status_code == 200, preserved.text
+    assert preserved.json() == read_sub.json()
+
+    blocked_confirm = env.client.post(
+        "/api/v1/suppliers/reviews",
+        json={
+            "material_id": expired_id,
+            "decision": "确认当前记录",
+            "basis": "尝试确认过期证照",
+        },
+        headers=env.headers({"supplier_review.create"}, key="review-expired-block"),
+    )
+    assert blocked_confirm.status_code == 409, blocked_confirm.text
+    assert blocked_confirm.json()["code"] == "SUPPLIERS_MATERIAL_EXPIRED"
+
+    returned_review = env.client.post(
+        "/api/v1/suppliers/reviews",
+        json={
+            "material_id": expired_id,
+            "decision": "退回补充材料",
+            "basis": "证照已于 2024-01-01 过期，请供应商补传最新证照",
+        },
+        headers=env.headers({"supplier_review.create"}, key="review-expired-return"),
+    )
+    assert returned_review.status_code == 201, returned_review.text

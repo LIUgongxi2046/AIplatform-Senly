@@ -53,8 +53,8 @@ export function BusinessEffectPage({ context, api, params }: ScreenProps) {
   if (record === null) return <StatusPanel state="empty" />;
   const observation = record.observation;
   return (
-    <section aria-label="业务成效记录">
-      <div className="page-actions">
+    <section aria-label="业务成效记录" data-workspace-v7="">
+      <div className="actions page-actions">
         <Link className="button" to="/B16">
           返回统计明细
         </Link>

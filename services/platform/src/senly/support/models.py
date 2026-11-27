@@ -189,3 +189,22 @@ DECISION_LABELS = {
     "returned": "退回修改",
     "deferred": "暂缓等待事实",
 }
+
+
+class OrderFactsRefreshInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_version: Annotated[str | None, Field(min_length=1, max_length=64)] = None
+    valid_hours: Annotated[int, Field(ge=1, le=168)] = 24
+
+
+class DraftReplyView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ticket_id: UUID
+    content: str
+    basis: str
+    facts: list[CitedFact]
+    model_run_id: str | None = None
+    model_call_id: str | None = None
+    model_version: str | None = None

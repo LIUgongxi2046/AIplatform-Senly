@@ -48,7 +48,7 @@ VARIABLE_NAMESPACES = {
 }
 SUPPORTED_KINDS = {
     "start", "template-transform", "if-else", "list-operator", "variable-aggregator",
-    "end", "answer",
+    "tool", "end", "answer",
     *MODEL_KINDS, *HUMAN_KINDS, *ASSIGNMENT_KINDS,
 }
 TERMINAL_KINDS = {"end", "answer"}
@@ -444,6 +444,55 @@ class WorkflowAggregation:
 
 
 @dataclass(frozen=True)
+class WorkflowToolNode:
+    tool_id: str
+    static_arguments: dict[str, JsonValue]
+    expression_arguments: dict[str, str]
+
+    @classmethod
+    def compile(cls, node: WorkflowNode) -> "WorkflowToolNode":
+        tool_id = node.configuration.get("工具")
+        if not isinstance(tool_id, str) or not tool_id.strip():
+            raise AssetFailure(
+                422, "DEBUG_WORKFLOW_TOOL_INVALID", "工具节点需要配置有效的工具编号",
+            )
+        raw_args = node.configuration.get("参数")
+        parsed: dict[str, Any]
+        if raw_args in (None, ""):
+            parsed = {}
+        elif isinstance(raw_args, dict):
+            parsed = dict(raw_args)
+        elif isinstance(raw_args, str):
+            try:
+                loaded = json.loads(raw_args)
+            except json.JSONDecodeError as error:
+                raise AssetFailure(
+                    422, "DEBUG_WORKFLOW_TOOL_INVALID", "工具节点参数需要有效的 JSON 对象",
+                ) from error
+            if not isinstance(loaded, dict):
+                raise AssetFailure(
+                    422, "DEBUG_WORKFLOW_TOOL_INVALID", "工具节点参数需要 JSON 对象",
+                )
+            parsed = dict(loaded)
+        else:
+            raise AssetFailure(
+                422, "DEBUG_WORKFLOW_TOOL_INVALID", "工具节点参数需要 JSON 对象",
+            )
+        static_args: dict[str, JsonValue] = {}
+        expr_args: dict[str, str] = {}
+        for key, value in parsed.items():
+            if not isinstance(key, str) or not key.strip():
+                raise AssetFailure(
+                    422, "DEBUG_WORKFLOW_TOOL_INVALID", "工具节点参数名必须为非空字符串",
+                )
+            if isinstance(value, str):
+                expr_args[key] = value
+            else:
+                static_args[key] = cast(JsonValue, value)
+        return cls(tool_id.strip(), static_args, expr_args)
+
+
+@dataclass(frozen=True)
 class WorkflowDebugNode:
     node: WorkflowNode
     dependencies: tuple[str, ...]
@@ -456,6 +505,7 @@ class WorkflowDebugNode:
     planner: WorkflowPlanner | None = None
     aggregation: WorkflowAggregation | None = None
     assignment: WorkflowAssignment | None = None
+    tool_node: WorkflowToolNode | None = None
 
     @property
     def references(self) -> dict[str, VariableRef]:
@@ -482,12 +532,18 @@ class WorkflowDebugNode:
 def _expressions(
     node: WorkflowNode, start: str, ancestors: set[str], agent: WorkflowAgent | None,
     declarations: dict[str, dict[str, bool]], assignment: WorkflowAssignment | None,
+    tool_node: WorkflowToolNode | None = None,
 ) -> dict[str, Expression]:
     compile_expression = partial(
         Expression.compile, start_id=start, ancestors=ancestors, declarations=declarations,
     )
     if node.kind == "start":
         return {}
+    if tool_node is not None:
+        return {
+            key: compile_expression(template)
+            for key, template in tool_node.expression_arguments.items()
+        }
     if assignment is not None:
         value = assignment.configured_value
         return {"value": compile_expression(value)} if isinstance(value, str) else {}
@@ -673,6 +729,10 @@ class WorkflowDebugPlan:
     def model_node_ids(self) -> tuple[str, ...]:
         return tuple(key for key, step in self.nodes.items() if step.node.kind in MODEL_KINDS)
 
+    @property
+    def tool_node_ids(self) -> tuple[str, ...]:
+        return tuple(key for key, step in self.nodes.items() if step.tool_node is not None)
+
     @classmethod
     def compile(
         cls, source: ApplicationWorkflowView, shared_content_ref: UUID | None,
@@ -744,10 +804,12 @@ class WorkflowDebugPlan:
                 WorkflowAssignment.compile(node, session_variables)
                 if node.kind in ASSIGNMENT_KINDS else None
             )
+            tool_node = WorkflowToolNode.compile(node) if node.kind == "tool" else None
             nodes[node_id] = WorkflowDebugNode(
-                node, direct, _expressions(node, start, upstream, agent, declarations, assignment),
+                node, direct,
+                _expressions(node, start, upstream, agent, declarations, assignment, tool_node),
                 condition, review, list_operation, _model_output_schema(node), agent, planner,
-                aggregation, assignment,
+                aggregation, assignment, tool_node,
             )
         if not any(
             ref.node_id == WORKFLOW_SYSTEM_NAMESPACE

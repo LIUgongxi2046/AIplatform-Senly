@@ -37,6 +37,7 @@ from senly.contracts.catalog_models import (
 )
 from senly.contracts.registry import SchemaRegistry
 from senly.identity.errors import IdentityFailure
+from senly.identity.models import TrustedExecutionContext
 from senly.runtime.cursors import CursorCodec
 
 from .artifacts import ArtifactService
@@ -48,6 +49,7 @@ from .exports import AssetExportService
 type Authorize = Any
 type CollectionAuthority = Any
 type DeliveryFactory = Any
+type OnAssetRegistered = Callable[[TrustedExecutionContext, UUID, str], None]
 type IdempotencyKey = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=128)]
 type ExpectedVersion = Annotated[str | None, Header(alias="If-Match", pattern='^"[1-9][0-9]*"$')]
 
@@ -93,6 +95,7 @@ def install_asset_domains(
     authorize: Authorize,
     collection_authority: CollectionAuthority,
     cursors: CursorCodec,
+    on_asset_registered: OnAssetRegistered | None = None,
 ) -> None:
     router = APIRouter(prefix="/api/v1")
 
@@ -140,9 +143,10 @@ def install_asset_domains(
         request: Request, response: Response, body: SkillCreateInput, key: IdempotencyKey
     ) -> BaseModel:
         context = collection_authority(request, "skill.create")
-        return body_format(
-            response, definitions_for(request).create_skill(context, body, key), "SkillView", 201
-        )
+        view = definitions_for(request).create_skill(context, body, key)
+        if on_asset_registered is not None and view.created_by == context.executor_id:
+            on_asset_registered(context, view.skill_id, "skill.read")
+        return body_format(response, view, "SkillView", 201)
 
     @router.post(
         "/skills/import", response_model=SkillView, status_code=201, operation_id="importSkill"
@@ -151,9 +155,10 @@ def install_asset_domains(
         request: Request, response: Response, body: SkillPackage, key: IdempotencyKey
     ) -> BaseModel:
         context = collection_authority(request, "skill.create")
-        return body_format(
-            response, definitions_for(request).import_skill(context, body, key), "SkillView", 201
-        )
+        view = definitions_for(request).import_skill(context, body, key)
+        if on_asset_registered is not None and view.created_by == context.executor_id:
+            on_asset_registered(context, view.skill_id, "skill.read")
+        return body_format(response, view, "SkillView", 201)
 
     @router.get("/skills/{id}", response_model=SkillView, operation_id="getSkill")
     def get_skill(
@@ -430,12 +435,10 @@ def install_asset_domains(
         request: Request, response: Response, body: ContextProfileCreateInput, key: IdempotencyKey
     ) -> BaseModel:
         context = collection_authority(request, "context_profile.create")
-        return body_format(
-            response,
-            definitions_for(request).create_context(context, body, key),
-            "ContextProfileView",
-            201,
-        )
+        view = definitions_for(request).create_context(context, body, key)
+        if on_asset_registered is not None and view.created_by == context.executor_id:
+            on_asset_registered(context, view.profile_id, "context_profile.read")
+        return body_format(response, view, "ContextProfileView", 201)
 
     @router.get(
         "/context-profiles/{id}",
@@ -563,7 +566,10 @@ def install_asset_domains(
         request: Request, response: Response, body: ArtifactCreateInput, key: IdempotencyKey
     ) -> BaseModel:
         context = collection_authority(request, "artifact.create")
-        return body_format(response, artifacts.create(context, body, key), "ArtifactView", 201)
+        view = artifacts.create(context, body, key)
+        if on_asset_registered is not None and view.created_by == context.executor_id:
+            on_asset_registered(context, view.artifact_id, "artifact.read")
+        return body_format(response, view, "ArtifactView", 201)
 
     @router.get("/artifacts/{id}", response_model=ArtifactView, operation_id="getArtifact")
     def get_artifact(

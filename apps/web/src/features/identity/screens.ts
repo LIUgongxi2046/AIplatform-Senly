@@ -91,4 +91,8 @@ export const screens: ScreenModules = {
     import("./IdentityManagementScreens").then((module) => ({
       default: module.AuthorizationChangeScreen,
     })),
+  G08: () =>
+    import("./WorkspaceCollaborationPage").then((module) => ({
+      default: module.WorkspaceCollaborationPage,
+    })),
 };

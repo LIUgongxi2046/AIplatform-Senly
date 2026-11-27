@@ -7,6 +7,7 @@ export interface TaskView {
   subject: string;
   purpose: string;
   material_id: string | null;
+  case_id?: string | null;
   pharmacist_id: string;
   pharmacist_name: string;
   status: string;
@@ -18,6 +19,31 @@ export interface TaskPage {
   items: TaskView[];
   next_cursor: string | null;
   total: number;
+}
+
+export interface ExtractedMedication {
+  name: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+}
+
+export interface PharmacyExtractionFields {
+  patient_name?: string;
+  diagnosis?: string;
+  medications?: ExtractedMedication[];
+  prescriber?: string;
+  prescription_date?: string;
+  gaps?: string[];
+  risk_level?: string;
+  summary?: string;
+  model_run_id?: string;
+  model_call_id?: string;
+  model_version?: string;
+  provider_request_id?: string | null;
+  input_tokens?: number | null;
+  output_tokens?: number | null;
+  total_tokens?: number | null;
 }
 
 export interface MaterialView {
@@ -32,6 +58,7 @@ export interface MaterialView {
   pharmacist_name: string;
   version_status: string;
   conflict: string;
+  extracted_fields?: PharmacyExtractionFields | Record<string, unknown> | null;
   updated_at: string;
 }
 
@@ -104,6 +131,40 @@ export interface ReviewCreateInput {
   transfer_position?: string | null;
 }
 
+export interface IntakeInput {
+  subject: string;
+  material_kind: "商品说明书审核资料" | "处方材料完整性记录";
+  document_id: string;
+  filename?: string | null;
+  notes?: string | null;
+}
+
+export interface IntakeResult {
+  task: TaskView;
+  material: MaterialView;
+}
+
+export interface UploadCreateResponse {
+  upload_id: string;
+  write_url: string;
+  expires_at: string;
+}
+
+export interface UploadCompleteResponse {
+  document_id: string;
+  version: string;
+  job_id: string;
+}
+
+export interface UploadedDocumentResult {
+  upload_id: string;
+  document_id: string;
+  version: string;
+  job_id: string;
+  filename: string;
+  media_type: string;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -137,6 +198,7 @@ const taskView = validated<TaskView>(
     text(value.subject) &&
     text(value.purpose) &&
     nullableText(value.material_id) &&
+    (value.case_id === undefined || nullableText(value.case_id)) &&
     text(value.pharmacist_id) &&
     text(value.pharmacist_name) &&
     text(value.status) &&
@@ -167,6 +229,9 @@ const materialView = validated<MaterialView>(
     text(value.pharmacist_name) &&
     text(value.version_status) &&
     text(value.conflict) &&
+    (value.extracted_fields === undefined ||
+      value.extracted_fields === null ||
+      isRecord(value.extracted_fields)) &&
     text(value.updated_at),
 );
 
@@ -281,6 +346,27 @@ export function getReviewContext(
   );
 }
 
+const uploadCreateResponse = validated<UploadCreateResponse>(
+  (value) =>
+    isRecord(value) &&
+    text(value.upload_id) &&
+    text(value.write_url) &&
+    text(value.expires_at),
+);
+
+const uploadCompleteResponse = validated<UploadCompleteResponse>(
+  (value) =>
+    isRecord(value) &&
+    text(value.document_id) &&
+    text(value.version) &&
+    text(value.job_id),
+);
+
+const intakeResult = validated<IntakeResult>(
+  (value) =>
+    isRecord(value) && taskView(value.task) && materialView(value.material),
+);
+
 export function createReview(
   api: ApiClient,
   body: ReviewCreateInput,
@@ -288,4 +374,92 @@ export function createReview(
   signal: AbortSignal,
 ): Promise<ReviewView> {
   return api.write("/api/v1/pharmacy/reviews", body, key, reviewView, signal);
+}
+
+function resolveMediaType(file: File): string {
+  const name = file.name.toLowerCase();
+  if (file.type === "application/pdf" || name.endsWith(".pdf")) {
+    return "application/pdf";
+  }
+  if (file.type === "text/markdown" || name.endsWith(".md")) {
+    return "text/markdown";
+  }
+  return "text/plain";
+}
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(bytes));
+  return Array.from(new Uint8Array(digest))
+    .map((item) => item.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export async function uploadContentFile(
+  api: ApiClient,
+  file: File,
+  purpose: string,
+  signal: AbortSignal,
+): Promise<UploadedDocumentResult> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const media_type = resolveMediaType(file);
+  const checksum = await sha256Hex(bytes);
+  const filename = file.name || "prescription.txt";
+  const created = await api.write(
+    "/api/v1/uploads",
+    {
+      name: filename,
+      media_type,
+      size: String(bytes.byteLength),
+      checksum,
+      purpose,
+    },
+    idempotencyKey("pharm-upload-create"),
+    uploadCreateResponse,
+    signal,
+  );
+  await api.putBinary(
+    `/api/v1/uploads/${encodeURIComponent(created.upload_id)}/content`,
+    bytes,
+    media_type,
+    signal,
+  );
+  const completed = await api.write(
+    `/api/v1/uploads/${encodeURIComponent(created.upload_id)}/complete`,
+    { checksum },
+    idempotencyKey("pharm-upload-complete"),
+    uploadCompleteResponse,
+    signal,
+  );
+  return {
+    upload_id: created.upload_id,
+    document_id: completed.document_id,
+    version: completed.version,
+    job_id: completed.job_id,
+    filename,
+    media_type,
+  };
+}
+
+export function intakePharmacyMaterial(
+  api: ApiClient,
+  body: IntakeInput,
+  key: string,
+  signal: AbortSignal,
+): Promise<IntakeResult> {
+  return api.write("/api/v1/pharmacy/intake", body, key, intakeResult, signal);
+}
+
+export function archivePharmacyTask(
+  api: ApiClient,
+  taskId: string,
+  key: string,
+  signal: AbortSignal,
+): Promise<TaskView> {
+  return api.write(
+    `/api/v1/pharmacy/tasks/${encodeURIComponent(taskId)}/archive`,
+    {},
+    key,
+    taskView,
+    signal,
+  );
 }

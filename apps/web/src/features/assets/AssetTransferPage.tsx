@@ -186,26 +186,28 @@ export default function AssetTransferPage({ api, context, params }: ScreenProps)
           title: "版本记录与导出",
           body: (
             <>
-              <table>
-                <thead>
-                  <tr>
-                    <th>版本</th>
-                    <th>状态</th>
-                    <th>更新时间</th>
-                    <th>摘要</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(versions.data?.items ?? []).map((item) => (
-                    <tr key={item.asset_revision_id}>
-                      <td>v{item.revision}</td>
-                      <td>{label(item.status)}</td>
-                      <td>{item.updated_at}</td>
-                      <td>{shortId(item.checksum)}</td>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">版本</th>
+                      <th scope="col">状态</th>
+                      <th scope="col">更新时间</th>
+                      <th scope="col">摘要</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {(versions.data?.items ?? []).map((item) => (
+                      <tr key={item.asset_revision_id}>
+                        <td>v{item.revision}</td>
+                        <td>{label(item.status)}</td>
+                        <td>{item.updated_at}</td>
+                        <td>{shortId(item.checksum)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <h3>包含文件</h3>
               <ul>
                 {files.map((file) => (

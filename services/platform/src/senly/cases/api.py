@@ -1871,7 +1871,6 @@ class WorkItemCompletions:
                 "updated_at": now,
                 "status": "Completed",
                 "result_ref": request.result_refs[0].root,
-                "receipt_ref": receipt_id,
             }
             view = WorkItemView.model_validate(values)
             payload = view.model_dump(mode="json")

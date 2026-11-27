@@ -46,7 +46,7 @@ def install_acceptance(
     authorize: Authorize,
     display_name: Callable[[UUID], str | None] | None = None,
     ensure_tables: bool = False,
-) -> None:
+) -> AcceptanceService:
     from sqlalchemy.engine import Engine
 
     if not isinstance(engine, Engine):
@@ -240,3 +240,4 @@ def install_acceptance(
         return service.create_handover(context, str(acceptance_id), body, key)
 
     application.include_router(router)
+    return service

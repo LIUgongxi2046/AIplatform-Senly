@@ -1,6 +1,7 @@
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
-from typing import Any
-from uuid import UUID
+from typing import Any, cast
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -14,6 +15,8 @@ from senly.identity.models import TrustedExecutionContext
 from senly.identity.organizations import RetentionPolicySource
 from senly.pharmacy import store
 from senly.pharmacy.models import (
+    IntakeInput,
+    IntakeResult,
     MaterialCreateInput,
     MaterialView,
     PharmacyFailureCode,
@@ -48,11 +51,29 @@ class PharmacyService:
         policies: RetentionPolicySource,
         *,
         principal_name: Any | None = None,
+        content_reader: Callable[[TrustedExecutionContext, UUID], tuple[str, str, str]]
+        | None = None,
+        material_extractor: Callable[[TrustedExecutionContext, str, str, str, str], dict[str, Any]]
+        | None = None,
+        default_pharmacist: Callable[[], tuple[UUID, str]] | None = None,
+        on_task_created: Callable[[TrustedExecutionContext, TaskView, MaterialView], str | None]
+        | None = None,
+        on_review_created: Callable[
+            [TrustedExecutionContext, TaskView, MaterialView, ReviewView], None
+        ]
+        | None = None,
+        on_task_archived: Callable[[TrustedExecutionContext, TaskView], None] | None = None,
     ) -> None:
         self.engine = engine
         self.audit = audit
         self.policies = policies
         self.principal_name = principal_name
+        self.content_reader = content_reader
+        self.material_extractor = material_extractor
+        self.default_pharmacist = default_pharmacist
+        self.on_task_created = on_task_created
+        self.on_review_created = on_review_created
+        self.on_task_archived = on_task_archived
 
     def _scope(self, connection: Connection, context: TrustedExecutionContext) -> dict[str, str]:
         values = {
@@ -187,12 +208,14 @@ class PharmacyService:
         return body.model_dump(mode="json")
 
     def _task_view(self, row: RowMapping) -> TaskView:
+        case_value = row["case_id"] if "case_id" in row else None
         return TaskView(
             task_id=str(row["task_id"]),
             task_number=str(row["task_number"]),
             subject=str(row["subject"]),
             purpose=str(row["purpose"]),
             material_id=None if row["material_id"] is None else str(row["material_id"]),
+            case_id=None if case_value is None else str(case_value),
             pharmacist_id=str(row["pharmacist_id"]),
             pharmacist_name=str(row["pharmacist_name"]),
             status=str(row["status"]),
@@ -201,6 +224,15 @@ class PharmacyService:
         )
 
     def _material_view(self, row: RowMapping) -> MaterialView:
+        extracted_raw = row["extracted_fields"] if "extracted_fields" in row else None
+        extracted: dict[str, Any] | None = (
+            {
+                str(key): value
+                for key, value in cast(Mapping[str, Any], extracted_raw).items()
+            }
+            if isinstance(extracted_raw, Mapping)
+            else None
+        )
         return MaterialView(
             material_id=str(row["material_id"]),
             material_name=str(row["material_name"]),
@@ -213,6 +245,7 @@ class PharmacyService:
             pharmacist_name=str(row["pharmacist_name"]),
             version_status=str(row["version_status"]),
             conflict=str(row["conflict"]),
+            extracted_fields=extracted,
             updated_at=self._time(row["updated_at"]),
         )
 
@@ -640,7 +673,230 @@ class PharmacyService:
                 version=1,
                 response=view.model_dump(mode="json"),
             )
-            return view
+            material_view = self._material_view(material)
+            updated_task_row = self._task_row(
+                connection, scope, str(task_row["task_id"]), lock=False
+            )
+            updated_task_view = self._task_view(updated_task_row)
+        if self.on_review_created is not None:
+            self.on_review_created(context, updated_task_view, material_view, view)
+        return view
+
+    def intake_material(
+        self, context: TrustedExecutionContext, body: IntakeInput, key: str
+    ) -> IntakeResult:
+        self._require_action(context, "pharmacy_material.create")
+        digest = parameter_digest({"body": body.model_dump(mode="json")})
+        with self.engine.connect() as connection:
+            self._scope(connection, context)
+            replay = self._replay(connection, context, "intake_material", key, digest)
+            if replay is not None:
+                return IntakeResult.model_validate(replay)
+        if self.content_reader is None or self.material_extractor is None:
+            raise PharmacyFailure(
+                503, "PHARMACY_PIPELINE_UNAVAILABLE", "处方上传读取或模型提取服务未就绪"
+            )
+        doc_filename, media_type, doc_text = self.content_reader(context, body.document_id)
+        resolved_filename = (
+            body.filename.strip() if body.filename and body.filename.strip() else doc_filename
+        )
+        extraction_text = (
+            f"{doc_text}\n\n补充说明：{body.notes.strip()}"
+            if body.notes and body.notes.strip()
+            else doc_text
+        )
+        extracted_fields = self.material_extractor(
+            context, body.subject, body.material_kind, resolved_filename, extraction_text
+        )
+        raw_gaps = extracted_fields.get("gaps", [])
+        gaps = (
+            [str(item).strip() for item in cast(list[object], raw_gaps) if str(item).strip()]
+            if isinstance(raw_gaps, list)
+            else []
+        )
+        conflict = (
+            "未发现版本冲突"
+            if not gaps
+            else ("存在缺口：" + "；".join(gaps))[:200]
+        )
+        if self.default_pharmacist is not None:
+            pharmacist_id_uuid, pharmacist_name = self.default_pharmacist()
+            pharmacist_id = str(pharmacist_id_uuid)
+        else:
+            pharmacist_id = str(context.initiator_id)
+            pharmacist_name = self._name(context)
+
+        now = datetime.now(UTC)
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            replay = self._replay(connection, context, "intake_material", key, digest)
+            if replay is not None:
+                return IntakeResult.model_validate(replay)
+            material_id = str(store.new_id())
+            task_id = str(store.new_id())
+            task_number = f"RX-{now.strftime('%Y%m%d')}-{uuid4().hex[:6].upper()}"
+            document_ref = f"DOC-{str(body.document_id)[:8].upper()}"
+            connection.execute(
+                store.pharmacy_material.insert().values(
+                    environment_id=scope["environment"],
+                    organization_id=scope["organization"],
+                    material_id=material_id,
+                    material_name=body.subject,
+                    material_version=f"v{now.strftime('%Y%m%d%H%M')}",
+                    kind=body.material_kind,
+                    scope=f"{media_type} · {resolved_filename}"[:200],
+                    source=f"content:{body.document_id}",
+                    document_ref=document_ref,
+                    pharmacist_id=pharmacist_id,
+                    pharmacist_name=pharmacist_name,
+                    version_status="当前有效",
+                    conflict=conflict,
+                    extracted_fields=extracted_fields,
+                    updated_at=now,
+                    created_at=now,
+                    created_by=str(context.executor_id),
+                )
+            )
+            connection.execute(
+                store.pharmacy_task.insert().values(
+                    environment_id=scope["environment"],
+                    organization_id=scope["organization"],
+                    task_id=task_id,
+                    task_number=task_number,
+                    subject=body.subject,
+                    purpose=context.purpose,
+                    material_id=material_id,
+                    case_id=None,
+                    pharmacist_id=pharmacist_id,
+                    pharmacist_name=pharmacist_name,
+                    status=TaskStatus.PENDING_REVIEW.value,
+                    created_at=now,
+                    updated_at=now,
+                    created_by=str(context.executor_id),
+                )
+            )
+            self._audit(
+                connection,
+                context,
+                resource_id=material_id,
+                event_type="pharmacy.material.created",
+                object_ref=f"pharmacy:{material_id}",
+                object_version=1,
+                evidence=[document_ref],
+            )
+            self._audit(
+                connection,
+                context,
+                resource_id=task_id,
+                event_type="pharmacy.task.created",
+                object_ref=f"pharmacy:{task_id}",
+                object_version=1,
+                evidence=[task_number],
+            )
+            material_view = self._material_view(
+                self._material_row(connection, scope, material_id, lock=True)
+            )
+            task_view = self._task_view(
+                self._task_row(connection, scope, task_id, lock=True)
+            )
+            result = IntakeResult(task=task_view, material=material_view)
+            self._remember(
+                connection,
+                context,
+                operation="intake_material",
+                key=key,
+                digest=digest,
+                resource_id=task_id,
+                version=1,
+                response=result.model_dump(mode="json"),
+            )
+
+        if self.on_task_created is not None:
+            case_id = self.on_task_created(context, task_view, material_view)
+            if case_id is not None and case_id.strip():
+                with self.engine.begin() as connection:
+                    scope = self._scope(connection, context)
+                    connection.execute(
+                        store.pharmacy_task.update()
+                        .where(
+                            store.pharmacy_task.c.environment_id == scope["environment"],
+                            store.pharmacy_task.c.organization_id == scope["organization"],
+                            store.pharmacy_task.c.task_id == task_id,
+                        )
+                        .values(case_id=case_id.strip(), updated_at=datetime.now(UTC))
+                    )
+                    task_view = self._task_view(
+                        self._task_row(connection, scope, task_id, lock=False)
+                    )
+                    result = IntakeResult(task=task_view, material=material_view)
+                    connection.execute(
+                        store.command.update()
+                        .where(
+                            store.command.c.environment_id == scope["environment"],
+                            store.command.c.organization_id == scope["organization"],
+                            store.command.c.operation == "intake_material",
+                            store.command.c.idempotency_key == key,
+                        )
+                        .values(response=result.model_dump(mode="json"))
+                    )
+        return result
+
+    def archive_task(
+        self, context: TrustedExecutionContext, task_id: str, key: str
+    ) -> TaskView:
+        self._require_action(context, "pharmacy_review.create")
+        now = datetime.now(UTC)
+        digest = parameter_digest({"task_id": task_id, "operation": "archive_task"})
+        with self.engine.begin() as connection:
+            scope = self._scope(connection, context)
+            replay = self._replay(connection, context, "archive_task", key, digest)
+            if replay is not None:
+                return TaskView.model_validate(replay)
+            current = self._task_row(connection, scope, task_id, lock=True)
+            allowed_from = {
+                TaskStatus.COMPLETED.value,
+                TaskStatus.RETURNED.value,
+                TaskStatus.PAUSED.value,
+                TaskStatus.PENDING_PROFESSIONAL.value,
+            }
+            if str(current["status"]) not in allowed_from:
+                raise PharmacyFailure(
+                    409, PharmacyFailureCode.CONFLICT.value, "仅已完成药师复核的任务可归档"
+                )
+            connection.execute(
+                store.pharmacy_task.update()
+                .where(
+                    store.pharmacy_task.c.environment_id == scope["environment"],
+                    store.pharmacy_task.c.organization_id == scope["organization"],
+                    store.pharmacy_task.c.task_id == task_id,
+                )
+                .values(status=TaskStatus.ARCHIVED.value, updated_at=now)
+            )
+            self._audit(
+                connection,
+                context,
+                resource_id=task_id,
+                event_type="pharmacy.task.archived",
+                object_ref=f"pharmacy:{task_id}",
+                object_version=2,
+                evidence=[str(current["task_number"])],
+            )
+            archived_view = self._task_view(
+                self._task_row(connection, scope, task_id, lock=False)
+            )
+            self._remember(
+                connection,
+                context,
+                operation="archive_task",
+                key=key,
+                digest=digest,
+                resource_id=task_id,
+                version=2,
+                response=archived_view.model_dump(mode="json"),
+            )
+        if self.on_task_archived is not None:
+            self.on_task_archived(context, archived_view)
+        return archived_view
 
     @staticmethod
     def _status_for(conclusion: ReviewConclusion, decision: ReviewDecision) -> str:

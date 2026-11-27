@@ -21,6 +21,7 @@ class ProviderEndpoint(BaseModel):
     credential_purpose: Annotated[str, Field(min_length=1, max_length=128)]
     timeout_ms: Annotated[int, Field(gt=0)]
     max_response_bytes: Annotated[int, Field(gt=0)]
+    protocol: Literal["senly_native", "openai_chat"] = "senly_native"
 
     @model_validator(mode="after")
     def validate_endpoint(self) -> Self:

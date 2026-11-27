@@ -551,7 +551,7 @@ function ExportDialog({
       {create.isError && <ErrorPanel error={create.error} />}
       {refresh.isError && <ErrorPanel error={refresh.error} />}
       {read.isError && <ErrorPanel error={read.error} />}
-      <div className="actions" style={{ marginTop: 18 }}>
+      <div className="actions section-space">
         <button
           className="button"
           type="button"

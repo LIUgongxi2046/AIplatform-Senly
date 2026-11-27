@@ -2250,6 +2250,30 @@ class Fulfillment:
             row = self._fulfillment_row(connection, context, fulfillment_id)
             return self._fulfillment_view(connection, context, row)
 
+    def read_fulfillment_id_for_approval(
+        self, context: TrustedExecutionContext, approval_id: UUID
+    ) -> str | None:
+        self._require_action(context, "fulfillment.record.read")
+        record = store.fulfillment_record
+        request = store.source_request
+        with self._transaction(context) as connection:
+            return connection.execute(
+                select(record.c.fulfillment_id)
+                .join(
+                    request,
+                    (request.c.environment_id == record.c.environment_id)
+                    & (request.c.organization_id == record.c.organization_id)
+                    & (request.c.request_id == record.c.request_id),
+                )
+                .where(
+                    record.c.environment_id == str(context.environment_id),
+                    record.c.organization_id == str(context.organization_id),
+                    request.c.approval_id == str(approval_id),
+                )
+                .order_by(record.c.updated_at.desc(), record.c.fulfillment_id)
+                .limit(1)
+            ).scalar_one_or_none()
+
     def _append_fulfillment_event(
         self,
         connection: Connection,

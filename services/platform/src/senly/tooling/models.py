@@ -334,7 +334,7 @@ class ApiRegistrationInput(BaseModel):
     project_name: Annotated[str, Field(min_length=1, max_length=200)]
     system: Annotated[str, Field(min_length=1, max_length=200)]
     method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"]
-    path: Annotated[str, Field(pattern=r"^/[A-Za-z0-9_{}:/.-]+$", max_length=500)]
+    path: Annotated[str, Field(pattern=r"^(?:/|https?://)[A-Za-z0-9_{}:/.-]+$", max_length=500)]
     operation_id: Annotated[str, Field(min_length=1, max_length=256)]
     version: Annotated[str, Field(min_length=1, max_length=32)]
     scope: Annotated[str, Field(min_length=1, max_length=256)]

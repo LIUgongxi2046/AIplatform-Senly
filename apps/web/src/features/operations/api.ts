@@ -124,6 +124,27 @@ export interface AnalysisIssue {
   can_assign: boolean;
 }
 
+export interface AnalysisIssuePage {
+  items: AnalysisIssue[];
+  next_cursor: string | null;
+  total: number;
+  as_of: string;
+}
+
+export interface MetricExplainView {
+  query_id: string;
+  metric_code: string;
+  metric_name: string;
+  metric_version: string;
+  data_as_of: string;
+  summary: string;
+  drivers: string[];
+  recommended_actions: string[];
+  model_version: string;
+  model_call_id: string | null;
+  provider_request_id: string | null;
+}
+
 export interface InventoryException {
   environment_id: string;
   organization_id: string;
@@ -270,6 +291,9 @@ export interface Approval {
   current_stock: string;
   safety_stock: string;
   approved_quantity: string | null;
+  case_number?: string | null;
+  run_id?: string | null;
+  wait_id?: string | null;
 }
 
 export interface Timeliness {
@@ -417,6 +441,31 @@ const analysisIssue = validated<AnalysisIssue>(
     text(value.status_label),
 );
 
+const analysisIssuePage = validated<AnalysisIssuePage>(
+  (value) =>
+    isRecord(value) &&
+    list(value.items, (item) => analysisIssue(item)) &&
+    nullableText(value.next_cursor) &&
+    typeof value.total === "number" &&
+    text(value.as_of),
+);
+
+const metricExplainView = validated<MetricExplainView>(
+  (value) =>
+    isRecord(value) &&
+    text(value.query_id) &&
+    text(value.metric_code) &&
+    text(value.metric_name) &&
+    text(value.metric_version) &&
+    text(value.data_as_of) &&
+    text(value.summary) &&
+    list(value.drivers, text) &&
+    list(value.recommended_actions, text) &&
+    text(value.model_version) &&
+    nullableText(value.model_call_id) &&
+    nullableText(value.provider_request_id),
+);
+
 function inventoryException(value: unknown): boolean {
   return (
     isRecord(value) &&
@@ -542,7 +591,10 @@ const approval = validated<Approval>(
     typeof value.can_resubmit === "boolean" &&
     text(value.current_stock) &&
     text(value.safety_stock) &&
-    nullableText(value.approved_quantity),
+    nullableText(value.approved_quantity) &&
+    (value.case_number === undefined || nullableText(value.case_number)) &&
+    (value.run_id === undefined || nullableText(value.run_id)) &&
+    (value.wait_id === undefined || nullableText(value.wait_id)),
 );
 
 const timeliness = validated<Timeliness>(
@@ -622,6 +674,41 @@ export function getIssue(
   return api.read(
     `/api/v1/analysis/issues/${encodeURIComponent(issueId)}`,
     analysisIssue,
+    signal,
+  );
+}
+
+export function listIssues(
+  api: ApiClient,
+  input: {
+    status?: string | undefined;
+    metric_code?: string | undefined;
+    query?: string | undefined;
+    cursor?: string | undefined;
+    limit?: number | undefined;
+  },
+  signal: AbortSignal,
+): Promise<AnalysisIssuePage> {
+  const qs = search({
+    status: input.status,
+    metric_code: input.metric_code,
+    query: input.query,
+    cursor: input.cursor,
+    limit: input.limit ?? 20,
+  });
+  return api.read(`/api/v1/analysis/issues?${qs}`, analysisIssuePage, signal);
+}
+
+export function explainMetric(
+  api: ApiClient,
+  input: { query_id: string; metric_code: string },
+  signal: AbortSignal,
+): Promise<MetricExplainView> {
+  return api.write(
+    "/api/v1/metrics/explain",
+    input,
+    idempotencyKey("metric-explain"),
+    metricExplainView,
     signal,
   );
 }

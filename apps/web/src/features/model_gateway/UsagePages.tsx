@@ -131,13 +131,13 @@ export function TokenCostPage({ api, context }: Props) {
             <table className="cap4-table">
               <thead>
                 <tr>
-                  <th>应用</th>
-                  <th>输入 Token</th>
-                  <th>输出 Token</th>
-                  <th>缓存读取（输入内）</th>
-                  <th>确认费用</th>
-                  <th>未结预占</th>
-                  <th>待核对</th>
+                  <th scope="col">应用</th>
+                  <th scope="col">输入 Token</th>
+                  <th scope="col">输出 Token</th>
+                  <th scope="col">缓存读取（输入内）</th>
+                  <th scope="col">确认费用</th>
+                  <th scope="col">未结预占</th>
+                  <th scope="col">待核对</th>
                 </tr>
               </thead>
               <tbody>
@@ -173,12 +173,12 @@ export function TokenCostPage({ api, context }: Props) {
             <table className="cap4-table">
               <thead>
                 <tr>
-                  <th>调用</th>
-                  <th>应用</th>
-                  <th>模型 / 版本</th>
-                  <th>计价版本</th>
-                  <th>发送 / 用量</th>
-                  <th>确认费用</th>
+                  <th scope="col">调用</th>
+                  <th scope="col">应用</th>
+                  <th scope="col">模型 / 版本</th>
+                  <th scope="col">计价版本</th>
+                  <th scope="col">发送 / 用量</th>
+                  <th scope="col">确认费用</th>
                 </tr>
               </thead>
               <tbody>
@@ -245,6 +245,7 @@ export function UsageDetailPage({ api, context, params }: Props) {
     <section className="cap4-page" aria-label="调用计量详情">
       <button
         type="button"
+        className="button"
         onClick={() => void call.refetch()}
         disabled={call.isFetching}
       >
@@ -453,14 +454,14 @@ export function BudgetConfigPage({ api, context }: Props) {
                 <table className="cap4-table">
                   <thead>
                     <tr>
-                      <th>预算范围</th>
-                      <th>主体</th>
-                      <th>状态</th>
-                      <th>批准额度</th>
-                      <th>预占</th>
-                      <th>已结算</th>
-                      <th>版本</th>
-                      <th>操作</th>
+                      <th scope="col">预算范围</th>
+                      <th scope="col">主体</th>
+                      <th scope="col">状态</th>
+                      <th scope="col">批准额度</th>
+                      <th scope="col">预占</th>
+                      <th scope="col">已结算</th>
+                      <th scope="col">版本</th>
+                      <th scope="col">操作</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -769,12 +770,12 @@ export function BudgetDecisionPage({ api, context }: Props) {
                 <table className="cap4-table">
                   <thead>
                     <tr>
-                      <th>申请</th>
-                      <th>预算范围</th>
-                      <th>申请额度</th>
-                      <th>期限</th>
-                      <th>状态</th>
-                      <th>操作</th>
+                      <th scope="col">申请</th>
+                      <th scope="col">预算范围</th>
+                      <th scope="col">申请额度</th>
+                      <th scope="col">期限</th>
+                      <th scope="col">状态</th>
+                      <th scope="col">操作</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -996,12 +997,12 @@ export function ModelAccessPage({ api, context, params }: Props) {
                 <table className="cap4-table">
                   <thead>
                     <tr>
-                      <th>授权资源 / 编号</th>
-                      <th>项目 / 消费方</th>
-                      <th>环境与范围</th>
-                      <th>额度 / 有效期</th>
-                      <th>状态</th>
-                      <th>操作</th>
+                      <th scope="col">授权资源 / 编号</th>
+                      <th scope="col">项目 / 消费方</th>
+                      <th scope="col">环境与范围</th>
+                      <th scope="col">额度 / 有效期</th>
+                      <th scope="col">状态</th>
+                      <th scope="col">操作</th>
                     </tr>
                   </thead>
                   <tbody>
