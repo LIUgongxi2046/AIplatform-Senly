@@ -149,7 +149,7 @@ from senly.fulfillment.runtime_receipts import (
 from senly.fulfillment.service import Fulfillment, FulfillmentFailure
 from senly.governance.audit import AuditEventDraft, AuditStore
 from senly.identity.access_requests import AccessRequestService, install_access_requests
-from senly.identity.admin_rbac import AdminRbacService, install_admin_rbac
+from senly.identity.admin_rbac import GOVERNANCE_ADMIN_ACTIONS, AdminRbacService, install_admin_rbac
 from senly.identity.application import create_application
 from senly.identity.authorization import (
     authorize_transaction_resource,
@@ -513,6 +513,8 @@ class SimulationSettings(BaseModel):
     resume: bool = False
     preview_accounts: bool = False
     model_verification: bool = False
+    tool_read_endpoint: tuple[str, ...] = ()
+    tool_mcp_endpoint: tuple[str, ...] = ()
     upload_docx_executable: Path | None = None
     upload_font_manifest: Path | None = None
 
@@ -3598,20 +3600,15 @@ def run(settings: SimulationSettings) -> None:
             "desktop.settings.write",
             "desktop.client_release.read",
         )
-        audit_identity_engine = create_engine(
-            identity_store.engine.url.set(username="senly_c08_identity"),
-            hide_parameters=True,
-        )
-        resources.callback(audit_identity_engine.dispose)
         admin_rbac = AdminRbacService(
             engine=identity_store.engine,
-            audit_engine=audit_identity_engine,
             identity_store=identity_store,
             identity_service=identity,
             audit=AuditStore(identity_schemas),
             policies=policies,
             environment_id=environment_id,
             organization_id=organization_id,
+            purpose=create_request.purpose,
             primary_record=environment.identity,
             role_actions_by_code={
                 "employee": ROLE_ACTIONS[BUSINESS],
@@ -5234,6 +5231,8 @@ def run(settings: SimulationSettings) -> None:
             openapi_provider=app.openapi,
             display_name=domain_display_name,
             grant_consumer=access_grant_consumer,
+            approved_external_read_urls=settings.tool_read_endpoint,
+            approved_external_mcp_urls=settings.tool_mcp_endpoint,
         )
 
         from starlette.responses import Response as StarletteResponse
@@ -8584,6 +8583,8 @@ def run(settings: SimulationSettings) -> None:
         def seed_preview_rbac_and_desktop() -> None:
             if not settings.preview_accounts:
                 return
+            if checkpoint is None:
+                ensure_grants(organization_id, tuple(sorted(GOVERNANCE_ADMIN_ACTIONS)))
             if default_test_model_bundles:
                 enabled_model_ids = seed_default_test_models(
                     default_test_model_bundles,
@@ -9323,6 +9324,8 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--preview-accounts", action="store_true")
     parser.add_argument("--model-verification", action="store_true")
+    parser.add_argument("--tool-read-endpoint", action="append", default=[])
+    parser.add_argument("--tool-mcp-endpoint", action="append", default=[])
     parser.add_argument("--upload-docx-executable", type=Path)
     parser.add_argument("--upload-font-manifest", type=Path)
     arguments = parser.parse_args()

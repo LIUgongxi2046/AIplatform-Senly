@@ -3,17 +3,29 @@ import json
 import zipfile
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 RESEARCH = ROOT / "research"
 rows = json.loads((RESEARCH / "inventory.json").read_text())
+files = {
+    path for path in RESEARCH.iterdir() if path.is_file() and not path.name.startswith(".")
+}
+files.update((RESEARCH / "scripts").glob("*.py"))
 for row in rows:
     source = RESEARCH / "library" / row["file"]
-    assert hashlib.sha256(source.read_bytes()).hexdigest() == row["sha256"], str(source)
+    with source.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if digest != row["sha256"]:
+        raise ValueError(f"资料校验值不一致：{source}")
+    files.add(source)
+    files.add(source.with_name(f"{source.name}.metadata.json"))
+    if source.suffix in {".pdf", ".html"}:
+        files.add(source.with_suffix(".txt"))
+    if source.suffix == ".html":
+        files.add(source.with_suffix(".links.json"))
 
-files = [ROOT / "competitive-benchmark.md"]
-files.extend(path for path in RESEARCH.rglob("*") if path.is_file() and "__pycache__" not in path.parts)
-package = ROOT / "enterprise-ai-research-2026-11-06.zip"
+output = ROOT / ".research_work" / "research-package"
+output.mkdir(parents=True, exist_ok=True)
+package = output / "enterprise-ai-research.zip"
 with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
     for path in sorted(files):
         archive.write(path, path.relative_to(ROOT))

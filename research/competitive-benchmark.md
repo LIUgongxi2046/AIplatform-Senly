@@ -2,7 +2,7 @@
 
 调研日期：2026 年 11 月 6 日｜地域：中国市场为主｜对象：企业级 AI 应用开发、运行、知识与治理平台｜用途：产品设计与技术选型
 
-配套资料：[搭建准备与技术分析](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/搭建准备与技术分析.md>)、[公开资料下载目录](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/资料目录.md>)、[资料阅读说明](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/README.md>)。
+配套资料：[搭建准备与技术分析](搭建准备与技术分析.md)、[公开资料下载目录](资料目录.md)、[资料阅读说明](README.md)。
 
 **一、范围与证据口径**
 

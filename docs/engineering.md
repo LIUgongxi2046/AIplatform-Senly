@@ -23,15 +23,16 @@ Office加密识别使用msoffcrypto-tool6.1.0和olefile0.47。原116项包版本
 
 ## 目录与责任
 
-| 目录 | 当前职责及后续使用方 |
+| 目录 | 职责 |
 |---|---|
-| services/platform/src/senly/ | Python正式模块，C02/C03/C04扩展类型、持久执行与授权 |
-| apps/web/ | React库构建入口，C05建立真实路由、服务状态和页面 |
-| apps/desktop/ | Electron类型与窗口安全配置，C07建立主进程、preload及IPC |
-| apps/browser-extension/ | 扩展编译工程，C07建立Native Messaging及白名单 |
-| services/device-executor/ | 本地执行服务责任目录，C07/FR37/FR39维护 |
-| packages/contracts/ | C02维护共享接口类型，引用design/lld/shared.schema.json |
-| tests/engineering/ | AC-C01工程检查，后续业务验收使用tests/acceptance/ |
+| [services/platform/](../services/platform/) | FastAPI 领域服务、身份校验、持久执行、迁移与 OpenAPI |
+| [apps/web/](../apps/web/) | React 工作台、业务路由、数据状态与 SSE 消费 |
+| [apps/desktop/](../apps/desktop/) | HeySenly Electron 主进程、preload 与固定 IPC |
+| [apps/browser-extension/](../apps/browser-extension/) | 浏览器扩展与 Native Messaging |
+| [services/device-executor/](../services/device-executor/) | 本地受控设备执行 |
+| [packages/contracts/](../packages/contracts/) | 共享 TypeScript 类型与生成输入，使用 design/lld 下的 Schema |
+| [tests/](../tests/) | 工程、集成、设备、安全与逐功能业务检查 |
+| [deploy/](../deploy/) | 本机组合、部署检查、备份与证据归档 |
 
 领域模块通过所属服务接口消费其他领域，禁止跨领域Repository写入。管理、运行、Worker和设备执行具有各自运行身份，业务状态和持久任务只由正式服务维护。
 
@@ -41,7 +42,7 @@ Office加密识别使用msoffcrypto-tool6.1.0和olefile0.47。原116项包版本
 uv run --frozen ruff check services/platform tests
 uv run --frozen ruff format --check services/platform tests
 uv run --frozen pyright
-uv run --frozen pytest
+uv run --frozen pytest tests/engineering
 uv build --out-dir .research_work/engineering/python-dist
 npm run format:check
 npm run lint
@@ -50,7 +51,15 @@ npm test
 npm run build
 ```
 
-源码格式调整必须使用文件编辑工具。锁文件与构建制品由对应包管理器和编译器维护。Python构建制品保存在项目专用目录，JavaScript构建制品保存在各workspace的dist/。本阶段工程构建检查不包含业务或设备验收。
+源码格式调整使用文件编辑工具。锁文件与构建制品由包管理器和编译器维护。Python 构建制品保存在项目专用目录，JavaScript 构建制品保存在各 workspace 的 `dist/`。Web 行为测试使用 `npm run test --workspace @senly/web`。业务用例由各领域主管理，在隔离数据库中按工单目录单独运行，详细参数见[开发记录](development/index.md)。
+
+PRD、页面及说明书的引用校验使用 `beautifulsoup4`、`Markdown` 和 `Pillow`。这些依赖可通过独立 uv 环境运行。
+
+```bash
+uv run --no-project --python 3.12.7 --with beautifulsoup4 --with Markdown --with Pillow python design/validate_prd_traceability.py
+uv run --frozen python design/validate_design_documents.py
+uv run --frozen python planning/validate_plan.py
+```
 
 ## 真实存储连接
 
@@ -71,4 +80,4 @@ PostgreSQL使用18系列，事务与检索分别建立独立实例和服务角�
 uv run --frozen python -m senly.preflight
 ```
 
-入口读取必要配置、连接PostgreSQL并核验18系列、执行SELECT 1，然后调用S3 HeadBucket。任何条件失败立即抛出错误并终止。当前没有业务演示服务，正式服务启动还需要C02/C03/C04要求的Schema、迁移与身份配置。真实连接验收依赖ENV01。
+入口读取必要配置、连接 PostgreSQL 并核验 18 系列、执行 `SELECT 1`，然后调用 S3 HeadBucket。任一条件失败会终止。完整服务还需按目标环境准备迁移及身份配置，企业真实连接验收见 ENV01。本机独立演示使用[知识案例](../README.md#运行一个知识审核案例)，逐项配置使用[启动与切换清单](operations/quickstart-and-switchover.md)。

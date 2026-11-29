@@ -4,13 +4,14 @@
 
 | 文件 | 内容 | 建议用途 |
 |---|---|---|
-| [大药业 AI 中台与业务场景规划](../大药业AI中台规划.md) | 场景优先级、共享能力、建设周期、验收、资源与执行工单 | 组织业务和技术规划评审 |
-| [业务目标与价值测算](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/planning/业务目标与价值测算.md>) | 面试用途的战略蓝图、信息系统模拟设计、容量与价值公式、入职后核验清单 | 使用明确假设准备面试，并作为 PRD/HLD 的设计输入 |
-| [企业方案比较报告](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/competitive-benchmark.md>) | 国内方案、开源平台、许可证、选型与交付边界 | 建立候选集合 |
-| [搭建准备与技术分析](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/搭建准备与技术分析.md>) | 服务划分、数据对象、接口、任务执行、权限、知识、部署、容量、费用、验收 | 编写企业架构和实施要求 |
-| [公开方案阅读笔记](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/公开方案阅读笔记.md>) | PDF 阅读位置、网页资料价值、版本信息和待取得材料 | 阅读原始方案 |
-| [公开资料下载目录](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/资料目录.md>) | 每份资料的本地路径、来源、文件类型、页数与文本数量 | 查找下载资料 |
-| [机器可读目录](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/inventory.json>) | URL、下载时间、SHA-256、commit、PDF 页数与文本检查结果 | 校验文件与追踪版本 |
+| [大药业 AI 中台与业务场景规划](../planning/大药业AI中台规划.md) | 场景优先级、共享能力、建设周期、验收、资源与执行工单 | 组织业务和技术规划评审 |
+| [业务目标与价值测算](../planning/业务目标与价值测算.md) | 战略蓝图、信息系统模拟设计、容量与价值公式、核验清单 | 作为 PRD/HLD 的设计输入 |
+| [企业方案比较报告](competitive-benchmark.md) | 国内方案、开源平台、许可证、选型与交付边界 | 建立候选集合 |
+| [搭建准备与技术分析](搭建准备与技术分析.md) | 服务划分、数据对象、接口、任务执行、权限、知识、部署、容量、费用、验收 | 编写企业架构和实施要求 |
+| [公开方案阅读笔记](公开方案阅读笔记.md) | PDF 阅读位置、网页资料价值、版本信息和待取得材料 | 阅读原始方案 |
+| [公开资料下载目录](资料目录.md) | 每份资料的本地路径、来源、文件类型、页数与文本数量 | 查找下载资料 |
+| [机器可读目录](inventory.json) | URL、下载时间、SHA-256、commit、PDF 页数与文本检查结果 | 校验文件与追踪版本 |
+| [历史资料包](archive/enterprise-ai-research-2026-11-06.zip)及 [SHA-256](archive/enterprise-ai-research-2026-11-06.zip.sha256) | 2026 年 11 月 6 日调研资料归档 | 核对归档文件和来源版本 |
 
 **已下载内容**
 
@@ -24,6 +25,7 @@
 | research/library/web | 官方网页快照、正文文本、页面链接与来源信息 |
 | research/library/opensource | 固定 commit 的仓库文档与许可证 |
 | research/scripts | 下载、校验与打包脚本 |
+| research/archive | 已归档的研究压缩包及同目录 SHA-256 文件 |
 | .research_work | 本地中间结果与依赖环境，已加入 .gitignore，未加入资料包 |
 
 **阅读与使用顺序**
@@ -62,4 +64,4 @@ MaxKB 的 PDF 路径标注 2025-06，JDGenie 论文为 2025 年资料，百度 R
 
 已有文件会验证 SHA-256；源文件使用固定 commit 的部分可以追踪到调研版本。网页和部分 PDF 地址会随厂商更新而变化，因此应保留当前文件与元数据。
 
-资料包内保留完整目录结构。Markdown 中的本地链接针对当前工作目录；把资料包移到其他设备后，可以根据表格中的文件名和 library 目录查找原件。
+重新打包时执行 `python3 research/scripts/prepare_package.py`。脚本核验已登记原件的 SHA-256，并将新文件写入 `.research_work/research-package/`。已有资料包的归档路径见上表。资料包内使用仓库相对路径组织资料。

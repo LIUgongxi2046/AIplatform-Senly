@@ -2,7 +2,7 @@
 
 规划日期：2026 年 11 月 6 日。执行模式：`PLAN`。当前阶段：业务需求定义与平台建设规划。文档状态：供业务、技术与管理人员评审；场景优先级、人员配置、周期和数值目标均为建议，尚未获得企业内部验证。
 
-当前使用情境为面试准备，用户已授权依据规模连锁药店架构模拟内部信息系统。配套的 [业务目标与价值测算](planning/业务目标与价值测算.md) 已完成 T01 的战略与模拟设计部分，包含系统职责、数据与权限、业务流程、容量公式、价值测算和未来核验清单。模拟参数仅供设计推演，企业现状与生产决定继续依据实际证据确认。
+当前使用情境为面试准备，用户已授权依据规模连锁药店架构模拟内部信息系统。配套的 [业务目标与价值测算](业务目标与价值测算.md) 已完成 T01 的战略与模拟设计部分，包含系统职责、数据与权限、业务流程、容量公式、价值测算和未来核验清单。模拟参数仅供设计推演，企业现状与生产决定继续依据实际证据确认。
 
 ## 1. 需求范围与依据
 
@@ -15,10 +15,10 @@
 
 | 编号 | 已读取资料 | 支持的规划内容 | 证据边界 |
 |---|---|---|---|
-| R01 | [企业方案比较报告](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/competitive-benchmark.md>) | 平台职责、候选评估、授权与采购要求 | 公开产品调研，未进行企业环境验证 |
-| R02 | [搭建准备与技术分析](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/搭建准备与技术分析.md>) | 身份、知识、工具、任务、容量、费用和验收 | 通用工程分析，企业参数待取得 |
-| R03 | [公开方案阅读笔记](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/公开方案阅读笔记.md>) | 开发与运行职责、人工审批、知识处理、成果管理 | 各资料版本及可读取范围见原文 |
-| R04 | [调研资料入口](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/research/README.md>) | 原始资料与文件索引 | 保存了调研材料；未包含企业业务数据 |
+| R01 | [企业方案比较报告](../research/competitive-benchmark.md) | 平台职责、候选评估、授权与采购要求 | 公开产品调研，未进行企业环境验证 |
+| R02 | [搭建准备与技术分析](../research/搭建准备与技术分析.md) | 身份、知识、工具、任务、容量、费用和验收 | 通用工程分析，企业参数待取得 |
+| R03 | [公开方案阅读笔记](../research/公开方案阅读笔记.md) | 开发与运行职责、人工审批、知识处理、成果管理 | 各资料版本及可读取范围见原文 |
+| R04 | [调研资料入口](../research/README.md) | 原始资料与文件索引 | 保存了调研材料；未包含企业业务数据 |
 | R05 | 本次用户需求 | 大药业、门店、供应链、医疗场景、集团能力复用 | 已明确的任务范围 |
 
 本次检查的工作目录包含调研报告、资料库和资料处理脚本，尚未发现独立的产品开发记录或企业需求文档。R04 作为当前调研知识入口；本文件作为本次规划的当前记录。
@@ -249,32 +249,32 @@ T01 已生成面试用途的战略与模拟设计文档；其余文件为计划�
 
 | 工单 / 技能 | 输入和依赖 | 输出文件与验收要求 | 状态 |
 |---|---|---|---|
-| T01 / S001 | 本规划、R01、R02、用户模拟授权 D09 | [业务目标与价值测算](planning/业务目标与价值测算.md)；目标、系统假设、成本收益公式与验证条件 | DESIGN 已完成；真实访谈及收益验证 NOT_RUN |
+| T01 / S001 | 本规划、R01、R02、用户模拟授权 D09 | [业务目标与价值测算](业务目标与价值测算.md)；目标、系统假设、成本收益公式与验证条件 | DESIGN 已完成；真实访谈及收益验证 NOT_RUN |
 | T02 / S002 | T01、系统及数据清单 | `design/PRD.md`；SC01—SC03 全流程、规则、异常、角色、FR/AC 映射与长期范围 | PENDING |
 | T03 / S004 | T02、环境与接口证据、选型验证 | `design/HLD.md`；系统边界、部署、身份、容量、费用及 ADR | PENDING |
-| T04 / S005-1 | T02、T03、真实数据字典 | `design/LLD-data.md`；对象、指标、ACL、知识生命周期、数据质量 | PENDING |
-| T05 / S005-2 | T03、T04 | `design/LLD-back.md`；API、任务状态、审批、幂等与错误行为 | PENDING |
-| T06 / S005-3 | T02、T04、T05 | `design/LLD-agent.md`；工具、知识、模型、人工处理、预算和评估映射 | PENDING |
-| T07 / S003-1、S003-2、S005-4 | T02；接口相关部分依赖 T04—T06 | `design/交互规范.md`、`design/LLD-front.md`；角色流程、全部页面状态及接口映射；视觉工作遵守用户授权 | PENDING |
-| T08 / S009、S010、S006 | T02—T07；安全与测试规划可从 T02 启动 | `quality/验收与安全计划.md`、`quality/设计评审.md`；真实数据计划、成功与拒绝路径、跨模块一致性 | PENDING |
-| T09 / S007 | T01—T08 | `delivery/执行计划.md`；每项需求有实施任务、依赖、负责人及验收证据 | PENDING |
-| T10 / S008、S009、S010 | T09 和可用环境 | 代码、逐项开发记录与 `quality/验证报告.md`；功能、权限和真实业务结果通过 | PENDING |
-| T11 / S011、S012、S006 | T10 证据、目标环境和发布安排 | `delivery/运维与交接.md`；恢复、运行、用户培训、全部遗留事项与最终验收 | PENDING |
+| T04 / S005-1 | T02、T03、真实数据字典 | `design/LLD-DATA.md`，包括对象、指标、ACL、知识生命周期和数据质量 | PENDING |
+| T05 / S005-2 | T03、T04 | `design/LLD-BACK.md`，包括 API、任务状态、审批、幂等与错误行为 | PENDING |
+| T06 / S005-3 | T02、T04、T05 | `design/LLD-AGENT.md`，包括工具、知识、模型、人工处理、预算和评估映射 | PENDING |
+| T07 / S003-1、S003-2、S005-4 | T02，接口相关部分依赖 T04—T06 | `design/ui/`、`design/LLD-FRONT.md`，包括角色流程、全部页面状态及接口映射。视觉工作遵守用户授权 | PENDING |
+| T08 / S009、S010、S006 | T02—T07，安全与测试规划可从 T02 启动 | `docs/verification/`、`design/TRB评审报告.md`，包括真实数据计划、成功与拒绝路径、跨模块一致性 | PENDING |
+| T09 / S007 | T01—T08 | `planning/implementation-tasks.md`，每项需求关联实施任务、依赖、负责人及验收证据 | PENDING |
+| T10 / S008、S009、S010 | T09 和可用环境 | 代码、逐项开发记录与 `docs/verification/` 的验证报告，检查功能、权限和真实业务结果 | PENDING |
+| T11 / S011、S012、S006 | T10 证据、目标环境和发布安排 | `docs/operations/` 及对应交接资料，覆盖恢复、运行、用户培训、全部遗留事项与最终验收 | PENDING |
 
 **可执行调度指令**
 
 ```text
 T01：面试用途的战略与模拟设计已完成，当前记录为 planning/业务目标与价值测算.md；取得内部材料后核验 H01—H07，并执行 V01—V06。模拟参数与企业实测数值分别记录。
-T02：使用 haonan-s002-prd，读取 @大药业AI中台规划.md @planning/业务目标与价值测算.md，生成 design/PRD.md，逐项覆盖场景、角色、业务动作、异常及 AC01—AC10。
-T03：使用 haonan-s004-hld，读取 @design/PRD.md @research/搭建准备与技术分析.md @大药业AI中台规划.md，结合企业环境和候选验证形成 design/HLD.md，引用 D04—D07。
-T04：使用 haonan-s005-1-lld-data，读取 @design/PRD.md @design/HLD.md，使用真实数据字典生成 design/LLD-data.md，定义对象、指标、知识及权限生命周期。
-T05：使用 haonan-s005-2-lld-back，读取 @design/PRD.md @design/HLD.md @design/LLD-data.md，生成 design/LLD-back.md，完整定义查询、任务、审批、业务写入及提交状态未知的处理。
-T06：使用 haonan-s005-3-lld-agent，读取 @design/PRD.md @design/LLD-data.md @design/LLD-back.md，生成 design/LLD-agent.md；引用正式工具接口，明确证据不足、额度、人工处理和恢复要求。
-T07：按依赖使用 haonan-s003-1-prototype、haonan-s003-2-ui、haonan-s005-4-lld-front，读取 @design/PRD.md @design/LLD-data.md @design/LLD-back.md @design/LLD-agent.md，生成 design/交互规范.md 和 design/LLD-front.md；遵守用户视觉限制。
-T08：使用 haonan-s009-test、haonan-s010-safety、haonan-s006-review，读取 @design/PRD.md @design/HLD.md @design/LLD-data.md @design/LLD-back.md @design/LLD-agent.md @design/交互规范.md @design/LLD-front.md，形成 quality/验收与安全计划.md 与 quality/设计评审.md。
-T09：使用 haonan-s007-planner，读取 @大药业AI中台规划.md @design/PRD.md @design/HLD.md @quality/验收与安全计划.md @quality/设计评审.md，生成 delivery/执行计划.md，保留全部未验收需求与真实依赖。
-T10：按实施授权使用 haonan-s008-coder、haonan-s009-test、haonan-s010-safety，读取 @delivery/执行计划.md @design/PRD.md @design/HLD.md @design/LLD-data.md @design/LLD-back.md @design/LLD-agent.md @design/LLD-front.md @quality/验收与安全计划.md，完成实现、真实验证与逐项开发记录。
-T11：使用 haonan-s011-devops、haonan-s012-docs、haonan-s006-review，读取 @delivery/执行计划.md @quality/验证报告.md @design/HLD.md，结合目标环境及发布授权完成运行验证、恢复、培训与 delivery/运维与交接.md。
+T02 使用 haonan-s002-prd，读取 @planning/大药业AI中台规划.md @planning/业务目标与价值测算.md，生成 design/PRD.md，逐项覆盖场景、角色、业务动作、异常及 AC01—AC10。
+T03 使用 haonan-s004-hld，读取 @design/PRD.md @research/搭建准备与技术分析.md @planning/大药业AI中台规划.md，结合企业环境和候选验证形成 design/HLD.md，引用 D04—D07。
+T04 使用 haonan-s005-1-lld-data，读取 @design/PRD.md @design/HLD.md，使用真实数据字典维护 design/LLD-DATA.md，定义对象、指标、知识及权限生命周期。
+T05 使用 haonan-s005-2-lld-back，读取 @design/PRD.md @design/HLD.md @design/LLD-DATA.md，维护 design/LLD-BACK.md，完整定义查询、任务、审批、业务写入及提交状态未知的处理。
+T06 使用 haonan-s005-3-lld-agent，读取 @design/PRD.md @design/LLD-DATA.md @design/LLD-BACK.md，维护 design/LLD-AGENT.md，引用正式工具接口，明确证据不足、额度、人工处理和恢复要求。
+T07 按依赖使用 haonan-s003-1-prototype、haonan-s003-2-ui、haonan-s005-4-lld-front，读取 @design/PRD.md @design/LLD-DATA.md @design/LLD-BACK.md @design/LLD-AGENT.md，维护 design/ui/ 和 design/LLD-FRONT.md，遵守用户视觉限制。
+T08 使用 haonan-s009-test、haonan-s010-safety、haonan-s006-review，读取 @design/PRD.md @design/HLD.md @design/LLD索引.md @design/ui/README.md，将验收与安全资料保存于 docs/verification/，将设计评审保存于 design/TRB评审报告.md。
+T09 使用 haonan-s007-planner，读取 @planning/大药业AI中台规划.md @design/PRD.md @design/HLD.md @design/TRB评审报告.md 及 docs/verification/ 的相关计划。在 planning/implementation-tasks.md 维护任务及全部未验收需求和真实依赖。
+T10 按实施授权使用 haonan-s008-coder、haonan-s009-test、haonan-s010-safety，读取 @planning/implementation-tasks.md @design/PRD.md @design/HLD.md @design/LLD索引.md 及 docs/verification/ 的验收与安全计划，完成实现、真实验证与逐项开发记录。
+T11 使用 haonan-s011-devops、haonan-s012-docs、haonan-s006-review，读取 @planning/implementation-tasks.md @design/HLD.md 及 docs/verification/ 的实际报告，结合目标环境及发布授权完成运行验证、恢复与培训，并维护 docs/operations/ 及对应交接资料。
 ```
 
 ## 13. 当前交付与核查范围

@@ -1,10 +1,10 @@
 # Senly · 企业 AI 工作台
 
-Senly面向大药业集团，按业务、开发、管理三个工作台组织智能体、个人工作、知识、开发项目、资源授权、运行与费用。HeySenly提供当前软件中的上下文理解、语音交互、步骤指导及授权操作设计。
+Senly 面向大药业集团。业务工作台提供智能体、企业知识和个人工作入口，开发工作台用于构建、调试和发布应用，管理工作台用于审核内容、管理资源授权及查看运行与费用。HeySenly 是桌面助手，涵盖上下文理解、语音交互、步骤指导及授权操作。
 
 ## 运行一个知识审核案例
 
-从公开仓库克隆代码。Web 案例使用 Python 3.12.7、Node.js 24.13.0、npm 11.6.2、uv、PostgreSQL 18 的命令行工具及 libmagic。请在支持 Bash 与 Unix socket 的本机环境中运行。
+使用未配置本机凭据的独立克隆。此案例需要 Python 3.12.7、Node.js 24.13.0、npm 11.6.2、uv、PostgreSQL 18 的命令行工具、libmagic、OpenSSL、curl 及支持 Unix socket 的 Bash 环境。Web 入口使用本机端口 5199。
 
 ```bash
 git clone https://github.com/LIUgongxi2046/AIplatform-Senly.git
@@ -17,44 +17,9 @@ npm run build --workspace @senly/web
 bash deploy/knowledge-demo.sh
 ```
 
-脚本在独立 PostgreSQL 数据库中运行 SIMULATED 平台，并显示本机 HTTPS 入口、受限账号文件的位置和本次示例命令。保持该终端运行，在另一个终端进入同一仓库，使用启动时显示的实际命令。若仓库路径超过 PostgreSQL 的 Unix socket 路径限制，可通过环境变量 `SENLY_DEMO_SOCKET_DIR` 指定本机较短的专用目录。
+脚本启动独立的 SIMULATED PostgreSQL 数据库和本机 HTTPS 服务，显示登录入口、受限账号文件位置与本次示例命令。保持该终端运行，在另一终端的仓库根目录执行脚本显示的示例命令。遇到 Unix socket 路径长度限制时，可通过 `SENLY_DEMO_SOCKET_DIR` 指定较短的受控本机目录。
 
-```bash
-.venv/bin/python -m deploy.knowledge_example .research_work/knowledge-demo.XXXXXX/runtime
-```
-
-示例读取本仓库的 Apache-2.0 正文，由员工提交知识，使用另一名审核人员的身份发布，随后以员工身份重新读取正文、来源与索引。成功时输出 `Published / Ready` 和分段数。在本机 Web 入口登录后，可从“企业知识”查看《Senly 自有代码许可证》。每次启动创建独立数据目录，Ctrl+C 结束本次服务。数据库和本机账号文件保存在本次运行目录中。
-
-| 体验内容 | 使用入口 | 验证范围 |
-|---|---|---|
-| 员工提交知识、管理员审核、员工查阅 | 上述案例，K16 企业知识、K20 企业知识审核 | 本机 SIMULATED 身份、数据库及正式知识接口 |
-| 浏览业务、开发、管理工作台与 HeySenly 交互设计 | 下文的静态原型与产品说明书 | 交互设计与页面覆盖 |
-| 运行记录、人工审批、模型用量及桌面操作 | [实施任务](planning/implementation-tasks.md)中相应功能及验收证据 | 各项按已记录环境核查，企业生产接入为 NOT_RUN |
-
-自有代码采用 [Apache-2.0](LICENSE)。第三方组件、研究资料和文档的使用范围见[第三方说明](THIRD_PARTY.md)。参与开发请阅读[贡献指南](CONTRIBUTING.md)，安全问题请使用[私密报告入口](SECURITY.md)。
-
-## 当前入口
-
-| 内容 | 文件 |
-|---|---|
-| 产品功能说明书 | [HTML说明书](docs/Senly_产品功能说明书.html) |
-| 产品需求 | [PRD V1.7.0](design/PRD.md) |
-| 架构设计 | [HLD与ADR](design/HLD.md) · [设计验证记录](design/HLD验证记录.md) |
-| 详细设计 | [数据、后端、Agent、前端与终端LLD](design/LLD索引.md) · [验证记录](design/LLD验证记录.md) |
-| 架构评审 | [TRB文档与架构评审](design/TRB评审报告.md) |
-| 完成目标与实施任务 | [完成目标](planning/完成目标.md) · [59项任务](planning/implementation-tasks.md) · [验收映射](planning/验收映射.md) · [规划验证](planning/规划验证记录.md) |
-| 开发规则与记录 | [AGENTS.md](AGENTS.md) · [逐任务开发记录索引](docs/development/index.md) |
-| 新版UI | [Senly v10源码入口](design/ui/new/Senly_AIplatform_v10/index.html) |
-| 单文件UI | [Senly v10 HTML](design/ui/new/Senly_AIplatform_v10_2026-11-08.html) |
-| 页面、角色与截图 | [截图记录](design/ui-v10-capture.json) |
-| 页面与需求 | [逐页对应清单](design/prd-prototype-map.csv) |
-| 版本与校验值 | [当前基线](design/prd-prototype-baseline.json) |
-| 当前核查记录 | [PRD页面核对记录](design/PRD-原型对齐记录.md) |
-| 设计资料 | [UI资料入口](design/ui/README.md) |
-| 建设规划 | [大药业AI中台规划](大药业AI中台规划.md) |
-| 业务目标 | [业务目标与价值测算](planning/业务目标与价值测算.md) |
-| 研究资料 | [竞品比较](competitive-benchmark.md) · [资料目录](research/) |
-| 部署与切换 | [环境变量模板](.env.example) · [一键启动与企业生产切换清单](docs/operations/quickstart-and-switchover.md) |
+示例读取仓库的 Apache-2.0 正文，由员工提交，另一名审核人员发布，再由员工重新读取正文、来源与索引。成功时输出 `Published / Ready` 和分段数。通过本机登录入口进入工作台，在 K16 企业知识中查阅《Senly 自有代码许可证》。Ctrl+C 停止当次服务，数据库和账号文件保存在当次运行目录。服务配置、证书和权限问题见[运维手册](docs/operations/knowledge-and-agent.md)。
 
 ## 浏览静态原型
 
@@ -64,15 +29,7 @@ bash deploy/knowledge-demo.sh
 python3 -m http.server 4173 --bind 127.0.0.1 --directory design/ui/new/Senly_AIplatform_v10
 ```
 
-打开本机地址 `http://127.0.0.1:4173/`。顶栏可选择业务、开发或管理工作台，详情页面使用对象、版本和环境参数定位。[产品功能说明书](docs/Senly_产品功能说明书.html)可从本地直接打开。
-
-单文件UI可直接使用浏览器打开。说明书内嵌78张页面截图和9张架构与流程图，可使用单个HTML文件离线阅读，提供目录、图片放大、原始尺寸及打印功能。
-
-## 页面与功能
-
-当前v10包含288个登记页面和34个目录分类。PRD保留FR01—FR39，FR16记录独立预测服务的当前停用范围。288个页面通过428条关系关联主责与协同功能。
-
-PRD第8章的39个功能章节均插入对应截图，共439处截图引用。截图目录包含288个页面和7个补充场景，覆盖三角色首页、客户端下载面板及四个软件指导窗口。产品说明书的27个功能小节使用78张页面截图，并保留9张架构与流程图。
+打开 `http://127.0.0.1:4173/`，从顶栏选择业务、开发或管理工作台。经登记的 288 个 v10 页面、角色、对象与状态参数见[页面映射](design/prd-prototype-map.csv)。[单文件原型](design/ui/new/Senly_AIplatform_v10_2026-11-08.html)和[产品功能说明书](docs/Senly_产品功能说明书.html)可离线浏览。静态原型展示批准的交互设计，业务回读使用实际运行的平台。
 
 | 入口 | 内容 |
 |---|---|
@@ -88,14 +45,22 @@ PRD第8章的39个功能章节均插入对应截图，共439处截图引用。�
 | U08 / U09 | 员工使用排名与明细 |
 | Y01 / Y22 / Y23 | HeySenly、管理记录及会话详情 |
 
-## 文档与界面核查
+## 项目目录
 
-需要Python 3以及 `beautifulsoup4`、`Markdown` 和 `Pillow`。
+| 目录 | 内容 |
+|---|---|
+| [apps/](apps/) | Web 工作台、HeySenly Electron 客户端和浏览器扩展 |
+| [services/](services/) | FastAPI 平台、Alembic 迁移、本地设备执行服务 |
+| [packages/contracts/](packages/contracts/) | 生成的共享 TypeScript 类型和接口校验输入 |
+| [deploy/](deploy/) · [tests/](tests/) | 本机启动、部署、备份与证据工具，以及工程、安全和业务测试 |
+| [design/](design/) · [planning/](planning/) | PRD、HLD、LLD、原型、目标、实施任务和验收映射 |
+| [docs/](docs/README.md) | 开发、接口、数据、运维、发布和验收文档 |
+| [research/](research/README.md) | 竞品调研、资料目录、来源快照与压缩归档 |
 
-```bash
-python3 design/validate_prd_traceability.py
-```
+## 开发与验收
 
-检查包含页面与FR覆盖、128条业务BDD、源码校验值、295张截图、PRD截图引用及说明书图片链接。截图、页面交互及文档检查分别记录。企业系统、正式模型、原生客户端安装、真实语音及业务结果按对应PRD验收。
+- 安装、构建与测试见[工程说明](docs/engineering.md)和[贡献指南](CONTRIBUTING.md)。
+- API、SSE、核心数据表和运维指南见[交付文档目录](docs/README.md)。
+- 需求和页面范围见 [PRD V1.7.0](design/PRD.md)及[完成目标](planning/完成目标.md)。进度、准入和剩余验收以[实施任务](planning/implementation-tasks.md)为准。FR16 独立预测服务保持 `INACTIVE`，企业生产接入保持 `NOT_RUN`。
 
-企业名称统一为大药业集团，产品名称为Senly和HeySenly。页面变化同步维护PRD、逐页清单、截图记录、基线和说明书。
+自有代码采用 [Apache-2.0](LICENSE)。第三方组件、研究资料与设计文件的使用范围见[第三方说明](THIRD_PARTY.md)。安全问题使用[私密报告渠道](SECURITY.md)。

@@ -186,6 +186,8 @@ class McpGateway:
     ) -> McpServiceView:
         if context.action != "mcp.write":
             raise ToolingFailure(403, "MCP_SCOPE_DENIED", "当前请求超出授权动作")
+        if body.transport is McpTransport.STREAMABLE_HTTP:
+            self.tooling.transport.require_destination("POST", body.endpoint, mcp=True)
         if body.protocol_version not in PROTOCOL_VERSIONS:
             raise ToolingFailure(409, "MCP_PROTOCOL_UNSUPPORTED", "未登记该协议版本")
         if body.protocol_version not in body.supported_versions:
@@ -347,7 +349,7 @@ class McpGateway:
     ) -> dict[str, Any]:
         try:
             _, payload = await self.tooling.transport.request(
-                "POST", endpoint, headers, message
+                "POST", endpoint, headers, message, mcp=True
             )
         except TransportTimeout as error:
             raise ToolingFailure(503, "MCP_SERVER_TIMEOUT", "MCP 服务请求超时") from error

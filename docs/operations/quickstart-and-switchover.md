@@ -6,7 +6,7 @@
 
 | 组件 | 固定版本 / 要求 | 说明 |
 |---|---|---|
-| Python | 3.12.7 | 通过项目根目录 `.venv`（`uv.lock` 锁定 116+ 依赖）运行 |
+| Python | 3.12.7 | 通过项目根目录 `.venv` 运行，依赖由 `uv.lock` 固定 |
 | Node.js | 24.13.0 | 覆盖 Web、Electron 桌面端与浏览器扩展编译与测试 |
 | PostgreSQL | 18 系列 | 本机验证启用 Unix Socket（禁用 TCP 暴露）及行级隔离与租约触发器 |
 | 包管理器 | `uv` / `npm` | 所有依赖、锁文件与脚本严格从项目根目录维护 |
@@ -25,7 +25,7 @@ export TMPDIR="$PWD/.research_work/engineering/temp"
 export TIKTOKEN_CACHE_DIR="$PWD/.research_work/tiktoken-cache"
 uv sync --frozen
 npm ci
-cp .env.example .env
+test -e .env || cp .env.example .env
 ```
 
 按需在 `.env` 中填入本机数据库路径及受控后端模型凭证（仅限后端读取，禁止写入前端构建物）。
@@ -37,7 +37,7 @@ export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 mkdir -p .s/pg-local
 chmod 700 .s .s/pg-local
 initdb -D .research_work/local-pgdata --username=senly_owner --auth-local=trust --auth-host=reject --encoding=UTF8 --locale=C
-pg_ctl -D .research_work/local-pgdata -l .research_work/local-pg.log -o "-k $PWD/.s/pg-local -p 55455 -h ''" -w start
+pg_ctl -D .research_work/local-pgdata -l .research_work/local-pg.log -o "-k '$PWD/.s/pg-local' -p 55455 -h ''" -w start
 createdb --host="$PWD/.s/pg-local" --port=55455 --username=senly_owner --no-password senly_local
 
 export SENLY_DATABASE_URL="postgresql+psycopg://senly_owner@/senly_local?host=$PWD/.s/pg-local&port=55455"
@@ -48,14 +48,14 @@ export SENLY_TEST_DATABASE_URL="$SENLY_DATABASE_URL"
 export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/senly_local?host=$PWD/.s/pg-local&port=55455"
 ```
 
-执行 `.venv/bin/python -m alembic heads`，核对其唯一修订与 `alembic current` 输出一致，并确认受限运行角色具有 `NOSUPERUSER NOBYPASSRLS` 属性。
+执行 `.venv/bin/python -m alembic heads`，核对其唯一修订与 `alembic current` 输出一致，并确认受限运行角色具有 `NOSUPERUSER NOBYPASSRLS` 属性。源码基线 `becc88e` 的预期 head 为 `0144_approval_application_title`。
 
 ### 2.3 启动后端平台服务、Web 前端与 HeySenly 桌面端
 
 分别在不同终端窗口执行（确保均已继承上述 `SENLY_DATABASE_URL`、`SENLY_TEST_DATABASE_URL`、`SENLY_IDENTITY_DATABASE_URL` 与 `TIKTOKEN_CACHE_DIR`；首次启动不预创建 `.research_work/local-run`，若需重启已有实例则追加 `--resume`）：
 
 ```bash
-# 终端 1：启动平台模拟与真实 CP01 模型网关服务（默认端口 8780）
+# 终端 1 启动 SIMULATED 平台服务，端口为 8780
 .venv/bin/python -m deploy.tokenizer --encoding cl100k_base --encoding o200k_base --output .research_work/local-tokenizer.json
 .venv/bin/python -m deploy.simulation \
   --mode SIMULATED \
@@ -85,6 +85,10 @@ npm --prefix apps/desktop run start
 ```
 
 说明：若仅从本机直连已开启静态/同源托管的 8780 端口，可将 Electron 的 `SENLY_PLATFORM_ORIGIN` 指向 `http://127.0.0.1:8780`。在 macOS 首次开启窗口采集（FR35/FR36）或快捷键时，按系统提示在“系统设置 -> 隐私与安全性 -> 录屏与系统录音 / 辅助功能”中放行 Electron 运行宿主。
+
+工具服务启动时可按批准清单重复传入 `--tool-read-endpoint` 和 `--tool-mcp-endpoint`，分别登记外部 REST GET 和 MCP Streamable HTTP 的具体 HTTPS 地址。地址使用固定主机、端口和路径，不含用户信息、查询字符串或片段。REST 调用的业务查询参数由运行时编码。服务在登记及发送前核对地址与协议，禁止重定向。企业网络仍需按批准范围限制出站流量，并核对目标域名解析和原系统权限。
+
+人员及角色管理使用当前组织级授权。新建 SIMULATED 预览时，由启动流程显式登记内置管理员的四项人员和角色读写权限。恢复旧实例时沿用已保存的授权。需要新增权限时由当前授权负责人按人员与权限管理流程登记。
 
 ### 2.4 本地回归与前置核验命令
 

@@ -44,6 +44,8 @@ HLD-V01—HLD-V13及生产模型、企业接口、原生设备、容量、费用
 
 本次用户授权为评估开源组件并更新[HLD](HLD.md)及相关LLD。业务规则和状态继续以[PRD](PRD.md)为唯一来源，组件、接口类别、ADR和部署责任由HLD维护；数据、后端、Agent和前端消费由四份LLD维护。S007及其他阶段文档由用户后续更新，接收关系见[LLD索引](LLD索引.md)。
 
-当前HLD SHA-256为`ae68fed508e9420e0e7c928b821bf76568bec34b9ccceb91514879e4914b16f7`。原始结果位于`.research_work/lld-validation/hld-20261117.json`、`result.json`及`mermaid-result.json`；命令输出为同目录`documents-20261117.log`、`mermaid-20261117.log`、`ruff-20261117.log`及`whitespace-20261117.log`。
+2026-11-17 核查时的 HLD SHA-256 为 `ae68fed508e9420e0e7c928b821bf76568bec34b9ccceb91514879e4914b16f7`。原始结果位于 `.research_work/lld-validation/hld-20261117.json`、`result.json` 及 `mermaid-result.json`。同目录保存 `documents-20261117.log`、`mermaid-20261117.log`、`ruff-20261117.log` 及 `whitespace-20261117.log`。
+
+2026-11-29 的文档检查核对了 PRD 来源路径和当前 HLD 摘要。实际命令与结果见[文档与目录核查](../docs/verification/S012-docs-20261129.md)。
 
 MCP SDK、LogicFlow、Quill、CodeMirror、jieba和OpenTelemetry为设计采用。gVisor/runsc需要Linux与程序兼容证据，LangGraph需要Step内图计算与平台状态适配证据，UI-TARS需要CP01/CP21、单步行为、日志重试及设备组合证据，MinerU沿用版本、模型、许可及复杂资料条件。官方来源及采用决定集中维护于HLD第3.3节，新增接收断言为HLD-V13、DATA-08、BACK-09、AGENT-07/08和FRONT-09/10。

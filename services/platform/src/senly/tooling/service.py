@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any, cast
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from uuid import UUID, uuid4
 
 import httpx2 as httpx
@@ -62,6 +62,8 @@ from senly.tooling.models import (
 )
 
 OPENAPI_PATH = "/openapi.json"
+INTERNAL_MCP_PATH = "/api/v1/mcp/store"
+INTERNAL_TOOLING_ORIGIN = "http://tooling.internal"
 API_ENVIRONMENTS = ("开发环境", "测试环境", "生产环境")
 
 STATUS_LABELS = {
@@ -124,17 +126,46 @@ class TransportUnavailable(Exception):
     pass
 
 
-def _is_external_http_url(url: str) -> bool:
-    if not url.startswith(("http://", "https://")):
-        return False
-    return httpx.URL(url).host != "tooling.internal"
-
-
 class ApplicationTransport:
     """通过当前服务的真实路由执行工具调用，网络请求在数据库事务之外。"""
 
-    def __init__(self, application: FastAPI) -> None:
+    def __init__(
+        self,
+        application: FastAPI,
+        approved_external_read_urls: Sequence[str] = (),
+        approved_external_mcp_urls: Sequence[str] = (),
+    ) -> None:
         self.application = application
+        self.approved_external_read_urls = self._approved_urls(approved_external_read_urls)
+        self.approved_external_mcp_urls = self._approved_urls(approved_external_mcp_urls)
+
+    @staticmethod
+    def _approved_urls(raw_urls: Sequence[str]) -> frozenset[httpx.URL]:
+        approved = []
+        for raw_url in raw_urls:
+            url = httpx.URL(raw_url)
+            if (
+                url.scheme != "https" or not url.host or url.host == "tooling.internal"
+                or url.userinfo or url.query or url.fragment or _path_names(raw_url)
+            ):
+                raise ValueError("获准工具地址必须是具体的 HTTPS 端点")
+            approved.append(url)
+        return frozenset(approved)
+
+    def require_destination(self, method: str, raw_url: str, *, mcp: bool = False) -> httpx.URL:
+        url = httpx.URL(raw_url)
+        if mcp:
+            if method == "POST":
+                if raw_url in {INTERNAL_MCP_PATH, INTERNAL_TOOLING_ORIGIN + INTERNAL_MCP_PATH}:
+                    return httpx.URL(INTERNAL_MCP_PATH)
+                if url in self.approved_external_mcp_urls:
+                    return url
+        else:
+            if raw_url.startswith("/") and not raw_url.startswith("//") and not url.host:
+                return url
+            if method == "GET" and url.copy_with(query=None) in self.approved_external_read_urls:
+                return url
+        raise ToolingFailure(403, "TOOL_DESTINATION_DENIED", "工具目的地或请求方法未经出站许可")
 
     async def request(
         self,
@@ -142,9 +173,17 @@ class ApplicationTransport:
         url: str,
         headers: dict[str, str],
         json_body: dict[str, Any] | None,
+        *,
+        mcp: bool = False,
     ) -> tuple[int, dict[str, Any]]:
-        if _is_external_http_url(url):
+        destination = self.require_destination(method, url, mcp=mcp)
+        if destination.is_absolute_url:
             outbound_headers = {"Accept": "application/json"}
+            if mcp:
+                outbound_headers.update({
+                    key: value for key, value in headers.items()
+                    if key in {"MCP-Protocol-Version", "Mcp-Method", "Mcp-Name"}
+                })
             async with httpx.AsyncClient(
                 transport=httpx.AsyncHTTPTransport(retries=0, trust_env=False),
                 timeout=10.0,
@@ -153,7 +192,7 @@ class ApplicationTransport:
             ) as client:
                 try:
                     response = await client.request(
-                        method, url, headers=outbound_headers, json=json_body
+                        method, destination, headers=outbound_headers, json=json_body
                     )
                 except httpx.TimeoutException as error:
                     raise TransportTimeout("上游请求超时") from error
@@ -163,13 +202,13 @@ class ApplicationTransport:
             transport = httpx.ASGITransport(app=self.application)
             async with httpx.AsyncClient(
                 transport=transport,
-                base_url="http://tooling.internal",
+                base_url=INTERNAL_TOOLING_ORIGIN,
                 timeout=5.0,
                 follow_redirects=False,
             ) as client:
                 try:
                     response = await client.request(
-                        method, url, headers=headers, json=json_body
+                        method, destination, headers=headers, json=json_body
                     )
                 except httpx.TimeoutException as error:
                     raise TransportTimeout("上游请求超时") from error
@@ -1048,10 +1087,9 @@ class Tooling:
                 if authenticated is None:
                     raise ToolingFailure(403, "TOOL_SCOPE_DENIED", "缺少当前工具调用身份")
                 api = self._api_row(connection, context, row["api_id"])
-                if not _is_external_http_url(api["path"]):
-                    grant_access = self.grant_consumer.authorize_api_read(
-                        connection, authenticated, context, api["resource_id"], api["revision"]
-                    )
+                grant_access = self.grant_consumer.authorize_api_read(
+                    connection, authenticated, context, api["resource_id"], api["revision"]
+                )
             existing = (
                 connection.execute(
                     select(store.call_record).where(
@@ -1169,6 +1207,22 @@ class Tooling:
                     .mappings()
                     .one()
                 )
+            if row["api_id"] is None:
+                raise ToolingFailure(409, "TOOL_API_UNBOUND", "当前工具没有登记可执行接口")
+            api = self._api_row(connection, context, row["api_id"])
+            method = api["method"]
+            path = api["path"]
+            arguments = dict(body.arguments)
+            url = _fill_path(path, arguments)
+            json_body = None
+            if method == "GET":
+                path_names = set(_path_names(path))
+                query = {name: value for name, value in arguments.items() if name not in path_names}
+                if query:
+                    url += "?" + urlencode(query)
+            else:
+                json_body = arguments
+            self.transport.require_destination(method, url)
             request_payload = {
                 "tool_id": tool_id,
                 "operation": row["operation"],
@@ -1202,23 +1256,6 @@ class Tooling:
                 duration_ms=None,
                 verification_case=body.verification_case,
             )
-        api = self._api_for_tool(context, tool_id)
-        method = api["method"]
-        path = api["path"]
-        arguments = dict(body.arguments)
-        json_body: dict[str, Any] | None = None
-        if method == "GET":
-            query = {
-                name: value
-                for name, value in arguments.items()
-                if name not in set(_path_names(path))
-            }
-            url = _fill_path(path, arguments)
-            if query:
-                url = url + "?" + urlencode(query)
-        else:
-            json_body = arguments
-            url = _fill_path(path, arguments)
         started = datetime.now(UTC)
         status: int | None = None
         response_payload: dict[str, Any]
@@ -1984,7 +2021,8 @@ class Tooling:
     ) -> ApiDetailView:
         if context.action != "api.write":
             raise ToolingFailure(403, "API_SCOPE_DENIED", "当前请求超出授权动作")
-        if not body.path.startswith(("http://", "https://")):
+        destination = self.transport.require_destination(body.method, body.path)
+        if not destination.is_absolute_url:
             document = self.openapi_provider()
             operation = _json_object(
                 document.get("paths", {}).get(body.path, {}).get(body.method.lower())
@@ -2454,7 +2492,10 @@ def _fill_path(path: str, arguments: dict[str, Any]) -> str:
     for name in _path_names(path):
         if name not in arguments:
             raise ToolingFailure(422, "PATH_ARGUMENT_MISSING", "缺少路径参数：" + name)
-        result = result.replace("{" + name + "}", str(arguments[name]))
+        value = str(arguments[name])
+        if value in {"", ".", ".."} or "/" in value or "\\" in value:
+            raise ToolingFailure(422, "PATH_ARGUMENT_INVALID", "路径参数必须是单一片段")
+        result = result.replace("{" + name + "}", quote(value, safe=""))
     return result
 
 
@@ -3256,7 +3297,7 @@ def seed_reference_data(
                 name="门店业务 MCP",
                 protocol_version="2026-07-28",
                 transport="StreamableHTTP",
-                endpoint="http://tooling.internal/api/v1/mcp/store",
+                endpoint=INTERNAL_TOOLING_ORIGIN + INTERNAL_MCP_PATH,
                 command="npx @senly/store-mcp",
                 credential_ref="MCP-STORE",
                 scope="ReadOnly",

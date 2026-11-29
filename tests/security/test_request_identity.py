@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, cast
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx2 as httpx
 import pytest
@@ -16,20 +16,26 @@ from joserfc.jwk import RSAKey
 from pydantic import SecretStr, ValidationError
 from senly.contracts.core_models import Kind, PrincipalView
 from senly.contracts.registry import SchemaRegistry
+from senly.governance.audit import AuditStore
+from senly.identity.admin_rbac import AdminRbacService, install_admin_rbac
 from senly.identity.application import bearer, create_application
 from senly.identity.models import (
     AccessRequest,
     IdentityRecord,
     IdentitySettings,
+    ResourceGrant,
     ServiceDelegation,
     ServiceOwnership,
     SessionRecord,
     TrustedExecutionContext,
 )
+from senly.identity.organizations import RetentionPolicy, SimulatedRetentionPolicySource
+from senly.identity.postgres import PostgresIdentityStore
 from senly.identity.service import IdentityService
 from senly.identity.simulation import SimulatedIdentityStore
 from senly.identity.simulation_environment import IdentityEnvironment as IdentityEnvironment
 from senly.identity.simulation_environment import create_environment as create_environment
+from sqlalchemy import text
 from starlette.testclient import TestClient
 
 
@@ -45,6 +51,165 @@ def environment(
 @pytest.fixture(scope="module")
 def signing_key() -> RSAKey:
     return RSAKey.generate_key(2048, parameters={"kid": str(uuid4()), "alg": "RS256"})
+
+
+def test_admin_rbac_checks_current_operation_and_collection_scope(
+    environment: IdentityEnvironment,
+) -> None:
+    store = environment.store
+    if not isinstance(store, PostgresIdentityStore):
+        pytest.skip("管理端权限验证需要已迁移 PostgreSQL")
+    now = datetime.now(UTC)
+    employee = environment.identity
+    organization_id = employee.memberships[0].organization_id
+    purpose = employee.grants[0].purpose
+
+    def grant(action: str, resource_id: UUID = organization_id) -> ResourceGrant:
+        return employee.grants[0].model_copy(update={
+            "grant_id": uuid4(),
+            "resource_id": resource_id,
+            "action": action,
+        })
+
+    person_read = grant("identity_mapping.read")
+    role_read = grant("authorization_role.read")
+    unrelated_write = grant("authorization_role.write", uuid4())
+    store.put_identity(employee.model_copy(update={
+        "grants": (person_read, unrelated_write),
+        "policy_version": "2",
+    }))
+    schema_root = Path(__file__).parents[2] / "design/lld"
+    documents = {
+        path.name: json.loads(path.read_text())
+        for path in schema_root.glob("*.schema.json")
+        if path.name != "sample.schema.json"
+    }
+    audit = AuditStore(SchemaRegistry(
+        documents.pop("governance.schema.json"), list(documents.values()),
+    ))
+    policies = SimulatedRetentionPolicySource((RetentionPolicy(
+        environment_id=employee.environment_id,
+        organization_id=organization_id,
+        retention_policy_id=uuid4(),
+        source_ref="S010-FR14-policy",
+        valid_from=now - timedelta(minutes=1),
+        valid_until=now + timedelta(minutes=10),
+    ),))
+    app = create_application(
+        environment.settings, store, environment.http_client, environment.secret_provider,
+    )
+    identity = app.state.identity_service
+    rbac = AdminRbacService(
+        engine=store.engine, identity_store=store,
+        identity_service=identity, audit=audit, policies=policies,
+        environment_id=employee.environment_id, organization_id=organization_id,
+        purpose=purpose, primary_record=employee, role_actions_by_code={},
+    )
+    install_admin_rbac(app, service=rbac, identity=identity)
+    session = identity.create_browser_session(employee.issuer, employee.subject, now, None)
+    headers = {
+        "Origin": str(environment.settings.web_origin).rstrip("/"),
+        "X-CSRF-Token": session.csrf_cookie.get_secret_value(),
+    }
+    role = {"code": "s010-reader", "name": "审计读取", "workbenches": ["governance"]}
+    permission = grant("authorization_role.write")
+    people_write = grant("identity_mapping.write")
+    with TestClient(app, base_url="https://localhost") as client:
+        client.cookies.set("senly_session", session.session_cookie.get_secret_value(), path="/")
+        assert client.get("/api/v1/admin/users").status_code == 403
+        assert client.get("/api/v1/admin/roles").status_code == 403
+        denied = client.post("/api/v1/admin/roles", headers=headers, json=role)
+        assert denied.status_code == 403
+        assert denied.json()["code"] == "RESOURCE_ACCESS_DENIED"
+
+        store.put_identity(employee.model_copy(update={
+            "grants": (person_read, role_read, permission),
+            "policy_version": "3",
+        }))
+        assert client.get("/api/v1/admin/roles").json() == []
+        created = client.post("/api/v1/admin/roles", headers=headers, json=role)
+        assert created.status_code == 201
+        assert client.get("/api/v1/admin/roles").json() == [created.json()]
+        assert client.patch(
+            f"/api/v1/admin/roles/{created.json()['role_id']}",
+            headers=headers,
+            json={"name": "审计目录读取", "expected_version": "1"},
+        ).status_code == 200
+
+        account = {
+            "subject": "s010-audit-reader",
+            "display_name": "审计人员",
+            "password": secrets.token_urlsafe(32),
+            "role_ids": [created.json()["role_id"]],
+        }
+        assert client.post("/api/v1/admin/users", headers=headers, json=account).status_code == 403
+        store.put_identity(employee.model_copy(update={
+            "grants": (person_read, role_read, people_write),
+            "policy_version": "4",
+        }))
+        assert client.post("/api/v1/admin/users", headers=headers, json=account).status_code == 403
+        assert client.get("/api/v1/admin/users").json() == []
+        store.put_identity(employee.model_copy(update={
+            "grants": (person_read, role_read, people_write, permission),
+            "policy_version": "5",
+        }))
+        added = client.post("/api/v1/admin/users", headers=headers, json=account)
+        assert added.status_code == 201
+        assert client.get("/api/v1/admin/users").json() == [added.json()]
+        target = store.read_identity(employee.issuer, account["subject"])
+        assert target is not None
+        expired_membership = target.memberships[0].model_copy(
+            update={"valid_from": now - timedelta(days=2), "valid_until": now - timedelta(days=1)},
+        )
+        other_organization = uuid4()
+        other_membership = target.memberships[0].model_copy(update={
+            "organization_id": other_organization,
+            "membership_id": uuid4(),
+            "position_id": uuid4(),
+            "role_ids": [uuid4()],
+        })
+        other_grant = person_read.model_copy(update={
+            "organization_id": other_organization,
+            "resource_id": other_organization,
+            "grant_id": uuid4(),
+        })
+        store.put_identity(target.model_copy(update={
+            "memberships": (expired_membership, other_membership),
+            "grants": (other_grant,),
+            "policy_version": "2",
+        }))
+        user_path = f"/api/v1/admin/users/{added.json()['principal_id']}"
+        updated = client.patch(
+            user_path, headers=headers, json={"extra_actions": [], "expected_version": "1"},
+        )
+        assert updated.status_code == 200
+        target = store.read_identity(employee.issuer, account["subject"])
+        assert target is not None
+        assert set(target.grants) == {other_grant}
+        assert other_membership in target.memberships
+        assert expired_membership in target.memberships
+
+        store.put_identity(employee.model_copy(update={
+            "grants": (person_read, role_read, people_write),
+            "policy_version": "6",
+        }))
+        assert client.patch(
+            user_path,
+            headers=headers,
+            json={"extra_actions": [], "expected_version": "2"},
+        ).status_code == 403
+        assert client.get("/api/v1/admin/users").json() == [updated.json()]
+    with store.transaction() as connection:
+        connection.execute(
+            text("SELECT set_config('senly.organization_id', :organization, true)"),
+            {"organization": str(organization_id)},
+        )
+        evidence = connection.execute(text(
+            "SELECT evidence_refs FROM governance.audit_event "
+            "WHERE event_type = 'admin.role.create'"
+        )).scalar_one()
+        assert f"identity-grant:{permission.grant_id}" in evidence
+        assert f"identity-approval:{permission.approval_ref}" in evidence
 
 
 def test_ac_c04_session_read_requires_authentication(environment: IdentityEnvironment) -> None:

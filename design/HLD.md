@@ -5,7 +5,7 @@
 | 版本与日期 | HLD V1.1.0，2026-11-17 |
 | 执行模式 | UPDATE / CONTINUOUS_DELIVERY |
 | 需求依据 | [PRD V1.7.0](PRD.md)，2026-11-10 |
-| 需求文件 SHA-256 | `f52c3a263d6eb7a5f738117df8bce51fd35ec335c4ff3e0574e51d6b46ed5fce` |
+| 需求文件 SHA-256 | `b951e580a014243588222511b0071d4b7ce1b0f5058e844fdc0e3927210fad8a` |
 | 界面依据 | [Senly v10](ui/new/Senly_AIplatform_v10/README.md)、[页面映射](prd-prototype-map.csv) |
 | 架构状态 | CREATED / PROPOSED；能力类型 DESIGN |
 | 工程验收 | 正式模型、企业接口、生产部署、原生终端及性能验证均为 NOT_RUN |

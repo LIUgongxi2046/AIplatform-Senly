@@ -112,7 +112,7 @@
 | task_id | acceptance_ids | depends_on | ENV | 人日下限 | 人日上限 | state | 修改范围与记录 |
 |---|---|---|---|---:|---:|---|---|
 | S009-V01 | AC-V01 | S008-FR12,S008-FR13,S008-FR32 | ENV01,ENV02,ENV03,ENV04,ENV05,ENV06 | 30 | 45 | TODO | tests/acceptance/、docs/verification/S009-V01.md |
-| S010-V02 | AC-V02 | S008-FR14,S008-FR09,S008-FR35,S008-FR37 | ENV01,ENV02,ENV04,ENV05 | 15 | 25 | TODO | tests/security/、docs/verification/S010-V02.md |
+| S010-V02 | AC-V02 | S008-FR14,S008-FR09,S008-FR35,S008-FR37 | ENV01,ENV02,ENV04,ENV05 | 15 | 25 | IN_PROGRESS | tests/security/、docs/verification/S010-V02.md |
 | S009-V03 | AC-V03 | S008-FR13,S008-FR36,S008-FR39 | ENV01,ENV03,ENV05,ENV06 | 12 | 20 | TODO | tests/performance/、docs/verification/S009-V03.md |
 | S011-V04 | AC-V04 | S008-C08,S008-FR12,S008-FR13,S008-FR28,S008-FR39 | ENV01,ENV02,ENV03,ENV04,ENV05 | 12 | 20 | TODO | deploy/、tests/recovery/、docs/verification/S011-V04.md |
 | S011-V05 | AC-V05 | S010-V02,S009-V03,S011-V04,S008-FR32,S008-FR39 | ENV01,ENV05,ENV06 | 10 | 16 | TODO | deploy/、docs/operations/、docs/verification/S011-V05.md |
@@ -177,7 +177,7 @@ flowchart TD
 | 任务表、主目录已有开发产物 | `/Users/liuhaoxian/Downloads/我的/AI项目/AI中台`，HEAD `2dd6473` 加未提交内容。Alembic 源码 head 为 `0142_data_product_revisions` | 工单接收条件以本文件为准。当前独立环境迁移及业务证据详见对应开发记录。 |
 | 已登记的开发与同源联调目录 | `/Users/liuhaoxian/.codex/worktrees/senly-integration-20261118/AI中台`，相同 HEAD 加不同未提交内容。已验证迁移至0086，0087为模型复核草稿；下文11月18日晚的相对证据路径均从此目录读取 | 继续使用该目录保留的页面、服务、数据库和测试。迁移负责人核对两处 revision、父关系、表和消费字段后确定接收方案，分别检查空库、历史升级与原数据。禁止按编号直接合并或跨目录沿用通过结论 |
 
-第2节共59项。5项共享任务已接收（ACCEPTED：`S008-C01`、`S008-C03`、`S008-C04`、`S008-C07`、`S008-C08`），42项 S008 工程与功能工单已完成 SIMULATED 范围实现并进入待最终独立生产接收（IMPLEMENTED：`S008-C02`、`S008-C05`、`S008-C06` 与 `S008-FR01`—`S008-FR39`，其中 `S008-FR16` 独立预测服务保持 `INACTIVE`），12项（6项 `ENV01`—`ENV06` 企业准备与6项 `S009`/`S010`/`S011` 独立验证任务）待生产前置输入后启动（TODO），`IN_PROGRESS` 与 `BLOCKED` 均为 0。范围继续完整保留288个独立页面、428条关联、128条业务 BDD、47条界面 BDD。
+第2节共59项。5项共享任务已接收（ACCEPTED：`S008-C01`、`S008-C03`、`S008-C04`、`S008-C07`、`S008-C08`），42项 S008 工程与功能工单已完成 SIMULATED 范围实现并进入待最终独立生产接收（IMPLEMENTED：`S008-C02`、`S008-C05`、`S008-C06` 与 `S008-FR01`—`S008-FR39`，其中 `S008-FR16` 独立预测服务保持 `INACTIVE`），11项待生产前置输入（TODO），`S010-V02` 正在验证（IN_PROGRESS），`BLOCKED` 为 0。范围完整保留288个独立页面、428条关联、128条业务 BDD、47条界面 BDD。
 
 ### 3.2 恢复后的功能顺序与开发记录
 
@@ -895,6 +895,8 @@ DoD：当前范围128条生产BDD及47条UI BDD全部有明确结果；FR16-A/B�
 ### S010-V02 身份、内容与执行安全
 
 Read：PRD BR01/BR09/BR13—30、AC04全部子项、HLD第8节、TRB及对应开发记录。使用真实合法和无权账号，覆盖检索、原文、缓存、下载、导出、恢复、模型凭证、工具直接调用、Prompt注入、共享终端、Native Messaging和过期租约。
+
+2026-11-29，管理端当前权限、工具出站和 Web 运行依赖的修复与证据见 [S010-V02](../docs/verification/S010-V02.md)。生产验收依赖身份、目标系统、资料与终端负责人提供 ENV01、ENV02、ENV04、ENV05 的获准客户端、资料和账号。具备条件后从同一服务的合法访问和撤权后重试开始，按 AC04 继续核对完整范围。
 
 DoD：合法任务成功且所有验收内未授权访问和动作被拒绝，当前撤权传播、日志脱敏及源端权限得到验证；记录真实测试范围和未验证项。不得通过全部拒绝请求满足安全验收。权限事件关联实际使用方和审计。
 

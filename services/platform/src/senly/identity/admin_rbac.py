@@ -9,15 +9,17 @@ from uuid import UUID, uuid4, uuid5
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
-from sqlalchemy import MetaData, Table, insert, select, text, update
+from sqlalchemy import MetaData, Table, insert, select, update
 from sqlalchemy.engine import Connection, Engine, RowMapping
 
 from senly.contracts.core_models import Kind, PrincipalView, SessionView
 from senly.contracts.governance_models import EvidenceRef, IntegrityState, Outcome
 from senly.governance.audit import AuditEventDraft, AuditStore
 from senly.identity.application import bearer
+from senly.identity.authorization import require_current_authorization
 from senly.identity.errors import IdentityFailure
 from senly.identity.models import (
+    AccessRequest,
     AuthenticatedIdentity,
     IdentityRecord,
     ResourceGrant,
@@ -454,25 +456,25 @@ class AdminRbacService:
         self,
         *,
         engine: Engine,
-        audit_engine: Engine,
         identity_store: PostgresIdentityStore,
         identity_service: IdentityService,
         audit: AuditStore,
         policies: RetentionPolicySource,
         environment_id: UUID,
         organization_id: UUID,
+        purpose: str,
         primary_record: IdentityRecord,
         role_actions_by_code: Mapping[str, frozenset[str]],
         extra_resources_provider: Callable[[], Iterable[tuple[UUID, frozenset[str]]]] | None = None,
     ) -> None:
         self.engine = engine
-        self.audit_engine = audit_engine
         self.identity_store = identity_store
         self.identity_service = identity_service
         self.audit = audit
         self.policies = policies
         self.environment_id = environment_id
         self.organization_id = organization_id
+        self.purpose = purpose
         self.primary_record = primary_record
         self.role_actions_by_code = dict(role_actions_by_code)
         self.extra_resources_provider = extra_resources_provider
@@ -483,67 +485,43 @@ class AdminRbacService:
 
     def _record_audit(
         self,
+        conn: Connection,
         *,
-        actor: IdentityRecord,
-        action: str,
+        context: TrustedExecutionContext,
         event_type: str,
         resource_id: UUID,
         object_ref: str,
         object_version: str,
     ) -> None:
         now = datetime.now(UTC)
-        ctx = TrustedExecutionContext(
-            environment_id=self.environment_id,
-            organization_id=self.organization_id,
-            resource_id=resource_id,
-            action=action,
-            purpose="管理端权限变更审计",
-            initiator_id=actor.principal.principal_id,
-            executor_id=actor.principal.principal_id,
-            department_id=None,
-            responsible_employee_id=actor.principal.principal_id,
-            cost_center_id=None,
-            budget_scope_id=None,
-            delegation_id=None,
-            delegation_approval_ref=None,
-            grant_id=uuid4(),
-            approval_ref=uuid4(),
-            policy_version=actor.policy_version,
-            initiator_policy_version=actor.policy_version,
-            checked_at=now,
+        policy = self.policies.current(context)
+        self.audit.append(
+            conn,
+            context,
+            AuditEventDraft(
+                event_id=uuid4(),
+                resource_id=resource_id,
+                event_type=event_type,
+                run_id=None,
+                step_id=None,
+                trace_id=None,
+                span_id=None,
+                parent_span_id=None,
+                occurred_at=now,
+                object_ref=object_ref,
+                object_version=object_version,
+                outcome=Outcome.Succeeded,
+                evidence_refs=[
+                    EvidenceRef(root=policy.source_ref),
+                    EvidenceRef(root=f"identity-grant:{context.grant_id}"),
+                    EvidenceRef(root=f"identity-approval:{context.approval_ref}"),
+                ],
+                retention_policy_id=policy.retention_policy_id,
+                correction_of=None,
+                correction_reason=None,
+                integrity_state=IntegrityState.Complete,
+            ),
         )
-        policy = self.policies.current(ctx)
-        with self.audit_engine.begin() as conn:
-            conn.execute(
-                text(
-                    "SELECT set_config('senly.environment_id', :env, true), "
-                    "set_config('senly.organization_id', :org, true)"
-                ),
-                {"env": str(self.environment_id), "org": str(self.organization_id)},
-            )
-            self.audit.append(
-                conn,
-                ctx,
-                AuditEventDraft(
-                    event_id=uuid4(),
-                    resource_id=resource_id,
-                    event_type=event_type,
-                    run_id=None,
-                    step_id=None,
-                    trace_id=None,
-                    span_id=None,
-                    parent_span_id=None,
-                    occurred_at=now,
-                    object_ref=object_ref,
-                    object_version=object_version,
-                    outcome=Outcome.Succeeded,
-                    evidence_refs=[EvidenceRef(root=policy.source_ref)],
-                    retention_policy_id=policy.retention_policy_id,
-                    correction_of=None,
-                    correction_reason=None,
-                    integrity_state=IntegrityState.Complete,
-                ),
-            )
 
     def _role_view(self, row: RowMapping) -> AdminRoleView:
         return AdminRoleView(
@@ -662,24 +640,22 @@ class AdminRbacService:
     def _resource_action_pairs(self, allowed_actions: set[str]) -> list[tuple[UUID, str, str]]:
         now = datetime.now(UTC)
         pairs: dict[tuple[UUID, str], str] = {}
-        default_purpose = next(
-            (
-                g.purpose
-                for g in self.primary_record.grants
-                if g.organization_id == self.organization_id
-            ),
-            "通用工作授权",
-        )
         for g in self.primary_record.grants:
-            if g.revoked_at is None and g.valid_until > now and g.action in allowed_actions:
+            if (
+                g.environment_id == self.environment_id
+                and g.organization_id == self.organization_id
+                and g.revoked_at is None
+                and g.valid_from <= now < g.valid_until
+                and g.action in allowed_actions
+            ):
                 pairs[(g.resource_id, g.action)] = g.purpose
         for act in allowed_actions:
-            pairs.setdefault((self.organization_id, act), default_purpose)
+            pairs.setdefault((self.organization_id, act), self.purpose)
         if self.extra_resources_provider is not None:
             for rid, res_actions in self.extra_resources_provider():
                 for act in res_actions:
                     if act in allowed_actions:
-                        pairs.setdefault((rid, act), default_purpose)
+                        pairs.setdefault((rid, act), self.purpose)
         return [(rid, act, purpose) for (rid, act), purpose in pairs.items()]
 
     def _sync_user_identity_in_transaction(
@@ -773,26 +749,14 @@ class AdminRbacService:
             )
         else:
             memberships = tuple(
-                m.model_copy(
-                    update={
-                        "role_ids": role_ids or m.role_ids,
-                        "valid_until": validity,
-                    }
-                )
+                m.model_copy(update={"role_ids": role_ids or m.role_ids})
+                if m.environment_id == self.environment_id
+                and m.organization_id == self.organization_id else m
                 for m in current.memberships
             )
-            if not memberships:
-                memberships = (
-                    ScopedMembership(
-                        environment_id=self.environment_id,
-                        organization_id=self.organization_id,
-                        membership_id=uuid4(),
-                        position_id=uuid4(),
-                        role_ids=role_ids or [uuid4()],
-                        valid_from=now - timedelta(minutes=1),
-                        valid_until=validity,
-                    ),
-                )
+            other_grants = tuple(
+                grant for grant in current.grants if grant.organization_id != self.organization_id
+            )
             new_rec = current.model_copy(
                 update={
                     "principal": current.principal.model_copy(
@@ -805,7 +769,7 @@ class AdminRbacService:
                     "tokens_valid_after": now if not enabled else current.tokens_valid_after,
                     "policy_version": str(int(current.policy_version) + 1),
                     "memberships": memberships,
-                    "grants": grants,
+                    "grants": (*other_grants, *grants),
                 }
             )
         self.identity_store.put_identity_in_transaction(conn, new_rec)
@@ -888,45 +852,30 @@ class AdminRbacService:
             is_multi_role=len(allowed) > 1,
         )
 
-    def require_admin(self, identity: AuthenticatedIdentity) -> IdentityRecord:
-        record = self.identity_service.read_current(identity)
-        now = datetime.now(UTC)
-        actions = {
-            g.action
-            for g in record.grants
-            if g.environment_id == self.environment_id
-            and g.revoked_at is None
-            and g.valid_from <= now < g.valid_until
-        }
-        required_admin_actions = {
-            "identity_mapping.read",
-            "authorization_role.read",
-            "authorization_role.write",
-        }
-        if not (required_admin_actions & actions):
-            raise IdentityFailure(
-                403,
-                "ADMIN_ACCESS_DENIED",
-                "当前账号没有管理端人员与权限配置权限",
-            )
-        return record
+    def require_permission(
+        self, identity: AuthenticatedIdentity, action: str
+    ) -> TrustedExecutionContext:
+        return self.identity_service.authorize(
+            identity,
+            AccessRequest(
+                environment_id=self.environment_id,
+                organization_id=self.organization_id,
+                resource_id=self.organization_id,
+                action=action,
+                purpose=self.purpose,
+            ),
+        )
 
-    def require_admin_write(self, identity: AuthenticatedIdentity) -> IdentityRecord:
-        record = self.require_admin(identity)
-        now = datetime.now(UTC)
-        actions = {
-            g.action
-            for g in record.grants
-            if g.environment_id == self.environment_id
-            and g.revoked_at is None
-            and g.valid_from <= now < g.valid_until
-        }
-        profile = self.workbench_profile(identity)
-        if "governance" not in profile.allowed_workbenches and not (
-            {"identity_mapping.write", "authorization_role.write"} & actions
-        ):
-            raise IdentityFailure(403, "ADMIN_WRITE_DENIED", "当前账号没有管理端修改权限")
-        return record
+    def _require_write(
+        self, conn: Connection, identity: AuthenticatedIdentity, action: str
+    ) -> TrustedExecutionContext:
+        context = self.require_permission(identity, action)
+        require_current_authorization(
+            conn, self.identity_store, self.identity_service, context,
+            self.organization_id, action,
+            restricted_locks=True, authenticated_identity=identity,
+        )
+        return context
 
     def verify_dynamic_login(
         self, username: str, raw_password: str
@@ -970,12 +919,15 @@ class AdminRbacService:
             ).mappings().all()
             return [self._role_view(row) for row in rows]
 
-    def create_role(self, actor: IdentityRecord, body: AdminRoleCreateInput) -> AdminRoleView:
+    def create_role(
+        self, actor: AuthenticatedIdentity, body: AdminRoleCreateInput
+    ) -> AdminRoleView:
         now = datetime.now(UTC)
         rid = uuid4()
         wbs = _ordered_workbenches(body.workbenches)
         actions = sorted(set(body.actions))
         with self.identity_store.transaction() as conn:
+            context = self._require_write(conn, actor, "authorization_role.write")
             dup = conn.execute(
                 select(self.admin_role.c.role_id).where(
                     self.admin_role.c.environment_id == self.environment_id,
@@ -1005,21 +957,18 @@ class AdminRbacService:
                     self.admin_role.c.role_id == rid,
                 )
             ).mappings().one()
-        self._record_audit(
-            actor=actor,
-            action="authorization_role.write",
-            event_type="admin.role.create",
-            resource_id=rid,
-            object_ref=f"admin-role:{rid}",
-            object_version="1",
-        )
+            self._record_audit(
+                conn, context=context, event_type="admin.role.create",
+                resource_id=rid, object_ref=f"admin-role:{rid}", object_version="1",
+            )
         return self._role_view(row)
 
     def update_role(
-        self, actor: IdentityRecord, role_id: UUID, body: AdminRoleUpdateInput
+        self, actor: AuthenticatedIdentity, role_id: UUID, body: AdminRoleUpdateInput
     ) -> AdminRoleView:
         now = datetime.now(UTC)
         with self.identity_store.transaction() as conn:
+            context = self._require_write(conn, actor, "authorization_role.write")
             current = conn.execute(
                 select(self.admin_role)
                 .where(
@@ -1093,14 +1042,11 @@ class AdminRbacService:
                         UUID(str(u["principal_id"])),
                         role_rows=role_rows,
                     )
-        self._record_audit(
-            actor=actor,
-            action="authorization_role.write",
-            event_type="admin.role.update",
-            resource_id=role_id,
-            object_ref=f"admin-role:{role_id}",
-            object_version=str(next_version),
-        )
+            self._record_audit(
+                conn, context=context, event_type="admin.role.update",
+                resource_id=role_id, object_ref=f"admin-role:{role_id}",
+                object_version=str(next_version),
+            )
         return self._role_view(row)
 
     def _build_user_view(
@@ -1154,13 +1100,15 @@ class AdminRbacService:
 
     def create_user(
         self,
-        actor: IdentityRecord,
+        actor: AuthenticatedIdentity,
         body: AdminUserCreateInput,
         preview_subjects: dict[str, str] | None = None,
     ) -> AdminUserView:
         now = datetime.now(UTC)
         pid = uuid4()
         with self.identity_store.transaction() as conn:
+            context = self._require_write(conn, actor, "identity_mapping.write")
+            self._require_write(conn, actor, "authorization_role.write")
             role_rows = {
                 str(r["role_id"]): r
                 for r in conn.execute(
@@ -1203,21 +1151,17 @@ class AdminRbacService:
                 )
             ).mappings().one()
             record = self._sync_user_identity_in_transaction(conn, pid, role_rows=role_rows)
+            self._record_audit(
+                conn, context=context, event_type="admin.user.create",
+                resource_id=pid, object_ref=f"admin-user:{pid}", object_version="1",
+            )
         if preview_subjects is not None and record is not None:
             preview_subjects[record.subject] = record.subject
-        self._record_audit(
-            actor=actor,
-            action="identity_mapping.write",
-            event_type="admin.user.create",
-            resource_id=pid,
-            object_ref=f"admin-user:{pid}",
-            object_version="1",
-        )
         return self._build_user_view(row, roles, record.policy_version if record else "1")
 
     def update_user(
         self,
-        actor: IdentityRecord,
+        actor: AuthenticatedIdentity,
         principal_id: UUID,
         body: AdminUserUpdateInput,
     ) -> AdminUserView:
@@ -1225,6 +1169,12 @@ class AdminRbacService:
         if body.role_ids is not None and not body.role_ids:
             raise IdentityFailure(400, "ROLE_REQUIRED", "账号至少需要绑定一个角色")
         with self.identity_store.transaction() as conn:
+            context = self._require_write(conn, actor, "identity_mapping.write")
+            if (
+                body.role_ids is not None or body.extra_actions is not None
+                or body.password is not None or body.enabled is True
+            ):
+                self._require_write(conn, actor, "authorization_role.write")
             role_rows = {
                 str(r["role_id"]): r
                 for r in conn.execute(
@@ -1297,14 +1247,11 @@ class AdminRbacService:
             record = self._sync_user_identity_in_transaction(
                 conn, principal_id, role_rows=role_rows
             )
-        self._record_audit(
-            actor=actor,
-            action="identity_mapping.write",
-            event_type="admin.user.update",
-            resource_id=principal_id,
-            object_ref=f"admin-user:{principal_id}",
-            object_version=str(next_version),
-        )
+            self._record_audit(
+                conn, context=context, event_type="admin.user.update",
+                resource_id=principal_id, object_ref=f"admin-user:{principal_id}",
+                object_version=str(next_version),
+            )
         return self._build_user_view(row, roles, record.policy_version if record else "1")
 
 
@@ -1331,7 +1278,7 @@ def install_admin_rbac(
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     ) -> list[PermissionDescriptor]:
         authenticated = identity.authenticate(request, credentials)
-        service.require_admin(authenticated)
+        service.require_permission(authenticated, "authorization_role.read")
         return list(PERMISSION_CATALOG)
 
     @router.get("/api/v1/admin/roles", response_model=list[AdminRoleView])
@@ -1340,7 +1287,7 @@ def install_admin_rbac(
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     ) -> list[AdminRoleView]:
         authenticated = identity.authenticate(request, credentials)
-        service.require_admin(authenticated)
+        service.require_permission(authenticated, "authorization_role.read")
         return service.list_roles()
 
     @router.post("/api/v1/admin/roles", status_code=201, response_model=AdminRoleView)
@@ -1352,8 +1299,7 @@ def install_admin_rbac(
         authenticated = identity.authenticate(request, credentials)
         if authenticated.transport == "SESSION":
             identity.verify_cookie_write(request, authenticated)
-        actor = service.require_admin_write(authenticated)
-        return service.create_role(actor, body)
+        return service.create_role(authenticated, body)
 
     @router.patch("/api/v1/admin/roles/{role_id}", response_model=AdminRoleView)
     def update_role(
@@ -1365,8 +1311,7 @@ def install_admin_rbac(
         authenticated = identity.authenticate(request, credentials)
         if authenticated.transport == "SESSION":
             identity.verify_cookie_write(request, authenticated)
-        actor = service.require_admin_write(authenticated)
-        return service.update_role(actor, role_id, body)
+        return service.update_role(authenticated, role_id, body)
 
     @router.get("/api/v1/admin/users", response_model=list[AdminUserView])
     def list_users(
@@ -1374,7 +1319,8 @@ def install_admin_rbac(
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     ) -> list[AdminUserView]:
         authenticated = identity.authenticate(request, credentials)
-        service.require_admin(authenticated)
+        service.require_permission(authenticated, "identity_mapping.read")
+        service.require_permission(authenticated, "authorization_role.read")
         return service.list_users()
 
     @router.post("/api/v1/admin/users", status_code=201, response_model=AdminUserView)
@@ -1386,8 +1332,7 @@ def install_admin_rbac(
         authenticated = identity.authenticate(request, credentials)
         if authenticated.transport == "SESSION":
             identity.verify_cookie_write(request, authenticated)
-        actor = service.require_admin_write(authenticated)
-        return service.create_user(actor, body, preview_subjects=preview_subjects)
+        return service.create_user(authenticated, body, preview_subjects=preview_subjects)
 
     @router.patch("/api/v1/admin/users/{principal_id}", response_model=AdminUserView)
     def update_user(
@@ -1399,8 +1344,7 @@ def install_admin_rbac(
         authenticated = identity.authenticate(request, credentials)
         if authenticated.transport == "SESSION":
             identity.verify_cookie_write(request, authenticated)
-        actor = service.require_admin_write(authenticated)
-        return service.update_user(actor, principal_id, body)
+        return service.update_user(authenticated, principal_id, body)
 
     app.include_router(router)
 

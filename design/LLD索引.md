@@ -38,7 +38,7 @@
 | 输入 | SHA-256 |
 |---|---|
 | PRD.md | f52c3a263d6eb7a5f738117df8bce51fd35ec335c4ff3e0574e51d6b46ed5fce |
-| HLD.md | ae68fed508e9420e0e7c928b821bf76568bec34b9ccceb91514879e4914b16f7 |
+| HLD.md | 049cb0f7412db2efc58418868731b458027b87dd8eb97c13cb4e27139ddbcf3a |
 | prd-prototype-map.csv | 3299ab94c658a621f685db47ae4f4fc2bbd7e91255fadc140b4a83e3e7a03ad1 |
 
 ## 依赖与决定

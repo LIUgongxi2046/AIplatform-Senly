@@ -68,6 +68,8 @@ def install_tooling(
     mode: str = "SIMULATED",
     ensure_tables: bool = False,
     grant_consumer: AccessGrantConsumer | None = None,
+    approved_external_read_urls: tuple[str, ...] = (),
+    approved_external_mcp_urls: tuple[str, ...] = (),
 ) -> Tooling:
     if not isinstance(engine, Engine):
         raise TypeError("tooling 需要 SQLAlchemy Engine")
@@ -78,7 +80,7 @@ def install_tooling(
         audit,
         policies,
         openapi_provider or (lambda: application.openapi()),
-        ApplicationTransport(application),
+        ApplicationTransport(application, approved_external_read_urls, approved_external_mcp_urls),
         mode,
         grant_consumer,
     )

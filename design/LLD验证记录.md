@@ -39,7 +39,7 @@ Python使用jsonschema、pglast、markdown-it-py及标准csv/sqlite3；Node使�
 
 HLD来源版本及摘要更新后的既有工程消费者使用实际本地文档执行，输出为同目录`sample-consumers-final-20261117.log`。这58项检查验证现有Schema和原文消费，不作为新增组件运行接入证据。
 
-| 评审输入 | SHA-256 |
+| 当时的评审输入 | SHA-256 |
 |---|---|
 | HLD.md | ae68fed508e9420e0e7c928b821bf76568bec34b9ccceb91514879e4914b16f7 |
 | LLD-DATA.md | c7e35319f2f4683fec12475bb53bc0664d15f9113b60ffa8dd755c42533ac53f |
@@ -47,6 +47,8 @@ HLD来源版本及摘要更新后的既有工程消费者使用实际本地文�
 | LLD-AGENT.md | c1693c6c7e1f9c9f739755d62113c5022f9864c85a3bdc5bbf41f427d636f3cd |
 | LLD-FRONT.md | b40f1fe8d65aba6f38487c36ccf3bba42f43c7b618c342a78ca740c80e7d0f00 |
 | lld/shared.schema.json | 5443aa8090b81439671069019ade2291022c096e05dc6120392e7833c1baa07d |
+
+2026-11-29 文档目录整理后，HLD 的 SHA-256 为 `049cb0f7412db2efc58418868731b458027b87dd8eb97c13cb4e27139ddbcf3a`。样本引用使用该摘要。
 
 新增组件工程接入、生产模型、企业API、生产检索、真实敏感资料、复杂PDF、原生设备、性能和业务采用保持NOT_RUN。当前工程各任务证据引用开发记录及唯一实施任务。企业Golden Set需要企业来源、许可及真实样本，本地文档样本只验证设计资料处理。
 
