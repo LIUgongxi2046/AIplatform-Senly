@@ -50,7 +50,7 @@ export SENLY_TEST_DATABASE_URL="$SENLY_DATABASE_URL"
 export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/senly_local?host=$PWD/.s/pg-local&port=55455"
 ```
 
-执行 `.venv/bin/python -m alembic heads`，核对其唯一修订与 `alembic current` 输出一致，并确认受限运行角色具有 `NOSUPERUSER NOBYPASSRLS` 属性。源码基线 `becc88e` 的预期 head 为 `0144_approval_application_title`。
+执行 `.venv/bin/python -m alembic heads`，核对其唯一修订与 `alembic current` 输出一致，并确认受限运行角色具有 `NOSUPERUSER NOBYPASSRLS` 属性。当前修订见[迁移与升级说明](../release-notes.md#数据升级和兼容)。
 
 ### 2.3 启动后端平台服务、Web 前端与 HeySenly 桌面端
 

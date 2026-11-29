@@ -1,10 +1,20 @@
-# Senly · 企业 AI 工作台
+# Senly
 
-Senly 面向大药业集团。业务工作台提供智能体、企业知识和个人工作入口，开发工作台用于构建、调试和发布应用，管理工作台用于审核内容、管理资源授权及查看运行与费用。HeySenly 是桌面助手，涵盖上下文理解、语音交互、步骤指导及授权操作。
+Senly 是面向企业的 AI 工作台，将企业知识、智能体和业务工具接入同一个有权限管理和运行记录的平台。本仓库以医药零售为示例，提供知识查阅、业务审批、库存处理和工作流开发等场景。
+
+| 你想做什么 | 使用入口 |
+|---|---|
+| 查企业知识、使用智能体或处理待办 | 业务工作台 |
+| 把模型、工具和人工审批编排成应用，再调试运行 | 开发工作台 |
+| 审核知识、管理权限、核对运行和费用 | 管理工作台 |
+
+HeySenly 是配套桌面助手，供员工在当前软件中获得语音和步骤指导。下面的本机演示使用 Web 工作台和模拟数据。
 
 ## 运行模拟平台
 
-需要 Python 3.12.7、Node.js 24.13.0、npm 11.6.2、uv、PostgreSQL 18 的命令行工具、libmagic、OpenSSL、curl 及支持 Unix socket 的 Bash 环境。运行使用本机模拟模型，无需真实模型 Key。
+准备 Python 3.12.7、Node.js 24.13.0、npm 11.6.2、`uv`、PostgreSQL 18 命令行工具、libmagic、OpenSSL 和 curl。终端需要支持 Bash 与 Unix socket，`initdb`、`pg_ctl` 和 `createdb` 需在 `PATH` 中。演示使用本机模拟模型，无需真实模型 Key。
+
+在终端克隆仓库、安装锁定的依赖并启动服务。已克隆项目时，从仓库根目录执行 `mkdir` 开始的命令。
 
 ```bash
 git clone https://github.com/LIUgongxi2046/AIplatform-Senly.git
@@ -17,56 +27,32 @@ npm run build --workspace @senly/web
 bash deploy/simulation-demo.sh
 ```
 
-脚本从空库迁移并生成 SIMULATED 业务数据，包括开发项目、应用草稿、运行、会话、知识、需求、库存、审批和培训。出现 `ready_at` 后，打开 `https://localhost:5199/#/L01`。业务、开发和管理账号分别为 `senly.employee`、`senly.developer`、`senly.governance`，密码在脚本显示的本机账号文件中。样本版本和主要对象编号见当次 `runtime/domain-fixture.json`。
+首次启动会迁移数据库并生成演示数据。终端出现 `ready_at` 后，在浏览器打开 [本机登录页](https://localhost:5199/#/L01)。密码在脚本显示的 `test-accounts.json` 中。首次访问的证书提示和启动问题见[本机故障排查](docs/operations/knowledge-and-agent.md#常见问题)。
 
-每次启动创建独立目录和登录密码。Ctrl+C 停止当次服务，数据库和受限账号文件保存在 `.research_work/`。遇到 Unix socket 长度限制，可通过 `SENLY_DEMO_SOCKET_DIR` 指定较短的本机专用目录。启动配置见[运行手册](docs/operations/quickstart-and-switchover.md)。
+| 演示账号 | 登录后可以查看 |
+|---|---|
+| `senly.employee` | 业务工作台、培训课程和企业知识 |
+| `senly.developer` | 开发工作台、示例项目和应用草稿 |
+| `senly.governance` | 管理工作台、知识审核和库存异常 |
+
+脚本为每次运行创建独立的 PostgreSQL 数据库和密码。按 Ctrl+C 停止服务，本次数据保存在 `.research_work/`。启动选项、数据目录和企业环境说明见[运行手册](docs/operations/quickstart-and-switchover.md)。
 
 ## 运行一个知识审核案例
 
-保持模拟平台运行，在另一终端的仓库根目录执行启动脚本显示的知识审核示例命令。
+1. 保持模拟平台运行，在另一个终端进入仓库根目录，执行启动脚本显示的知识审核示例命令。
+2. 示例以员工身份提交仓库许可证，再以独立审核人员身份发布。成功时会输出 `Published / Ready`，并核对原文、来源和索引。
+3. 用业务账号打开「企业知识」，可查阅《Senly 自有代码许可证》。手动操作见[知识审核手册](docs/operations/knowledge-and-agent.md#知识上报与审核)。
 
-示例读取仓库的 Apache-2.0 正文，由员工提交，另一名审核人员发布，再由员工重新读取正文、来源与索引。成功时输出 `Published / Ready` 和分段数。员工可在 K16 企业知识中查阅《Senly 自有代码许可证》。服务配置、证书和权限问题见[运维手册](docs/operations/knowledge-and-agent.md)。
-
-## 浏览静态原型
-
-在项目根目录启动服务。
-
-```bash
-python3 -m http.server 4173 --bind 127.0.0.1 --directory design/ui/new/Senly_AIplatform_v10
-```
-
-打开 `http://127.0.0.1:4173/`，从顶栏选择业务、开发或管理工作台。经登记的 288 个 v10 页面、角色、对象与状态参数见[页面映射](design/prd-prototype-map.csv)。[单文件原型](design/ui/new/Senly_AIplatform_v10_2026-11-08.html)和[产品功能说明书](docs/Senly_产品功能说明书.html)可离线浏览。静态原型展示批准的交互设计，业务回读使用实际运行的平台。
-
-| 入口 | 内容 |
-|---|---|
-| H01 | 业务、开发、管理工作台 |
-| A01 | 智能体中心 |
-| D01 | 开发项目 |
-| K01 / K16 / K20 | 本人知识、企业知识、管理审核 |
-| T11—T14 | 接口目录、详情、文档及访问授权 |
-| M12 | 模型调用授权 |
-| J01—J08 | 项目测试、实验、报告、比较与复核 |
-| R01 / R09 | 技术运行目录及项目运行详情 |
-| B01 / B28 / B25 | 需求管理、场景建设及逐项验收 |
-| U08 / U09 | 员工使用排名与明细 |
-| Y01 / Y22 / Y23 | HeySenly、管理记录及会话详情 |
-
-## 项目目录
+## 开始开发
 
 | 目录 | 内容 |
 |---|---|
-| [apps/](apps/) | Web 工作台、HeySenly Electron 客户端和浏览器扩展 |
-| [services/](services/) | FastAPI 平台、Alembic 迁移、本地设备执行服务 |
-| [packages/contracts/](packages/contracts/) | 生成的共享 TypeScript 类型和接口校验输入 |
-| [deploy/](deploy/) · [tests/](tests/) | 本机启动、部署、备份与证据工具，以及工程、安全和业务测试 |
-| [design/](design/) · [planning/](planning/) | PRD、HLD、LLD、原型、目标、实施任务和验收映射 |
-| [docs/](docs/README.md) | 开发、接口、数据、运维、发布和验收文档 |
-| [research/](research/README.md) | 竞品调研、资料目录、来源快照与压缩归档 |
+| [apps/web/](apps/web/) | React 工作台页面、路由和接口调用 |
+| [services/platform/](services/platform/) | FastAPI 服务、业务规则和 PostgreSQL 迁移 |
+| [apps/desktop/](apps/desktop/) · [apps/browser-extension/](apps/browser-extension/) · [services/device-executor/](services/device-executor/) | HeySenly 桌面客户端、浏览器扩展与本机设备执行 |
+| [packages/contracts/](packages/contracts/) | 基于共享 Schema 生成的 Web 接口类型 |
+| [deploy/](deploy/) · [tests/](tests/) | 本机运行与部署脚本、工程和业务测试 |
 
-## 开发与验收
+阅读[贡献指南](CONTRIBUTING.md)了解检查命令与提交要求。查询原型、架构、API、数据结构或运维手册时，从[文档目录](docs/README.md)进入。
 
-- 安装、构建与测试见[工程说明](docs/engineering.md)和[贡献指南](CONTRIBUTING.md)。
-- API、SSE、核心数据表和运维指南见[交付文档目录](docs/README.md)。
-- 需求和页面范围见 [PRD V1.7.0](design/PRD.md)及[完成目标](planning/完成目标.md)。进度、准入和剩余验收以[实施任务](planning/implementation-tasks.md)为准。FR16 独立预测服务保持 `INACTIVE`，企业生产接入保持 `NOT_RUN`。
-
-自有代码采用 [Apache-2.0](LICENSE)。第三方组件、研究资料与设计文件的使用范围见[第三方说明](THIRD_PARTY.md)。安全问题使用[私密报告渠道](SECURITY.md)。
+自有代码采用 [Apache-2.0](LICENSE)。引用或分发第三方资料时请查看[第三方说明](THIRD_PARTY.md)。安全问题可通过[私密渠道](SECURITY.md)报告。

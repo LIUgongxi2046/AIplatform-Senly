@@ -22,7 +22,7 @@
 | 启动脚本报告 Unix socket 路径过长 | 为 `SENLY_DEMO_SOCKET_DIR` 指定较短的本机专用路径。确认父目录由运行用户管理 |
 | 本机 Web 端口无法监听 | 知识案例使用端口 5199。检查当前监听者，使用通用启动手册配置其他实例 |
 | 等待平台启动超时 | 检查本次运行目录的 `platform.log`、`migrations.log` 与 `postgres.log`，核对后台进程、依赖和本机资源，再启动新的独立实例 |
-| HTTPS 客户端无法验证证书 | 使用当次运行目录的 `runtime/private/localhost-cert.pem` 校验证书，完整示例见[知识审核脚本](../../deploy/knowledge_example.py) |
+| 浏览器或 HTTPS 客户端提示证书不受信任 | 核对地址为本机 `https://localhost:5199`，验证当次运行生成的 `runtime/private/localhost-cert.pem` 后设置本机信任。命令行客户端可直接指定该证书作为信任来源，见[知识审核脚本](../../deploy/knowledge_example.py) |
 | 上报成功后员工无法读取 | 核对独立审核结论、发布后的知识编号、可见组织、生效期限、索引状态与当前权限 |
 | 会话返回 HTTP 401 或写入返回权限错误 | 核对当前登录、组织及岗位。浏览器写入检查请求来源、会话 Cookie 和 `X-CSRF-Token` |
 | Run 停在人工等待或 SSE 断开 | 读取同一 Run 的快照与 Wait 状态，按原记录提交决定或根据服务端游标恢复事件 |

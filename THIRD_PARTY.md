@@ -8,5 +8,5 @@
 | 页面附带的 JavaScript 与样式资源 | [vendor 目录](apps/web/public/prototype/assets/vendor/)随附相关组件的许可证与依赖声明。分发相关资源时一并保留。 |
 | npm 与 Python 依赖 | 安装版本分别记录在 [package-lock.json](package-lock.json) 与 [uv.lock](uv.lock)。分发构建物时核查其中实际包含的软件包及其许可证。 |
 | 上游项目的 README 与技术文档 | [研究资料目录](research/library/opensource/)按项目保存上游文本、版本资料和许可文件。各项目的附加使用条件分别适用。 |
-| 厂商 PDF、网页快照、图片、提取文本与研究压缩包 | [来源清单](research/inventory.json)记录原文位置，[研究归档](research/archive/)保存历史压缩包。复用时请向原权利人核实再分发许可。 |
+| 厂商 PDF、网页快照、图片与提取文本 | [来源清单](research/inventory.json)记录原文位置与获取版本。复用时请向原权利人核实再分发许可。 |
 | 企业规划、产品说明书及其他设计材料 | 自有代码的许可范围仅覆盖代码。分发文档和其中的第三方内容需要分别确认授权。 |

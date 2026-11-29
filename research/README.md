@@ -11,7 +11,6 @@
 | [公开方案阅读笔记](公开方案阅读笔记.md) | PDF 阅读位置、网页资料价值、版本信息和待取得材料 | 阅读原始方案 |
 | [公开资料下载目录](资料目录.md) | 每份资料的本地路径、来源、文件类型、页数与文本数量 | 查找下载资料 |
 | [机器可读目录](inventory.json) | URL、下载时间、SHA-256、commit、PDF 页数与文本检查结果 | 校验文件与追踪版本 |
-| [历史资料包](archive/enterprise-ai-research-2026-11-06.zip)及 [SHA-256](archive/enterprise-ai-research-2026-11-06.zip.sha256) | 2026 年 11 月 6 日调研资料归档 | 核对归档文件和来源版本 |
 
 **已下载内容**
 
@@ -25,7 +24,6 @@
 | research/library/web | 官方网页快照、正文文本、页面链接与来源信息 |
 | research/library/opensource | 固定 commit 的仓库文档与许可证 |
 | research/scripts | 下载、校验与打包脚本 |
-| research/archive | 已归档的研究压缩包及同目录 SHA-256 文件 |
 | .research_work | 本地中间结果与依赖环境，已加入 .gitignore，未加入资料包 |
 
 **阅读与使用顺序**
@@ -64,4 +62,4 @@ MaxKB 的 PDF 路径标注 2025-06，JDGenie 论文为 2025 年资料，百度 R
 
 已有文件会验证 SHA-256；源文件使用固定 commit 的部分可以追踪到调研版本。网页和部分 PDF 地址会随厂商更新而变化，因此应保留当前文件与元数据。
 
-重新打包时执行 `python3 research/scripts/prepare_package.py`。脚本核验已登记原件的 SHA-256，并将新文件写入 `.research_work/research-package/`。已有资料包的归档路径见上表。资料包内使用仓库相对路径组织资料。
+需要离线资料包时，在项目根目录执行 `python3 research/scripts/prepare_package.py`。脚本核验已登记原件的 SHA-256，并在 `.research_work/research-package/` 输出压缩包和对应校验文件。包内使用仓库相对路径组织资料。
