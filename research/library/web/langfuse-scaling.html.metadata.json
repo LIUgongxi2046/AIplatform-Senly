@@ -4,8 +4,10 @@
   "file": "web/langfuse-scaling.html",
   "source_type": "官方部署文档",
   "final_url": "https://langfuse.com/self-hosting/configuration/scaling",
-  "bytes": 433893,
-  "sha256": "2fce80e298e42172138a71b53de6332a21af39c734c8f9284bd5ace141f0b939",
+  "bytes": 433894,
+  "sha256": "340f8dcc065990f0d3f0b047a33ae3fec90d8f9219e2eb3d234ae2a4a677dbd0",
+  "upstream_sha256": "2fce80e298e42172138a71b53de6332a21af39c734c8f9284bd5ace141f0b939",
+  "distribution_note": "公开副本已隐去网页分析服务标识。",
   "downloaded_at": "2026-11-06T15:48:41.102797+08:00",
   "content_type": "text/html; charset=utf-8",
   "text_characters": 18977

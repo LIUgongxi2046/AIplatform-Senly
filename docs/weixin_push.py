@@ -5,14 +5,15 @@
 """
 import base64
 import json
+import os
 import re
 import sys
 import time
 
 import requests
 
-APPID = "wx8ca6924f787e0eed"
-APPSECRET = "1026a3e385ffa49599d530bb1e304521"
+APPID = os.environ["WECHAT_APP_ID"]
+APPSECRET = os.environ["WECHAT_APP_SECRET"]
 API = "https://api.weixin.qq.com"
 
 DOC_TITLE = "Senly AI 中台产品功能说明书"
@@ -29,7 +30,7 @@ def get_token(force=False):
         "grant_type": "client_credential", "appid": APPID, "secret": APPSECRET,
     }, timeout=30).json()
     if "access_token" not in r:
-        print("获取 token 失败:", r, file=sys.stderr)
+        print("获取凭据失败，服务错误码", r.get("errcode"), file=sys.stderr)
         sys.exit(1)
     token_cache["token"] = r["access_token"]
     token_cache["ts"] = time.time()
@@ -82,7 +83,7 @@ def main():
             if r.get("errcode") in (40001, 42001, 40014):
                 token = get_token(force=True)
                 continue
-            print(f"图片 {img['idx']} 上传失败(第{attempt+1}次):", r, file=sys.stderr)
+            print(f"图片 {img['idx']} 上传失败，服务错误码", r.get("errcode"), file=sys.stderr)
             time.sleep(1.5)
         else:
             print(f"图片 {img['idx']} 重试耗尽，中止", file=sys.stderr)
@@ -111,10 +112,10 @@ def main():
                 files={"media": (f"cover.{cover['ext']}", cover_data,
                                  f"image/{cover['ext']}")})
     if "media_id" not in r:
-        print("封面上传失败:", r, file=sys.stderr)
+        print("封面上传失败，服务错误码", r.get("errcode"), file=sys.stderr)
         sys.exit(1)
     thumb_media_id = r["media_id"]
-    print("封面素材 media_id:", thumb_media_id)
+    print("封面上传成功")
 
     # ---- 4. 组装草稿 ----
     articles = []
@@ -142,10 +143,17 @@ def main():
                       data=body,
                       headers={"Content-Type": "application/json"}, timeout=120).json()
     if "media_id" not in r:
-        print("新建草稿失败:", r, file=sys.stderr)
+        print("新建草稿失败，服务错误码", r.get("errcode"), file=sys.stderr)
         sys.exit(1)
-    print("草稿创建成功! media_id:", r["media_id"])
+    print("草稿创建成功")
 
 
 if __name__ == "__main__":
+    def report_failure(kind, error, traceback):
+        if isinstance(error, requests.RequestException):
+            print("微信服务请求失败", kind.__name__, file=sys.stderr)
+        else:
+            sys.__excepthook__(kind, error, traceback)
+
+    sys.excepthook = report_failure
     main()

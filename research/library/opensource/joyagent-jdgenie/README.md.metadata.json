@@ -7,9 +7,11 @@
   "commit": "2417e0b8b636d941ad5fb14c59b20dddfef5375d",
   "original_path": "README.md",
   "final_url": "https://raw.githubusercontent.com/jd-opensource/joyagent-jdgenie/2417e0b8b636d941ad5fb14c59b20dddfef5375d/README.md",
-  "bytes": 21104,
-  "sha256": "be98aa2744f6c8b377f9321330b1f1efa2214b8ca0567d0bceca1f1f6f719ff0",
+  "bytes": 14348,
+  "sha256": "ec7fd55fe8bdf58e815a608d546ed057e15d0645ede1ceea69641afc5b0f92fc",
+  "upstream_sha256": "be98aa2744f6c8b377f9321330b1f1efa2214b8ca0567d0bceca1f1f6f719ff0",
+  "distribution_note": "公开副本保留文字说明，演示视频请查阅上游 README。",
   "downloaded_at": "2026-11-06T15:46:23.923730+08:00",
   "content_type": "text/plain; charset=utf-8",
-  "text_characters": 17356
+  "text_characters": 10520
 }

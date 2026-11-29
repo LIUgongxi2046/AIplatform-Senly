@@ -1,1 +1,1 @@
- http://127.0.0.1:3082/?token=ZAARE7W_Eyymxo-4kI5Gu5zjvN54JRn_ZaXm2Xx04hs
+需要访问 dsh 时，请从维护者提供的私密渠道获取本次服务入口。

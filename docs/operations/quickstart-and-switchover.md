@@ -11,7 +11,9 @@
 | PostgreSQL | 18 系列 | 本机验证启用 Unix Socket（禁用 TCP 暴露）及行级隔离与租约触发器 |
 | 包管理器 | `uv` / `npm` | 所有依赖、锁文件与脚本严格从项目根目录维护 |
 
-## 2. 本地 SIMULATED 一键启动步骤
+## 2. 本地 SIMULATED 环境
+
+知识审核案例及独立数据库的一键启动命令见[仓库首页](../../README.md)。需要逐项配置服务时按以下步骤操作。
 
 以下命令均在项目根目录执行，临时缓存写入 `.research_work/`。
 
@@ -46,7 +48,7 @@ export SENLY_TEST_DATABASE_URL="$SENLY_DATABASE_URL"
 export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/senly_local?host=$PWD/.s/pg-local&port=55455"
 ```
 
-预期迁移至当前最新头部修订 `0142_data_product_revisions (head)`（共 285 张业务与治理表），并创建全部受限运行角色（`NOSUPERUSER NOBYPASSRLS`）。
+执行 `.venv/bin/python -m alembic heads`，核对其唯一修订与 `alembic current` 输出一致，并确认受限运行角色具有 `NOSUPERUSER NOBYPASSRLS` 属性。
 
 ### 2.3 启动后端平台服务、Web 前端与 HeySenly 桌面端
 
@@ -54,6 +56,7 @@ export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/sen
 
 ```bash
 # 终端 1：启动平台模拟与真实 CP01 模型网关服务（默认端口 8780）
+.venv/bin/python -m deploy.tokenizer --encoding cl100k_base --encoding o200k_base --output .research_work/local-tokenizer.json
 .venv/bin/python -m deploy.simulation \
   --mode SIMULATED \
   --port 8780 \
@@ -63,7 +66,9 @@ export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/sen
 
 # 终端 2：构建并启动前端三大工作台（默认端口 5173）
 npm --prefix apps/web run build
-npm --prefix apps/web run dev -- --host 127.0.0.1 --port 5173
+SENLY_C05_SIMULATION_OUTPUT="$PWD/.research_work/local-run" \
+SENLY_C05_BACKEND_ORIGIN="http://127.0.0.1:8780" \
+SENLY_C05_WEB_BUILD="$PWD/apps/web/dist/app" node tests/web/runtime-server.mjs
 
 # 终端 3：启动本地设备执行服务（Device Executor）
 SENLY_NATIVE_SOCKET=".s/executor.sock" \

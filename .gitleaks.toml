@@ -1,0 +1,11 @@
+title = "Senly credential scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "wechat-app-secret"
+description = "WeChat application secret"
+regex = '''(?i)(?:wechat[_-]?)?app[_-]?secret\s*["']?\s*[:=]\s*["']([0-9a-f]{32})["']'''
+secretGroup = 1
+keywords = ["secret"]
