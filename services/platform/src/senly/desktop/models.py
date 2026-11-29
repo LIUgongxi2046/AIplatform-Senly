@@ -1,9 +1,74 @@
+import re
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+_MODIFIER_ALIASES: dict[str, str] = {
+    "ctrl": "Control",
+    "control": "Control",
+    "cmd": "Command",
+    "command": "Command",
+    "meta": "Super",
+    "super": "Super",
+    "commandorcontrol": "CommandOrControl",
+    "cmdorctrl": "CommandOrControl",
+    "alt": "Alt",
+    "option": "Alt",
+    "opt": "Alt",
+    "shift": "Shift",
+}
+
+_NAMED_KEYS: dict[str, str] = {
+    "space": "Space",
+    "tab": "Tab",
+    "enter": "Return",
+    "return": "Return",
+    "esc": "Escape",
+    "escape": "Escape",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageup": "PageUp",
+    "pagedown": "PageDown",
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right",
+    "plus": "Plus",
+    "minus": "Minus",
+}
+
+
+def normalize_shortcut_key(raw: str) -> str:
+    parts = [part.strip() for part in raw.split("+") if part.strip()]
+    if not parts:
+        raise ValueError("唤起快捷键不能为空")
+    modifiers: list[str] = []
+    main_keys: list[str] = []
+    for part in parts:
+        lower = part.lower()
+        if lower in _MODIFIER_ALIASES:
+            canonical = _MODIFIER_ALIASES[lower]
+            if canonical not in modifiers:
+                modifiers.append(canonical)
+            continue
+        if lower in _NAMED_KEYS:
+            main_keys.append(_NAMED_KEYS[lower])
+        elif re.fullmatch(r"[a-z0-9]", lower):
+            main_keys.append(lower.upper())
+        elif re.fullmatch(r"f(?:[1-9]|1[0-9]|2[0-4])", lower):
+            main_keys.append(lower.upper())
+        else:
+            raise ValueError(f"不支持的快捷键按键: {part}")
+    if not modifiers or len(main_keys) != 1:
+        raise ValueError("快捷键必须包含至少一个修饰键（如 Ctrl/Cmd/Alt/Shift）与唯一主键")
+    return "+".join([*modifiers, main_keys[0]])
 
 
 class DesktopSessionState(StrEnum):
@@ -119,6 +184,11 @@ class AssistantSettingsInput(BaseModel):
     continuous_listening: bool
     reading_speed: Annotated[str, Field(min_length=1, max_length=16)]
 
+    @field_validator("shortcut_key")
+    @classmethod
+    def validate_shortcut_key(cls, value: str) -> str:
+        return normalize_shortcut_key(value)
+
 
 class AssistantSettingsView(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -155,8 +225,33 @@ class ClientReleaseView(BaseModel):
     signer: str | None
     checksum: str | None
     install_doc_ref: str | None
+    display_name: str | None = None
+    package_format: str | None = None
+    file_name: str | None = None
+    size_bytes: int | None = None
+    download_url: str | None = None
     version: str
     updated_at: datetime
+
+
+class ClientReleaseVerifyView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    release_id: UUID
+    platform: str
+    architecture: str | None
+    verified: bool
+    expected_sha256: str | None
+    actual_sha256: str | None
+    file_name: str | None
+    file_count: int
+    size_bytes: int
+    missing_entries: list[str]
+    signer: str | None = None
+    signature_mode: str | None = None
+    signature_verified: bool = False
+    signature_detail: str | None = None
+    checked_at: datetime
 
 
 class ClientReleasePage(BaseModel):

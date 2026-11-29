@@ -418,12 +418,37 @@ export function listSteps(
     api,
     `/api/v1/runs/${encodeURIComponent(run_id)}/steps`,
     signal,
-    (value): value is StepPage =>
-      record(value) &&
-      array(value.items) &&
-      value.items.every(step) &&
-      text(value.as_of),
+    isStepPage,
   );
+}
+
+function isStepPage(value: unknown): value is StepPage {
+  return record(value) && array(value.items) && value.items.every(step) && text(value.as_of);
+}
+
+export type SubmissionStep = Pick<StepView, "step_id" | "node_key" | "status">;
+
+export function submittedSteps(api: ApiClient, application: string, manifest: string, key: string, signal: AbortSignal) {
+  return readJson(api, `/api/v1/applications/${encodeURIComponent(application)}/submissions/${encodeURIComponent(key)}/steps?${new URLSearchParams({manifest_id: manifest})}`, signal,
+    (value): value is SubmissionStep[] => Array.isArray(value) && value.every(item =>
+      record(item) && text(item.step_id) && text(item.node_key) && text(item.status)));
+}
+
+export interface Activity { total: number; succeeded: number; unmetered: number }
+
+export async function applicationActivity(api: ApiClient, ids: string[], started: string, signal: AbortSignal) {
+  const counts: Record<string, Activity> = {};
+  for (let index = 0; index < ids.length; index += 100) {
+    const batch = ids.slice(index, index + 100);
+    const params = new URLSearchParams({created_after: started});
+    for (const id of batch) params.append("application_id", id);
+    const values = await readJson(api, `/api/v1/runtime/application-activity?${params}`, signal,
+      (value): value is Record<string, Activity> => record(value) && Object.entries(value).every(([id, entry]) =>
+        batch.includes(id) && record(entry) && [entry.total, entry.succeeded, entry.unmetered].every(
+          n => typeof n === "number" && Number.isSafeInteger(n) && n >= 0)));
+    Object.assign(counts, values);
+  }
+  return counts;
 }
 
 export function getStep(

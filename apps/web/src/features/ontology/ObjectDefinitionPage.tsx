@@ -95,7 +95,7 @@ export function ObjectDefinitionPage({
       },
     );
   };
-  if (existing.isPending) return <StatusPanel state="loading" />;
+  if (existing.isLoading) return <StatusPanel state="loading" />;
   if (existing.isError) return <ErrorPanel error={existing.error} />;
   const matched = existing.data?.items.find(
     (item) => item.identifier === identifier,

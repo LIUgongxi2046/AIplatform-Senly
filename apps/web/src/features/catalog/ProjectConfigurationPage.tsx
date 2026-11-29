@@ -14,7 +14,10 @@ import { PageHead, icon } from "../../shell/ShellChrome";
 import { ApplicationSchemaFields } from "./ApplicationSchemaFields";
 import { DependencyBindingDialog } from "./DependencyBindingDialog";
 import { InferencePolicyForm } from "./InferencePolicyForm";
-import { loadProjectConfiguration } from "./api";
+import { projectConfigurationQuery, readAll } from "./api";
+import { projectTabs } from "../../app/routes";
+import {ProjectTabs} from "../../shell/ProjectTabs";
+import { modelPageValidator } from "../model_gateway/api";
 import { loadDependencyOptions } from "./dependency-options";
 import type { ReadToolChoice } from "./dependency-options";
 import {
@@ -24,16 +27,6 @@ import {
   projectStage,
   projectTypes,
 } from "./project-directory";
-
-const projectTabs = [
-  ["D02", "配置与依赖"],
-  ["F02", "构建"],
-  ["D03", "调试"],
-  ["J01", "评估"],
-  ["D08", "发布与接入"],
-  ["D05", "版本"],
-  ["D09", "环境"],
-] as const;
 
 function Panel({
   title,
@@ -353,11 +346,12 @@ export default function ProjectConfigurationPage({
     ? `/${returnTo.replace(/^#\/?/, "")}`
     : "/D01";
   const [receipt, setReceipt] = useState<ApplicationView | null>(null);
-  const query = useQuery({
-    queryKey: resourceKey(context, "project-configuration", projectId ?? ""),
+  const query = useQuery(projectConfigurationQuery(api, context, projectId ?? ""));
+  const modelQuery = useQuery({
+    queryKey: resourceKey(context, "configuration-models"),
+    staleTime: 15_000,
     enabled: Boolean(projectId),
-    queryFn: ({ signal }) =>
-      loadProjectConfiguration(api, context, projectId ?? "", signal),
+    queryFn: ({signal}) => readAll(q => api.read(`/api/v1/models?${q}`, modelPageValidator, signal)),
   });
 
   const title = (
@@ -378,10 +372,11 @@ export default function ProjectConfigurationPage({
         <StatusPanel state="empty">请从开发项目目录选择一个项目。</StatusPanel>
       </div>
     );
-  if (query.isPending)
+  if (query.isLoading)
     return (
       <div className="dev4">
         {title}
+        <ProjectTabs id="D02" params={params} />
         <StatusPanel state="loading" />
       </div>
     );
@@ -389,7 +384,8 @@ export default function ProjectConfigurationPage({
     return (
       <div className="dev4">
         {title}
-        <ErrorPanel error={query.error} />
+        <ProjectTabs id="D02" params={params} />
+        <ErrorPanel error={query.error} onRead={query.refetch} />
       </div>
     );
 
@@ -397,10 +393,10 @@ export default function ProjectConfigurationPage({
     project,
     projects,
     applications,
-    models,
     editable,
     readableSchemaRefs,
   } = query.data;
+  const models = modelQuery.data;
   const application = selectedApplication
     ? applications.find((item) => item.application_id === selectedApplication)
     : applications[0];
@@ -409,7 +405,7 @@ export default function ProjectConfigurationPage({
       project,
       target,
       source,
-      target === "F02" ? application?.application_id : undefined,
+      application?.application_id,
     );
   const changeProject = (id: string) => {
     const query = new URLSearchParams({ project: id });
@@ -522,7 +518,8 @@ export default function ProjectConfigurationPage({
                 receipt.revision === application.revision && (
                   <p role="status">已保存应用草稿 r{receipt.revision}</p>
                 )}
-              <InferencePolicyForm
+              {modelQuery.isError ? <ErrorPanel error={modelQuery.error} onRead={modelQuery.refetch} />
+                : !models ? <StatusPanel state="loading" /> : <InferencePolicyForm
                 key={`${application.application_id}/${application.version}`}
                 api={api}
                 application={application}
@@ -532,9 +529,9 @@ export default function ProjectConfigurationPage({
                 reload={async () => {
                   await query.refetch({ throwOnError: true });
                 }}
-              />
+              />}
             </Panel>
-            <FixedDependencies
+            {models && <FixedDependencies
               key={application.application_id}
               api={api}
               context={context}
@@ -543,7 +540,7 @@ export default function ProjectConfigurationPage({
               source={source}
               editable={editable.includes(application.application_id)}
               saved={saved}
-            />
+            />}
           </section>
           <ConfigurationFacts
             api={api}
@@ -555,7 +552,6 @@ export default function ProjectConfigurationPage({
               to("D03") +
               "&" +
               new URLSearchParams({
-                application: application.application_id,
                 revision: application.revision,
               })
             }

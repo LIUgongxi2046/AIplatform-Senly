@@ -120,6 +120,12 @@ from senly.conversation.service import ConversationService
 from senly.data.api import install_data
 from senly.data.service import seed_reference_data as seed_data_reference
 from senly.desktop.api import install_desktop
+from senly.desktop.models import DesktopSessionCreateInput
+from senly.desktop.service import Desktop as DesktopService
+from senly.desktop.service import seed_reference_data as seed_desktop_reference
+from senly.followup.api import install_followup
+from senly.followup.models import FollowupView
+from senly.followup.service import seed_reference_data as seed_followup_tasks
 from senly.fulfillment.api import install_fulfillment
 from senly.fulfillment.authority import DatabaseRunStateReader, OperationsSubmissionAuthority
 from senly.fulfillment.models import (
@@ -143,8 +149,13 @@ from senly.fulfillment.runtime_receipts import (
 from senly.fulfillment.service import Fulfillment, FulfillmentFailure
 from senly.governance.audit import AuditEventDraft, AuditStore
 from senly.identity.access_requests import AccessRequestService, install_access_requests
+from senly.identity.admin_rbac import AdminRbacService, install_admin_rbac
 from senly.identity.application import create_application
-from senly.identity.authorization import require_current_authorization, trusted_request_identity
+from senly.identity.authorization import (
+    authorize_transaction_resource,
+    require_current_authorization,
+    trusted_request_identity,
+)
 from senly.identity.directory import IdentityDirectory, install_identity_directory
 from senly.identity.directory_export import IdentityDirectoryExport, install_identity_exports
 from senly.identity.errors import IdentityFailure
@@ -189,6 +200,9 @@ from senly.integration.action_api import install_action_reads, read_action
 from senly.integration.action_intents import record_dispatch
 from senly.knowledge.api import install_knowledge
 from senly.knowledge.service import KnowledgeService
+from senly.membership.api import install_membership
+from senly.membership.models import CampaignView
+from senly.membership.service import seed_reference_data as seed_membership_data
 from senly.metering.approval import BudgetApprovalService
 from senly.metering.models import BudgetDefinition, NativeMeasurement
 from senly.metering.queries import MeteringQueries
@@ -258,8 +272,6 @@ from senly.operations.models import (
 )
 from senly.operations.service import Operations, OperationsFailure, decimal_text
 from senly.opportunities.api import install_opportunities
-from senly.readiness.api import install_readiness
-from senly.readiness.service import seed_reference_data as seed_readiness_data
 from senly.personal.api import install_notification_settings
 from senly.personal.authority import NotificationRecipientAuthority
 from senly.personal.delivery import WorkbenchDeliveries
@@ -289,6 +301,15 @@ from senly.pharmacy.models import (
 from senly.quality.api import install_evaluations
 from senly.quality.evaluation import EvaluationService
 from senly.quality.worker import EvaluationWorker
+from senly.readiness.api import install_readiness
+from senly.readiness.service import seed_reference_data as seed_readiness_data
+from senly.recall.api import install_recall
+from senly.recall.models import NoticeView, StoreTaskView
+from senly.recall.service import seed_reference_data as seed_recall_notices
+from senly.replenishment.api import install_replenishment
+from senly.replenishment.models import PlanAdoptInput, PlanView
+from senly.replenishment.service import ReplenishmentFailure
+from senly.replenishment.service import seed_reference_data as seed_replenishment_plans
 from senly.runtime.admission import ActionPublication, NodeDefinition, SimulatedManifestProvider
 from senly.runtime.api import install_runtime
 from senly.runtime.cron import (
@@ -316,19 +337,6 @@ from senly.runtime.trigger_events import CronInputTemplate, TriggerPublication
 from senly.runtime.webhooks import PublishedWebhook, WebhookReceiver
 from senly.runtime.wecom_message import WeComCredentials
 from senly.runtime.workflow_tools import WorkflowReadTool, WorkflowTools
-from senly.followup.api import install_followup
-from senly.followup.models import FollowupView
-from senly.followup.service import seed_reference_data as seed_followup_tasks
-from senly.membership.api import install_membership
-from senly.membership.models import CampaignView
-from senly.membership.service import seed_reference_data as seed_membership_data
-from senly.recall.api import install_recall
-from senly.recall.models import NoticeView, StoreTaskView
-from senly.recall.service import seed_reference_data as seed_recall_notices
-from senly.replenishment.api import install_replenishment
-from senly.replenishment.models import PlanAdoptInput, PlanView
-from senly.replenishment.service import ReplenishmentFailure
-from senly.replenishment.service import seed_reference_data as seed_replenishment_plans
 from senly.semantics.api import install_semantics
 from senly.semantics.models import MetricView as SemanticMetricView
 from senly.semantics.service import seed_reference_data as seed_semantics_data
@@ -364,14 +372,24 @@ from uvicorn.protocols.http.h11_impl import H11Protocol, RequestResponseCycle
 
 from deploy.preview_login import (
     ACCOUNTS,
+    ADMIN,
     BUSINESS,
     DEVELOPMENT,
+    DISPLAY_NAMES,
     ROLE_ACTIONS,
+    SUPER,
     install_simulated_authorization,
     new_passwords,
     prepare_subjects,
 )
-from deploy.real_model_adapter import RealModelConversationAdapter, RealModelSettings
+from deploy.preview_organization import seed_preview_organization
+from deploy.real_model_adapter import (
+    RealModelConversationAdapter,
+    RealModelSettings,
+    build_default_test_model_resources,
+    load_default_test_model_configs,
+    seed_default_test_models,
+)
 from deploy.simulation_cursor_keys import CursorConsumer, restore_cursor_keys
 from deploy.simulation_model_verification import (
     SUBJECT as MODEL_VERIFICATION_SUBJECT,
@@ -787,8 +805,15 @@ def create_certificate(private: Path) -> None:
 
 
 @contextmanager
-def identity_environment(key: RSAKey, origin: str) -> Generator[IdentityEnvironment]:
-    yield from create_environment(key, use_postgres=True, web_origin=origin)
+def identity_environment(
+    key: RSAKey, origin: str, *, auto_bind_default_scope: bool = False
+) -> Generator[IdentityEnvironment]:
+    yield from create_environment(
+        key,
+        use_postgres=True,
+        web_origin=origin,
+        auto_bind_default_scope=auto_bind_default_scope,
+    )
 
 
 def run(settings: SimulationSettings) -> None:
@@ -802,9 +827,15 @@ def run(settings: SimulationSettings) -> None:
     )
     if checkpoint is not None and checkpoint.web_origin != web_origin:
         raise ValueError("恢复入口与原浏览器来源不一致")
+    enable_preview_evaluation = (
+        checkpoint is not None and settings.preview_accounts
+        and checkpoint.configuration.get("evaluation_worker_subject") is None
+        and settings.evaluation_worker_subject == "simulation-evaluation-worker"
+    )
     if checkpoint is not None and {
         "preview_accounts": False, "model_verification": False,
         "evaluation_worker_subject": None, **checkpoint.configuration,
+        **({"evaluation_worker_subject": settings.evaluation_worker_subject} if enable_preview_evaluation else {}),
     } != (
         settings.model_dump(mode="json", exclude={"resume"})
     ):
@@ -819,10 +850,16 @@ def run(settings: SimulationSettings) -> None:
     scenario = cast(Scenario, module.scenario)
     if checkpoint is None:
         signing_key = RSAKey.generate_key(2048, parameters={"kid": str(uuid4()), "alg": "RS256"})
-        identity_context = identity_environment(signing_key, web_origin)
+        identity_context = identity_environment(
+            signing_key,
+            web_origin,
+            auto_bind_default_scope=settings.preview_accounts,
+        )
     else:
         identity_context = contextmanager(restore_environment)(
-            checkpoint.identity_material, database_url=os.environ["SENLY_IDENTITY_DATABASE_URL"]
+            checkpoint.identity_material,
+            database_url=os.environ["SENLY_IDENTITY_DATABASE_URL"],
+            auto_bind_default_scope=settings.preview_accounts,
         )
     with ExitStack() as resources:
         owner_flags = os.O_RDWR | os.O_NOFOLLOW
@@ -1058,10 +1095,23 @@ def run(settings: SimulationSettings) -> None:
 
         preview_passwords: dict[str, str] = {}
         preview_subjects: dict[str, str] = {}
+        admin_rbac_holder: list[AdminRbacService] = []
+        preview_resource_actions: dict[UUID, set[str]] = {}
         install_simulated_authorization(
             app,
             environment,
             (preview_passwords, preview_subjects) if settings.preview_accounts else None,
+            dynamic_verifier=(
+                (
+                    lambda username, pw: (
+                        admin_rbac_holder[0].verify_dynamic_login(username, pw)
+                        if admin_rbac_holder
+                        else (None, None)
+                    )
+                )
+                if settings.preview_accounts
+                else None
+            ),
         )
 
         if not isinstance(environment.store, PostgresIdentityStore):
@@ -1200,7 +1250,8 @@ def run(settings: SimulationSettings) -> None:
             evaluation_record = identity_store.read_identity(
                 environment.settings.issuer, settings.evaluation_worker_subject,
             )
-            if checkpoint is None:
+            preview_evaluation_id = uuid5(organization_id, settings.evaluation_worker_subject)
+            if checkpoint is None or (enable_preview_evaluation and evaluation_record is None):
                 if evaluation_record is not None:
                     raise ValueError("评估服务账号已被其他身份使用")
                 ownership = worker_record.service_ownership
@@ -1209,7 +1260,7 @@ def run(settings: SimulationSettings) -> None:
                 identity_store.put_identity(worker_record.model_copy(update={
                     "subject": settings.evaluation_worker_subject,
                     "principal": PrincipalView(
-                        principal_id=uuid4(), kind=Kind.SERVICE,
+                        principal_id=preview_evaluation_id if enable_preview_evaluation else uuid4(), kind=Kind.SERVICE,
                         display_name="SIMULATED质量评估服务", status="Active",
                     ),
                     "memberships": (membership.model_copy(update={"membership_id": uuid4()}),),
@@ -1218,6 +1269,7 @@ def run(settings: SimulationSettings) -> None:
                     "delegations": (),
                 }))
             elif (evaluation_record is None or evaluation_record.principal.kind is not Kind.SERVICE
+                  or (enable_preview_evaluation and evaluation_record.principal.principal_id != preview_evaluation_id)
                   or not evaluation_record.enabled):
                 raise ValueError("原评估服务身份不可使用")
         worker_token: SecretStr | None = None
@@ -1251,6 +1303,8 @@ def run(settings: SimulationSettings) -> None:
             new_actions = tuple(
                 action for action in dict.fromkeys(actions) if action not in current_actions
             )
+            for action in actions:
+                preview_resource_actions.setdefault(resource_id, set()).add(action)
             if not new_actions:
                 return
             current = datetime.now(UTC)
@@ -1311,10 +1365,28 @@ def run(settings: SimulationSettings) -> None:
                 ),
             )
 
+        def current_session_scope(authenticated: AuthenticatedIdentity) -> SessionScope | None:
+            if authenticated.session_digest is None:
+                identity.read_current(authenticated, include_grants=False)
+                return None
+            with identity_store.transaction() as connection:
+                selected = identity_store.read_scope_in_transaction(connection, authenticated.session_digest)
+                now = datetime.now(UTC)
+                record = identity.validate_current(
+                    authenticated,
+                    lambda issuer, subject: identity_store.read_identity_in_transaction(
+                        connection, issuer, subject, restricted_locks=True, include_grants=selected is not None,
+                        scope_grant_at=(selected, now) if selected is not None else None,
+                    ),
+                    lambda issuer, token: identity_store.is_token_revoked_in_transaction(connection, issuer, token),
+                    lambda digest: identity_store.read_session_in_transaction(connection, digest, restricted_locks=True),
+                )
+                return selected if scope_is_current(selected, record, now) else None
+
         def runtime_access_request(
             authenticated: AuthenticatedIdentity, resource_id: UUID, action: str,
         ) -> AccessRequest:
-            selected = (identity.session_view(authenticated).current_scope
+            selected = (current_session_scope(authenticated)
                         if authenticated.transport == "SESSION" else None)
             bounds = (environment_id, organization_id, create_request.purpose)
             if selected is not None:
@@ -1398,7 +1470,10 @@ def run(settings: SimulationSettings) -> None:
             )
             authenticated = identity.authenticate(request, credentials)
             current = identity.read_current(authenticated)
-            selected = identity.session_view(authenticated).current_scope
+            selected = (identity_store.read_scope(authenticated.session_digest)
+                        if authenticated.session_digest is not None else None)
+            if not scope_is_current(selected, current, datetime.now(UTC)):
+                selected = None
             scope_version = None
             if selected is not None:
                 if (
@@ -1551,7 +1626,7 @@ def run(settings: SimulationSettings) -> None:
             authenticated = trusted_request_identity(request)
             if authenticated.transport != "SESSION":
                 return None
-            return identity.session_view(authenticated).current_scope
+            return current_session_scope(authenticated)
 
         def model_source_guard(
             request: Request, connection: Connection, model_ids: list[UUID], action: str
@@ -1566,11 +1641,13 @@ def run(settings: SimulationSettings) -> None:
             request: Request, resource_id: UUID, action: str
         ) -> TrustedExecutionContext | IdentityFailure:
             authenticated = authenticate_request(request)
-            return identity.check_authorization(
-                identity.read_current(authenticated),
-                runtime_access_request(authenticated, resource_id, action),
-                identity_store.read_identity,
+            access = runtime_access_request(authenticated, resource_id, action)
+            def read_grant(issuer: str, subject: str) -> IdentityRecord | None:
+                return identity_store.read_identity(issuer, subject, grant_for=access)
+            record = identity.validate_current(
+                authenticated, read_grant, identity_store.is_token_revoked, identity_store.read_session,
             )
+            return identity.check_authorization(record, access, read_grant)
 
         model_run_authority = ModelExportRunAuthority(
             runtime_engine, model_registry, identity, model_source_scope,
@@ -2342,42 +2419,30 @@ def run(settings: SimulationSettings) -> None:
             del resource
             return authorize(request, organization_id, action)
 
-        def grant_conversation_run_read(run_id: UUID) -> None:
+        def grant_conversation_resources(principal_id: UUID, permissions: list[tuple[UUID, str]]) -> None:
             with identity_store.transaction() as conn:
-                record = identity_store.read_identity_in_transaction(
-                    conn,
-                    environment.identity.issuer,
-                    environment.identity.subject,
-                    restricted_locks=True,
+                record = identity_store.read_principal_in_transaction(
+                    conn, environment_id, principal_id, restricted_locks=True,
                 )
                 if record is None:
-                    return
-                if any(
-                    item.resource_id == run_id
-                    and item.action == "run.read"
-                    and item.revoked_at is None
-                    for item in record.grants
-                ):
+                    raise LookupError("当前环境没有对应的会话发起人")
+                existing = {(item.resource_id, item.action) for item in record.grants
+                            if item.organization_id == organization_id and item.purpose == create_request.purpose}
+                missing = set(permissions) - existing
+                if not missing:
                     return
                 current_time = datetime.now(UTC)
-                grant_item = ResourceGrant(
-                    environment_id=environment_id,
-                    organization_id=organization_id,
-                    resource_id=run_id,
-                    action="run.read",
-                    purpose=create_request.purpose,
-                    grant_id=uuid4(),
-                    approval_ref=uuid4(),
-                    valid_from=current_time - timedelta(minutes=1),
-                    valid_until=current_time + policy_validity,
-                    revoked_at=None,
-                )
-                conn.execute(
-                    insert(identity_store.grant).values(
-                        **grant_item.model_dump(),
-                        principal_id=record.principal.principal_id,
+                for resource_id, action in sorted(missing):
+                    grant_item = ResourceGrant(
+                        environment_id=environment_id, organization_id=organization_id,
+                        resource_id=resource_id, action=action, purpose=create_request.purpose,
+                        grant_id=uuid4(), approval_ref=uuid4(),
+                        valid_from=current_time - timedelta(minutes=1),
+                        valid_until=current_time + policy_validity, revoked_at=None,
                     )
-                )
+                    conn.execute(insert(identity_store.grant).values(
+                        **grant_item.model_dump(), principal_id=principal_id,
+                    ))
                 new_policy_version = int(record.policy_version) + 1
                 conn.execute(
                     update(identity_store.principal)
@@ -2396,11 +2461,12 @@ def run(settings: SimulationSettings) -> None:
                     )
                     .values(policy_version=new_policy_version)
                 )
-                refreshed = identity_store.read_identity_in_transaction(
-                    conn, environment.identity.issuer, record.subject
-                )
-                if refreshed is not None:
-                    environment.identity = refreshed
+                if principal_id == environment.identity.principal.principal_id:
+                    refreshed = identity_store.read_identity_in_transaction(
+                        conn, environment.identity.issuer, record.subject
+                    )
+                    if refreshed is not None:
+                        environment.identity = refreshed
 
         real_model_settings = RealModelSettings.from_env()
         real_conversation_adapter: RealModelConversationAdapter | None = None
@@ -2419,7 +2485,7 @@ def run(settings: SimulationSettings) -> None:
                 tokenizer_cache=Path(os.environ["TIKTOKEN_CACHE_DIR"]),
                 valid_from=audit_policy.valid_from,
                 valid_until=audit_policy.valid_until,
-                grant_run_read=grant_conversation_run_read,
+                grant_run_resources=grant_conversation_resources,
                 purpose=create_request.purpose,
             )
             resources.callback(real_conversation_adapter.dispose)
@@ -2509,44 +2575,20 @@ def run(settings: SimulationSettings) -> None:
             authenticated = wire_authenticated.get()
             if authenticated is None:
                 raise IdentityFailure(401, "AUTHENTICATION_REQUIRED", "资产操作需要可信身份")
-            decision = identity.authorize(
-                authenticated,
-                AccessRequest(
-                    environment_id=context.environment_id,
-                    organization_id=context.organization_id,
-                    resource_id=resource_id,
-                    action=action,
-                    purpose=context.purpose,
-                    delegation_id=context.delegation_id,
-                ),
-            )
-            if (
-                decision.initiator_id != context.initiator_id
-                or decision.executor_id != context.executor_id
-                or decision.purpose != context.purpose
-            ):
-                raise PermissionError("资产授权与当前主体或用途不一致")
-            require_current_authorization(
-                connection, identity_store, identity, decision, resource_id, action,
+            decision, record = authorize_transaction_resource(
+                connection, identity_store, identity, context, resource_id, action,
                 restricted_locks=True, authenticated_identity=authenticated,
+                read_all_grants=False,
             )
+            if (decision.initiator_id, decision.executor_id) != (
+                context.initiator_id, context.executor_id
+            ):
+                raise PermissionError("资产授权与当前主体不一致")
             if authenticated.transport == "SESSION":
                 if authenticated.session_digest is None:
                     raise IdentityFailure(401, "AUTHENTICATION_REQUIRED", "资产操作缺少会话")
                 selected = identity_store.read_scope_in_transaction(
                     connection, authenticated.session_digest
-                )
-                record = identity.validate_current(
-                    authenticated,
-                    lambda issuer, subject: identity_store.read_identity_in_transaction(
-                        connection, issuer, subject, restricted_locks=True
-                    ),
-                    lambda issuer, token: identity_store.is_token_revoked_in_transaction(
-                        connection, issuer, token
-                    ),
-                    lambda digest: identity_store.read_session_in_transaction(
-                        connection, digest, restricted_locks=True
-                    ),
                 )
                 if (
                     selected is None or not scope_is_current(selected, record, datetime.now(UTC))
@@ -2894,16 +2936,25 @@ def run(settings: SimulationSettings) -> None:
                 if subj not in candidate_subjects:
                     candidate_subjects.append(subj)
             with identity_store.transaction() as conn:
-                target_record: IdentityRecord | None = None
-                for subj in candidate_subjects:
-                    rec = identity_store.read_identity_in_transaction(
-                        conn, environment.identity.issuer, subj, restricted_locks=True
-                    )
-                    if rec is not None and rec.principal.principal_id == principal_id:
-                        target_record = rec
-                        break
-                if target_record is None:
+                mapping = identity_store.external_identity
+                subjects = set(conn.scalars(select(mapping.c.external_subject).where(
+                    mapping.c.environment_id == environment_id,
+                    mapping.c.principal_id == principal_id,
+                    mapping.c.issuer == environment.identity.issuer,
+                    mapping.c.external_subject.in_(candidate_subjects),
+                )))
+                subject = next((item for item in candidate_subjects if item in subjects), None)
+                if subject is None:
                     return
+                conn.execute(select(identity_store.principal.c.principal_id).where(
+                    identity_store.principal.c.environment_id == environment_id,
+                    identity_store.principal.c.principal_id == principal_id,
+                ).with_for_update()).scalar_one()
+                target_record = identity_store.read_identity_in_transaction(
+                    conn, environment.identity.issuer, subject, restricted_locks=True
+                )
+                if target_record is None or target_record.principal.principal_id != principal_id:
+                    raise PermissionError("资源创建人的身份映射已经变化")
                 current = datetime.now(UTC)
                 existing = {
                     (item.resource_id, item.action)
@@ -3546,6 +3597,37 @@ def run(settings: SimulationSettings) -> None:
             "desktop.settings.read",
             "desktop.settings.write",
             "desktop.client_release.read",
+        )
+        audit_identity_engine = create_engine(
+            identity_store.engine.url.set(username="senly_c08_identity"),
+            hide_parameters=True,
+        )
+        resources.callback(audit_identity_engine.dispose)
+        admin_rbac = AdminRbacService(
+            engine=identity_store.engine,
+            audit_engine=audit_identity_engine,
+            identity_store=identity_store,
+            identity_service=identity,
+            audit=AuditStore(identity_schemas),
+            policies=policies,
+            environment_id=environment_id,
+            organization_id=organization_id,
+            primary_record=environment.identity,
+            role_actions_by_code={
+                "employee": ROLE_ACTIONS[BUSINESS],
+                "developer": ROLE_ACTIONS[DEVELOPMENT],
+                "governance": frozenset(g.action for g in environment.identity.grants),
+            },
+            extra_resources_provider=lambda: [
+                (rid, frozenset(acts)) for rid, acts in preview_resource_actions.items()
+            ],
+        )
+        admin_rbac_holder.append(admin_rbac)
+        install_admin_rbac(
+            app,
+            service=admin_rbac,
+            identity=identity,
+            preview_subjects=preview_subjects,
         )
         install_data(
             app,
@@ -5160,6 +5242,14 @@ def run(settings: SimulationSettings) -> None:
             subject: str, resource_id: UUID, actions: tuple[str, ...],
             *, preserve_revocation: bool = False,
         ) -> None:
+            grant_subject_resources(subject, [(resource_id, action) for action in actions],
+                                    preserve_revocation=preserve_revocation)
+
+        def grant_subject_resources(
+            subject: str, permissions: list[tuple[UUID, str]], *, preserve_revocation: bool = False,
+        ) -> None:
+            for resource_id, action in permissions:
+                preview_resource_actions.setdefault(resource_id, set()).add(action)
             resolved_subject = preview_subjects.get(subject, subject)
             with identity_store.transaction() as conn:
                 record = identity_store.read_identity_in_transaction(
@@ -5174,7 +5264,7 @@ def run(settings: SimulationSettings) -> None:
                     if item.revoked_at is None or preserve_revocation
                 }
                 additions: list[ResourceGrant] = []
-                for action in actions:
+                for resource_id, action in dict.fromkeys(permissions):
                     if (resource_id, action) not in existing:
                         additions.append(
                             ResourceGrant(
@@ -5324,6 +5414,8 @@ def run(settings: SimulationSettings) -> None:
         @app.middleware("http")
         async def grant_creator_owned_resources(request: Request, call_next: Any) -> Any:
             response = await call_next(request)
+            if not settings.preview_accounts:
+                return response
             if request.method != "POST" or response.status_code not in (201, 202):
                 return response
             path = request.url.path
@@ -5491,14 +5583,13 @@ def run(settings: SimulationSettings) -> None:
                     )
                     delegate_evaluation_for_worker(authenticated.subject, eval_id, run_id)
                 elif (
-                    path == "/api/v1/runs" or path.endswith("/debug-runs")
+                    path == "/api/v1/runs"
+                    or (path.endswith("/debug-runs") and payload.get("execution_state") != "Running")
                 ) and payload.get("run_id"):
                     run_uuid = UUID(payload["run_id"])
-                    grant_for_subject(
-                        authenticated.subject,
-                        run_uuid,
-                        ("run.read", "result.read", "usage.read"),
-                    )
+                    permissions = [
+                        (run_uuid, action) for action in ("run.read", "result.read", "usage.read")
+                    ]
                     with runtime_engine.begin() as step_conn:
                         set_scope(
                             step_conn, RunScope(environment_id, organization_id, run_uuid)
@@ -5511,8 +5602,7 @@ def run(settings: SimulationSettings) -> None:
                             ),
                             {"env": environment_id, "org": organization_id, "run": run_uuid},
                         ).scalars().all()
-                    for sid in step_ids:
-                        grant_for_subject(authenticated.subject, sid, ("result.read",))
+                    permissions.extend((sid, "result.read") for sid in step_ids)
                     with model_engine.begin() as model_conn:
                         model_conn.execute(
                             text(
@@ -5529,8 +5619,8 @@ def run(settings: SimulationSettings) -> None:
                             ),
                             {"env": environment_id, "org": organization_id, "run": run_uuid},
                         ).scalars().all()
-                    for cid in call_ids:
-                        grant_for_subject(authenticated.subject, cid, ("usage.read",))
+                    permissions.extend((cid, "usage.read") for cid in call_ids)
+                    grant_subject_resources(authenticated.subject, permissions)
             return StarletteResponse(
                 content=raw_body,
                 status_code=response.status_code,
@@ -5666,6 +5756,20 @@ def run(settings: SimulationSettings) -> None:
             finally:
                 wire_authenticated.reset(marker)
 
+        default_test_model_bundles = (
+            build_default_test_model_resources(
+                load_default_test_model_configs(
+                    Path(__file__).resolve().parents[1],
+                    local_provider_url=f"http://127.0.0.1:{settings.port}/__simulation/provider/",
+                ),
+                environment_id=environment_id,
+                organization_id=organization_id,
+                valid_from=audit_policy.valid_from,
+                valid_until=audit_policy.valid_until,
+            )
+            if settings.preview_accounts
+            else []
+        )
         if settings.model_verification:
             reconcile_engine = create_engine(
                 model_engine.url.set(username="senly_fr07_reconcile"), hide_parameters=True,
@@ -5674,6 +5778,29 @@ def run(settings: SimulationSettings) -> None:
             verification_canceller = VerificationCancellationReconciler(
                 reconcile_engine, model_registry, authorize_verification_cancellation,
             )
+            combined_endpoints = {
+                **{item.endpoint_ref: item.endpoint for item in default_test_model_bundles},
+                **(
+                    {real_conversation_adapter.endpoint_ref: real_conversation_adapter.endpoint}
+                    if real_conversation_adapter is not None
+                    else {}
+                ),
+            }
+            combined_secrets = tuple(
+                item.secret_version for item in default_test_model_bundles
+            ) + (
+                (real_conversation_adapter.secret_version,)
+                if real_conversation_adapter is not None
+                else ()
+            )
+            combined_tokenizers = {
+                **{item.endpoint_ref: item.tokenizer for item in default_test_model_bundles},
+                **(
+                    {real_conversation_adapter.endpoint_ref: real_conversation_adapter.tokenizer}
+                    if real_conversation_adapter is not None
+                    else {}
+                ),
+            }
             verification_runtime = SimulationModelVerification(
                 model_registry, model_results, assets,
                 Context(context_engine, AuditStore(identity_schemas), policies),
@@ -5692,18 +5819,9 @@ def run(settings: SimulationSettings) -> None:
                 credential_ref=model_references.credential_ref,
                 provider_credential=provider_credential,
                 valid_from=audit_policy.valid_from, valid_until=audit_policy.valid_until,
-                extra_endpoints=(
-                    {real_conversation_adapter.endpoint_ref: real_conversation_adapter.endpoint}
-                    if real_conversation_adapter is not None else None
-                ),
-                extra_secrets=(
-                    (real_conversation_adapter.secret_version,)
-                    if real_conversation_adapter is not None else ()
-                ),
-                extra_tokenizers=(
-                    {real_conversation_adapter.endpoint_ref: real_conversation_adapter.tokenizer}
-                    if real_conversation_adapter is not None else None
-                ),
+                extra_endpoints=combined_endpoints or None,
+                extra_secrets=combined_secrets,
+                extra_tokenizers=combined_tokenizers or None,
             )
             schema_debug.model_gateway = verification_runtime.gateway
 
@@ -7381,6 +7499,13 @@ def run(settings: SimulationSettings) -> None:
                 raise RuntimeError(
                     "SIMULATED库存审批决定未通过，状态码" + str(decided_response.status_code)
                 )
+            if settings.preview_accounts:
+                seed_desktop_reference(
+                    desktop_engine,
+                    environment_id,
+                    organization_id,
+                    actor_id=environment.identity.principal.principal_id,
+                )
             seeded["operations_case_number"] = "INV-0248"
             seeded["operations_approval_id"] = decided_response.json()["approval_id"]
             (settings.output / "domain-fixture.json").write_text(
@@ -8456,6 +8581,84 @@ def run(settings: SimulationSettings) -> None:
             finally:
                 cleanup()
 
+        def seed_preview_rbac_and_desktop() -> None:
+            if not settings.preview_accounts:
+                return
+            if default_test_model_bundles:
+                enabled_model_ids = seed_default_test_models(
+                    default_test_model_bundles,
+                    runtime_engine=service.engine,
+                    gateway_engine=model_engine,
+                    model_registry=model_registry,
+                    results=service.stream.results,
+                    verification_results=model_results,
+                    environment_id=environment_id,
+                    organization_id=organization_id,
+                    owner_id=environment.identity.principal.principal_id,
+                    approval_ref=uuid5(organization_id, "default-test-models-approval"),
+                    data_policy_ref=model_references.data_policy_ref,
+                    retention_policy_id=audit_policy.retention_policy_id,
+                    valid_from=audit_policy.valid_from,
+                    valid_until=audit_policy.valid_until,
+                    purpose=create_request.purpose,
+                )
+                for mid in enabled_model_ids:
+                    ensure_grants(mid, ("model.read", "model.call"))
+                    for subj in (BUSINESS, DEVELOPMENT, ADMIN, SUPER):
+                        grant_for_subject(subj, mid, ("model.read", "model.call"))
+            admin_rbac.primary_record = environment.identity
+            admin_rbac.ensure_builtin_roles_and_users(
+                {
+                    BUSINESS: (DISPLAY_NAMES[BUSINESS], "employee"),
+                    DEVELOPMENT: (DISPLAY_NAMES[DEVELOPMENT], "developer"),
+                    environment.identity.subject: ("测试系统管理员", "governance"),
+                    SUPER: (DISPLAY_NAMES[SUPER], "super"),
+                }
+            )
+            for user in admin_rbac.list_users():
+                preview_subjects[user.subject] = user.subject
+            desktop_helper = DesktopService(desktop_engine, AuditStore(identity_schemas), policies)
+            now_dt = datetime.now(UTC)
+            for acc_subj in (BUSINESS, SUPER, environment.identity.subject):
+                acc_rec = identity_store.read_identity(environment.settings.issuer, acc_subj)
+                if acc_rec is None:
+                    continue
+                ctx = TrustedExecutionContext(
+                    environment_id=environment_id,
+                    organization_id=organization_id,
+                    resource_id=organization_id,
+                    action="desktop_session.read",
+                    purpose=create_request.purpose,
+                    initiator_id=acc_rec.principal.principal_id,
+                    executor_id=acc_rec.principal.principal_id,
+                    department_id=None,
+                    responsible_employee_id=acc_rec.principal.principal_id,
+                    cost_center_id=None,
+                    budget_scope_id=None,
+                    delegation_id=None,
+                    delegation_approval_ref=None,
+                    grant_id=uuid4(),
+                    approval_ref=uuid4(),
+                    policy_version=acc_rec.policy_version,
+                    initiator_policy_version=acc_rec.policy_version,
+                    checked_at=now_dt,
+                )
+                existing_sessions = desktop_helper.list_sessions(
+                    ctx, device_id=None, state=None, cursor=None, limit=1
+                )
+                if existing_sessions.total == 0:
+                    write_ctx = ctx.model_copy(update={"action": "desktop_session.write"})
+                    desktop_helper.create_session(
+                        write_ctx,
+                        DesktopSessionCreateInput(
+                            device_id=uuid5(environment_id, f"preview-device:{acc_subj}"),
+                            os_session_id=f"SIMULATED-OS-{acc_subj}",
+                            target_account_ref=acc_rec.principal.principal_id,
+                            scope_ref=organization_id,
+                        ),
+                        f"seed-desktop-session/{acc_subj}",
+                    )
+
         app.router.lifespan_context = cast(Lifespan[FastAPI], lifespan)
         try:
             if checkpoint is None:
@@ -8470,6 +8673,7 @@ def run(settings: SimulationSettings) -> None:
                     preview_passwords.update(new_passwords())
                     preview_subjects.update(prepare_subjects(environment, resume=False))
                     include_preview_training_position()
+                    seed_preview_rbac_and_desktop()
                     write_private(
                         private / "test-accounts.json",
                         json.dumps(preview_passwords, indent=2).encode(),
@@ -8481,13 +8685,14 @@ def run(settings: SimulationSettings) -> None:
                     accounts = TypeAdapter(
                         dict[str, str], config=ConfigDict(hide_input_in_errors=True)
                     ).validate_json(read_private(private / "test-accounts.json"), strict=True)
-                    if set(accounts) != set(ACCOUNTS) or any(
+                    if not set(ACCOUNTS).issubset(accounts) or any(
                         len(value) < 32 for value in accounts.values()
                     ):
                         raise ValueError("原测试账户资料无效")
                     preview_passwords.update(accounts)
                     preview_subjects.update(prepare_subjects(environment, resume=True))
                     include_preview_training_position()
+                    seed_preview_rbac_and_desktop()
                 scope = RunScope(environment_id, organization_id, current_run["run_id"])
                 with service.engine.begin() as connection:
                     snapshot = service.stream.snapshot(connection, scope)
@@ -8566,7 +8771,7 @@ def run(settings: SimulationSettings) -> None:
                 "expansion_review.read", "expansion_review.manage",
             ):
                 ensure_grant(organization_id, tooling_action)
-            if pharmacy_content_runtime.get("needs_checkpoint"):
+            if pharmacy_content_runtime.get("needs_checkpoint") or enable_preview_evaluation:
                 save_checkpoint()
             ensure_grant(organization_id, "usage.read")
             if settings.preview_accounts:
@@ -8791,6 +8996,12 @@ def run(settings: SimulationSettings) -> None:
                     expected_version=validated_rule.version,
                 )
             if real_conversation_adapter is not None and real_conversation_adapter.model_id is not None:
+                if settings.preview_accounts:
+                    real_conversation_adapter.restore_conversation_read_access()
+                    for subject in (environment.identity.subject, SUPER):
+                        grant_for_subject(
+                            subject, current_model["model_id"], ("usage.read",), preserve_revocation=True,
+                        )
                 ensure_grant(real_conversation_adapter.model_id, "model.read")
                 ensure_grant(real_conversation_adapter.model_id, "model.call")
                 ensure_grant(real_conversation_adapter.model_id, "model.access.request")
@@ -8885,6 +9096,12 @@ def run(settings: SimulationSettings) -> None:
             mapping_schema = directory.resources["identity-mappings"].view_schema
             idp_uuid = uuid5(organization_id, "sim-idp")
             hr_uuid = uuid5(organization_id, "sim-hr")
+            if settings.preview_accounts:
+                with identity_store.transaction() as conn:
+                    seed_preview_organization(
+                        conn, directory.resource, directory.revision, environment_id,
+                        organization_id, environment.identity.principal.principal_id,
+                    )
             for subj in seed_subjects:
                 rec = identity_store.read_identity(environment.identity.issuer, subj)
                 if rec is None or not rec.memberships:

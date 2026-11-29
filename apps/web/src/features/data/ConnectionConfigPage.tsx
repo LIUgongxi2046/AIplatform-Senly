@@ -88,7 +88,7 @@ export function ConnectionConfigPage({ context, api, params }: ScreenProps) {
       void source.refetch();
     },
   });
-  if (sourceId === null && fallback.isPending)
+  if (sourceId === null && fallback.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
   if (resolvedId === null)
     return (
@@ -96,13 +96,15 @@ export function ConnectionConfigPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (source.isPending) return <StateView pending error={null}>{null}</StateView>;
+  if (source.isLoading) return <StateView pending error={null}>{null}</StateView>;
   if (source.error)
     return (
       <StateView pending={false} error={source.error}>
         {null}
       </StateView>
     );
+  if (!source.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const view = source.data;
   const fields: FieldEntry[] = [
     { name: "连接名称", value: draft["连接名称"] ?? view.name },

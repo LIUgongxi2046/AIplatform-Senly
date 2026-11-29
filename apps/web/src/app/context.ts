@@ -1,6 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import { QueryClient } from "@tanstack/react-query";
 import type { SessionScope, SessionView } from "@senly/contracts/core";
+import type { ApiClient } from "../lib/api";
 
 export interface SessionScopeIdentity {
   scope_id: string | null;
@@ -11,6 +12,7 @@ export interface SessionScopeIdentity {
 }
 
 export interface ViewContext extends Partial<SessionScopeIdentity> {
+  route_search?: string;
   scope_source?: "SESSION" | "RUN";
   principal_id: string;
   environment_id: string;
@@ -25,8 +27,8 @@ export interface ViewContext extends Partial<SessionScopeIdentity> {
 
 export const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: false, refetchOnWindowFocus: false },
-    mutations: { retry: false },
+    queries: { retry: false, networkMode: "always", refetchOnWindowFocus: false, refetchOnReconnect: true },
+    mutations: { retry: false, networkMode: "always" },
   },
 });
 
@@ -52,7 +54,22 @@ export function resourceKey(
     context.purpose ?? null,
     context.scope_source ?? "SESSION",
     filters,
+    ...(context.route_search !== undefined && !sharedResources.has(resource)
+      ? [context.screen_id, context.route_search] : []),
   ] as const;
+}
+
+const sharedResources = new Set([
+  "project-directory", "project-configuration", "application-workflow", "quality-datasets", "quality-evaluators",
+  "quality-directory", "quality-evaluation", "quality-published-datasets", "quality-published-evaluators",
+]);
+
+export function sessionForView(api: ApiClient, context: ViewContext, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const current = contextStore.store.getState();
+  if (current.context === context && current.session && sameSessionScope(context, current.session))
+    return Promise.resolve(current.session);
+  return api.session(signal);
 }
 
 export function sameContext(left: ViewContext, right: ViewContext) {
@@ -109,10 +126,23 @@ export function createContextStore(client: QueryClient = queryClient) {
       session: SessionView | null,
       context: Omit<ViewContext, "request_epoch"> | null,
     ) {
+      const previous = store.getState();
+      const old = previous.context;
+      const sameAccess = !!context && !!old && !!session && previous.session === session &&
+        old.principal_id === context.principal_id && old.policy_version === context.policy_version &&
+        old.organization_id === context.organization_id && old.environment_id === context.environment_id &&
+        old.scope_source === context.scope_source && old.session_id === context.session_id &&
+        sameSessionScope(old, session) && sameSessionScope({...context, request_epoch: epoch}, session);
+      if (sameAccess && sameContext(old, {...context, request_epoch: old.request_epoch})) return;
       ++epoch;
       for (const cleanup of cleanups) cleanup();
-      void client.cancelQueries({ queryKey: ["scope"] });
-      client.removeQueries({ queryKey: ["scope"] });
+      if (!sameAccess) {
+        void client.cancelQueries({ queryKey: ["scope"] });
+        client.removeQueries({ queryKey: ["scope"] });
+      } else {
+        client.removeQueries({queryKey: ["scope"], type: "inactive",
+          predicate: query => query.state.status !== "success" || query.state.isInvalidated});
+      }
       client.getMutationCache().clear();
       store.setState({
         session,

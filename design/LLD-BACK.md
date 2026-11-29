@@ -169,6 +169,10 @@ CP02查询独立检索实例，接口结果返回ContextReference；PostgreSQL�
 
 ### 4.1 通用规约及Schema
 
+W02 通过 `POST /api/v1/conversation/threads/first-turn` 提交新会话首问。输入和输出沿用 `TurnInput` 与 `TurnResult`，会话创建与提问分别使用原服务的幂等记录。服务核验会话写入和知识读取权限，首问返回的线程编号用于后续提问与历史查询。
+
+A01 通过 `GET /api/v1/runtime/application-activity` 查询指定周期内当前岗位可见的运行次数、成功次数和无需计量的次数。员工提交已发布工作流后，W02 使用原提交编号和发布清单读取 `GET /api/v1/applications/{application_id}/submissions/{submission_id}/steps`。该接口核验原发起人、执行人、岗位和应用执行权限，返回节点编号、名称标识和状态。运行记录、节点结果及用量明细分别使用各自的读取权限。
+
 前缀`/api/v1`；JSON UTF-8；时间RFC3339；金额和bigint字符串。分页输入`cursor`、`limit`（1—100，默认20），按稳定排序键签发不透明游标并绑定主体/过滤条件。列表输出`items,next_cursor,as_of`，不保证未经授权的总记录数。成功创建持久任务返回202，普通资源创建201，读取200，无权限403，验证失败422。
 
 [shared.schema.json](lld/shared.schema.json)是核心线格式唯一位置。`CreateRunRequest`不含可伪造initiator_id，服务端补全主体；`RunView`分别包含execution_state、business_state、metering_state、audit_state。业务状态使用authority、object_id、state、version与evidence_refs，不把源系统枚举强制映射成执行状态。
@@ -224,7 +228,7 @@ RunView.metering_state由当前Run及全部子Run的ModelCall和reservation计�
 | streamRun | GET `/runs/{run_id}/events` | cursor/Last-Event-ID→StreamEvent；run.read |
 | listRunWaits | GET `/runs/{run_id}/waits` | 当前 Run 的等待、版本及当前状态；将原 `WaitResult.decision_ref` 返回给获准读取该 Run 的员工，尚无决定时返回 null |
 | listRunArtifacts / getRunTechnical | GET `/runs/{run_id}/artifacts`、`/runs/{run_id}/technical` | D11 和 R09 读取原 Run 的产物清单及技术详情。读取事务复验当前 `run.read` 或登记的原来源授权，正文仍通过 `readResult` 核验原结果权限。 |
-| readRunStepOutput | GET `/runs/{run_id}/steps/{step_id}/output` | 使用 `result_ref` 固定原结果。在读取事务中复验原 Run 来源、当前步骤及 `result.read`。多节点调试报告只提取与当前节点及原结果引用均匹配的一条记录。旧结果未保留原输入时，`input_available` 为 `false`，`input` 为 `null`。步骤尚无结果时返回 404，结果引用变化时返回 409，独立结果授权被拒绝时返回 `STEP_OUTPUT_ACCESS_DENIED`。 |
+| readRunStepOutput | GET `/runs/{run_id}/steps/{step_id}/output` | R06 与 R09 使用 `result_ref` 固定原结果。在读取事务中复验原 Run 来源、当前步骤及 `result.read`。多节点调试报告只提取与当前节点及原结果引用均匹配的一条记录。会话输出另外复验消息对象的 `result.read`，核对正文所属运行、消息、版本和累计位置后返回原文。旧结果未保留原输入时，`input_available` 为 `false`，`input` 为 `null`。步骤尚无结果时返回 404，结果引用变化时返回 409，独立结果授权被拒绝时返回 `STEP_OUTPUT_ACCESS_DENIED`。 |
 | listRunStepSpans / readRunStepEvidence | GET `/runs/{run_id}/spans`、`/runs/{run_id}/step-evidence` | 复验当前 `run.read` 或登记的原来源权限。程序按环境、组织、用途和 Run 读取 CP01 保存的调用标识。`step_id` 和 `span_id` 至少填写一项，同时提供时必须匹配同一原步骤。执行尝试按原 Job 与租约序号读取，保留开始、结束、状态和失败引用。此处提供原等待编号与状态、原结果引用及调用标识。结果正文、人工决定、审计及调用费用分别使用对应权限。 |
 | decideWait | POST `/waits/{wait_id}/decisions` | decision、parameter_hash、expected_version、evidence_refs→decision_id/version；wait.decide当前责任 |
 | queryKnowledge | POST `/retrievals` | query、resource_ids、profile_id、run_id/step_id→ContextReference[]及证据覆盖；knowledge.read |
@@ -608,6 +612,8 @@ L1缓存不可变manifest与Schema；检索缓存使用scope、acl_version、kno
 异步Job包含队列、owner、lease、fence、期限、attempt和last_error；人工/设备等待不占Worker。取消停止新分发并保留外部效果，Job完成通知来自已提交Outbox。失败队列必须指定负责人、期限和允许操作，人工重放只限已证明安全的处理，不重新发送未知业务请求。
 
 ## 7. 观测、计量与运维
+
+`GET /api/v1/usage/calls` 接受可选参数 `mine`、`since` 和 `until`。个人用量查询使用 `mine=true`，由服务端取得可信发起人编号，与历史调用的发起人或责任员工匹配。时间范围包含开始时点，不包含结束时点。服务端在排序和数量限制之前应用这些条件，保留原调用币种及未知费用。预算管理目录读取已登记管理维度的预算范围，原执行预算继续参与运行预占和结算。
 
 OpenTelemetry关联request_id、trace_id、span_id、run_id、step_id、call_id、action_id及源编号，禁止记录秘密和未经授权正文。核心审计保存事务事件，Trace采集故障不能删除发送意图。敏感正文使用受控引用，错误包含稳定代码和可公开说明。
 

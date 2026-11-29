@@ -312,6 +312,7 @@ def verify_catalog_schedule(
             if delivery is not None:
                 deliveries.append(delivery)
     if deployment is not None:
+        authorized = scoped_event_session(client, origin, identity, current, purpose)
         deployment.verify(authorized, deliveries)
     revoked = current.model_copy(update={
         "policy_version": str(int(current.policy_version) + 1),

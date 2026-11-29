@@ -1,11 +1,18 @@
-from datetime import UTC, datetime, timedelta
-from typing import Any
-from uuid import uuid4
+from __future__ import annotations
 
-from conftest import OWNER, RECEIVER, ReadinessEnvironment
+from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING, Any
+from uuid import UUID, uuid4
+
 from senly.readiness.models import ReadinessCheckKind
 from senly.readiness.service import seed_reference_data
 from sqlalchemy import text
+
+if TYPE_CHECKING:
+    from .conftest import ReadinessEnvironment
+
+OWNER = UUID("11111111-1111-4111-8111-111111111111")
+RECEIVER = UUID("22222222-2222-4222-8222-222222222222")
 
 ALL_GRANTS = {
     "use_case.read",

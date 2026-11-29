@@ -1,4 +1,6 @@
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from threading import Event
 from typing import cast
@@ -12,8 +14,9 @@ from senly.identity.errors import IdentityFailure
 from senly.identity.models import IdentityRecord, TrustedExecutionContext
 from senly.identity.postgres import PostgresIdentityStore
 from senly.identity.service import IdentityService
-from sqlalchemy import select, text
+from sqlalchemy import Connection, create_engine, select, text
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.pool import NullPool
 
 from tests.integration.identity.test_external_identity import install_external_identity
 from tests.security.test_request_identity import (
@@ -25,6 +28,25 @@ from tests.security.test_request_identity import (
 )
 
 __all__ = ["environment", "service_identity", "signing_key"]
+
+
+@contextmanager
+def case_transaction(store: PostgresIdentityStore) -> Iterator[Connection]:
+    engine = create_engine(
+        store.engine.url.set(username="senly_fr30_cases"),
+        hide_parameters=True,
+        poolclass=NullPool,
+    )
+    try:
+        with engine.begin() as connection:
+            assert connection.scalar(text("SELECT current_user")) == "senly_fr30_cases"
+            connection.execute(
+                text("SELECT set_config('senly.environment_id', :scope, true)"),
+                {"scope": str(store.environment_id)},
+            )
+            yield connection
+    finally:
+        engine.dispose()
 
 
 def current_context(
@@ -210,8 +232,7 @@ def test_restricted_authorization_preserves_delegation_and_external_lock(
             )
 
     with ThreadPoolExecutor(max_workers=1) as executor:
-        with store.transaction() as connection:
-            connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+        with case_transaction(store) as connection:
             with pytest.raises(IdentityFailure):
                 require_current_authorization(
                     connection,
@@ -243,8 +264,7 @@ def test_restricted_authorization_preserves_delegation_and_external_lock(
             with pytest.raises(TimeoutError):
                 future.result(timeout=1)
         future.result(timeout=10)
-    with store.transaction() as connection, pytest.raises(IdentityFailure):
-        connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+    with case_transaction(store) as connection, pytest.raises(IdentityFailure):
         require_current_authorization(
             connection,
             store,
@@ -274,8 +294,7 @@ def test_restricted_authorization_preserves_delegation_and_external_lock(
         )
 
     with ThreadPoolExecutor(max_workers=1) as executor:
-        with store.transaction() as connection:
-            connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+        with case_transaction(store) as connection:
             require_current_authorization(
                 connection,
                 store,
@@ -291,8 +310,7 @@ def test_restricted_authorization_preserves_delegation_and_external_lock(
             with pytest.raises(TimeoutError):
                 future.result(timeout=1)
         future.result(timeout=10)
-    with store.transaction() as connection, pytest.raises(IdentityFailure):
-        connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+    with case_transaction(store) as connection, pytest.raises(IdentityFailure):
         require_current_authorization(
             connection,
             store,
@@ -303,15 +321,13 @@ def test_restricted_authorization_preserves_delegation_and_external_lock(
             restricted_locks=True,
             authenticated_identity=employee_identity,
         )
-    with pytest.raises(DBAPIError), store.transaction() as connection:
-        connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+    with case_transaction(store) as connection, pytest.raises(DBAPIError):
         connection.execute(
             store.external_identity.update()
             .where(store.external_identity.c.environment_id == store.environment_id)
             .values(enabled=True)
         )
-    with pytest.raises(DBAPIError), store.transaction() as connection:
-        connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+    with case_transaction(store) as connection, pytest.raises(DBAPIError):
         connection.execute(
             store.principal.update()
             .where(store.principal.c.environment_id == store.environment_id)
@@ -346,8 +362,7 @@ def test_restricted_authenticated_alias_blocks_concurrent_disable(
             )
 
     with ThreadPoolExecutor(max_workers=1) as executor:
-        with store.transaction() as connection:
-            connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+        with case_transaction(store) as connection:
             require_current_authorization(
                 connection,
                 store,
@@ -363,8 +378,7 @@ def test_restricted_authenticated_alias_blocks_concurrent_disable(
             with pytest.raises(TimeoutError):
                 future.result(timeout=1)
         future.result(timeout=10)
-    with store.transaction() as connection, pytest.raises(IdentityFailure):
-        connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+    with case_transaction(store) as connection, pytest.raises(IdentityFailure):
         require_current_authorization(
             connection,
             store,
@@ -383,8 +397,7 @@ def test_restricted_authorization_requires_trusted_login(
     store = environment.store
     assert isinstance(store, PostgresIdentityStore)
     service, context = current_context(environment, environment.identity.subject)
-    with store.transaction() as connection, pytest.raises(IdentityFailure) as denied:
-        connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+    with case_transaction(store) as connection, pytest.raises(IdentityFailure) as denied:
         require_current_authorization(
             connection,
             store,
@@ -407,8 +420,7 @@ def test_restricted_credential_role_rejects_unrelated_reads_and_writes(
         store.session.update().values(revoked_at=datetime.now(UTC)),
         store.revoked_token.update().values(revoked_at=datetime.now(UTC)),
     ):
-        with pytest.raises(DBAPIError), store.transaction() as connection:
-            connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+        with case_transaction(store) as connection, pytest.raises(DBAPIError):
             connection.execute(statement)
 
 
@@ -445,8 +457,7 @@ def test_restricted_authenticated_credential_revocation_waits_for_commit(
             store.revoke_session(identity.session_digest)
 
     with ThreadPoolExecutor(max_workers=1) as executor:
-        with store.transaction() as connection:
-            connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+        with case_transaction(store) as connection:
             require_current_authorization(
                 connection,
                 store,
@@ -462,8 +473,7 @@ def test_restricted_authenticated_credential_revocation_waits_for_commit(
             with pytest.raises(TimeoutError):
                 future.result(timeout=1)
         future.result(timeout=10)
-    with store.transaction() as connection, pytest.raises(IdentityFailure):
-        connection.execute(text("SET LOCAL ROLE senly_fr30_cases"))
+    with case_transaction(store) as connection, pytest.raises(IdentityFailure):
         require_current_authorization(
             connection,
             store,

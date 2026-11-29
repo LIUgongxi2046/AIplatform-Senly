@@ -32,7 +32,7 @@ export function ReplyEditPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (ticket.isPending)
+  if (ticket.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
   if (ticket.error)
     return (
@@ -40,6 +40,8 @@ export function ReplyEditPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!ticket.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   return (
     <ReplyEditForm
       api={api}

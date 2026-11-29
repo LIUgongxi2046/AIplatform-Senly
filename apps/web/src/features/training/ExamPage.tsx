@@ -32,7 +32,7 @@ export function ExamPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (exam.isPending)
+  if (exam.isLoading)
     return (
       <StateView pending error={null}>
         {null}
@@ -44,6 +44,8 @@ export function ExamPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!exam.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   return (
     <ExamForm
       key={`${courseId}/${exam.data.question_bank_version}`}

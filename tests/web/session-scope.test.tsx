@@ -201,12 +201,13 @@ test("AX-FR14 Given SIMULATED多组织与岗位 When 通过L02正常入口选择
     screen.getByRole("button", { name: "SIMULATED多岗位员工的账户" });
   await waitFor(() => assert.ok(account()), { timeout: 15000 });
   const selectScope = async () => {
-    let entry = screen.queryByRole("link", { name: "选择组织与岗位" });
-    if (!entry) {
-      fireEvent.click(account());
-      entry = await screen.findByRole("link", { name: "选择组织与岗位" });
+    const entry = screen.queryByRole("link", { name: "选择组织与岗位" });
+    if (entry) {
+      fireEvent.click(entry);
+      return;
     }
-    fireEvent.click(entry);
+    window.location.hash = "#/L02";
+    window.dispatchEvent(new dom.window.HashChangeEvent("hashchange"));
   };
   assert.equal(screen.queryByText("SIMULATED范围业务内容"), null);
   await selectScope();

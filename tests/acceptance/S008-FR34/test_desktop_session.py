@@ -137,8 +137,27 @@ def test_desktop_settings_defaults_and_save(desktop: Any) -> None:
         headers=desktop.headers(READ),
     )
     assert defaults.status_code == 200, defaults.text
-    assert defaults.json()["shortcut_key"] == "Ctrl + S + H"
+    assert defaults.json()["shortcut_key"] == "CommandOrControl+Shift+Space"
     assert defaults.json()["quiet_period"] == "22:00—08:00"
+
+    invalid_shortcut = desktop.client.post(
+        "/api/v1/desktop/settings",
+        json={
+            "shortcut_key": "Ctrl + S + H",
+            "tray_entry": False,
+            "floating_entry": True,
+            "voice_input": True,
+            "voice_output": False,
+            "default_authorization": True,
+            "quiet_period": "23:00—07:00",
+            "lock_screen_hide": True,
+            "auto_read": True,
+            "continuous_listening": True,
+            "reading_speed": "轻快",
+        },
+        headers=desktop.headers(READ, key="FR34-SETTINGS-BAD"),
+    )
+    assert invalid_shortcut.status_code == 422
 
     saved = desktop.client.post(
         "/api/v1/desktop/settings",
@@ -158,7 +177,7 @@ def test_desktop_settings_defaults_and_save(desktop: Any) -> None:
         headers=desktop.headers(READ, key="FR34-SETTINGS-001"),
     )
     assert saved.status_code == 200, saved.text
-    assert saved.json()["shortcut_key"] == "Ctrl + Alt + H"
+    assert saved.json()["shortcut_key"] == "Control+Alt+H"
     assert saved.json()["tray_entry"] is False
     assert saved.json()["reading_speed"] == "轻快"
     assert desktop.count_audit("desktop.settings.saved") == 1

@@ -7,6 +7,7 @@ import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { validator } from "../../lib/schema";
 import { DirectoryExport } from "./DirectoryExport";
+import { AdminUsersPanel } from "./AdminRbacPanels";
 import { getOrganization } from "./identity-api";
 import {
   EmptyState,
@@ -214,14 +215,14 @@ export function IdentityDirectoryPage({
           onClose={() => setExportOpen(false)}
         />
       )}
-      {(query.isPending || query.isFetching) && <StatusPanel state="loading" />}
-      {query.isError && <ErrorPanel error={query.error} />}
+      {query.isLoading && <StatusPanel state="loading" />}
+      {query.isError && <ErrorPanel error={query.error} onRead={query.refetch} />}
       {organizations.map((organization, index) =>
         organization.isError ? (
-          <ErrorPanel key={organizationIds[index]} error={organization.error} />
+          <ErrorPanel key={organizationIds[index]} error={organization.error} onRead={organization.refetch} />
         ) : null,
       )}
-      {query.data && !query.isError && !query.isFetching && (
+      {query.data && !query.isError && (
         <>
           {query.data.items.length === 0 ? (
             <EmptyState
@@ -341,6 +342,7 @@ export function IdentityDirectoryPage({
           {jumpError !== null && <ErrorPanel error={jumpError} />}
         </>
       )}
+      <AdminUsersPanel context={context} api={api} />
     </section>
   );
 }

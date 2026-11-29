@@ -168,7 +168,7 @@ export default function WorkbenchPage({
         <div className="hero-orbit" aria-hidden="true" />
       </div>
       {summary.status === "loading" && <StatusPanel state="loading" />}
-      {summary.status === "error" && <ErrorPanel error={summary.error} />}
+      {summary.status === "error" && <ErrorPanel error={summary.error} onRead={summary.reload} />}
       {summary.status === "ready" && (
         <div className="metric-grid">
           <a
@@ -308,7 +308,7 @@ export default function WorkbenchPage({
           action={<ActionLink href="#R01" label="查看全部任务" kind="text-button" />}
         >
           {runs.status === "loading" && <StatusPanel state="loading" />}
-          {runs.status === "error" && <ErrorPanel error={runs.error} />}
+          {runs.status === "error" && <ErrorPanel error={runs.error} onRead={runs.reload} />}
           {runs.status === "ready" &&
             (runs.data.items.length === 0 ? (
               <p className="empty-copy">当前范围没有运行记录。</p>

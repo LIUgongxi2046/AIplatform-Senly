@@ -188,7 +188,7 @@ export function assistantSettingsView(
     principal_id: PRINCIPAL,
     version: "1",
     updated_at: "2026-11-17T02:00:00Z",
-    shortcut_key: "Ctrl + S + H",
+    shortcut_key: "CommandOrControl+Shift+Space",
     tray_entry: true,
     floating_entry: true,
     voice_input: true,

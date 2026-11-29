@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import type { HandoffView } from "@senly/contracts/cases";
+import type { CaseView, HandoffView } from "@senly/contracts/cases";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import {
   ALL_FILTER,
@@ -35,6 +35,13 @@ const screen: ScreenDefinition = {
   primary_action: "打开事项",
   role: "获准业务岗位",
 };
+
+function caseScreen(item: CaseView) {
+  if (item.case_type === "finance_discrepancy") return "B19";
+  if (item.case_type === "hr_service") return "B22";
+  if (item.case_type === "legal_material") return "B23";
+  return "C11";
+}
 
 function handoffRows(
   items: HandoffView[],
@@ -86,7 +93,7 @@ export function CasesDirectoryPage({ context, api }: ScreenProps) {
       "打开事项",
     ],
     record: item,
-    target: "C11",
+    target: caseScreen(item),
   }));
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const current = Math.min(page, pages);
@@ -94,7 +101,7 @@ export function CasesDirectoryPage({ context, api }: ScreenProps) {
   const open = (row: TableRow) => {
     const record = row.record as { case_id?: string } | undefined;
     if (record?.case_id)
-      navigate(`/C11?case=${encodeURIComponent(record.case_id)}`);
+      navigate(`/${row.target}?case=${encodeURIComponent(record.case_id)}`);
   };
   const openHandoff = (row: TableRow) => {
     const record = row.record as HandoffView | undefined;
@@ -117,7 +124,7 @@ export function CasesDirectoryPage({ context, api }: ScreenProps) {
         sections={screen.sections}
         onPrimaryAction={() => {
           const first = filtered[0];
-          if (first) navigate(`/C11?case=${encodeURIComponent(first.case_id)}`);
+          if (first) navigate(`/${caseScreen(first)}?case=${encodeURIComponent(first.case_id)}`);
         }}
         toolbar={{
           statuses: statusGroups,

@@ -102,7 +102,7 @@ def install_asset_domains(
     def body_format(
         response: Response, body: BaseModel, name: str, status_code: int = 200
     ) -> BaseModel:
-        family = "catalog" if name == "AssetValidationView" else "assets"
+        family = "catalog" if name in {"AssetRevisionPage", "AssetValidationView"} else "assets"
         schemas.validate_reference(
             f"urn:senly:lld:{family}:1.0.0#/$defs/{name}", body.model_dump(mode="json")
         )

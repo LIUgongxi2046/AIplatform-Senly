@@ -12,7 +12,7 @@ import type {
 } from "@senly/contracts/catalog";
 import { Link, useNavigate } from "react-router";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { resourceKey, sessionForView } from "../../app/context";
 import { Dialog } from "../../components/Dialog";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { PageHead, icon } from "../../shell/ShellChrome";
@@ -25,7 +25,7 @@ import { WorkflowPackageWorkbench } from "./WorkflowPackageWorkbench";
 import "../../../../../design/ui/new/Senly_AIplatform_v10/assets/vendor/editors.css";
 import {
   getApplicationWorkflow,
-  loadProjectConfiguration,
+  projectConfigurationQuery,
   readAll,
   saveApplicationWorkflow,
   scopeAllows,
@@ -42,15 +42,8 @@ import WorkflowNodeInspector from "./WorkflowNodeInspector";
 import WorkflowVariableWorkbench from "./WorkflowVariableWorkbench";
 import { workflowNodes } from "./workflow-nodes";
 
-const projectTabs = [
-  ["D02", "配置与依赖"],
-  ["F02", "构建"],
-  ["D03", "调试"],
-  ["J01", "评估"],
-  ["D08", "发布与接入"],
-  ["D05", "版本"],
-  ["D09", "环境"],
-] as const;
+import {projectTabs, projectTabHref} from "../../app/routes";
+import {ProjectTabs} from "../../shell/ProjectTabs";
 const workflowTabs = [
   ["F02", "流程编排"],
   ["D07", "Prompt"],
@@ -76,7 +69,7 @@ function workflowRoute(
 ) {
   const query = new URLSearchParams({ project, application });
   if (back) query.set("return", back);
-  return "/" + screen + "?" + query;
+  return projectTabHref(screen, query);
 }
 
 function ProjectNavigation({
@@ -165,7 +158,7 @@ function WorkflowEditor({
   const runtimeOptions = useQuery({
     queryKey: resourceKey(context, "workflow-editor-runtime-options"),
     queryFn: async ({ signal }) => {
-      const session = await api.session(signal);
+      const session = await sessionForView(api, context, signal);
       const canReadModels = session.capabilities.some(
         (grant) =>
           grant.action === "model.read" &&
@@ -595,17 +588,7 @@ export default function WorkflowEditorPage(screen: ScreenProps) {
   const triggerPage = context.screen_id === "F08";
   const project = params.get("project") ?? "";
   const selectedApp = params.get("application");
-  const configurationKey = resourceKey(
-    context,
-    "project-configuration",
-    project,
-  );
-  const directory = useQuery({
-    queryKey: [...configurationKey, "workflows"],
-    enabled: !!project,
-    queryFn: ({ signal }) =>
-      loadProjectConfiguration(api, context, project, signal, false),
-  });
+  const directory = useQuery(projectConfigurationQuery(api, context, project));
   const applications =
     directory.data?.applications.filter(supportsWorkflow) ?? [];
   const application = selectedApp
@@ -803,14 +786,15 @@ export default function WorkflowEditorPage(screen: ScreenProps) {
           </Link>
         }
       />
+      {project && <ProjectTabs id={context.screen_id} params={params} />}
       {directory.isError || workflow.isError ? (
         <ErrorPanel error={directory.error ?? workflow.error} />
       ) : project &&
-        (directory.isPending ||
+        (directory.isLoading ||
           (!recordPage &&
             !featurePage &&
             application &&
-            workflow.isPending)) ? (
+            workflow.isLoading)) ? (
         <StatusPanel state="loading" />
       ) : (
         <StatusPanel state="empty">请选择当前项目的工作流应用。</StatusPanel>

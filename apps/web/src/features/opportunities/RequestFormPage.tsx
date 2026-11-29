@@ -138,7 +138,7 @@ export function RequestFormPage({ context, api, params, workbench }: ScreenProps
       setPending(false);
     }
   };
-  if (request_id !== null && request.isPending)
+  if (request_id !== null && request.isLoading)
     return <StatusPanel state="loading" />;
   if (request_id !== null && request.isError)
     return <ErrorPanel error={request.error} />;

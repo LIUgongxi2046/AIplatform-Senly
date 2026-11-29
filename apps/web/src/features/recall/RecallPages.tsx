@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
-import { ErrorPanel } from "../../components/States";
+import { ErrorPanel, SelectedRecordStatus, StatusPanel } from "../../components/States";
 import {
   ActionButton,
   ActionLink,
@@ -29,7 +29,14 @@ import {
   recordTaskDisposal,
   resolveNoticeGap,
 } from "./api";
-import type { NoticeView } from "./api";
+import type { NoticeView, StoreTaskView } from "./api";
+
+function taskProgress(task: StoreTaskView) {
+  if (task.disposal_status === "Disposed") return "已处置";
+  if (task.disposal_status === "Pending" && task.acceptance_status === "Accepted") return "已接收，待处置";
+  if (task.disposal_status === "Pending" && task.acceptance_status === "Pending") return "待接收";
+  return `${task.acceptance_status} / ${task.disposal_status}`;
+}
 
 const RECALL_SECTIONS = [
   { id: "Q01", label: "质量召回" },
@@ -38,9 +45,15 @@ const RECALL_SECTIONS = [
   { id: "Q04", label: "召回处置结果" },
 ];
 
+function recallSections(id: string | null) {
+  return RECALL_SECTIONS.map(item => id && item.id !== "Q01"
+    ? { ...item, href: `#/${item.id}?recall=${encodeURIComponent(id)}` }
+    : item);
+}
+
 const STATUS_FILTERS: Record<string, string | undefined> = {
   [ALL_FILTER]: undefined,
-  待核查: "PendingCheck",
+  待核查: "PendingScope",
   待分配: "ScopeConfirmed",
   执行中: "Assigned",
   已完成: "Completed",
@@ -50,7 +63,7 @@ function recallTarget(item: NoticeView): string {
   if (item.status === "Completed") {
     return `/Q04?recall=${encodeURIComponent(item.recall_id)}`;
   }
-  if (item.status === "Assigned") {
+  if (item.status === "Assigned" || item.status === "PartiallyDisposed") {
     return `/Q04?recall=${encodeURIComponent(item.recall_id)}`;
   }
   if (item.scope_confirmed) {
@@ -96,6 +109,7 @@ export function RecallListPage({ context, api }: ScreenProps) {
   const [traceGapDetail, setTraceGapDetail] = useState("华东二仓跨店调拨批次流向记录待核验");
   const [storeId, setStoreId] = useState("STORE-001");
   const [storeName, setStoreName] = useState("中心人民路大药房");
+  const [assigneeName, setAssigneeName] = useState("");
   const [targetQty, setTargetQty] = useState(24);
 
   const cursor = cursors[page - 1] ?? undefined;
@@ -130,11 +144,12 @@ export function RecallListPage({ context, api }: ScreenProps) {
           sku: sku.trim(),
           batch_number: batchNumber.trim(),
           has_trace_gap: hasTraceGap,
-          trace_gap_detail: hasTraceGap ? traceGapDetail.trim() : null,
+          ...(hasTraceGap ? { trace_gap_detail: traceGapDetail.trim() } : {}),
           stores: [
             {
               store_id: storeId.trim(),
               store_name: storeName.trim(),
+              assignee_name: assigneeName.trim(),
               target_qty: Number(targetQty),
             },
           ],
@@ -205,6 +220,10 @@ export function RecallListPage({ context, api }: ScreenProps) {
               <input value={storeName} onChange={(e) => setStoreName(e.target.value)} required />
             </label>
             <label className="field">
+              <span>门店负责人</span>
+              <input value={assigneeName} onChange={(e) => setAssigneeName(e.target.value)} required />
+            </label>
+            <label className="field">
               <span>涉事数量</span>
               <input
                 type="number"
@@ -243,7 +262,7 @@ export function RecallListPage({ context, api }: ScreenProps) {
               </button>
             </div>
           </form>
-          {createMutation.error ? <ErrorPanel error={createMutation.error} /> : null}
+          {createMutation.error ? <ErrorPanel error={createMutation.error} operation="write" /> : null}
         </Panel>
       ) : null}
 
@@ -284,8 +303,8 @@ export function RecallListPage({ context, api }: ScreenProps) {
         searchPlaceholder="搜索召回单号、药品或批号"
       />
 
-      {notices.isPending ? <p className="caption">正在加载召回记录...</p> : null}
-      {notices.error ? <ErrorPanel error={notices.error} /> : null}
+      {notices.isLoading && <StatusPanel state="loading">正在读取召回记录</StatusPanel>}
+      {notices.error && <ErrorPanel error={notices.error} onRead={notices.refetch} />}
 
       {notices.data && items.length === 0 ? (
         <EmptyState
@@ -413,7 +432,7 @@ export function RecallScopePage({ context, api, params }: ScreenProps) {
           ) : null
         }
       />
-      <SectionNav items={RECALL_SECTIONS} currentId="Q02" />
+      <SectionNav items={recallSections(resolvedId)} currentId="Q02" />
 
       {listQuery.data && listQuery.data.items.length > 0 ? (
         <Panel title="切换召回通知">
@@ -433,7 +452,7 @@ export function RecallScopePage({ context, api, params }: ScreenProps) {
         </Panel>
       ) : null}
 
-      {detailQuery.error ? <ErrorPanel error={detailQuery.error} /> : null}
+      <SelectedRecordStatus list={listQuery} detail={detailQuery} selected={resolvedId} emptyText="当前范围没有召回记录。" />
 
       {notice ? (
         <div className="configuration">
@@ -465,9 +484,9 @@ export function RecallScopePage({ context, api, params }: ScreenProps) {
                 fields={{
                   模型摘要: analyzeMutation.data.summary,
                   未决风险点: analyzeMutation.data.unresolved_gaps.join("；") || "无",
-                  模型运行ID: analyzeMutation.data.model_run_id,
-                  调用ID: analyzeMutation.data.model_call_id,
-                  模型版本: analyzeMutation.data.model_version,
+                  模型运行ID: analyzeMutation.data.model_run_id ?? "未提供",
+                  调用ID: analyzeMutation.data.model_call_id ?? "未提供",
+                  模型版本: analyzeMutation.data.model_version ?? "未提供",
                 }}
               />
             ) : null}
@@ -543,7 +562,7 @@ export function RecallScopePage({ context, api, params }: ScreenProps) {
                 { header: "当前状态", pill: true },
               ]}
               rows={notice.tasks.map((task) => ({
-                cells: [task.store_id, task.store_name, task.target_qty, task.status_label],
+                cells: [task.store_id, task.store_name, task.target_qty, taskProgress(task)],
               }))}
               target="Q03"
             />
@@ -610,7 +629,7 @@ export function RecallAssignPage({ context, api, params }: ScreenProps) {
           ) : null
         }
       />
-      <SectionNav items={RECALL_SECTIONS} currentId="Q03" />
+      <SectionNav items={recallSections(resolvedId)} currentId="Q03" />
 
       {listQuery.data && listQuery.data.items.length > 0 ? (
         <Panel title="选择召回单">
@@ -630,7 +649,7 @@ export function RecallAssignPage({ context, api, params }: ScreenProps) {
         </Panel>
       ) : null}
 
-      {detailQuery.error ? <ErrorPanel error={detailQuery.error} /> : null}
+      <SelectedRecordStatus list={listQuery} detail={detailQuery} selected={resolvedId} emptyText="当前范围没有召回记录。" />
 
       {notice ? (
         <div className="configuration">
@@ -680,7 +699,7 @@ export function RecallAssignPage({ context, api, params }: ScreenProps) {
                     />
                     <span>
                       {task.store_name} ({task.store_id}) · 涉事数量 {task.target_qty} ·{" "}
-                      {task.status_label}
+                      {taskProgress(task)}
                     </span>
                   </label>
                 ))}
@@ -711,7 +730,7 @@ export function RecallAssignPage({ context, api, params }: ScreenProps) {
                   task.store_name,
                   task.assignee_name ?? "未分配",
                   task.target_qty,
-                  task.status_label,
+                  taskProgress(task),
                 ],
               }))}
               target="Q04"
@@ -767,7 +786,7 @@ export function RecallDisposalPage({ context, api, params }: ScreenProps) {
         title="召回处置结果"
         back={{ id: "Q03", label: "召回分配" }}
       />
-      <SectionNav items={RECALL_SECTIONS} currentId="Q04" />
+      <SectionNav items={recallSections(resolvedId)} currentId="Q04" />
 
       {listQuery.data && listQuery.data.items.length > 0 ? (
         <Panel title="选择召回单">
@@ -787,7 +806,7 @@ export function RecallDisposalPage({ context, api, params }: ScreenProps) {
         </Panel>
       ) : null}
 
-      {detailQuery.error ? <ErrorPanel error={detailQuery.error} /> : null}
+      <SelectedRecordStatus list={listQuery} detail={detailQuery} selected={resolvedId} emptyText="当前范围没有召回记录。" />
 
       {notice ? (
         <>
@@ -819,7 +838,7 @@ export function RecallDisposalPage({ context, api, params }: ScreenProps) {
                     {notice.tasks.map((task) => (
                       <option key={task.task_id} value={task.task_id}>
                         {task.store_name} ({task.store_id}) · 目标 {task.target_qty} ·{" "}
-                        {task.status_label}
+                        {taskProgress(task)}
                       </option>
                     ))}
                   </select>
@@ -888,7 +907,7 @@ export function RecallDisposalPage({ context, api, params }: ScreenProps) {
                     task.target_qty,
                     `${task.quarantined_qty} / ${task.disposed_qty}`,
                     task.source_disposal_ref ?? "-",
-                    task.status_label,
+                    taskProgress(task),
                   ],
                 }))}
                 target="Q04"

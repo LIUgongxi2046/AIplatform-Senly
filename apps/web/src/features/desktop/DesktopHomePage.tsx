@@ -4,7 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ActionButton, Icon } from "../../components/screen";
-import { listClientReleases } from "./api";
+import {
+  getAssistantSettings,
+  listClientReleases,
+  verifyClientRelease,
+  type ClientReleaseVerifyView,
+} from "./api";
 import { hasNativeBridge } from "./native";
 import { AssistantCharacter, AssistantOption, DesktopStage } from "./DesktopStage";
 import { StateView } from "./support";
@@ -19,6 +24,26 @@ export function DesktopHomePage(props: ScreenProps) {
   const { context, api } = props;
   const navigate = useNavigate();
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [verifyResults, setVerifyResults] = useState<
+    Record<string, ClientReleaseVerifyView | { error: string }>
+  >({});
+  const handleVerify = async (releaseId: string) => {
+    try {
+      const result = await verifyClientRelease(
+        api,
+        releaseId,
+        new AbortController().signal,
+      );
+      setVerifyResults((prev) => ({ ...prev, [releaseId]: result }));
+    } catch (err) {
+      setVerifyResults((prev) => ({
+        ...prev,
+        [releaseId]: {
+          error: err instanceof Error ? err.message : "校验失败",
+        },
+      }));
+    }
+  };
   const session = useQuery({
     queryKey: resourceKey(context, "desktop-session"),
     queryFn: ({ signal }) => api.session(signal),
@@ -28,6 +53,11 @@ export function DesktopHomePage(props: ScreenProps) {
     queryFn: ({ signal }) => listClientReleases(api, signal),
     enabled: downloadOpen,
   });
+  const settings = useQuery({
+    queryKey: resourceKey(context, "desktop-settings"),
+    queryFn: ({ signal }) => getAssistantSettings(api, signal),
+  });
+  const shortcutLabel = settings.data?.shortcut_key ?? "CommandOrControl+Shift+Space";
   const name = session.data?.principal.display_name ?? "员工";
   return (
     <DesktopStage
@@ -84,7 +114,7 @@ export function DesktopHomePage(props: ScreenProps) {
           <div className="assistant-status">
             <Icon name="shield-check" />{" "}
             {hasNativeBridge()
-              ? "HeySenly 受控桌面端已连接（全局唤起: Cmd/Ctrl+Shift+Space · 独立停止: Cmd/Ctrl+Shift+Esc）"
+              ? `HeySenly 受控桌面端已连接（全局唤起: ${shortcutLabel} · 独立停止: Cmd/Ctrl+Shift+Esc）`
               : "当前未采集窗口内容"}
           </div>
           <div className="section-space actions">
@@ -122,20 +152,60 @@ export function DesktopHomePage(props: ScreenProps) {
             </div>
           </form>
           {downloadOpen ? (
-            <section className="panel panel-pad" aria-label="客户端下载">
+            <section className="panel panel-pad section-space" aria-label="客户端下载">
               <h2 className="form-heading">下载 HeySenly 客户端</h2>
               <StateView
-                pending={releases.isPending}
+                pending={releases.isLoading}
                 error={releases.error}
               >
                 {releases.data?.items.length ? (
                   <dl className="facts">
-                    {releases.data.items.map((item) => (
-                      <div key={item.release_id}>
-                        <dt>{item.platform}</dt>
-                        <dd>{item.state_label}</dd>
-                      </div>
-                    ))}
+                    {releases.data.items.map((item) => {
+                      const verify = verifyResults[item.release_id];
+                      return (
+                        <div key={item.release_id}>
+                          <dt>
+                            {item.state === "Available"
+                              ? (item.display_name ?? item.platform)
+                              : item.platform}
+                          </dt>
+                          <dd>
+                            <span>{item.state_label}</span>
+                            {item.state === "Available" && (
+                              <div className="actions">
+                                <a
+                                  className="button primary"
+                                  href={
+                                    item.download_url ??
+                                    `/api/v1/desktop/client-releases/${encodeURIComponent(item.release_id)}/download`
+                                  }
+                                  download={item.file_name ?? undefined}
+                                >
+                                  下载 {item.file_name ?? item.platform}
+                                </a>
+                                <button
+                                  type="button"
+                                  className="button"
+                                  onClick={() => void handleVerify(item.release_id)}
+                                >
+                                  校验完整性
+                                </button>
+                                {verify &&
+                                  ("error" in verify ? (
+                                    <span className="caption">校验失败：{verify.error}</span>
+                                  ) : (
+                                    <span className="caption">
+                                      {verify.verified
+                                        ? `校验通过 (${verify.file_count} 个文件, ${verify.size_bytes} B${verify.signature_detail ? ` · ${verify.signature_detail}` : ""})`
+                                        : `校验未通过 (${verify.missing_entries.join(",")}${verify.signature_detail ? ` · ${verify.signature_detail}` : ""})`}
+                                    </span>
+                                  ))}
+                              </div>
+                            )}
+                          </dd>
+                        </div>
+                      );
+                    })}
                   </dl>
                 ) : (
                   <p className="caption">当前没有可用安装包</p>

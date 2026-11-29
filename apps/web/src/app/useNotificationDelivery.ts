@@ -137,6 +137,9 @@ function openDeliveryChannel(
     url.searchParams.set("scope_id", scope.scope_id);
     url.searchParams.set("scope_version", scope.scope_version);
     source = new EventSource(url, { withCredentials: true });
+    source.addEventListener("open", () => {
+      onError(null);
+    });
     source.addEventListener("notification.delivery", (event) => {
       void receive(event as MessageEvent<string>).then(undefined, fail);
     });

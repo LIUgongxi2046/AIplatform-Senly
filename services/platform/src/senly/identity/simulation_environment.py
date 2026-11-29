@@ -150,10 +150,15 @@ def capture_environment(environment: IdentityEnvironment) -> SecretStr:
 
 
 def restore_environment(
-    material: SecretStr, *, database_url: str
+    material: SecretStr,
+    *,
+    database_url: str,
+    auto_bind_default_scope: bool | None = None,
 ) -> Generator[IdentityEnvironment]:
     checkpoint = IdentityCheckpoint.model_validate_json(material.get_secret_value())
     settings = checkpoint.settings
+    if auto_bind_default_scope is not None:
+        settings = settings.model_copy(update={"auto_bind_default_scope": auto_bind_default_scope})
     if settings.mode != "SIMULATED":
         raise ValueError("身份恢复材料仅支持SIMULATED环境")
     key = RSAKey.import_key(json.loads(checkpoint.signing_key.get_secret_value()))
@@ -215,6 +220,7 @@ def create_environment(
     *,
     use_postgres: bool,
     web_origin: str = "https://localhost",
+    auto_bind_default_scope: bool = False,
 ) -> Iterator[IdentityEnvironment]:
     now = datetime.now(UTC)
     environment_id = uuid4()
@@ -235,6 +241,7 @@ def create_environment(
         session_lifetime_seconds=900,
         authorization_lifetime_seconds=300,
         max_access_token_lifetime_seconds=600,
+        auto_bind_default_scope=auto_bind_default_scope,
     )
     identity = IdentityRecord(
         environment_id=environment_id,

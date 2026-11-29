@@ -114,7 +114,7 @@ export default function AssetTransferPage({ api, context, params }: ScreenProps)
         <p>缺少 Skill 标识，请从 Skills 资产进入</p>
       </StatusPanel>
     );
-  if (skill.isPending || (skill.data && packageQuery.isPending))
+  if (skill.isLoading || (skill.data && packageQuery.isLoading))
     return <StatusPanel state="loading" />;
   if (skill.isError) return <ErrorPanel error={skill.error} />;
   if (packageQuery.isError) return <ErrorPanel error={packageQuery.error} />;

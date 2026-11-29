@@ -53,6 +53,9 @@ test("I05 提交已确认建议与原审批参数", async () => {
   assert.ok(screen.getByText("¥672.00"));
   assert.ok(screen.getByText("ERP 门店补货审批"));
   assert.ok(screen.getByLabelText("审批人"));
+  fireEvent.change(screen.getByLabelText("申请名称"), {
+    target: { value: "广州天河体育西店 维生素C片 紧急补货" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "提交当前版本复核" }));
   await waitFor(() =>
     assert.ok(calls.some((call) => call.path === "/api/v1/inventory/approvals")),
@@ -63,6 +66,7 @@ test("I05 提交已确认建议与原审批参数", async () => {
   assert.equal(body.recommendation_version, "1");
   assert.equal(body.approver_id, MANAGER);
   assert.equal(body.approver_name, "SIMULATED管理");
+  assert.equal(body.title, "广州天河体育西店 维生素C片 紧急补货");
   assert.equal(body.original_flow, "ERP 门店补货审批");
   assert.match(String(body.valid_until), /T23:59:59Z$/);
 });

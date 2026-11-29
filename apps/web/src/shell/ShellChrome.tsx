@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import {useSectionHref} from "../app/section-route";
+import {ProjectDetailTabs} from "./ProjectTabs";
 import { Link } from "react-router";
 import { PageBreadcrumb } from "../components/PageBreadcrumb";
 import type { Workbench } from "./navigation";
@@ -119,30 +121,46 @@ export function Sidebar({
 
 export function Topbar({
   role,
+  allowedWorkbenches,
   onRoleChange,
   authenticated,
   displayName,
   organizationLabel,
   onSearch,
   onLogin,
+  onLogout,
+  logoutPending,
   onAccount,
   onNotifications,
   menuOpen,
   onToggleMenu,
 }: {
   role: Workbench;
+  allowedWorkbenches?: Workbench[];
   onRoleChange: (role: Workbench) => void;
   authenticated: boolean;
   displayName: string;
   organizationLabel: string;
   onSearch: () => void;
   onLogin: () => void;
+  onLogout?: () => void;
+  logoutPending?: boolean;
   onAccount: () => void;
   onNotifications: () => void;
   menuOpen: boolean;
   onToggleMenu: () => void;
 }) {
   const initial = displayName.slice(0, 1) || "李";
+  const effectiveWorkbenches: Workbench[] =
+    allowedWorkbenches && allowedWorkbenches.length > 0
+      ? allowedWorkbenches
+      : ["employee", "developer", "governance"];
+  const showWorkbenchSwitcher = effectiveWorkbenches.length > 1;
+  const workbenchLabels: Record<Workbench, string> = {
+    employee: "业务工作台",
+    developer: "开发工作台",
+    governance: "管理工作台",
+  };
   return (
     <header className="topbar">
       <button
@@ -156,19 +174,23 @@ export function Topbar({
         {icon("panel-left")}
       </button>
       <span className="organization">{organizationLabel}</span>
-      <label className="workspace-view">
-        <span className="sr-only">工作台</span>
-        <select
-          id="workbench-view"
-          aria-label="工作台"
-          value={role}
-          onChange={(event) => onRoleChange(event.target.value as Workbench)}
-        >
-          <option value="employee">业务工作台</option>
-          <option value="developer">开发工作台</option>
-          <option value="governance">管理工作台</option>
-        </select>
-      </label>
+      {showWorkbenchSwitcher && (
+        <label className="workspace-view">
+          <span className="sr-only">工作台</span>
+          <select
+            id="workbench-view"
+            aria-label="工作台"
+            value={effectiveWorkbenches.includes(role) ? role : effectiveWorkbenches[0]}
+            onChange={(event) => onRoleChange(event.target.value as Workbench)}
+          >
+            {effectiveWorkbenches.map((wb) => (
+              <option key={wb} value={wb}>
+                {workbenchLabels[wb]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <button
         className="global-search"
         id="search-open"
@@ -198,15 +220,28 @@ export function Topbar({
           {icon("circle-help")}
         </Link>
         {authenticated ? (
-          <button
-            className="avatar"
-            id="account"
-            type="button"
-            aria-label={`${displayName}的账户`}
-            onClick={onAccount}
-          >
-            {initial}
-          </button>
+          <>
+            <button
+              className="avatar"
+              id="account"
+              type="button"
+              aria-label={`${displayName}的账户`}
+              onClick={onAccount}
+            >
+              {initial}
+            </button>
+            {onLogout && (
+              <button
+                className="button topbar-logout"
+                id="topbar-logout"
+                type="button"
+                disabled={logoutPending}
+                onClick={onLogout}
+              >
+                {logoutPending ? "正在退出" : "退出登录"}
+              </button>
+            )}
+          </>
         ) : (
           <button className="button primary" type="button" onClick={onLogin}>
             企业登录
@@ -227,7 +262,7 @@ export function PageHead({
   actions?: ReactNode;
 }) {
   return (
-    <div className="page-head">
+    <><div className="page-head">
       <div
         className={
           breadcrumb.length ? "title-group heading-with-path" : "title-group"
@@ -237,7 +272,7 @@ export function PageHead({
         {breadcrumb.length > 0 && <PageBreadcrumb items={breadcrumb} />}
       </div>
       <div className="actions">{actions}</div>
-    </div>
+    </div><ProjectDetailTabs /></>
   );
 }
 
@@ -251,6 +286,7 @@ export function SecondaryNav({
   params?: URLSearchParams;
 }) {
   const items = secondary(currentId, role, params);
+  const scopedHref = useSectionHref();
   if (items.length === 0) return null;
   return (
     <nav
@@ -265,11 +301,7 @@ export function SecondaryNav({
               ? "section-link selected"
               : "section-link"
           }
-          to={
-            item.query === undefined
-              ? `/${item.id}`
-              : `/${item.id}${item.query}`
-          }
+          to={scopedHref(`#/${item.id}${item.query ?? ""}`).slice(1)}
           aria-current={
             item.active || item.id === currentId ? "page" : undefined
           }

@@ -24,3 +24,13 @@ contextBridge.exposeInMainWorld(
       invoke("subscribeDeviceEvents", payload),
   }),
 );
+
+contextBridge.exposeInMainWorld(
+  "senlyDesktop",
+  Object.freeze({
+    applyToggleShortcut: (shortcut: string): Promise<{ applied: boolean; accelerator: string }> =>
+      ipcRenderer.invoke("senlyDesktop:applyToggleShortcut", shortcut),
+    getToggleShortcut: (): Promise<string> =>
+      ipcRenderer.invoke("senlyDesktop:getToggleShortcut"),
+  }),
+);

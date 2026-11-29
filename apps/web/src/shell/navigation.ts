@@ -1,4 +1,5 @@
 import { screenById, screens } from "../app/catalog";
+import {evaluationOrigin, evaluationPage, modelTabs, projectPage} from "../app/routes";
 
 export type Workbench = "employee" | "developer" | "governance";
 
@@ -139,7 +140,7 @@ const EMPLOYEE_ALLOWED = new Set([
 ]);
 
 export function discoverable(id: string, who: Workbench): boolean {
-  if (["M09", "M10", "M11"].includes(id)) return false;
+  if (["L02", "M09", "M10", "M11"].includes(id)) return false;
   if (GOVERNANCE_ONLY.has(id)) return who === "governance";
   if (id === "H02") return who !== "developer";
   if (who === "employee") {
@@ -182,20 +183,25 @@ function rootOf(id: string): string {
   return page?.screen_id ?? "H01";
 }
 
-export function activeNav(id: string, who: Workbench): string {
+export function activeNav(id: string, who: Workbench, params?: URLSearchParams): string {
+  if (params?.get("project") && projectPage(id))
+    return evaluationPage(id) && evaluationOrigin(params) === "J01" ? "J01" : "D01";
+  if (id === "M12" && who === "governance") return "M12";
+  if (id === "T14" && who === "governance") return "T14";
+  if (["T05", "T10"].includes(id)) return "T11";
   if (/^H/.test(id)) return "H01";
   if (who === "employee" && (/^R0[2-6]$/.test(id) || id === "U04"))
     return "H01";
   if (["Y22", "Y23"].includes(id)) return "Y22";
   if (/^W/.test(id) && who === "employee") return "H01";
+  if (["R05","R06"].includes(id) && who !== "employee") return params?.get("from") === "R01" ? "R01" : "V01";
+  if (id === "R09") return "R01";
   if (/^R/.test(id)) return who === "employee" ? "H01" : "R01";
   if (/^K/.test(id)) {
-    return who === "governance" && ["K20", "K21"].includes(id) ? "K20" : "K01";
+    return who === "governance" || ["K20", "K21"].includes(id) ? "K20" : "K01";
   }
   if (["U08", "U09"].includes(id)) return "U08";
-  if (/^I1[0-2]$/.test(id) || ["L10", "L12", "L18"].includes(id)) return "I10";
-  if (/^I0[1-9]$/.test(id) || id === "L11") return "I01";
-  if (/^P/.test(id)) return "P01";
+  if (/^B(19|2[0-4])$/.test(id)) return "A01";
   if (/^[OEIPCQ]/.test(id)) return "A01";
   return rootOf(id);
 }
@@ -313,42 +319,32 @@ export function secondary(
       label: screenById.get(key)?.page_name ?? key,
     }));
   }
-  if (/^M/.test(id)) {
-    const model = params?.get("model") ?? null;
-    if (id === "M01" || (id === "M12" && model === null)) {
-      return [
-        { id: "M01", label: "模型目录" },
-        { id: "M12", label: "调用授权" },
-      ];
-    }
-    const serialized = params?.toString() ?? "";
-    const query = serialized === "" ? undefined : `?${serialized}`;
-    const entry = (key: string, label: string): NavEntry =>
-      query === undefined ? { id: key, label } : { id: key, label, query };
-    return [
-      entry("M04", "服务详情"),
-      entry("M03", "接入验证"),
-      entry("M05", "版本与启用"),
-      entry("M12", "调用授权"),
-      entry("M08", "服务凭证"),
-    ];
-  }
+  if (/^M/.test(id)) return modelTabs(id, params);
   if (
     /^Y/.test(id) ||
     ["H02", "H03", "W02", "W03", "U08", "U09"].includes(id)
   ) {
     return [];
   }
-  const root = activeNav(id, who);
+  const root = activeNav(id, who, params);
   return SECONDARY[root] ?? [];
 }
 
 export function crumbs(
   id: string,
   who: Workbench,
+  params?: URLSearchParams,
 ): { id: string; label: string }[] {
   if (id === "H01") return [];
   const home = { id: "H01", label: roleName(who) };
+  if (params?.get("project") && projectPage(id) && activeNav(id, who, params) === "D01") {
+    const ids = ["D01","D02"];
+    if (evaluationPage(id) && id !== "J01") ids.push("J01");
+    else if (/^F/.test(id) && id !== "F02") ids.push("F02");
+    else if (["D06","D15"].includes(id)) ids.push(id === "D06" ? "D05" : "D07");
+    if (id !== "D02") ids.push(id);
+    return [home, ...ids.map(key => ({id:key,label:key==="J01"?"项目评估":screenById.get(key)!.page_name}))];
+  }
   if (id === "R02" && who === "employee") {
     return [home, { id: "W01", label: "我的任务" }, { id, label: "任务详情" }];
   }

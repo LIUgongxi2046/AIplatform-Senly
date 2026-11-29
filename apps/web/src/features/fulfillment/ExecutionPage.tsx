@@ -95,7 +95,7 @@ export function ExecutionPage({ context, api, params }: ScreenProps) {
           </>
         }
       />
-      <FlowSteps current="I08" caseNumber={view.case_number} />
+      <FlowSteps current="I08" caseNumber={view.case_number} approvalId={view.approval_id} />
       <div className="grid-two section-space">
         <Panel title="请求与业务回执">
           <Facts

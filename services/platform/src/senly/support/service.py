@@ -523,7 +523,7 @@ class Support:
         key: str,
     ) -> ReplyView:
         self._require_action(context, "support.reply.confirm")
-        digest = _digest({"reply_id": str(reply_id), **body.model_dump()})
+        digest = _digest({"reply_id": str(reply_id), **body.model_dump(mode="json")})
         with self.engine.begin() as connection:
             scope = self._scope(connection, context)
             replay = self._replay(connection, context, "reply.confirm", key, digest)
@@ -542,6 +542,12 @@ class Support:
             )
             if row is None:
                 raise SupportFailure(404, "REPLY_UNAVAILABLE", "当前范围没有对应回复")
+            if body.ticket_id is not None and str(body.ticket_id) != str(row["ticket_id"]):
+                raise SupportFailure(
+                    409,
+                    "REPLY_TICKET_MISMATCH",
+                    "回复不属于当前工单，无法确认发送",
+                )
             if ReplyState(row["state"]) is not ReplyState.DRAFT:
                 raise SupportFailure(409, "REPLY_ALREADY_CONFIRMED", "该回复版本已经复核")
             ticket_row = self._ticket_row(

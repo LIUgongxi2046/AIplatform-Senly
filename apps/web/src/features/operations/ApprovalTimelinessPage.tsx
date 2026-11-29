@@ -27,13 +27,15 @@ export function ApprovalTimelinessPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (query.isPending) return <StateView pending error={null}>{null}</StateView>;
+  if (query.isLoading) return <StateView pending error={null}>{null}</StateView>;
   if (query.error)
     return (
       <StateView pending={false} error={query.error}>
         {null}
       </StateView>
     );
+  if (!query.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const item = query.data;
   const stale = item.state !== "Valid" && item.state !== "AwaitingDecision";
   const action = item.can_resubmit ? "重新发起审批" : "查看审批详情";

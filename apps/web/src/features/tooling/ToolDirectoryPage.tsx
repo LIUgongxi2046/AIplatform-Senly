@@ -457,7 +457,7 @@ export default function ToolDirectoryPage({
           {!activeToolId && (
             <StatusPanel state="empty">选择左侧工具查看详情并测试调用。</StatusPanel>
           )}
-          {activeToolId && detail.isPending && <StatusPanel state="loading" />}
+          {activeToolId && detail.isLoading && <StatusPanel state="loading" />}
           {activeToolId && detail.isError && <ErrorPanel error={detail.error} />}
           {detail.data && (
             <>

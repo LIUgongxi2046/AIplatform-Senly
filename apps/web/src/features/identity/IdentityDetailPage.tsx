@@ -5,6 +5,7 @@ import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { validator } from "../../lib/schema";
+import { AdminUsersPanel } from "./AdminRbacPanels";
 
 const validate = validator<IdentityMappingView>(
   "urn:senly:lld:identity:1.0.0",
@@ -43,7 +44,7 @@ export function IdentityDetailPage({ context, api, params }: ScreenProps) {
         <Link to="/G08">工作空间</Link>
         <Link to="/G07">完整授权历史</Link>
       </nav>
-      {(query.isPending || query.isFetching) && <StatusPanel state="loading" />}
+      {(query.isLoading || query.isFetching) && <StatusPanel state="loading" />}
       {query.isError && <ErrorPanel error={query.error} />}
       {query.data && !query.isError && !query.isFetching && (
         <>
@@ -101,6 +102,11 @@ export function IdentityDetailPage({ context, api, params }: ScreenProps) {
             )}
             <p className="caption">历史调用归属及授权决定需要相应记录与权限。</p>
           </div>
+          <AdminUsersPanel
+            context={context}
+            api={api}
+            highlightPrincipalId={query.data.principal_id}
+          />
         </>
       )}
     </section>

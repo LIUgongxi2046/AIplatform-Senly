@@ -92,6 +92,18 @@ def install_conversation(
         context = authority(request, None, "conversation.write")
         return bound(request).create_thread(body, key, context)
 
+    @router.post("/threads/first-turn", response_model=TurnResult, status_code=201,
+                 operation_id="createConversationFirstTurn")
+    def first_turn(request: Request, body: TurnInput, key: IdempotencyKey) -> TurnResult:
+        write_context = authority(request, None, "conversation.write")
+        read_context = authority(request, body.document_id, "knowledge.read")
+        conversation = bound(request)
+        thread = conversation.create_thread(
+            CreateThreadInput(title=body.question.strip()[:28], capability=body.capability),
+            key, write_context,
+        )
+        return conversation.create_turn(write_context, read_context, thread.thread_id, body, key)
+
     @router.get(
         "/threads/{thread_id}",
         response_model=ThreadDetail,

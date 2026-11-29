@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router";
 import type { ModelCallView } from "@senly/contracts/metering";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
-import { ErrorPanel } from "../../components/States";
+import { ErrorPanel, StatusPanel } from "../../components/States";
 import {
   ActionLink,
   EmptyState,
@@ -437,8 +437,13 @@ export function EmployeeUsageDetailPage({ context, api, params }: ScreenProps) {
       />
       <SectionNav items={USAGE_SECTIONS} currentId="U09" />
 
-      {callsQuery.error ? <ErrorPanel error={callsQuery.error} /> : null}
+      {callsQuery.error && <ErrorPanel error={callsQuery.error} onRead={callsQuery.refetch} />}
+      {mappingsQuery.error && <ErrorPanel error={mappingsQuery.error} onRead={mappingsQuery.refetch} />}
+      {runsQuery.error && <ErrorPanel error={runsQuery.error} onRead={runsQuery.refetch} />}
+      {(callsQuery.isPending || mappingsQuery.isPending) &&
+        <StatusPanel state="loading" title="正在读取员工身份与用量" />}
 
+      {callsQuery.isSuccess && (!mappingsQuery.isPending || !!employeeParam) && <>
       <Panel title="发生时身份与归属">
         <Facts
           fields={{
@@ -552,6 +557,7 @@ export function EmployeeUsageDetailPage({ context, api, params }: ScreenProps) {
         ) : (
           <p className="caption">暂无关联原始调用回执。</p>
         )}
+        {runsQuery.isPending && <StatusPanel state="loading" title="正在读取关联运行记录" />}
         {runs.length > 0 ? (
           <div className="actions">
             {runs.slice(0, 5).map((r) => (
@@ -566,6 +572,7 @@ export function EmployeeUsageDetailPage({ context, api, params }: ScreenProps) {
           </div>
         ) : null}
       </Panel>
+      </>}
     </>
   );
 }

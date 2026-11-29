@@ -28,7 +28,7 @@ export function DependencyImpactPage({ context, api, params }: ScreenProps) {
         : getObjectImpact(api, objectId, signal),
     enabled: objectId !== undefined,
   });
-  if (object.isPending || impact.isPending) return <StatusPanel state="loading" />;
+  if (object.isLoading || impact.isLoading) return <StatusPanel state="loading" />;
   const failed = [object, impact].find((item) => item.isError);
   if (failed?.isError) return <ErrorPanel error={failed.error} />;
   const current = object.data;

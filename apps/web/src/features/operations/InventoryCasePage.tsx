@@ -43,7 +43,7 @@ function phases(item: InventoryException): PhaseState[] {
       state: "completed",
       at: formatTime(item.data_as_of).slice(11, 16),
       description: `${item.source} 返回 ${item.source_version}`,
-      target: "I03",
+      target: `I03?case=${encodeURIComponent(item.case_id)}`,
     },
     {
       id: "recommendation",
@@ -52,14 +52,14 @@ function phases(item: InventoryException): PhaseState[] {
       description: item.latest_recommendation_id
         ? `建议版本 ${item.latest_recommendation_id.slice(0, 8)}`
         : "等待按当前库存快照计算",
-      ...(item.latest_recommendation_id ? { target: "I04" } : {}),
+      ...(item.latest_recommendation_id ? { target: `I04?recommendation=${encodeURIComponent(item.latest_recommendation_id)}&case=${encodeURIComponent(item.case_id)}` } : {}),
     },
     {
       id: "application",
       label: "提交审批申请",
       state: pendingApproval || afterApproval ? "completed" : "pending",
       description: "提交已确认的建议版本与原审批流程",
-      target: "I05",
+      ...(item.latest_recommendation_id ? { target: `I05?recommendation=${encodeURIComponent(item.latest_recommendation_id)}&case=${encodeURIComponent(item.case_id)}` } : {}),
     },
     {
       id: "approval",
@@ -72,7 +72,6 @@ function phases(item: InventoryException): PhaseState[] {
           : returned
             ? "需要重新核对建议参数"
             : "尚未提交审批",
-      target: "I06",
     },
     {
       id: "submit",
@@ -81,7 +80,7 @@ function phases(item: InventoryException): PhaseState[] {
       description: inFulfillment
         ? "已携带唯一业务键出站建单"
         : "获得有效批准后进入执行校验",
-      target: "I07",
+      ...(afterApproval ? {target: `I07?case=${encodeURIComponent(item.case_number)}`} : {}),
     },
     {
       id: "receipt",
@@ -90,7 +89,7 @@ function phases(item: InventoryException): PhaseState[] {
       description: inFulfillment
         ? "原系统已返回单据与出库回执"
         : "按原请求编号查询处理结果",
-      target: "I08",
+      ...(inFulfillment ? {target: `I08?case=${encodeURIComponent(item.case_number)}`} : {}),
     },
     {
       id: "fulfillment",
@@ -133,13 +132,15 @@ export function InventoryCasePage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (query.isPending) return <StateView pending error={null}>{null}</StateView>;
+  if (query.isLoading) return <StateView pending error={null}>{null}</StateView>;
   if (query.error)
     return (
       <StateView pending={false} error={query.error}>
         {null}
       </StateView>
     );
+  if (!query.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const item = query.data;
   const fields: FieldEntry[] = [
     { name: "商品", value: item.product_name },

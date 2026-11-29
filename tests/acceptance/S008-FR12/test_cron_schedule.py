@@ -67,6 +67,8 @@ def test_cron_fixed_local_time_is_scheduled_at_daylight_saving_transition() -> N
 def test_published_cron_uses_persistent_occurrences_and_f08(
     environment: IdentityEnvironment, service_identity: IdentityRecord, scenario: str,
 ) -> None:
+    if not isinstance(environment.store, PostgresIdentityStore):
+        pytest.skip("定时触发与持久恢复用例需要 PostgresIdentityStore")
     client, service, publication, request = runtime_client(environment)
     app = cast(FastAPI, client.app)
     identity = cast(IdentityService, app.state.identity_service)

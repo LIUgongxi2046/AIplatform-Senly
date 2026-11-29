@@ -49,7 +49,7 @@ export function RequestProgressPage({ context, api, params, workbench }: ScreenP
       </StatusPanel>
     );
   }
-  if (request.isPending) return <StatusPanel state="loading" />;
+  if (request.isLoading) return <StatusPanel state="loading" />;
   if (request.isError) return <ErrorPanel error={request.error} />;
   if (!request.data) return <StatusPanel state="empty" />;
   const current = request.data;

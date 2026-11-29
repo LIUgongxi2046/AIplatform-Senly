@@ -159,7 +159,7 @@ export function HandoffReceiptPage({ context, api, params }: ScreenProps) {
   return (
     <>
       <StateView
-        pending={handoffQuery.isPending || workbench.isPending}
+        pending={handoffQuery.isLoading || workbench.isLoading}
         error={handoffQuery.error ?? workbench.error}
       >
         {workbench.data && !handoff ? (

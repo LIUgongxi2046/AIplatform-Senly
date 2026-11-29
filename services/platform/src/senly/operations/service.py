@@ -1710,6 +1710,11 @@ class Operations:
                 raise OperationsFailure(
                     422, "APPROVAL_EXPIRY_INVALID", "审批有效期必须晚于当前时点"
                 )
+            title: str | None = None
+            if body.title is not None:
+                title = body.title.strip()
+                if not title:
+                    raise OperationsFailure(422, "APPROVAL_TITLE_EMPTY", "申请名称不能为空")
             amount = (Decimal(str(recommendation["quantity"])) * fact.unit_price).quantize(
                 Decimal("0.01")
             )
@@ -1769,6 +1774,7 @@ class Operations:
                     applicant_name=actor_name,
                     approver_id=str(body.approver_id),
                     approver_name=body.approver_name,
+                    title=title,
                     original_flow=body.original_flow,
                     reason=body.reason,
                     valid_until=submission.valid_until,
@@ -1934,6 +1940,7 @@ class Operations:
             applicant_name=str(row["applicant_name"]),
             approver_id=self._uuid(row["approver_id"]),
             approver_name=str(row["approver_name"]),
+            title=None if row["title"] is None else str(row["title"]),
             original_flow=str(row["original_flow"]),
             reason=str(row["reason"]),
             valid_until=self._time(row["valid_until"]),

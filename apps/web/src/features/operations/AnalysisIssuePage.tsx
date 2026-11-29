@@ -52,7 +52,7 @@ export function AnalysisIssuePage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (detail.isPending || session.isPending)
+  if (detail.isLoading || session.isPending)
     return <StateView pending error={null}>{null}</StateView>;
   if (detail.error)
     return (
@@ -66,6 +66,8 @@ export function AnalysisIssuePage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!detail.data || !session.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   return (
     <IssueForm
       api={api}

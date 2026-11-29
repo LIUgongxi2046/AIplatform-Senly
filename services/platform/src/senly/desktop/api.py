@@ -1,9 +1,10 @@
 from collections.abc import Callable
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.engine import Engine
 
@@ -13,6 +14,7 @@ from senly.desktop.models import (
     AssistantSettingsInput,
     AssistantSettingsView,
     ClientReleasePage,
+    ClientReleaseVerifyView,
     DesktopSessionCreateInput,
     DesktopSessionPage,
     DesktopSessionRevokeInput,
@@ -43,12 +45,13 @@ def install_desktop(
     policies: RetentionPolicySource,
     authorize: Authorize,
     ensure_tables: bool = False,
+    releases_dir: Path | None = None,
 ) -> None:
     if not isinstance(engine, Engine):
         raise TypeError("desktop 需要 SQLAlchemy Engine")
     if ensure_tables:
         store.ensure_schema(engine)
-    service = Desktop(engine, audit, policies)
+    service = Desktop(engine, audit, policies, releases_dir=releases_dir)
     router = APIRouter()
 
     @application.exception_handler(DesktopFailure)
@@ -223,5 +226,47 @@ def install_desktop(
             request, credentials, cookie, COLLECTION_RESOURCE, "desktop.client_release.read"
         )
         return service.list_client_releases(context)
+
+    @router.get(
+        "/api/v1/desktop/client-releases/{release_id}/download",
+        operation_id="downloadDesktopClientRelease",
+        openapi_extra={"x-permission": "desktop.client_release.read"},
+    )
+    def download_client_release(
+        release_id: UUID,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+    ) -> FileResponse:
+        _, context = context_for(
+            request, credentials, cookie, COLLECTION_RESOURCE, "desktop.client_release.read"
+        )
+        filename, artifact_path, digest = service.download_client_release(context, release_id)
+        return FileResponse(
+            path=artifact_path,
+            media_type="application/zip",
+            filename=filename,
+            headers={
+                "X-Checksum-SHA256": digest,
+                "Cache-Control": "no-store",
+            },
+        )
+
+    @router.post(
+        "/api/v1/desktop/client-releases/{release_id}/verify",
+        response_model=ClientReleaseVerifyView,
+        operation_id="verifyDesktopClientRelease",
+        openapi_extra={"x-permission": "desktop.client_release.read"},
+    )
+    def verify_client_release(
+        release_id: UUID,
+        request: Request,
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+        cookie: Annotated[str | None, Depends(session_cookie)],
+    ) -> ClientReleaseVerifyView:
+        _, context = context_for(
+            request, credentials, cookie, COLLECTION_RESOURCE, "desktop.client_release.read"
+        )
+        return service.verify_client_release(context, release_id)
 
     application.include_router(router)

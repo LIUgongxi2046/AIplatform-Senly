@@ -130,10 +130,16 @@ def create_application(
     )
     def get_session(
         request: Request,
+        response: Response,
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
         _session_cookie: Annotated[str | None, Depends(session_cookie)],
     ) -> SessionView:
-        return service.session_view(service.authenticate(request, credentials))
+        identity = service.authenticate(request, credentials)
+        session = service.session_view(identity)
+        attach_profile = getattr(app.state, "attach_session_workbench_profile", None)
+        if attach_profile is not None:
+            attach_profile(response, identity, session)
+        return session
 
     def scope_identity(request: Request) -> AuthenticatedIdentity:
         return service.authenticate(request, None)

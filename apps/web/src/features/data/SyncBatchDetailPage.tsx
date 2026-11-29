@@ -48,13 +48,15 @@ export function SyncBatchDetailPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (query.isPending) return <StateView pending error={null}>{null}</StateView>;
+  if (query.isLoading) return <StateView pending error={null}>{null}</StateView>;
   if (query.error)
     return (
       <StateView pending={false} error={query.error}>
         {null}
       </StateView>
     );
+  if (!query.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const view = query.data;
   const phases: PhaseState[] = view.steps.map((step, index) => ({
     id: `step-${index}`,

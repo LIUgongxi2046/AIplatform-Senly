@@ -3,6 +3,7 @@ import type { StepEvidenceView } from "@senly/contracts/runtime";
 import { parseRoute, routeHref } from "../../app/routes";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { ErrorPanel } from "../../components/States";
+import { StepOutputContent } from "./ArtifactPreview";
 import {
   ActionLink,
   Facts,
@@ -12,7 +13,7 @@ import {
   Pill,
   StatusPanel,
 } from "../../components/screen";
-import { listCalls } from "../model_gateway/api";
+import { readCall } from "../model_gateway/api";
 import { getStepEvidence, readStepOutput } from "./api";
 import {
   formatMoment,
@@ -67,32 +68,30 @@ function formatCallUsage(call: ModelCallView) {
 function SpanUsageFacts({
   api,
   runId,
+  stepId,
   callId,
 }: {
   api: ScreenProps["api"];
   runId: string;
+  stepId: string;
   callId: string;
 }) {
   const callData = useLoad(
     async (signal) => {
-      const page = await listCalls(api, signal, {
-        call_id: callId,
-        run_id: runId,
-      });
-      return page.items.find((item) => item.call_id === callId) ?? null;
+      const call = await readCall(api, callId, signal);
+      if (call.call_id !== callId || call.run_id !== runId || call.step_id !== stepId)
+        throw new Error("模型计量记录与当前执行步骤不一致");
+      return call;
     },
-    [api, callId, runId],
+    [api, callId, runId, stepId],
   );
   if (callData.status === "loading") {
-    return <p className="caption">正在读取模型计量明细...</p>;
+    return <StatusPanel state="loading" title="正在读取模型计量明细" />;
   }
   if (callData.status === "error") {
-    return <ErrorPanel error={callData.error} />;
+    return <ErrorPanel error={callData.error} onRead={callData.reload} />;
   }
   const record = callData.data;
-  if (!record) {
-    return <p className="caption">暂未查询到对应模型调用计量记录。</p>;
-  }
   return (
     <Facts
       fields={{
@@ -138,7 +137,7 @@ function OriginalDocuments({
     [api, step],
   );
   if (data.status === "loading") return <StatusPanel state="loading" />;
-  if (data.status === "error") return <ErrorPanel error={data.error} />;
+  if (data.status === "error") return <ErrorPanel error={data.error} onRead={data.reload} />;
   return (
     <>
       <details className="obs-code" open>
@@ -152,7 +151,7 @@ function OriginalDocuments({
       <details className="obs-code" open={step.status === "Failed"}>
         <summary>输出与回执</summary>
         {data.data ? (
-          <pre>{JSON.stringify(data.data.output, null, 2)}</pre>
+          <StepOutputContent result={data.data} />
         ) : (
           <p>当前步骤尚无原输出。</p>
         )}
@@ -231,7 +230,7 @@ function StepEvidenceSelection({
       />
       {navigation?.secondary}
       {data.status === "loading" && <StatusPanel state="loading" />}
-      {data.status === "error" && <ErrorPanel error={data.error} />}
+      {data.status === "error" && <ErrorPanel error={data.error} onRead={data.reload} />}
       {evidence && (
         <EvidencePanels
           api={api}
@@ -380,6 +379,7 @@ function EvidencePanels({
                 <SpanUsageFacts
                   api={api}
                   runId={run.run_id}
+                  stepId={step.step_id}
                   callId={span.call_id}
                 />
                 <ActionLink

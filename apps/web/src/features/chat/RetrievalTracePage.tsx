@@ -96,7 +96,7 @@ export default function RetrievalTracePage({
     queryFn: ({ signal }) => getRetrieval(api, selectedId!, signal),
     enabled: selectedId !== null,
   });
-  if (page.isPending || (selectedId !== null && single.isPending))
+  if (page.isPending || (selectedId !== null && single.isLoading))
     return <StatusPanel state="loading" />;
   if (page.isError) return <ErrorPanel error={page.error} />;
   if (single.isError) return <ErrorPanel error={single.error} />;

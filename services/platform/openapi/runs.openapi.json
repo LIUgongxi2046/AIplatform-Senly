@@ -3,6 +3,45 @@
   "info": { "title": "Senly Run接口", "version": "1.0.0" },
   "security": [{ "session": [] }, { "delegatedToken": [] }],
   "paths": {
+    "/api/v1/runtime/application-activity": {
+      "get": {
+        "operationId": "readApplicationActivity",
+        "x-permission": "run.read",
+        "parameters": [
+          { "in": "query", "name": "created_after", "required": true, "schema": { "type": "string", "format": "date-time" } },
+          { "in": "query", "name": "application_id", "required": true, "schema": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "type": "string", "format": "uuid" } } }
+        ],
+        "responses": {
+          "200": { "description": "按应用汇总当前可见运行", "content": { "application/json": { "schema": {
+            "type": "object", "additionalProperties": {
+              "type": "object", "required": ["total", "succeeded", "unmetered"], "additionalProperties": false,
+              "properties": { "total": { "type": "integer", "minimum": 0 }, "succeeded": { "type": "integer", "minimum": 0 }, "unmetered": { "type": "integer", "minimum": 0 } }
+            }
+          } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/applications/{application_id}/submissions/{submission_id}/steps": {
+      "get": {
+        "operationId": "readSubmittedWorkflowSteps",
+        "x-permission": "application.run",
+        "security": [{ "session": [] }],
+        "parameters": [
+          { "in": "path", "name": "application_id", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "in": "path", "name": "submission_id", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "in": "query", "name": "manifest_id", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "当前员工在原岗位发起的提交所对应的节点状态", "content": { "application/json": { "schema": {
+            "type": "array", "items": { "type": "object", "required": ["step_id", "node_key", "status"], "additionalProperties": false,
+              "properties": { "step_id": { "type": "string", "format": "uuid" }, "node_key": { "type": "string" }, "status": { "type": "string" } }
+            }
+          } } } },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
     "/api/v1/applications/{id}/debug-runs": {
       "parameters": [
         { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }

@@ -123,16 +123,19 @@ export function StateView({
 export function FlowSteps({
   current,
   caseNumber,
+  approvalId,
   fulfillmentNumber,
 }: {
   current: string;
   caseNumber?: string | null;
+  approvalId?: string | null;
   fulfillmentNumber?: string | null;
 }) {
   return (
     <nav className="contract-steps" aria-label="业务处理步骤">
       {FLOW_STEPS.map((step) => {
         const params = new URLSearchParams();
+        if (step.id === "I06" && approvalId) params.set("approval", approvalId);
         if (caseNumber && /^I0[4-9]$/.test(step.id))
           params.set("case", caseNumber);
         if (fulfillmentNumber && ["I11", "I12"].includes(step.id))

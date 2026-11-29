@@ -66,7 +66,7 @@ type DraftView = ProjectView | ApplicationView
 type DraftAuthority = Callable[
     [Connection, TrustedExecutionContext, UUID, str], TrustedExecutionContext
 ]
-type VisibleResources = Callable[[], dict[DraftKind, list[UUID]]]
+type VisibleResources = Callable[[Connection], dict[DraftKind, list[UUID]]]
 type DebugCounts = Callable[[TrustedExecutionContext, dict[UUID, UUID], datetime], dict[UUID, int]]
 type KnowledgeDependencyReader = Callable[
     [Connection, TrustedExecutionContext, UUID, str], None
@@ -1189,15 +1189,15 @@ class CatalogDrafts:
         self, context: TrustedExecutionContext, kind: DraftKind, visible: VisibleResources,
         filters: dict[str, Any], cursor: str | None, limit: int,
         *, debug_counts: DebugCounts | None = None,
-        debuggable: Callable[[], list[UUID]] | None = None,
+        debuggable: Callable[[Connection], list[UUID]] | None = None,
     ) -> tuple[list[DraftView], str | None, datetime]:
         if (context.resource_id, context.action) != (context.organization_id, f"{kind}.read"):
             raise CatalogFailure(403, "CATALOG_SCOPE_DENIED", "当前授权不能读取该目录")
         digest = request_digest({"catalog": kind, "purpose": context.purpose, "filters": filters})
         with self.engine.begin() as connection:
             self._current(connection, context)
-            ids = visible()
-            debug_ids = sorted(set(ids["application"]).intersection(debuggable())) if (
+            ids = visible(connection)
+            debug_ids = sorted(set(ids["application"]).intersection(debuggable(connection))) if (
                 kind == "project" and debug_counts is not None and debuggable is not None
             ) else []
             visible_digest = request_digest({

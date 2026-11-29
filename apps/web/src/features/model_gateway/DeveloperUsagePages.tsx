@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { Decimal } from "decimal.js";
 import { useNavigate } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
-import { ErrorPanel } from "../../components/States";
+import { ErrorPanel, StatusPanel } from "../../components/States";
 import {
   ActionButton,
   ActionLink,
@@ -35,13 +36,14 @@ const USAGE_SECTIONS = [
   { id: "U06", label: "账单核对" },
   { id: "U07", label: "计量更正与复核" },
 ];
+const Amount = Decimal.clone({ precision: 40 });
 
 export function PersonalUsagePage({ context, api }: ScreenProps) {
   const navigate = useNavigate();
   const [range] = useState(() => isoRange(7));
   const callsQuery = useQuery({
-    queryKey: resourceKey(context, "personal-usage-calls"),
-    queryFn: ({ signal }) => listCalls(api, signal),
+    queryKey: resourceKey(context, "personal-usage-calls", range),
+    queryFn: ({ signal }) => listCalls(api, signal, {mine: "true", ...range}),
   });
   const scopesQuery = useQuery({
     queryKey: resourceKey(context, "personal-budget-scopes"),
@@ -54,12 +56,14 @@ export function PersonalUsagePage({ context, api }: ScreenProps) {
       c.attribution.initiator_id === context.principal_id ||
       c.attribution.responsible_employee_id === context.principal_id,
   );
-  const shown = personalCalls.length > 0 ? personalCalls : allCalls;
-
-  const knownAmount = shown.reduce(
-    (sum, item) => sum + (item.actual_amount ? Number(item.actual_amount) : 0),
-    0,
-  );
+  const shown = personalCalls;
+  const amounts = new Map<string, Decimal>();
+  for (const item of shown) {
+    if (item.actual_amount !== null) {
+      amounts.set(item.currency, (amounts.get(item.currency) ?? new Amount(0)).plus(item.actual_amount));
+    }
+  }
+  const confirmed = [...amounts].map(([currency, amount]) => formatAmount(amount.toFixed(), currency)).join(" · ");
   const unknownCount = shown.filter((item) => item.actual_amount === null).length;
 
   return (
@@ -73,18 +77,19 @@ export function PersonalUsagePage({ context, api }: ScreenProps) {
       />
       <SectionNav items={USAGE_SECTIONS} currentId="U02" />
 
-      {callsQuery.error ? <ErrorPanel error={callsQuery.error} /> : null}
-
+      {callsQuery.error && <ErrorPanel error={callsQuery.error} onRead={callsQuery.refetch} />}
+      {callsQuery.isPending && <StatusPanel state="loading" title="正在读取本人调用记录" />}
+      {callsQuery.isSuccess && <>
       <Metrics
         items={[
           { label: "统计窗口", value: `${range.since.slice(0, 10)} ~ ${range.until.slice(0, 10)}` },
           { label: "本人关联调用数", value: String(shown.length) },
-          { label: "已核定金额", value: `CNY ${knownAmount.toFixed(2)}` },
+          { label: "已核定金额", value: confirmed || "—" },
           { label: "未知待对账调用", value: String(unknownCount) },
         ]}
       />
 
-      <Panel title="个人模型调用消耗明细">
+      <Panel title="个人模型调用消耗明细（最近 50 次）">
         {shown.length > 0 ? (
           <RecordTable
             columns={[
@@ -120,6 +125,8 @@ export function PersonalUsagePage({ context, api }: ScreenProps) {
         )}
       </Panel>
 
+      </>}
+      {scopesQuery.error && <ErrorPanel error={scopesQuery.error} onRead={scopesQuery.refetch} />}
       {scopesQuery.data ? (
         <Panel title="相关预算范围">
           <Facts
@@ -257,10 +264,11 @@ export function BillReconciliationPage({ context, api }: ScreenProps) {
           { label: "账单调用样本", value: String(calls.length) },
           { label: "未知/待对账调用", value: String(needRecon.length) },
           { label: "已核对成功调用", value: String(calls.length - needRecon.length) },
-          { label: "待审预算调整单", value: String(adjustmentsQuery.data?.items.length ?? 0) },
+          { label: "待审预算调整单", value: adjustmentsQuery.data ? String(adjustmentsQuery.data.items.length) : "—" },
         ]}
       />
 
+      {adjustmentsQuery.error && <ErrorPanel error={adjustmentsQuery.error} onRead={adjustmentsQuery.refetch} />}
       <Panel
         title="原始回执与对账明细"
         action={

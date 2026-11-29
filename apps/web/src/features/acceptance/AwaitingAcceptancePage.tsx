@@ -53,9 +53,10 @@ export function AwaitingAcceptancePage({ context, api, params }: ScreenProps) {
       },
     );
   };
-  if (request.isPending) return <StatusPanel state="loading" />;
+  if (request.isLoading) return <StatusPanel state="loading" />;
   if (request.isError) return <ErrorPanel error={request.error} />;
   const current = request.data;
+  if (!current) return <StatusPanel state="empty" />;
   const toggle = (index: number, checked: boolean) => {
     setChecks((previous) => {
       const next = [...previous];

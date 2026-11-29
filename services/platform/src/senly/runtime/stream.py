@@ -160,13 +160,15 @@ class StreamStore:
     def read_view(self, connection: Connection, scope: RunScope) -> RunView:
         set_scope(connection, scope)
         row = connection.execute(text("""
-            SELECT r.*,h.sequence,h.cursor FROM runtime.run r
+            SELECT r.*,h.sequence,h.cursor,h.expires_at AS cursor_expires_at FROM runtime.run r
             JOIN runtime.stream_head h USING(environment_id,organization_id,run_id)
             WHERE r.environment_id=:environment_id AND r.organization_id=:organization_id
               AND r.run_id=:run_id
         """), scope.parameters()).mappings().one_or_none()
         if row is None:
             raise LookupError("当前范围没有完整的运行摘要")
+        if row["cursor_expires_at"] <= datetime.now(UTC):
+            return self.snapshot(connection, scope).run
         data = dict(row)
         return self._view(data, data)
 

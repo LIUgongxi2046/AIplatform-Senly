@@ -326,6 +326,8 @@ class WorkbenchDeliveries:
     ) -> int:
         if context.action != "notification.deliver":
             raise PermissionError("当前身份没有通知发送权限")
+        if not self._reconcile_gate.is_set():
+            return 0
         service = self.notifications
         with service.engine.begin() as connection:
             service.recipients.lock(connection, context, context.executor_id)

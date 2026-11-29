@@ -38,6 +38,7 @@ class IdentitySettings(BaseModel):
     session_lifetime_seconds: int = Field(gt=0)
     authorization_lifetime_seconds: int = Field(gt=0)
     max_access_token_lifetime_seconds: int = Field(gt=0)
+    auto_bind_default_scope: bool = False
 
     @model_validator(mode="after")
     def validate_endpoints(self) -> Self:

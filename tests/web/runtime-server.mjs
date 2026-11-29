@@ -27,6 +27,10 @@ const transport = {
         proxy.on("proxyRes", (upstream, _request, response) => {
           upstream.once("aborted", () => response.destroy());
           upstream.once("error", (error) => response.destroy(error));
+          if (String(upstream.headers["content-type"]).startsWith("text/event-stream")) {
+            response.once("close", () => upstream.destroy());
+            if (response.destroyed) upstream.destroy();
+          }
         });
       },
     },

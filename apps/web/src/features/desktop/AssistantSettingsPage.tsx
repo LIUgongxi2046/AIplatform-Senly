@@ -10,7 +10,9 @@ import {
   saveAssistantSettings,
   type AssistantSettingsInput,
 } from "./api";
+import { applyDesktopToggleShortcut } from "./native";
 import { DesktopStage } from "./DesktopStage";
+import { ErrorPanel } from "../../components/States";
 import { StateView } from "./support";
 
 const READING_SPEEDS = ["舒缓", "自然", "轻快"];
@@ -36,8 +38,16 @@ export function AssistantSettingsPage({ context, api }: ScreenProps) {
     queryFn: ({ signal }) => getAssistantSettings(api, signal),
   });
   const save = useMutation({
-    mutationFn: (body: AssistantSettingsInput) =>
-      saveAssistantSettings(api, body, idempotencyKey("settings"), new AbortController().signal),
+    mutationFn: async (body: AssistantSettingsInput) => {
+      const saved = await saveAssistantSettings(
+        api,
+        body,
+        idempotencyKey("settings"),
+        new AbortController().signal,
+      );
+      await applyDesktopToggleShortcut(saved.shortcut_key);
+      return saved;
+    },
     onSuccess: () => navigate("/Y01"),
   });
   const current = draft ?? settings.data;
@@ -96,10 +106,11 @@ export function AssistantSettingsPage({ context, api }: ScreenProps) {
                   >
                     返回
                   </button>
-                  <button type="submit" className="button primary">
+                  <button type="submit" className="button primary" disabled={save.isPending}>
                     保存设置
                   </button>
                 </div>
+                {save.error ? <ErrorPanel error={save.error} /> : null}
               </form>
             ) : null}
           </StateView>

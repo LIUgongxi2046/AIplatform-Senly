@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
-import { ErrorPanel } from "../../components/States";
+import { ErrorPanel, SelectedRecordStatus, StatusPanel } from "../../components/States";
 import {
   ActionButton,
   ActionLink,
@@ -41,13 +41,20 @@ const MEMBERSHIP_SECTIONS = [
   { id: "C09", label: "触达申请与结果" },
 ];
 
+function campaignSections(id: string | null) {
+  return MEMBERSHIP_SECTIONS.map(item => id && item.id !== "C06"
+    ? { ...item, href: `#/${item.id}?campaign=${encodeURIComponent(id)}` }
+    : item);
+}
+
 const STATUS_FILTERS: Record<string, string | undefined> = {
   [ALL_FILTER]: undefined,
   草稿: "Draft",
   待审核: "PendingReview",
   已批准: "Approved",
   已退回: "Returned",
-  已触达: "OutreachSubmitted",
+  已完成: "Completed",
+  部分失败: "PartiallyFailed",
 };
 
 function campaignTarget(item: CampaignView): string {
@@ -242,7 +249,7 @@ export function CampaignListPage({ context, api }: ScreenProps) {
               </button>
             </div>
           </form>
-          {createMutation.error ? <ErrorPanel error={createMutation.error} /> : null}
+          {createMutation.error ? <ErrorPanel error={createMutation.error} operation="write" /> : null}
         </Panel>
       ) : null}
 
@@ -280,8 +287,8 @@ export function CampaignListPage({ context, api }: ScreenProps) {
         searchPlaceholder="搜索活动名称或编号"
       />
 
-      {campaigns.isPending ? <p className="caption">正在加载会员活动...</p> : null}
-      {campaigns.error ? <ErrorPanel error={campaigns.error} /> : null}
+      {campaigns.isLoading && <StatusPanel state="loading">正在读取会员活动</StatusPanel>}
+      {campaigns.error && <ErrorPanel error={campaigns.error} onRead={campaigns.refetch} />}
 
       {campaigns.data && items.length === 0 ? (
         <EmptyState
@@ -422,7 +429,7 @@ export function SegmentConfigPage({ context, api, params }: ScreenProps) {
           ) : null
         }
       />
-      <SectionNav items={MEMBERSHIP_SECTIONS} currentId="C07" />
+      <SectionNav items={campaignSections(resolvedId)} currentId="C07" />
 
       {listQuery.data && listQuery.data.items.length > 0 ? (
         <Panel title="当前活动">
@@ -444,8 +451,7 @@ export function SegmentConfigPage({ context, api, params }: ScreenProps) {
         </Panel>
       ) : null}
 
-      {detailQuery.isPending ? <p className="caption">正在加载分群信息...</p> : null}
-      {detailQuery.error ? <ErrorPanel error={detailQuery.error} /> : null}
+      <SelectedRecordStatus list={listQuery} detail={detailQuery} selected={resolvedId} emptyText="当前范围没有会员活动。" />
 
       {campaign ? (
         <div className="configuration">
@@ -658,7 +664,7 @@ export function ContentReviewPage({ context, api, params }: ScreenProps) {
           ) : null
         }
       />
-      <SectionNav items={MEMBERSHIP_SECTIONS} currentId="C08" />
+      <SectionNav items={campaignSections(resolvedId)} currentId="C08" />
 
       {listQuery.data && listQuery.data.items.length > 0 ? (
         <Panel title="选择活动">
@@ -678,7 +684,7 @@ export function ContentReviewPage({ context, api, params }: ScreenProps) {
         </Panel>
       ) : null}
 
-      {detailQuery.error ? <ErrorPanel error={detailQuery.error} /> : null}
+      <SelectedRecordStatus list={listQuery} detail={detailQuery} selected={resolvedId} emptyText="当前范围没有会员活动。" />
 
       {campaign ? (
         <div className="configuration">
@@ -702,9 +708,9 @@ export function ContentReviewPage({ context, api, params }: ScreenProps) {
             {copyMutation.data ? (
               <Facts
                 fields={{
-                  模型运行ID: copyMutation.data.model_run_id,
-                  调用ID: copyMutation.data.model_call_id,
-                  模型版本: copyMutation.data.model_version,
+                  模型运行ID: copyMutation.data.model_run_id ?? "未提供",
+                  调用ID: copyMutation.data.model_call_id ?? "未提供",
+                  模型版本: copyMutation.data.model_version ?? "未提供",
                   生成说明: copyMutation.data.basis,
                 }}
               />
@@ -745,7 +751,7 @@ export function ContentReviewPage({ context, api, params }: ScreenProps) {
                 </button>
               </div>
             </form>
-            {saveContentMutation.error ? <ErrorPanel error={saveContentMutation.error} /> : null}
+            {saveContentMutation.error ? <ErrorPanel error={saveContentMutation.error} operation="write" /> : null}
           </Panel>
 
           <Panel title="合规与运营复核">
@@ -876,7 +882,7 @@ export function OutreachResultPage({ context, api, params }: ScreenProps) {
         title="触达申请与结果"
         back={{ id: "C08", label: "内容与审核" }}
       />
-      <SectionNav items={MEMBERSHIP_SECTIONS} currentId="C09" />
+      <SectionNav items={campaignSections(resolvedId)} currentId="C09" />
 
       {listQuery.data && listQuery.data.items.length > 0 ? (
         <Panel title="切换活动">
@@ -896,7 +902,7 @@ export function OutreachResultPage({ context, api, params }: ScreenProps) {
         </Panel>
       ) : null}
 
-      {detailQuery.error ? <ErrorPanel error={detailQuery.error} /> : null}
+      <SelectedRecordStatus list={listQuery} detail={detailQuery} selected={resolvedId} emptyText="当前范围没有会员活动。" />
 
       {campaign ? (
         <Panel title="向 CRM 提交触达申请">
@@ -971,7 +977,9 @@ export function OutreachResultPage({ context, api, params }: ScreenProps) {
               文案版本: outreach.content_version,
               触达渠道: outreach.channel,
               计划人数: String(outreach.intended_count),
-              原回执说明: outreach.source_receipt ?? "无",
+              原回执说明: outreach.source_receipt
+                ? Object.entries(outreach.source_receipt).map(([name, value]) => `${name}：${value}`).join("；")
+                : "尚未收到",
             }}
           />
           {receiptMutation.error ? <ErrorPanel error={receiptMutation.error} /> : null}

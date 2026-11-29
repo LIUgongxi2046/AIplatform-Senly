@@ -625,6 +625,10 @@ export function createTurn(
   );
 }
 
+export function createFirstTurn(api: ApiClient, body: TurnInput, key: string, signal: AbortSignal) {
+  return api.write("/api/v1/conversation/threads/first-turn", body, key, turnValidator, signal);
+}
+
 export function runRetrieval(
   api: ApiClient,
   body: RetrievalInput,

@@ -24,6 +24,29 @@ from deploy.simulation_cursor_keys import CursorConsumer, LEGACY_CURSOR_ORDER, r
 from tests.integration.cases.test_case_workbench import finance_profile
 
 
+_DEFAULT_LIBREOFFICE_CANDIDATE = Path(
+    "/Users/liuhaoxian/.cache/codex-runtimes/codex-primary-runtime/dependencies/"
+    "native/libreoffice-headless/libreoffice/LibreOfficeDev.app/Contents/MacOS/soffice"
+)
+
+
+def _resolve_office_render_assets(root: Path, environment: dict[str, str]) -> tuple[str, str]:
+    executable = environment.get("SENLY_SIMULATED_DOCX_EXECUTABLE")
+    if not executable and _DEFAULT_LIBREOFFICE_CANDIDATE.is_file():
+        executable = str(_DEFAULT_LIBREOFFICE_CANDIDATE)
+        environment["SENLY_SIMULATED_DOCX_EXECUTABLE"] = executable
+    manifest = environment.get("SENLY_SIMULATED_DOCX_FONT_MANIFEST")
+    default_manifest = (
+        root / ".research_work/verification/S008-C01/office-rendering-20261112-2/fonts-manifest.json"
+    )
+    if not manifest and default_manifest.is_file():
+        manifest = str(default_manifest)
+        environment["SENLY_SIMULATED_DOCX_FONT_MANIFEST"] = manifest
+    if not executable or not manifest or not Path(executable).is_file() or not Path(manifest).is_file():
+        pytest.skip("当前环境未提供 Office 渲染可执行文件或字体清单")
+    return executable, manifest
+
+
 def select_notification_scope(
     client: httpx.Client, state: dict[str, str], headers: dict[str, str], key: str
 ) -> dict[str, object]:
@@ -445,9 +468,10 @@ def test_simulation_resumes_original_session_and_run_after_process_exit(
             "--output", str(output), "--policy-validity-seconds", "28800",
         )
         if with_content:
+            docx_executable, font_manifest = _resolve_office_render_assets(root, environment)
             command += (
-                "--upload-docx-executable", environment["SENLY_SIMULATED_DOCX_EXECUTABLE"],
-                "--upload-font-manifest", environment["SENLY_SIMULATED_DOCX_FONT_MANIFEST"],
+                "--upload-docx-executable", docx_executable,
+                "--upload-font-manifest", font_manifest,
             )
 
         def wait_ready() -> None:
@@ -1224,6 +1248,7 @@ def test_formal_simulation_uses_isolated_database_and_current_authority(tmp_path
             reservation.bind(("127.0.0.1", 0))
             port = reservation.getsockname()[1]
         output = tmp_path / "simulation"
+        docx_executable, font_manifest = _resolve_office_render_assets(root, environment)
         command = (
             sys.executable,
             "-m",
@@ -1237,9 +1262,9 @@ def test_formal_simulation_uses_isolated_database_and_current_authority(tmp_path
             "--output",
             str(output),
             "--upload-docx-executable",
-            environment["SENLY_SIMULATED_DOCX_EXECUTABLE"],
+            docx_executable,
             "--upload-font-manifest",
-            environment["SENLY_SIMULATED_DOCX_FONT_MANIFEST"],
+            font_manifest,
             "--policy-validity-seconds",
             "28800",
             "--worker-token-lifetime-seconds",

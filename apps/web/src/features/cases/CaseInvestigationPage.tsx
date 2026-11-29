@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { ActionLink, ReviewScreen, StatusPanel } from "../../components/screen";
+import { ActionLink, Facts, Panel, ReviewScreen, StatusPanel } from "../../components/screen";
 import type {
   FieldEntry,
   ScreenDefinition,
@@ -150,10 +150,15 @@ export function CaseInvestigationPage({ context, api, params }: ScreenProps) {
             }}
           />
         ) : workbench.data ? (
-          <StatusPanel state="error">
-            <p>当前事项不是调查模式，不能记录调查决定</p>
+          <Panel title={workbench.data.case.title}>
+            <Facts fields={{
+              事项编号: workbench.data.case.case_id,
+              责任人: workbench.data.case.owner_id,
+              状态: statusText(workbench.data.case.status),
+              截止时间: formatTime(workbench.data.case.deadline_at),
+            }} />
             <Link to="/C10">返回运营事项</Link>
-          </StatusPanel>
+          </Panel>
         ) : null}
       </StateView>
       {workbench.data?.case.status === "Cancelled" && (

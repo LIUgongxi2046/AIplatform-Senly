@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
+    "package:all": "tsc && node scripts/build-installers.mjs",
     "start": "electron dist/cli.js"
   },
   "devDependencies": {

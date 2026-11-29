@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-query";
 import type { RunView } from "@senly/contracts";
 import type { SchemaDebugView } from "@senly/contracts/runtime";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
@@ -224,9 +224,37 @@ type HistoryEntry = {
   id: string;
   created: string;
   state: string;
-  nodes: number;
+  run?: RunView;
   debug?: SchemaDebugView;
 };
+
+function ServiceNodeCount({ screen, run }: { screen: ScreenProps; run: RunView }) {
+  const cell = useRef<HTMLTableCellElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!cell.current || visible) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) setVisible(true);
+    });
+    observer.observe(cell.current);
+    return () => observer.disconnect();
+  }, [visible]);
+  const steps = useQuery({
+    queryKey: resourceKey(screen.context, "flow-run-node-count", [run.run_id, run.version]),
+    enabled: visible,
+    queryFn: async ({signal}) => {
+      const page = await listSteps(screen.api, run.run_id, signal);
+      if (page.items.some(step => step.run_id !== run.run_id ||
+        step.environment_id !== run.environment_id || step.organization_id !== run.organization_id))
+        throw new Error("节点记录与原运行不一致");
+      return page.items.length;
+    },
+  });
+  return <td ref={cell}>
+    {steps.isError ? <ErrorPanel error={steps.error} onRead={steps.refetch} /> :
+      steps.isSuccess ? steps.data : <span aria-label="等待读取节点数">—</span>}
+  </td>;
+}
 
 export default function ProjectFlowRunRecords({
   screen,
@@ -272,27 +300,10 @@ export default function ProjectFlowRunRecords({
         limit: 20,
         cursor: pageParam,
       });
-      const rows = await Promise.all(
-        page.items.map(async (run): Promise<HistoryEntry> => {
-          if (!inScope(run)) throw new Error("运行与当前授权范围不一致");
-          const steps = await listSteps(api, run.run_id, signal);
-          if (
-            steps.items.some(
-              (step) =>
-                step.run_id !== run.run_id ||
-                step.environment_id !== run.environment_id ||
-                step.organization_id !== run.organization_id,
-            )
-          )
-            throw new Error("节点记录与原运行不一致");
-          return {
-            id: run.run_id,
-            created: run.created_at,
-            state: run.execution_state,
-            nodes: steps.items.length,
-          };
-        }),
-      );
+      const rows = page.items.map((run): HistoryEntry => {
+        if (!inScope(run)) throw new Error("运行与当前授权范围不一致");
+        return { id: run.run_id, created: run.created_at, state: run.execution_state, run };
+      });
       return { rows, cursor: page.next_cursor };
     },
     getNextPageParam: (last) => last.cursor,
@@ -335,7 +346,6 @@ export default function ProjectFlowRunRecords({
         id: record.run_id,
         created: record.created_at,
         state: record.execution_state,
-        nodes: record.report.workflow.steps.length,
         debug: record,
       });
     }
@@ -434,7 +444,8 @@ export default function ProjectFlowRunRecords({
                   <td>
                     <span className="pill">{runState(row.state)}</span>
                   </td>
-                  <td>{row.nodes}</td>
+                  {row.run ? <ServiceNodeCount screen={screen} run={row.run} /> :
+                    <td>{row.debug?.report.workflow?.steps.length}</td>}
                   <td>
                     <Link
                       className="text-button"
@@ -477,8 +488,8 @@ export default function ProjectFlowRunRecords({
           </div>
         )}
       </section>
-      {((debugId && canDebug && selectedDebug.isPending) ||
-        (activeService && selectedService.isPending)) && (
+      {((debugId && canDebug && selectedDebug.isLoading) ||
+        (activeService && selectedService.isLoading)) && (
         <StatusPanel state="loading" />
       )}
       {debugId && !canDebug && (

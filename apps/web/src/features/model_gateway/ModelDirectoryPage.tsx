@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Decimal from "decimal.js";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { GovernanceExportResult } from "@senly/contracts/governance";
@@ -103,7 +104,7 @@ function ModelDirectory({ api, context, workbench }: ModelDirectoryProps) {
   });
 
   const items = models.data?.items ?? [];
-  const range = isoRange(1);
+  const [range] = useState(() => isoRange(1));
   const usage = useQuery({
     queryKey: resourceKey(context, "model-usage-totals", range),
     queryFn: ({ signal }) =>
@@ -120,10 +121,11 @@ function ModelDirectory({ api, context, workbench }: ModelDirectoryProps) {
     (total, item) => total + item.calls,
     0,
   );
-  const confirmed = (usage.data ?? []).reduce(
-    (total, item) => total + Number(item.confirmed_amount),
-    0,
-  );
+  const amounts = new Map<string, Decimal>();
+  for (const item of usage.data ?? []) {
+    amounts.set(item.currency, (amounts.get(item.currency) ?? new Decimal(0)).plus(item.confirmed_amount));
+  }
+  const confirmed = [...amounts].map(([currency, amount]) => `${currency} ${amount.toFixed(2)}`).join(" · ");
 
   return (
     <section className="cap4-page" aria-label="模型服务">
@@ -155,13 +157,13 @@ function ModelDirectory({ api, context, workbench }: ModelDirectoryProps) {
           <div className="metric-label">今日调用</div>
           <div className="metric-number">
             {usage.data ? calls : "—"}
-            <small>{usage.data ? "最近 24 小时实际调用" : "正在读取计量"}</small>
+            <small>{usage.isError ? "计量暂时无法读取" : usage.data ? "最近 24 小时实际调用" : "正在读取计量"}</small>
           </div>
         </article>
         <article className="metric">
           <div className="metric-label">累计确认费用</div>
           <div className="metric-number">
-            {usage.data ? `CNY ${confirmed.toFixed(2)}` : "—"}
+            {confirmed || "—"}
             <small>{usage.data ? "按已取得原生用量归集" : "按调用回执归集"}</small>
           </div>
         </article>
@@ -173,6 +175,7 @@ function ModelDirectory({ api, context, workbench }: ModelDirectoryProps) {
           </div>
         </article>
       </div>
+      {usage.isError && <ErrorPanel error={usage.error} onRead={usage.refetch} />}
       <form
         className="cap4-filter"
         onSubmit={(event) => {
@@ -243,7 +246,7 @@ function ModelDirectory({ api, context, workbench }: ModelDirectoryProps) {
         )}
         {models.isError && (
           <div className="panel-pad">
-            <ErrorPanel error={models.error} />
+            <ErrorPanel error={models.error} onRead={models.refetch} />
           </div>
         )}
         {models.data && items.length === 0 && (
@@ -300,7 +303,7 @@ function ModelDirectory({ api, context, workbench }: ModelDirectoryProps) {
                       </td>
                       <td>
                         {usageByModel.get(model.model_id)
-                          ? `CNY ${Number(usageByModel.get(model.model_id)?.confirmed_amount).toFixed(2)}`
+                          ? `${usageByModel.get(model.model_id)!.currency} ${new Decimal(usageByModel.get(model.model_id)!.confirmed_amount).toFixed(2)}`
                           : "—"}
                         <small>确认费用</small>
                       </td>

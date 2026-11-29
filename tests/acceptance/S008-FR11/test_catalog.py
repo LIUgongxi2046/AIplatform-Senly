@@ -1340,6 +1340,7 @@ def test_evaluation_dataset_reads_the_published_fixed_samples_and_current_source
         environment.store.put_identity(employee)
 
     def write_headers(**extra: str) -> dict[str, str]:
+        headers["Authorization"] = "Bearer " + environment.token()
         return {**headers, "Idempotency-Key": str(uuid4()), **extra}
 
     def content(body: dict[str, Any]) -> Response:
@@ -1806,6 +1807,7 @@ def test_evaluation_dataset_reads_the_published_fixed_samples_and_current_source
             catalog_client, environment, employee, evaluation_id, engine, authority, policy_id,
             after_claim=decide_samples if human_review else None,
         )
+        headers["Authorization"] = "Bearer " + environment.token()
         view = catalog_client.get(eval_url, headers=headers)
         assert view.status_code == 200, view.text
         if independent:
@@ -2106,7 +2108,13 @@ def _approve_application_evaluation(
         **run_input, "input": {**run_input["input"], "variables": {"day": "2026-11-25"}},
     })
     assert conflict.status_code == 409, conflict.text
+    def _refresh_actor_headers() -> None:
+        reviewer_headers["Authorization"] = "Bearer " + environment.token(sub=reviewer.subject)
+        author_headers["Authorization"] = "Bearer " + environment.token()
+        release_headers["Authorization"] = author_headers["Authorization"]
+
     if human_review:
+        _refresh_actor_headers()
         employee = _advance_published_review(
             client, environment, employee, author_headers, application_id, launched,
         )
@@ -2114,6 +2122,7 @@ def _approve_application_evaluation(
             **author_headers, "Idempotency-Key": str(uuid4()),
         })
         assert rejected.status_code == 202, rejected.text
+        _refresh_actor_headers()
         employee = _advance_published_review(
             client, environment, employee, author_headers, application_id, rejected.json(),
             decision_kind="REJECT",
@@ -2141,6 +2150,7 @@ def _approve_application_evaluation(
     assert records.content["application_revision"] == str(revision)
     assert records.content["workflow"]["output"] == {"day": "2026-11-24"}
     result_path = f"/api/v1/results/{records.result_ref}"
+    _refresh_actor_headers()
     assert client.get(result_path, headers=author_headers).status_code == 403
     environment.store.put_identity(extend_grants(
         employee, (records.run_id, "run.read"), (records.object_id, "result.read"),
@@ -2150,6 +2160,7 @@ def _approve_application_evaluation(
     assert result.json()["content"] == records.content
     legacy_debug = None
     if human_review and provider_deployment is None:
+        _refresh_actor_headers()
         legacy_debug = verify_legacy_debug_continuation(
             client, environment, engine, author_headers, application_id, updated.json()["revision"],
         )
@@ -2162,9 +2173,11 @@ def _approve_application_evaluation(
         if browser_directory is None and provider_deployment is None:
             current_employee = environment.store.read_identity(employee.issuer, employee.subject)
             assert current_employee is not None
+            _refresh_actor_headers()
             employee = verify_published_continuation(
                 client, environment, current_employee, author_headers, application_id, run_input,
             )
+            _refresh_actor_headers()
             employee = verify_debug_continuation(
                 client, environment, employee, author_headers, application_id,
                 updated.json()["revision"],

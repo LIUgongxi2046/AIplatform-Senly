@@ -138,7 +138,7 @@ export default function ContextConfigPage({ api, context, params }: ScreenProps)
         <p>缺少 Skill 标识，请从 Skills 资产进入</p>
       </StatusPanel>
     );
-  if (skill.isPending) return <StatusPanel state="loading" />;
+  if (skill.isLoading) return <StatusPanel state="loading" />;
   if (skill.isError) return <ErrorPanel error={skill.error} />;
   if (profile_id.length === 0)
     return (
@@ -147,8 +147,9 @@ export default function ContextConfigPage({ api, context, params }: ScreenProps)
         <Link to={`/S02?skill=${encodeURIComponent(skill_id)}`}>返回技能说明</Link>
       </StatusPanel>
     );
-  if (profile.isPending) return <StatusPanel state="loading" />;
+  if (profile.isLoading) return <StatusPanel state="loading" />;
   if (profile.isError) return <ErrorPanel error={profile.error} />;
+  if (!profile.data) return <StatusPanel state="empty" />;
   return (
     <>
       <FormScreen

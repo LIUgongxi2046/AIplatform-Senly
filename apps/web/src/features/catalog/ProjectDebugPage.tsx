@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { ApplicationView, ProjectView } from "@senly/contracts/catalog";
+import type { ApplicationView } from "@senly/contracts/catalog";
 import type {
   SchemaDebugInput,
   SchemaDebugView,
@@ -9,13 +9,14 @@ import type {
 } from "@senly/contracts/runtime";
 import { Link, useNavigate } from "react-router";
 import type { ScreenProps } from "../../app/SenlyApplication";
+import { ProjectTabs } from "../../shell/ProjectTabs";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { PageHead, icon } from "../../shell/ShellChrome";
 import {
   getApplicationWorkflow,
   listSchemaDebug,
-  loadProjectConfiguration,
+  projectConfigurationQuery,
   readWorkflowModelCall,
   reconcileWorkflowModelCall,
   resumeSchemaDebug,
@@ -485,7 +486,7 @@ function DebugWorkbench({
       </section>
       <section className="dev4-debug-main">
         <Panel title="运行结果">
-          {readOriginal && original.isPending && (
+          {readOriginal && original.isLoading && (
             <StatusPanel state="loading" />
           )}
           {readOriginal && original.isError && (
@@ -614,7 +615,7 @@ function DebugWorkbench({
           )}
         </Panel>
         <Panel title="会话运行记录">
-          {permitted && history.isPending && <StatusPanel state="loading" />}
+          {permitted && history.isLoading && <StatusPanel state="loading" />}
           {history.isError && <ErrorPanel error={history.error} />}
           <div className="table-wrap dev4-table">
             <table aria-label="会话运行记录">
@@ -657,19 +658,6 @@ function DebugWorkbench({
   );
 }
 
-function projectDestination(
-  project: ProjectView,
-  application: ApplicationView,
-) {
-  return (
-    "/D02?" +
-    new URLSearchParams({
-      project: project.project_id,
-      application: application.application_id,
-    })
-  );
-}
-
 export default function ProjectDebugPage({
   api,
   context,
@@ -679,12 +667,7 @@ export default function ProjectDebugPage({
   const navigate = useNavigate();
   const projectId = params.get("project") ?? "";
   const selectedApp = params.get("application");
-  const query = useQuery({
-    queryKey: resourceKey(context, "project-configuration", projectId),
-    enabled: projectId.length > 0,
-    queryFn: ({ signal }) =>
-      loadProjectConfiguration(api, context, projectId, signal, false),
-  });
+  const query = useQuery(projectConfigurationQuery(api, context, projectId));
   const application = selectedApp
     ? query.data?.applications.find(
         (item) => item.application_id === selectedApp,
@@ -701,7 +684,7 @@ export default function ProjectDebugPage({
           className="button"
           to={
             project && application
-              ? projectDestination(project, application)
+              ? projectRoute(project, "D02", source, application.application_id)
               : "/D01"
           }
         >
@@ -713,7 +696,7 @@ export default function ProjectDebugPage({
   return (
     <div className="dev4">
       {header}
-      {projectId && query.isPending && <StatusPanel state="loading" />}
+      {projectId && query.isLoading && <><ProjectTabs id="D03" params={params} /><StatusPanel state="loading" /></>}
       {query.isError && <ErrorPanel error={query.error} />}
       {(!projectId || (query.data && !application)) && (
         <StatusPanel state="empty">请从开发项目选择可读取的应用。</StatusPanel>
@@ -771,59 +754,7 @@ export default function ProjectDebugPage({
               </Link>
             </div>
           </div>
-          <nav
-            className="section-nav persistent-secondary nav7-secondary"
-            aria-label="当前项目功能"
-          >
-            <Link
-              className="section-link"
-              to={projectDestination(project, application)}
-            >
-              配置与依赖
-            </Link>
-            <Link
-              className="section-link"
-              to={projectRoute(
-                project,
-                "F02",
-                source,
-                application.application_id,
-              )}
-            >
-              构建
-            </Link>
-            <Link
-              className="section-link selected"
-              aria-current="page"
-              to={"/D03?" + params}
-            >
-              调试
-            </Link>
-            <Link
-              className="section-link"
-              to={projectRoute(project, "J01", source)}
-            >
-              评估
-            </Link>
-            <Link
-              className="section-link"
-              to={projectRoute(project, "D08", source)}
-            >
-              发布与接入
-            </Link>
-            <Link
-              className="section-link"
-              to={projectRoute(project, "D05", source)}
-            >
-              版本
-            </Link>
-            <Link
-              className="section-link"
-              to={projectRoute(project, "D09", source)}
-            >
-              环境
-            </Link>
-          </nav>
+          <ProjectTabs id="D03" params={new URLSearchParams({...Object.fromEntries(params),application:application.application_id})} />
           <DebugWorkbench
             key={application.application_id}
             api={api}

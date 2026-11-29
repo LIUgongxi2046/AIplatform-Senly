@@ -1,6 +1,8 @@
 import json
 import os
+import re
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from functools import cache
@@ -9,6 +11,7 @@ from typing import Any, Literal, cast
 from uuid import UUID, uuid4, uuid5
 
 from pydantic import BaseModel, ConfigDict, HttpUrl, JsonValue, SecretStr
+from senly.context.models import ContextGuidanceView, GuidanceStepView
 from senly.contracts.capability_models import (
     CapabilityEnableInput,
     CapabilityVerificationResult,
@@ -17,7 +20,6 @@ from senly.contracts.capability_models import (
     ModelCreateInput,
     ModelStatus,
 )
-from senly.context.models import ContextGuidanceView, GuidanceStepView
 from senly.contracts.metering_models import ModelCallConfiguration
 from senly.contracts.models import (
     Authority,
@@ -33,6 +35,7 @@ from senly.metering.models import (
     BudgetDefinition,
     CallPreparation,
     HistoricalAttribution,
+    NativeMeasurement,
     PriceDefinition,
     PriceRate,
     UsageEvidence,
@@ -42,7 +45,7 @@ from senly.metering.store import MeteringStore
 from senly.model_gateway.bindings import BoundModel, ModelBindings, ModelSelection
 from senly.model_gateway.cp01 import GatewayRequest, ModelGateway
 from senly.model_gateway.openai_provider import OpenAIProviderTransport, create_provider_transport
-from senly.model_gateway.provider import ProviderEndpoint, ProviderInvocation
+from senly.model_gateway.provider import ProviderEndpoint, ProviderInvocation, ProviderReply
 from senly.model_gateway.registry import ModelRegistry
 from senly.model_gateway.tokenizer import (
     PreparedTokenizer,
@@ -284,7 +287,7 @@ class RealModelConversationAdapter:
         tokenizer_cache: Path,
         valid_from: datetime,
         valid_until: datetime,
-        grant_run_read: Callable[[UUID], None],
+        grant_run_resources: Callable[[UUID, list[tuple[UUID, str]]], None],
         purpose: str = CONVERSATION_PURPOSE,
     ) -> None:
         self.settings = settings
@@ -293,7 +296,7 @@ class RealModelConversationAdapter:
         self.organization_id = organization_id
         self.owner_id = owner_id
         self.approval_ref = approval_ref
-        self.grant_run_read = grant_run_read
+        self.grant_run_resources = grant_run_resources
         self.model_registry = model_registry
         self.results = results
         self.verification_results = verification_results
@@ -941,11 +944,11 @@ class RealModelConversationAdapter:
             temperature=0.2,
             max_output_tokens=512,
         )
-        parsed = json.loads(_strip_json_fences(answer.text))
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("content"), str):
+        parsed = cast(JsonValue, json.loads(_strip_json_fences(answer.text)))
+        if not isinstance(parsed, dict) or not isinstance(content := parsed.get("content"), str):
             raise RuntimeError("真实模型返回的客服回复草稿 JSON 格式无效")
         return {
-            "content": parsed["content"].strip(),
+            "content": content.strip(),
             "basis": str(
                 parsed.get("basis") or f"依据 {order_facts_version or '当前订单快照'}"
             ).strip(),
@@ -993,11 +996,11 @@ class RealModelConversationAdapter:
             temperature=0.3,
             max_output_tokens=512,
         )
-        parsed = json.loads(_strip_json_fences(answer.text))
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("draft_content"), str):
+        parsed = cast(JsonValue, json.loads(_strip_json_fences(answer.text)))
+        if not isinstance(parsed, dict) or not isinstance(draft := parsed.get("draft_content"), str):
             raise RuntimeError("真实模型返回的会员文案 JSON 格式无效")
         return {
-            "draft_content": parsed["draft_content"].strip(),
+            "draft_content": draft.strip(),
             "basis": str(parsed.get("basis") or f"符合 {purpose} 与 {unsubscribe_rule}").strip(),
             "model_run_id": str(answer.usage.run_id),
             "model_call_id": str(answer.usage.call_id),
@@ -1118,11 +1121,11 @@ class RealModelConversationAdapter:
             temperature=0.1,
             max_output_tokens=512,
         )
-        parsed = json.loads(_strip_json_fences(answer.text))
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("basis"), str):
+        parsed = cast(JsonValue, json.loads(_strip_json_fences(answer.text)))
+        if not isinstance(parsed, dict) or not isinstance(basis := parsed.get("basis"), str):
             raise RuntimeError("真实模型返回的补货方案解释 JSON 格式无效")
         return {
-            "basis": parsed["basis"].strip(),
+            "basis": basis.strip(),
             "model_run_id": str(answer.usage.run_id),
             "model_call_id": str(answer.usage.call_id),
             "model_version": answer.usage.model_version,
@@ -1165,13 +1168,13 @@ class RealModelConversationAdapter:
             temperature=0.1,
             max_output_tokens=512,
         )
-        parsed = json.loads(_strip_json_fences(answer.text))
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("facts_summary"), str):
+        parsed = cast(JsonValue, json.loads(_strip_json_fences(answer.text)))
+        if not isinstance(parsed, dict) or not isinstance(summary := parsed.get("facts_summary"), str):
             raise RuntimeError("真实模型返回的随访整理 JSON 格式无效")
         raw_checks = parsed.get("pending_checks")
         checks = [str(item).strip() for item in raw_checks] if isinstance(raw_checks, list) else []
         return {
-            "facts_summary": parsed["facts_summary"].strip(),
+            "facts_summary": summary.strip(),
             "pending_checks": [item for item in checks if item],
             "model_run_id": str(answer.usage.run_id),
             "model_call_id": str(answer.usage.call_id),
@@ -1209,8 +1212,8 @@ class RealModelConversationAdapter:
             temperature=0.1,
             max_output_tokens=600,
         )
-        parsed = json.loads(_strip_json_fences(answer.text))
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("summary"), str):
+        parsed = cast(JsonValue, json.loads(_strip_json_fences(answer.text)))
+        if not isinstance(parsed, dict) or not isinstance(summary := parsed.get("summary"), str):
             raise RuntimeError("真实模型返回的经营指标解读 JSON 格式无效")
         raw_drivers = parsed.get("drivers")
         raw_actions = parsed.get("recommended_actions")
@@ -1225,7 +1228,7 @@ class RealModelConversationAdapter:
             else []
         )
         return {
-            "summary": parsed["summary"].strip(),
+            "summary": summary.strip(),
             "drivers": drivers,
             "recommended_actions": actions,
             "model_version": answer.usage.model_version,
@@ -1345,6 +1348,46 @@ class RealModelConversationAdapter:
             total_tokens=answer.usage.total_tokens,
         )
 
+    def restore_conversation_read_access(self) -> None:
+        parameters = {
+            "environment": self.environment_id, "organization": self.organization_id,
+            "application": self.application_id, "manifest": self.manifest_id,
+            "node": CONVERSATION_NODE,
+        }
+        with self.runtime_engine.begin() as connection:
+            self.model_registry.set_scope(connection, self.environment_id, self.organization_id)
+            rows = connection.execute(text("""
+                SELECT r.initiator_id,r.run_id,s.step_id,m.object_id AS message_id
+                FROM runtime.run r JOIN runtime.step s USING(environment_id,organization_id,run_id)
+                LEFT JOIN runtime.result m ON m.environment_id=s.environment_id
+                  AND m.organization_id=s.organization_id AND m.run_id=s.run_id
+                  AND m.result_ref=s.result_ref AND m.resource_type='message'
+                WHERE r.environment_id=:environment AND r.organization_id=:organization
+                  AND r.application_id=:application AND r.manifest_id=:manifest
+                  AND r.initiator_id=r.executor_id AND s.node_key=:node
+            """), parameters).all()
+        grants: dict[UUID, list[tuple[UUID, str]]] = {}
+        owners = {}
+        for row in rows:
+            permissions = grants.setdefault(row.initiator_id, [])
+            permissions.append((row.run_id, "run.read"))
+            permissions.append((row.step_id, "result.read"))
+            if row.message_id is not None:
+                permissions.append((row.message_id, "result.read"))
+            owners[(row.run_id, row.step_id)] = row.initiator_id
+        if rows:
+            with self.gateway_engine.begin() as connection:
+                self.model_registry.set_scope(connection, self.environment_id, self.organization_id)
+                calls = connection.execute(text("""
+                    SELECT run_id,step_id,call_id FROM metering.model_call
+                    WHERE environment_id=:environment AND organization_id=:organization
+                      AND run_id=ANY(:runs)
+                """), {**parameters, "runs": [row.run_id for row in rows]}).all()
+            for call in calls:
+                grants[owners[(call.run_id, call.step_id)]].append((call.call_id, "usage.read"))
+        for principal_id, permissions in grants.items():
+            self.grant_run_resources(principal_id, permissions)
+
     def _invoke_cp01_chat(
         self,
         context: TrustedExecutionContext,
@@ -1382,7 +1425,7 @@ class RealModelConversationAdapter:
         created = self.runs.create(run_context, run_request, f"{run_prefix}-{uuid4()}")
         run_id = created.run_id
         scope = RunScope(self.environment_id, self.organization_id, run_id)
-        self.grant_run_read(run_id)
+        self.grant_run_resources(context.initiator_id, [(run_id, "run.read")])
         self.runs.activate(scope, int(created.version), authorized=True)
         lease = self.runs.claim_step(
             scope,
@@ -1501,6 +1544,9 @@ class RealModelConversationAdapter:
                 connection, lease, output_ref, int(snapshot.run.version)
             )
 
+        self.grant_run_resources(context.initiator_id, [
+            (lease.step_id, "result.read"), (message_id, "result.read"), (call.call_id, "usage.read"),
+        ])
         return GeneratedAnswer(
             text=answer_text,
             usage=ModelUsageSummary(
@@ -1532,14 +1578,17 @@ class RealModelConversationAdapter:
             "{\n"
             '  "summary": "当前页面识别摘要与整体建议",\n'
             '  "steps": [\n'
-            '    {"step_index": 1, "title": "步骤标题", "instruction": "具体操作指引", "highlight_region": "建议关注的界面区域", "caution": "风险或核对提示(可选)"}\n'
+            '    {"step_index": 1, "title": "步骤标题", "instruction": "具体操作指引", '
+            '"highlight_region": "建议关注的界面区域", '
+            '"caution": "风险或核对提示(可选)"}\n'
             "  ]\n"
             "}"
         )
+        excerpt_text = text_excerpt.strip() if text_excerpt and text_excerpt.strip() else "无"
         prompt_text = (
             f"受控窗口标题：{window_title}\n"
             f"上下文授权ID：{grant_id}\n"
-            f"补充文本摘录：{text_excerpt.strip() if text_excerpt and text_excerpt.strip() else '无'}\n"
+            f"补充文本摘录：{excerpt_text}\n"
             f"员工问题：{question.strip()}"
         )
         use_vision = bool(
@@ -1575,7 +1624,7 @@ class RealModelConversationAdapter:
             ),
         )
         cleaned = _strip_json_fences(answer.text)
-        parsed = json.loads(cleaned)
+        parsed = cast(JsonValue, json.loads(cleaned))
         if not isinstance(parsed, dict):
             raise RuntimeError("多模态指导模型返回内容不是有效 JSON 对象")
         raw_summary = parsed.get("summary")
@@ -1585,7 +1634,7 @@ class RealModelConversationAdapter:
         if not isinstance(raw_steps, list) or not raw_steps:
             raise RuntimeError("多模态指导返回缺少非空 steps 列表")
         steps: list[GuidanceStepView] = []
-        for idx, item in enumerate(cast(list[Any], raw_steps), start=1):
+        for idx, item in enumerate(raw_steps, start=1):
             if not isinstance(item, dict):
                 raise RuntimeError("多模态指导步骤元素必须为对象")
             step_idx_raw = item.get("step_index")
@@ -1596,13 +1645,23 @@ class RealModelConversationAdapter:
                 raise RuntimeError("多模态指导步骤缺少 instruction")
             highlight = item.get("highlight_region")
             caution = item.get("caution")
+            highlight_text = (
+                str(highlight).strip()[:200]
+                if isinstance(highlight, str) and highlight.strip()
+                else None
+            )
+            caution_text = (
+                str(caution).strip()[:500]
+                if isinstance(caution, str) and caution.strip()
+                else None
+            )
             steps.append(
                 GuidanceStepView(
                     step_index=step_idx,
                     title=title[:200],
                     instruction=instruction[:2000],
-                    highlight_region=str(highlight).strip()[:200] if isinstance(highlight, str) and highlight.strip() else None,
-                    caution=str(caution).strip()[:500] if isinstance(caution, str) and caution.strip() else None,
+                    highlight_region=highlight_text,
+                    caution=caution_text,
                 )
             )
         return ContextGuidanceView(
@@ -1796,3 +1855,620 @@ class RealModelConversationAdapter:
                     "created_at": datetime.now(UTC),
                 },
             )
+
+
+@dataclass(frozen=True)
+class DefaultTestModelConfig:
+    key: str
+    display_name: str
+    provider: str
+    model_name: str
+    capability: str
+    base_url: str
+    protocol: Literal["senly_native", "openai_chat"]
+    region: str
+    api_key: SecretStr
+
+
+@dataclass(frozen=True)
+class DefaultTestModelResources:
+    config: DefaultTestModelConfig
+    endpoint_ref: UUID
+    credential_ref: UUID
+    endpoint: ProviderEndpoint
+    secret_version: SecretVersion
+    tokenizer: TokenizerDefinition
+
+
+def _parse_dotenv(path: Path) -> dict[str, str]:
+    values: dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        values[k.strip()] = v.strip().strip('"').strip("'")
+    return values
+
+
+def _parse_senly_key_file(path: Path) -> dict[str, str]:
+    parsed: dict[str, str] = {}
+    if not path.is_file():
+        return parsed
+    content = path.read_text(encoding="utf-8")
+    ds_match = re.search(r"DeepSeek\s*[-：:]\s*key[：:\s]+([^\s]+)", content, re.IGNORECASE)
+    if ds_match is None:
+        ds_match = re.search(r"DeepSeek[^\n]*?(sk-[A-Za-z0-9_-]+)", content, re.IGNORECASE)
+    if ds_match is not None:
+        parsed["deepseek_key"] = ds_match.group(1).strip()
+    db_match = re.search(r"doubao[^\n]*?key[：:\s]+([^\s]+)", content, re.IGNORECASE)
+    if db_match is None:
+        db_match = re.search(r"doubao[^\n]*?(ark-[A-Za-z0-9_-]+)", content, re.IGNORECASE)
+    if db_match is not None:
+        parsed["doubao_key"] = db_match.group(1).strip()
+    for line in content.splitlines():
+        if line.strip().startswith("|") and "APP ID" not in line and "---" not in line:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 3 and cells[0] and cells[1] and cells[2]:
+                parsed["tts_app_id"] = cells[0]
+                parsed["tts_access_token"] = cells[1]
+                parsed["tts_secret_key"] = cells[2]
+                break
+    return parsed
+
+
+def load_default_test_model_configs(
+    root: Path,
+    *,
+    local_provider_url: str,
+) -> list[DefaultTestModelConfig]:
+    dotenv = _parse_dotenv(root / ".env")
+    keyfile = _parse_senly_key_file(root / "Senly-key.md")
+
+    def env_or_dotenv(name: str, fallback: str = "") -> str:
+        return os.environ.get(name, "").strip() or dotenv.get(name, "").strip() or fallback
+
+    configs: list[DefaultTestModelConfig] = [
+        DefaultTestModelConfig(
+            key="senly-simulated-baseline",
+            display_name="Senly 默认测试模型 (SIMULATED Baseline)",
+            provider="senly-simulated",
+            model_name="senly-simulated-v1",
+            capability="LLM",
+            base_url=local_provider_url,
+            protocol="senly_native",
+            region="SIMULATED-ENV01",
+            api_key=SecretStr("simulated-default-model-token"),
+        )
+    ]
+
+    ds_key = env_or_dotenv("SENLY_DEEPSEEK_API_KEY") or keyfile.get("deepseek_key", "")
+    if ds_key:
+        configs.append(
+            DefaultTestModelConfig(
+                key="deepseek-chat",
+                display_name="DeepSeek Chat (默认测试通道)",
+                provider="deepseek",
+                model_name=env_or_dotenv("SENLY_DEEPSEEK_MODEL", "deepseek-chat"),
+                capability="LLM",
+                base_url=env_or_dotenv("SENLY_DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1"),
+                protocol="openai_chat",
+                region="cn-beijing",
+                api_key=SecretStr(ds_key),
+            )
+        )
+
+    db_key = env_or_dotenv("SENLY_DOUBAO_API_KEY") or keyfile.get("doubao_key", "")
+    if db_key:
+        configs.append(
+            DefaultTestModelConfig(
+                key="doubao-pro",
+                display_name="Doubao Pro 豆包 (默认测试通道)",
+                provider="doubao",
+                model_name=env_or_dotenv("SENLY_DOUBAO_MODEL", "doubao-1-5-pro-32k"),
+                capability="LLM",
+                base_url=env_or_dotenv(
+                    "SENLY_DOUBAO_BASE_URL", "https://ark.cn-beijing.volces.com/api/v3"
+                ),
+                protocol="openai_chat",
+                region="cn-beijing",
+                api_key=SecretStr(db_key),
+            )
+        )
+
+    tts_app = env_or_dotenv("SENLY_VOLCENGINE_TTS_APP_ID") or keyfile.get("tts_app_id", "")
+    tts_tok = env_or_dotenv("SENLY_VOLCENGINE_TTS_ACCESS_TOKEN") or keyfile.get(
+        "tts_access_token", ""
+    )
+    if tts_app and tts_tok:
+        configs.append(
+            DefaultTestModelConfig(
+                key="volcengine-tts",
+                display_name="火山引擎语音合成 TTS (默认测试通道)",
+                provider="volcengine-tts",
+                model_name="volcengine-tts-v1",
+                capability="TTS",
+                base_url=env_or_dotenv(
+                    "SENLY_VOLCENGINE_TTS_BASE_URL", "https://openspeech.bytedance.com/api/v1/tts"
+                ),
+                protocol="senly_native",
+                region="cn-beijing",
+                api_key=SecretStr(f"{tts_app}:{tts_tok}"),
+            )
+        )
+    return configs
+
+
+def build_default_test_model_resources(
+    configs: Sequence[DefaultTestModelConfig],
+    *,
+    environment_id: UUID,
+    organization_id: UUID,
+    valid_from: datetime,
+    valid_until: datetime,
+) -> list[DefaultTestModelResources]:
+    resources: list[DefaultTestModelResources] = []
+    for cfg in configs:
+        endpoint_ref = uuid5(organization_id, f"default-test-endpoint:{cfg.key}")
+        credential_ref = uuid5(organization_id, f"default-test-credential:{cfg.key}")
+        endpoint = ProviderEndpoint(
+            environment_id=environment_id,
+            organization_id=organization_id,
+            endpoint_ref=endpoint_ref,
+            mode="SIMULATED",
+            provider=cfg.provider,
+            region=cfg.region,
+            base_url=HttpUrl(cfg.base_url),
+            protocol=cfg.protocol,
+            credential_purpose="cp01.model_verify",
+            timeout_ms=15_000,
+            max_response_bytes=524_288,
+        )
+        secret_version = SecretVersion(
+            credential_ref=credential_ref,
+            version_id=uuid5(credential_ref, "v1"),
+            environment_id=environment_id,
+            consumer_ids=frozenset({uuid5(organization_id, "default-test-models-consumer")}),
+            purpose="cp01.model_verify",
+            valid_from=valid_from,
+            valid_until=valid_until,
+            revoked_at=None,
+            value=cfg.api_key,
+        )
+        tokenizer = TokenizerDefinition(
+            tokenizer_ref=uuid5(endpoint_ref, f"tokenizer-{cfg.key}"),
+            encoding_name="cl100k_base",
+            library_version="0.14.0",
+            source_ref=uuid5(endpoint_ref, "tokenizer-source"),
+            source_version="cl100k_base-v1",
+        )
+        resources.append(
+            DefaultTestModelResources(
+                config=cfg,
+                endpoint_ref=endpoint_ref,
+                credential_ref=credential_ref,
+                endpoint=endpoint,
+                secret_version=secret_version,
+                tokenizer=tokenizer,
+            )
+        )
+    return resources
+
+
+def seed_default_test_models(
+    bundles: Sequence[DefaultTestModelResources],
+    *,
+    runtime_engine: Engine,
+    gateway_engine: Engine,
+    model_registry: ModelRegistry,
+    results: ResultStore,
+    verification_results: ResultStore,
+    environment_id: UUID,
+    organization_id: UUID,
+    owner_id: UUID,
+    approval_ref: UUID,
+    data_policy_ref: UUID,
+    retention_policy_id: UUID,
+    valid_from: datetime,
+    valid_until: datetime,
+    purpose: str,
+) -> list[UUID]:
+    app_id = uuid5(organization_id, "default-test-models-app")
+    manifest_id = uuid5(organization_id, "default-test-models-manifest")
+    budget_scope_id = uuid5(organization_id, "default-test-models-budget")
+    stream = StreamStore(runtime_engine, results, timedelta(hours=1))
+    runs = RunService(stream, _conversation_manifest(app_id, manifest_id), mode="SIMULATED")
+    queue = RuntimeQueue(runtime_engine)
+    meter = MeteringStore()
+    worker_id = uuid5(organization_id, "default-test-models-worker")
+
+    def admin_ctx(resource_id: UUID, action: str) -> TrustedExecutionContext:
+        return TrustedExecutionContext(
+            environment_id=environment_id,
+            organization_id=organization_id,
+            resource_id=resource_id,
+            action=action,
+            purpose=purpose,
+            initiator_id=owner_id,
+            executor_id=owner_id,
+            department_id=None,
+            responsible_employee_id=owner_id,
+            cost_center_id=None,
+            budget_scope_id=budget_scope_id,
+            delegation_id=None,
+            delegation_approval_ref=None,
+            grant_id=uuid5(app_id, f"grant:{action}"),
+            approval_ref=approval_ref,
+            policy_version="1",
+            initiator_policy_version="1",
+            checked_at=datetime.now(UTC),
+        )
+
+    scope = RunScope(environment_id, organization_id, UUID(int=0))
+    usage_mapping_ref = uuid5(app_id, "usage-mapping-v1")
+    with gateway_engine.begin() as connection:
+        model_registry.set_scope(connection, environment_id, organization_id)
+        budget_exists = connection.scalar(
+            text(
+                "SELECT 1 FROM metering.budget_scope WHERE environment_id=:env "
+                "AND organization_id=:org AND scope_id=:scope"
+            ),
+            {"env": environment_id, "org": organization_id, "scope": budget_scope_id},
+        )
+        if budget_exists is None:
+            meter.create_budget(
+                connection,
+                scope,
+                BudgetDefinition(
+                    scope_id=budget_scope_id,
+                    parent_scope_id=None,
+                    currency="CNY",
+                    limit_amount=Decimal("500.00"),
+                    confirmed_amount=Decimal(0),
+                    reserved_amount=Decimal(0),
+                    valid_from=valid_from,
+                    valid_until=valid_until,
+                    approval_ref=approval_ref,
+                ),
+                owner_id,
+                "默认测试模型统一预算范围",
+            )
+
+    seeded_model_ids: list[UUID] = []
+    for item in bundles:
+        cfg = item.config
+        pricing_version = uuid5(app_id, f"default-test-price-{cfg.key}-v1")
+        with gateway_engine.begin() as connection:
+            model_registry.set_scope(connection, environment_id, organization_id)
+            price_exists = connection.scalar(
+                text(
+                    "SELECT 1 FROM metering.pricing WHERE environment_id=:env "
+                    "AND organization_id=:org AND pricing_version=:pricing"
+                ),
+                {"env": environment_id, "org": organization_id, "pricing": pricing_version},
+            )
+            if price_exists is None:
+                meter.register_price(
+                    connection,
+                    scope,
+                    PriceDefinition(
+                        pricing_version=pricing_version,
+                        currency="CNY",
+                        source_ref=approval_ref,
+                        source_version=f"{cfg.key}-v1",
+                        usage_mapping_ref=usage_mapping_ref,
+                        rates=(
+                            PriceRate(
+                                source_field="prompt_tokens",
+                                native_unit="token",
+                                unit_amount=Decimal("0.001"),
+                                unit_quantity=Decimal(1000),
+                            ),
+                            PriceRate(
+                                source_field="completion_tokens",
+                                native_unit="token",
+                                unit_amount=Decimal("0.002"),
+                                unit_quantity=Decimal(1000),
+                            ),
+                        ),
+                        rounding="ROUND_HALF_EVEN",
+                    ),
+                )
+
+        create_key = f"default-test-model-{cfg.key}"
+        draft = ModelCreateInput(
+            name=cfg.display_name,
+            owner_id=owner_id,
+            definition=ModelConfiguration(
+                provider=cfg.provider,
+                model_version=cfg.model_name,
+                endpoint_ref=item.endpoint_ref,
+                region=cfg.region,
+                credential_ref=item.credential_ref,
+                auth_policy_ref=uuid5(app_id, "auth-policy-v1"),
+                capabilities=[
+                    ModelCapability(
+                        name=cfg.capability,
+                        input_schema_ref=uuid5(app_id, "input-schema"),
+                        output_schema_ref=uuid5(app_id, "output-schema"),
+                        limits_ref=uuid5(app_id, "limits"),
+                    )
+                ],
+                input_limits_ref=uuid5(app_id, "input-limits"),
+                output_limits_ref=uuid5(app_id, "output-limits"),
+                usage_schema_ref=uuid5(app_id, "usage-schema"),
+                usage_mapping_ref=usage_mapping_ref,
+                pricing_version=pricing_version,
+                native_unit="token",
+                data_policy_ref=data_policy_ref,
+                retention_policy_id=retention_policy_id,
+                service_objective_ref=uuid5(app_id, "service-objective"),
+                timeout_ms=15_000,
+            ),
+        )
+        view = model_registry.create(admin_ctx(organization_id, "model.create"), draft, create_key)
+        seeded_model_ids.append(view.model_id)
+        if view.status == ModelStatus.Enabled:
+            continue
+
+        run = runs.create(
+            admin_ctx(app_id, "application.run"),
+            CreateRunRequest(
+                application_id=app_id,
+                manifest_id=manifest_id,
+                input=RunInput1(
+                    text=f"default test model readiness {cfg.key}",
+                    variables={},
+                    resource_ids=[],
+                ),
+                purpose=purpose,
+                deadline_at=datetime.now(UTC) + timedelta(minutes=10),
+            ),
+            f"default-model-verify-run-{cfg.key}-{uuid4()}",
+        )
+        run_scope = RunScope(environment_id, organization_id, run.run_id)
+        runs.activate(run_scope, int(run.version), authorized=True)
+        lease = runs.claim_step(run_scope, CONVERSATION_QUEUE, worker_id, 120)
+        if lease is None:
+            raise RuntimeError(f"无法认领默认模型验证步骤: {cfg.key}")
+
+        verification_id = uuid4()
+        profile_ref = uuid5(view.model_id, f"default-profile-{cfg.key}")
+        verify_ctx = admin_ctx(view.model_id, "model.verify")
+        model_registry.record_verification(
+            verify_ctx,
+            CapabilityVerificationResult.model_validate(
+                {
+                    "environment_id": str(environment_id),
+                    "organization_id": str(organization_id),
+                    "verification_id": str(verification_id),
+                    "resource_kind": "MODEL",
+                    "resource_id": str(view.model_id),
+                    "revision": view.revision,
+                    "profile_ref": str(profile_ref),
+                    "run_id": str(run.run_id),
+                    "call_ids": [],
+                    "status": "Pending",
+                    "checks": [
+                        {
+                            "check_id": "default_test_model_ready",
+                            "required": True,
+                            "status": "Pending",
+                            "checked_at": None,
+                            "evidence_refs": [],
+                            "reason_ref": None,
+                            "error": None,
+                        }
+                    ],
+                    "result_ref": None,
+                    "error": None,
+                }
+            ),
+            frozenset({"default_test_model_ready"}),
+        )
+
+        call_id = uuid4()
+        evidence_ref = uuid4()
+        with gateway_engine.begin() as connection:
+            model_registry.set_scope(connection, environment_id, organization_id)
+            config_ref = connection.scalar(
+                text(
+                    "SELECT configuration_ref FROM model_gateway.model_revision "
+                    "WHERE environment_id=:env AND organization_id=:org "
+                    "AND model_id=:model AND revision=:rev"
+                ),
+                {
+                    "env": environment_id,
+                    "org": organization_id,
+                    "model": view.model_id,
+                    "rev": int(view.revision),
+                },
+            )
+            if not isinstance(config_ref, UUID):
+                raise RuntimeError(f"未能读取默认模型 configuration_ref: {cfg.key}")
+            meter.bind_run(
+                connection,
+                run_scope,
+                budget_scope_id,
+                HistoricalAttribution(
+                    organization_snapshot_ref=organization_id,
+                    initiator_id=owner_id,
+                    principal_kind="EMPLOYEE",
+                    membership_id=None,
+                    position_id=None,
+                    department_id=None,
+                    responsible_employee_id=owner_id,
+                    cost_center_id=None,
+                    source_ref=approval_ref,
+                    source_version=f"default-test-{cfg.key}-v1",
+                    captured_at=run.created_at,
+                ),
+            )
+            call_cfg = ModelCallConfiguration(
+                model_id=view.model_id,
+                model_revision=view.revision,
+                model_version=cfg.model_name,
+                configuration_ref=config_ref,
+                pricing_version=pricing_version,
+                provider=cfg.provider,
+                endpoint_ref=item.endpoint_ref,
+                region=cfg.region,
+                credential_ref=item.credential_ref,
+                credential_version=uuid5(item.credential_ref, "v1"),
+            )
+            meter.prepare(
+                connection,
+                run_scope,
+                CallPreparation(
+                    call_id=call_id,
+                    run_id=run.run_id,
+                    step_id=lease.step_id,
+                    invocation_key=f"default-verify/{verification_id}",
+                    request_hash=parameter_digest({"model": cfg.model_name, "default": True}),
+                    original_call_id=None,
+                    executor_id=owner_id,
+                    model_id=view.model_id,
+                    model_revision=int(view.revision),
+                    model_version=cfg.model_name,
+                    pricing_version=pricing_version,
+                    trace_id=uuid4(),
+                    span_id=uuid4(),
+                    configuration=call_cfg.model_dump(mode="json"),
+                    native_unit="token",
+                    currency="CNY",
+                    reservation_amount=Decimal("0.01"),
+                ),
+            )
+            meter.begin_send(connection, run_scope, call_id)
+            reply = ProviderReply.model_validate(
+                {
+                    "call_id": call_id,
+                    "model_version": cfg.model_name,
+                    "provider_request_id": f"SIMULATED-default-{call_id}",
+                    "status": "Completed",
+                    "output": {"kind": "answer", "output": {"status": "ready"}},
+                    "native_usage": [
+                        NativeMeasurement.model_validate(
+                            {
+                                "source_field": "prompt_tokens",
+                                "native_unit": "token",
+                                "quantity": "10",
+                                "state": "Known",
+                                "category": "INPUT",
+                                "accounting_role": "INDEPENDENT",
+                                "included_in": [],
+                                "reason": None,
+                                "evidence_ref": str(evidence_ref),
+                            }
+                        ).model_dump(mode="json"),
+                        NativeMeasurement.model_validate(
+                            {
+                                "source_field": "completion_tokens",
+                                "native_unit": "token",
+                                "quantity": "5",
+                                "state": "Known",
+                                "category": "OUTPUT",
+                                "accounting_role": "INDEPENDENT",
+                                "included_in": [],
+                                "reason": None,
+                                "evidence_ref": str(evidence_ref),
+                            }
+                        ).model_dump(mode="json"),
+                    ],
+                    "input_units": 10,
+                    "output_units": 5,
+                    "usage_state": "Known",
+                    "raw_usage": {"prompt_tokens": 10, "completion_tokens": 5, "mode": "SIMULATED"},
+                    "source_key": f"SIMULATED-default-{cfg.key}-{call_id}",
+                    "evidence_ref": evidence_ref,
+                }
+            )
+            current_call = meter.call(connection, run_scope, call_id, lock_run=True)
+            model_registry.record_response(connection, environment_id, organization_id, reply)
+            meter.apply_evidence(
+                connection,
+                run_scope,
+                call_id,
+                UsageEvidence(
+                    source_key=reply.source_key,
+                    kind="USAGE",
+                    evidence_ref=evidence_ref,
+                    actor_id=owner_id,
+                    reason=f"默认测试模型初始化就绪 ({cfg.provider})",
+                    provider_request_id=reply.provider_request_id,
+                    send_state="Sent",
+                    usage_state=reply.usage_state,
+                    native_usage=reply.native_usage,
+                    input_units=reply.input_units,
+                    output_units=reply.output_units,
+                    actual_amount=None,
+                    currency="CNY",
+                    raw_usage=reply.raw_usage,
+                    settlement_amount=None,
+                ),
+                int(current_call["usage_version"]),
+            )
+
+        result_ref = uuid4()
+        passed = CapabilityVerificationResult.model_validate(
+            {
+                "environment_id": str(environment_id),
+                "organization_id": str(organization_id),
+                "verification_id": str(verification_id),
+                "resource_kind": "MODEL",
+                "resource_id": str(view.model_id),
+                "revision": view.revision,
+                "profile_ref": str(profile_ref),
+                "run_id": str(run.run_id),
+                "call_ids": [str(call_id)],
+                "status": "Passed",
+                "checks": [
+                    {
+                        "check_id": "default_test_model_ready",
+                        "required": True,
+                        "status": "Passed",
+                        "checked_at": datetime.now(UTC).isoformat(),
+                        "evidence_refs": [str(evidence_ref)],
+                        "reason_ref": None,
+                        "error": None,
+                    }
+                ],
+                "result_ref": str(result_ref),
+                "error": None,
+            }
+        )
+        with runtime_engine.begin() as connection:
+            verification_results.save(
+                connection,
+                run_scope,
+                result_ref=result_ref,
+                resource_type="step_output",
+                object_id=lease.step_id,
+                version=1,
+                schema_id="urn:senly:lld:capabilities:1.0.0#/$defs/CapabilityVerificationResult",
+                schema_version="1.0.0",
+                content=passed.model_dump(mode="json"),
+            )
+            snapshot = stream.snapshot(connection, run_scope)
+            queue.complete_in_transaction(
+                connection, lease, result_ref, int(snapshot.run.version)
+            )
+        verified = model_registry.record_verification(
+            verify_ctx, passed, frozenset({"default_test_model_ready"})
+        )
+        model_registry.enable(
+            admin_ctx(view.model_id, "model.enable"),
+            view.model_id,
+            CapabilityEnableInput(
+                revision=verified.revision,
+                verification_ref=verification_id,
+                scope_ref=organization_id,
+                policy_ref=data_policy_ref,
+                reason=f"默认启用 SIMULATED 测试模型 ({cfg.model_name})",
+            ),
+            verified.version,
+            f"enable-default-{cfg.key}",
+        )
+    return seeded_model_ids

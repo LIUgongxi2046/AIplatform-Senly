@@ -68,8 +68,8 @@ export default function ReferencePage({ api, context, params }: ScreenProps) {
       </StatusPanel>
     );
   if (
-    reference.isPending ||
-    (resolvedId === null && (detail.isPending || retrievalPage.isPending))
+    reference.isLoading ||
+    (resolvedId === null && (detail.isLoading || retrievalPage.isLoading))
   )
     return <StatusPanel state="loading" />;
   if (detail.isError && referenceId === null)

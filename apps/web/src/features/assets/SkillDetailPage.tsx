@@ -73,7 +73,7 @@ function definition(purpose: string, contextProfileRef: string): SkillDefinition
 
 export default function SkillDetailPage({ api, context, params }: ScreenProps) {
   const skill_id = params.get("skill") ?? "";
-  const revision = params.get("revision");
+  const revision = params.get("revision") ?? params.get("version");
   const skill = useQuery({
     queryKey: resourceKey(context, "skill", { skill_id, revision }),
     queryFn: ({ signal }) => getSkill(api, skill_id, revision, signal),
@@ -85,8 +85,9 @@ export default function SkillDetailPage({ api, context, params }: ScreenProps) {
     enabled: skill_id.length > 0 && skill.data !== undefined,
   });
   if (skill_id.length === 0) return <CreateSkill api={api} context={context} />;
-  if (skill.isPending) return <StatusPanel state="loading" />;
-  if (skill.isError) return <ErrorPanel error={skill.error} />;
+  if (skill.isLoading) return <StatusPanel state="loading" />;
+  if (skill.isError) return <ErrorPanel error={skill.error} onRead={skill.refetch} />;
+  if (!skill.data) return <StatusPanel state="empty" />;
   const value = skill.data;
   const files = packageQuery.data?.files ?? [];
   const markdown = files.find((item) => item.path === "SKILL.md")?.content;
@@ -124,12 +125,12 @@ export default function SkillDetailPage({ api, context, params }: ScreenProps) {
         document={{
           tag: "SKILL.md",
           title: value.name,
-          body: markdown ? <pre>{markdown}</pre> : <p>资产包缺少 SKILL.md</p>,
+          body: packageQuery.isLoading ? <StatusPanel state="loading" title="正在读取技能说明" />
+            : packageQuery.isError ? <ErrorPanel error={packageQuery.error} onRead={packageQuery.refetch} />
+            : markdown ? <pre>{markdown}</pre> : <p>资产包缺少 SKILL.md</p>,
         }}
         related={nav}
       />
-      {packageQuery.isPending && <StatusPanel state="loading" />}
-      {packageQuery.isError && <ErrorPanel error={packageQuery.error} />}
       {packageQuery.data && (
         <div className="section-space">
           <Panel title="配套文件">
@@ -236,7 +237,8 @@ function CreateSkill({
             current.map((field) => (field.name === name ? { ...field, value } : field)),
           )
         }
-        onSubmit={() => create.mutate()}
+        onSubmit={() => { if (!create.isPending) create.mutate(); }}
+        submitting={create.isPending}
         onCancel={() => navigate("/S01")}
         operator={context.principal_id}
         updatedAt="尚未保存"

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel } from "../../components/States";
+import type { ApiClient } from "../../lib/api";
 import {
   ActionLink,
   EmptyState,
@@ -32,6 +33,9 @@ import {
   listClientReleases,
   listDesktopSessions,
   revokeSession,
+  verifyClientRelease,
+  type ClientReleaseVerifyView,
+  type ClientReleaseView,
   type DesktopSessionView,
 } from "./api";
 
@@ -391,6 +395,64 @@ export function CompatibilityCertificationPage({ context, api }: ScreenProps) {
   );
 }
 
+function ReleaseVerifyControls({
+  api,
+  releases,
+}: {
+  api: ApiClient;
+  releases: ClientReleaseView[];
+}) {
+  const [results, setResults] = useState<
+    Record<string, ClientReleaseVerifyView | { error: string }>
+  >({});
+  const available = releases.filter((r) => r.state === "Available");
+  if (available.length === 0) return null;
+  const runVerify = async (releaseId: string) => {
+    try {
+      const res = await verifyClientRelease(
+        api,
+        releaseId,
+        new AbortController().signal,
+      );
+      setResults((prev) => ({ ...prev, [releaseId]: res }));
+    } catch (err) {
+      setResults((prev) => ({
+        ...prev,
+        [releaseId]: { error: err instanceof Error ? err.message : "校验失败" },
+      }));
+    }
+  };
+  return (
+    <div className="section-space">
+      <div className="actions">
+        {available.map((r) => (
+          <button
+            key={r.release_id}
+            type="button"
+            className="button"
+            onClick={() => void runVerify(r.release_id)}
+          >
+            校验 {r.platform} 安装包
+          </button>
+        ))}
+      </div>
+      {Object.entries(results).map(([rid, info]) => {
+        const rel = available.find((item) => item.release_id === rid);
+        return (
+          <p key={rid} className="caption">
+            {rel?.display_name ?? rel?.platform ?? rid}：{" "}
+            {"error" in info
+              ? `校验失败 (${info.error})`
+              : info.verified
+                ? `校验通过 (${info.file_count} 个文件, ${info.size_bytes} B${info.signature_detail ? ` · ${info.signature_detail}` : ""})`
+                : `校验失败 (${info.missing_entries.join(", ")}${info.signature_detail ? ` · ${info.signature_detail}` : ""})`}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 export function InstallUpdatePage({ context, api }: ScreenProps) {
   const releasesQuery = useQuery({
     queryKey: resourceKey(context, "gov-upd-releases"),
@@ -462,25 +524,42 @@ export function InstallUpdatePage({ context, api }: ScreenProps) {
 
       <Panel title="已批准安装包目录">
         {releases.length > 0 ? (
-          <RecordTable
-            columns={[
-              { header: "平台" },
-              { header: "版本号" },
-              { header: "状态", pill: true },
-              { header: "签名方" },
-              { header: "安装包索引" },
-            ]}
-            rows={releases.map((r) => ({
-              cells: [
-                r.platform,
-                `${r.client_version ?? "-"} (${r.architecture ?? "-"})`,
-                r.state_label,
-                r.signer ?? "-",
-                r.install_doc_ref ?? "-",
-              ],
-            }))}
-            target="Z03"
-          />
+          <>
+            <RecordTable
+              columns={[
+                { header: "平台" },
+                { header: "版本号" },
+                { header: "状态", pill: true },
+                { header: "签名方" },
+                { header: "安装包索引" },
+              ]}
+              rows={releases.map((r) => ({
+                cells: [
+                  r.display_name ?? r.platform,
+                  `${r.client_version ?? "-"} (${r.architecture ?? "-"})`,
+                  r.state_label,
+                  r.signer ?? "-",
+                  r.checksum ? `sha256:${r.checksum.slice(0, 12)}...` : (r.install_doc_ref ?? "-"),
+                ],
+              }))}
+              target="Z03"
+            />
+            <div className="actions section-space">
+              {releases
+                .filter((r) => r.state === "Available")
+                .map((r) => (
+                  <a
+                    key={r.release_id}
+                    className="button"
+                    href={r.download_url ?? `/api/v1/desktop/client-releases/${encodeURIComponent(r.release_id)}/download`}
+                    download={r.file_name ?? undefined}
+                  >
+                    下载 {r.display_name ?? r.platform}
+                  </a>
+                ))}
+            </div>
+            <ReleaseVerifyControls api={api} releases={releases} />
+          </>
         ) : (
           <p className="caption">暂无可用客户端安装包。</p>
         )}

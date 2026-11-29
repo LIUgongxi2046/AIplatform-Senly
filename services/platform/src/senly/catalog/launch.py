@@ -59,6 +59,7 @@ class PublishedWorkflowRuns:
         lock += f"{context.initiator_id}:{request.application_id}:{key}"
         serialize = text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))")
         model_context: TrustedExecutionContext | None = None
+        execution: WorkflowModelExecution | None = None
         with runtime.engine.begin() as connection:
             set_scope(connection, scope)
             catalog_release = connection.scalar(text("""
@@ -82,10 +83,11 @@ class PublishedWorkflowRuns:
             (release, plan, source, output), authorities = self.capture_release(
                 connection, context, request, replay=previous is not None,
             )
-            if plan.model_node_ids:
-                policy = ApplicationInferencePolicy.model_validate(
-                    release["definition"]["inference_policy"]
-                )
+            policy = (
+                ApplicationInferencePolicy.model_validate(release["definition"]["inference_policy"])
+                if plan.model_node_ids else None
+            )
+            if policy is not None:
                 model_context = self.evaluations.assets.authorize(
                     connection, context, policy.primary_model.resource_id, "model.call",
                 )
@@ -102,35 +104,16 @@ class PublishedWorkflowRuns:
                     authorities=authorities, origin=origin,
                     release_definition=release["definition"],
                 )
-        if plan.review_node_id is not None or run.execution_state is not RunState.Running:
-            return run
-
-        original = RunScope(scope.environment_id, scope.organization_id, run.run_id)
-        execution: WorkflowModelExecution | None = None
-        with runtime.engine.begin() as connection:
+            if plan.review_node_id is not None or run.execution_state is not RunState.Running:
+                return run
+            original = RunScope(scope.environment_id, scope.organization_id, run.run_id)
             set_scope(connection, original)
-            revalidate(connection)
-            connection.execute(serialize, {"key": lock})
-            release, plan, source, output = self.load_release(
-                connection, context, request, replay=True,
-            )
             lease_seconds = 30
-            if plan.model_node_ids:
+            if policy is not None and model_context is not None:
                 if origin is None:
                     origin = read_origin(connection)
-                policy = ApplicationInferencePolicy.model_validate(
-                    release["definition"]["inference_policy"]
-                )
                 lease_seconds = max(30, policy.timeout_seconds + 5)
-                if model_context is None:
-                    model_context = self.evaluations.assets.authorize(
-                        connection, context, policy.primary_model.resource_id, "model.call",
-                    )
-                else:
-                    self.evaluations.assets.authorize(
-                        connection, context, policy.primary_model.resource_id, "model.call",
-                    )
-                attribution = self.executor._model_attribution(
+                attribution = self.executor.model_attribution(
                     original, str(release["revision"]), model_context, origin,
                 )
                 if attribution.captured_at > run.created_at:

@@ -8,7 +8,7 @@ import type { ViewContext } from "../../app/context";
 export type Loadable<T> =
   | { status: "loading" }
   | { status: "ready"; data: T }
-  | { status: "error"; error: unknown };
+  | { status: "error"; error: unknown; reload: () => void };
 
 export function useLoad<T>(
   load: (signal: AbortSignal) => Promise<T>,
@@ -16,6 +16,7 @@ export function useLoad<T>(
   nextRead?: (data: T) => number | false,
 ): Loadable<T> {
   const [state, setState] = useState<Loadable<T>>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -29,7 +30,8 @@ export function useLoad<T>(
           if (typeof delay === "number") timer = setTimeout(read, delay);
         },
         (error: unknown) => {
-          if (!controller.signal.aborted) setState({ status: "error", error });
+          if (!controller.signal.aborted)
+            setState({ status: "error", error, reload: () => setAttempt(value => value + 1) });
         },
       );
     };
@@ -39,7 +41,7 @@ export function useLoad<T>(
       clearTimeout(timer);
     };
     // 加载函数由依赖列表显式控制。
-  }, dependencies);
+  }, [...dependencies, attempt]);
   return state;
 }
 
@@ -87,6 +89,8 @@ export function stateLabel(state: string): string {
   return (
     {
       Created: "已创建",
+      Ready: "已就绪",
+      Waiting: "等待中",
       Running: "运行中",
       WaitingHuman: "等待人工处理",
       WaitingDevice: "等待设备",

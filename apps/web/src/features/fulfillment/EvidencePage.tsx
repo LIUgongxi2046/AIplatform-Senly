@@ -69,7 +69,7 @@ export function EvidencePage({ context, api, params }: ScreenProps) {
         }}
         actions={<ActionLink href="#I01" label="返回异常列表" />}
       />
-      <FlowSteps current="I09" caseNumber={view.case_number} />
+      <FlowSteps current="I09" caseNumber={view.case_number} approvalId={view.approval_id} />
       <div className="grid-two section-space">
         <Panel title="请求与业务回执">
           <Facts

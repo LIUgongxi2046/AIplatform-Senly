@@ -17,6 +17,7 @@ const SEARCH = `approval=${APPROVAL_ID}&case=${CASE_ID}`;
 test("I06 读取原审批决定、参数与有效期并进入时效核查", async () => {
   const calls = installFetch(() => ({
     body: approvalView({
+      title: "广州天河体育西店 维生素C片 紧急补货",
       status: "Approved",
       status_label: "已批准",
       decision: "approve",
@@ -39,6 +40,7 @@ test("I06 读取原审批决定、参数与有效期并进入时效核查", asyn
     assert.ok(screen.getByText("APP-1107-0248 · 审批详情")),
   );
   assert.match(calls[0]?.path ?? "", /^\/api\/v1\/inventory\/approvals\//);
+  assert.ok(screen.getByText("广州天河体育西店 维生素C片 紧急补货"));
   assert.ok(screen.getByText("同意"));
   assert.ok(screen.getByText("56 盒"));
   assert.ok(screen.getByText("¥672.00"));

@@ -55,24 +55,27 @@ export function SubmissionPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (query.isPending) return <StateView pending error={null}>{null}</StateView>;
+  if (query.isLoading) return <StateView pending error={null}>{null}</StateView>;
   if (query.error)
     return (
       <StateView pending={false} error={query.error}>
         {null}
       </StateView>
     );
+  if (!query.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const view = query.data;
+  const approvalHref = `#I06?approval=${encodeURIComponent(view.approval_id)}&case=${encodeURIComponent(view.case_id)}`;
   const requestNumber = view.request_id ? view.request_number : "尚未创建";
   const blocking = view.state === "Unknown" || view.state === "Rejected" || view.state === "Failed";
   return (
     <>
       <PageHead
         title="业务单据提交"
-        back={{ id: "I06", label: "审批详情", href: `#I06?case=${encodeURIComponent(view.case_number)}` }}
+        back={{ id: "I06", label: "审批详情", href: approvalHref }}
         actions={<ActionLink href="#I01" label="返回异常列表" />}
       />
-      <FlowSteps current="I07" caseNumber={view.case_number} />
+      <FlowSteps current="I07" caseNumber={view.case_number} approvalId={view.approval_id} />
       <div className="configuration section-space">
         <section>
           <Panel title="提交前核验">
@@ -133,7 +136,7 @@ export function SubmissionPage({ context, api, params }: ScreenProps) {
                   </label>
                 </div>
                 <div className="form-actions">
-                  <ActionLink href="#I06" label="返回审批详情" />
+                  <ActionLink href={approvalHref} label="返回审批详情" />
                   <button
                     type="submit"
                     className="button primary"
@@ -183,7 +186,7 @@ export function SubmissionPage({ context, api, params }: ScreenProps) {
                   {view.last_error_message ? ` · ${view.last_error_message}` : ""}
                 </p>
                 <div className="form-actions">
-                  <ActionLink href="#I06" label="处理审批" kind="button primary" />
+                  <ActionLink href={approvalHref} label="处理审批" kind="button primary" />
                 </div>
               </div>
             ) : (
@@ -194,7 +197,7 @@ export function SubmissionPage({ context, api, params }: ScreenProps) {
                     ? `当前待处理项：${view.checks.find((check) => !check.passed)?.name}。`
                     : ""}
                 </p>
-                <ActionLink href="#I06" label="处理审批" kind="button primary" />
+                <ActionLink href={approvalHref} label="处理审批" kind="button primary" />
               </div>
             )}
           </Panel>

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { DesktopHomePage } from "../../apps/web/src/features/desktop/DesktopHomePage";
 import {
+  assistantSettingsView,
   clientReleasePage,
   installFetch,
   props,
@@ -14,6 +15,9 @@ test("Y01 显示当前员工、三个入口与未采集状态", async () => {
   installFetch((call) => {
     if (call.method === "GET" && call.path === "/api/v1/session") {
       return { body: session() };
+    }
+    if (call.method === "GET" && call.path === "/api/v1/desktop/settings") {
+      return { body: assistantSettingsView() };
     }
     return undefined;
   });
@@ -31,6 +35,9 @@ test("Y01 下载面板显示两个平台待发布状态", async () => {
   const calls = installFetch((call) => {
     if (call.method === "GET" && call.path === "/api/v1/session") {
       return { body: session() };
+    }
+    if (call.method === "GET" && call.path === "/api/v1/desktop/settings") {
+      return { body: assistantSettingsView() };
     }
     if (call.method === "GET" && call.path === "/api/v1/desktop/client-releases") {
       return { body: clientReleasePage() };

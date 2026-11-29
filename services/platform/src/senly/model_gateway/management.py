@@ -628,6 +628,9 @@ def install_model_management(
         call_id: UUID | None = None,
         run_id: UUID | None = None,
         application_id: UUID | None = None,
+        mine: bool = False,
+        since: AwareDatetime | None = None,
+        until: AwareDatetime | None = None,
         limit: Annotated[int, Query(ge=1, le=100)] = 50,
     ) -> ModelCallPage:
         context = collection_authority(request, "usage.read")
@@ -636,6 +639,9 @@ def install_model_management(
             call_id=call_id,
             run_id=run_id,
             application_id=application_id,
+            mine=mine,
+            since=since,
+            until=until,
             limit=limit,
         )
 

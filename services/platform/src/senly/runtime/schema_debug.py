@@ -586,7 +586,7 @@ class SchemaDebug:
                 execution = WorkflowModelExecution(
                     application.application_id, policy,
                     application.definition.budget_scope_id, manifest, body.deadline_at,
-                    self._model_attribution(
+                    self.model_attribution(
                         scope, application.revision, model_context, model_identity,
                     ),
                     publications, agent_skills,
@@ -1154,7 +1154,7 @@ class SchemaDebug:
             return access(connection)[1]
 
     @staticmethod
-    def _model_attribution(
+    def model_attribution(
         scope: RunScope, application_revision: str, original: TrustedExecutionContext,
         binding: WorkflowModelIdentity | None,
     ) -> HistoricalAttribution:
@@ -1974,7 +1974,7 @@ class SchemaDebug:
             run["application_id"],
             ApplicationInferencePolicy.model_validate(metadata["model_policy"]),
             UUID(metadata["model_budget_scope_id"]), run["manifest_id"], run["deadline_at"],
-            self._model_attribution(scope, proof.graph.application_revision, original, binding),
+            self.model_attribution(scope, proof.graph.application_revision, original, binding),
             proof.agent_tools, proof.agent_skills,
         )
 

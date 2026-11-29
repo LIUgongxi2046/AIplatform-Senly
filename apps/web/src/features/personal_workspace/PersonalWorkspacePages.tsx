@@ -21,6 +21,7 @@ import {
 } from "../../components/screen";
 import { getDataProcessingPolicy } from "../context/api";
 import { getAssistantSettings, saveAssistantSettings } from "../desktop/api";
+import { applyDesktopToggleShortcut } from "../desktop/native";
 import {
   createDocument,
   getDocument,
@@ -952,7 +953,7 @@ export function ReminderSettingsPage({ context, api }: ScreenProps) {
       api.read("/api/v1/notifications?kind=NOTIFICATION_SETTINGS&limit=20", settingsValidator, signal),
   });
 
-  const [shortcutKey, setShortcutKey] = useState("Alt + Space");
+  const [shortcutKey, setShortcutKey] = useState("CommandOrControl+Shift+Space");
   const [quietPeriod, setQuietPeriod] = useState("22:00-08:00");
   const [trayEntry, setTrayEntry] = useState(true);
   const [floatingEntry, setFloatingEntry] = useState(true);
@@ -981,8 +982,8 @@ export function ReminderSettingsPage({ context, api }: ScreenProps) {
   }, [settingsQuery.data]);
 
   const saveMutation = useMutation({
-    mutationFn: () =>
-      saveAssistantSettings(
+    mutationFn: async () => {
+      const saved = await saveAssistantSettings(
         api,
         {
           shortcut_key: shortcutKey,
@@ -999,7 +1000,10 @@ export function ReminderSettingsPage({ context, api }: ScreenProps) {
         },
         keyWithPrefix("reminder-save"),
         new AbortController().signal,
-      ),
+      );
+      await applyDesktopToggleShortcut(saved.shortcut_key);
+      return saved;
+    },
     onSuccess: () => settingsQuery.refetch(),
   });
 

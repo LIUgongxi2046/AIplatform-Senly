@@ -83,6 +83,49 @@ const objectFamilies: ReadonlyArray<readonly [readonly string[], string]> = [
   [["U04"], "call"],
 ];
 
+export function objectParameter(id: string) {
+  return objectFamilies.find(([pages]) => pages.includes(id))?.[1];
+}
+
+const recordEntrypoints: ReadonlyArray<{
+  pages: string[]; keys: string[]; list: string; label: string;
+}> = [
+  { pages: ["B13", "B14", "B25"], keys: ["acceptance"], list: "B11", label: "选择验收记录" },
+  { pages: ["C02", "C03"], keys: ["ticket"], list: "C01", label: "选择客服工单" },
+  { pages: ["C04", "C05"], keys: ["ticket", "reply"], list: "C01", label: "选择工单及答复" },
+  { pages: ["C11", "C12"], keys: ["case"], list: "C10", label: "选择运营事项" },
+  { pages: ["C13"], keys: ["handoff"], list: "C10", label: "选择交接记录" },
+  { pages: ["O03", "O04"], keys: ["course"], list: "O02", label: "选择课程" },
+  { pages: ["O05"], keys: ["attempt"], list: "O02", label: "选择课程并查看答卷" },
+  { pages: ["I03"], keys: ["case"], list: "I02", label: "选择库存异常" },
+  { pages: ["I04"], keys: ["recommendation"], list: "I02", label: "选择库存异常及处置建议" },
+  { pages: ["I05"], keys: ["case", "recommendation"], list: "I02", label: "选择库存异常及处置建议" },
+  { pages: ["I11", "I12"], keys: ["fulfillment"], list: "I10", label: "选择履约记录" },
+  { pages: ["L11"], keys: ["approval"], list: "I01", label: "选择审批记录" },
+  { pages: ["K05", "K06", "K07", "K08", "K09", "K12", "K14"], keys: ["document"], list: "K01", label: "选择知识资料" },
+  { pages: ["K18"], keys: ["submission"], list: "K15", label: "选择知识上报" },
+  { pages: ["K21"], keys: ["submission"], list: "K20", label: "选择待审核资料" },
+  { pages: ["K19"], keys: ["document"], list: "K16", label: "选择企业知识" },
+  { pages: ["I14"], keys: ["supplier"], list: "I13", label: "选择供应商" },
+  { pages: ["I15"], keys: ["supplier", "material"], list: "I13", label: "选择供应商及材料" },
+  { pages: ["P03"], keys: ["material"], list: "P01", label: "选择药师资料" },
+  { pages: ["S03", "S04", "S05", "S06"], keys: ["skill"], list: "S01", label: "选择 Skill 资产" },
+  { pages: ["W13"], keys: ["artifact"], list: "W12", label: "选择成果文件" },
+];
+
+export function requiredRecord(screenId: string, params: URLSearchParams, role: string) {
+  if (["R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09", "L07", "L10"].includes(screenId)) {
+    const run = params.get("run") || (screenId !== "L10" && params.get("object_id"));
+    if (!run && !(screenId === "R09" && params.get("devrun"))) {
+      return { list: role === "employee" ? "W01" : "R01", label: "选择运行记录" };
+    }
+    if (screenId === "R06" && run && !params.get("step") && !params.get("span")) {
+      return { list: `R05?run=${encodeURIComponent(run)}`, label: "选择执行步骤" };
+    }
+  }
+  return recordEntrypoints.find(entry => entry.pages.includes(screenId) && entry.keys.some(key => !params.get(key)));
+}
+
 export function objectIdentity(screen_id: string, params: URLSearchParams) {
   if (params.has("object_id")) return params.get("object_id");
   if (screen_id === "R09" && params.has("devrun")) return params.get("devrun");

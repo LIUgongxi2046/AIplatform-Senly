@@ -1,4 +1,14 @@
-import { Component, Suspense, lazy, useEffect, useMemo, useState } from "react";
+import {
+  Component,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ComponentType, ReactNode } from "react";
 import { HashRouter, Link, useLocation, useNavigate } from "react-router";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
@@ -12,14 +22,15 @@ import {
 import type { ViewContext } from "./context";
 import { screens, screenById } from "./catalog";
 import { parseRoute } from "./routes";
+import { SectionRoute } from "./section-route";
 import { ApiClient, ApiError } from "../lib/api";
 import { useNotificationDelivery } from "./useNotificationDelivery";
-import { ErrorPanel, StatusPanel } from "../components/States";
+import { ErrorPanel, RecoveryDestination, StatusPanel } from "../components/States";
 import { Dialog } from "../components/Dialog";
 import { unsavedStore } from "./unsaved";
 import type { Location } from "react-router";
 import { semanticTokens } from "./tokens";
-import { objectIdentity } from "./object-context";
+import { objectIdentity, requiredRecord } from "./object-context";
 import { SessionScopePage } from "../features/identity/SessionScopePage";
 import { IdentityDirectoryPage } from "../features/identity/IdentityDirectoryPage";
 import { IdentityDetailPage } from "../features/identity/IdentityDetailPage";
@@ -55,8 +66,8 @@ import {
 } from "../shell/ShellChrome";
 import type { Workbench } from "../shell/navigation";
 import { activeNav, crumbs, discoverable } from "../shell/navigation";
-import "./theme.css";
 import "../styles/prototype/prototype.css";
+import "./theme.css";
 
 export interface ScreenProps {
   context: ViewContext;
@@ -72,6 +83,16 @@ export type ScreenLoader = () => Promise<{
   default: ComponentType<ScreenProps>;
 }>;
 export type ScreenModules = Partial<Record<string, ScreenLoader>>;
+
+const loadedPages = new WeakMap<ScreenLoader, ReturnType<typeof lazy<ComponentType<ScreenProps>>>>();
+function pageComponent(loader: ScreenLoader | undefined) {
+  if (!loader) return null;
+  const known = loadedPages.get(loader);
+  if (known) return known;
+  const page = lazy(loader);
+  loadedPages.set(loader, page);
+  return page;
+}
 export { contextStore } from "./context";
 
 export const screensWithOwnHeading = new Set([
@@ -448,7 +469,9 @@ function Workspace({
 }) {
   const navigate = useNavigate();
   const route = useMemo(
-    () => parseRoute(`#${location.pathname}${location.search}`),
+    () => location.pathname === "/" || screenById.has(location.pathname.slice(1))
+      ? parseRoute(`#${location.pathname}${location.search}`)
+      : parseRoute("#/L06"),
     [location.pathname, location.search],
   );
   const screen = screenById.get(route.screen_id);
@@ -458,21 +481,94 @@ function Workspace({
   const session = useQuery({
     queryKey: ["session"],
     queryFn: ({ signal }) => api.session(signal),
-    refetchInterval: 3000,
+    refetchInterval: (query) =>
+      query.state.error instanceof ApiError && query.state.error.status === 401 ? false : 3000,
     refetchIntervalInBackground: true,
   });
   const unauthorized =
     session.error instanceof ApiError && session.error.status === 401;
   const signedIn = session.isSuccess;
+  const headerProfile = signedIn ? api.workbenchProfile : null;
+  const allowedWorkbenches: Workbench[] =
+    headerProfile?.allowed_workbenches ?? [
+      "employee",
+      "developer",
+      "governance",
+    ];
   const showPublicTerms =
     route.screen_id === "L05" &&
     (unauthorized || (signedIn && session.data.current_scope === null));
+  const [role, setRole] = useState<Workbench>(() => {
+    const previous = window.sessionStorage.getItem("senly.workbench");
+    return previous === "developer" || previous === "governance"
+      ? previous
+      : "employee";
+  });
   useEffect(() => {
-    if (location.pathname !== "/" || location.search) return;
-    if (unauthorized) {
+    if (!headerProfile || headerProfile.allowed_workbenches.length === 0) return;
+    if (!headerProfile.allowed_workbenches.includes(role)) {
+      const next = headerProfile.default_workbench;
+      window.sessionStorage.setItem("senly.workbench", next);
+      setRole(next);
+    }
+  }, [headerProfile, role]);
+  const autoBindingRef = useRef(false);
+  useEffect(() => {
+    if (!signedIn) {
+      autoBindingRef.current = false;
+      return;
+    }
+    if (
+      session.data.current_scope !== null ||
+      headerProfile === null ||
+      location.pathname === "/L02"
+    )
+      return;
+    if (autoBindingRef.current) return;
+    const memberships = session.data.memberships.filter(
+      (item) => item.membership_id && item.position_id,
+    );
+    const chosen = memberships[0];
+    if (!chosen?.membership_id || !chosen.position_id) return;
+    const capability = session.data.capabilities.find(
+      (item) => item.organization_id === chosen.organization_id,
+    );
+    if (!capability) return;
+    autoBindingRef.current = true;
+    const controller = new AbortController();
+    void api
+      .selectScope(
+        {
+          organization_id: chosen.organization_id,
+          environment_id: capability.environment_id,
+          membership_id: chosen.membership_id,
+          position_id: chosen.position_id,
+          purpose: capability.purpose,
+          policy_version: session.data.policy_version,
+          expected_scope_version: null,
+        },
+        crypto.randomUUID(),
+        controller.signal,
+      )
+      .then(async (saved) => {
+        contextStore.replace(null, null);
+        queryClient.setQueryData(["session"], saved);
+        await queryClient.invalidateQueries({ queryKey: ["session"] });
+      })
+      .catch(() => {
+        autoBindingRef.current = false;
+      });
+    return () => controller.abort();
+  }, [api, headerProfile, location.pathname, session.data, signedIn]);
+  useEffect(() => {
+    const isRoot = location.pathname === "/" && !location.search;
+    if (unauthorized && (isRoot || location.pathname === "/L02")) {
       navigate("/L01", { replace: true });
-    } else if (signedIn && session.data.current_scope === null) {
-      navigate("/L02", { replace: true });
+      return;
+    }
+    if (!signedIn || session.data.current_scope === null) return;
+    if (isRoot || location.pathname === "/L01") {
+      navigate("/H01", { replace: true });
     }
   }, [
     location.pathname,
@@ -482,16 +578,40 @@ function Workspace({
     signedIn,
     unauthorized,
   ]);
+  const [logoutPending, setLogoutPending] = useState(false);
+  const [logoutError, setLogoutError] = useState<unknown>(null);
+  const logoutBusyRef = useRef(false);
+  const logoutAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => logoutAbortRef.current?.abort(), []);
+  const handleLogout = useCallback(() => {
+    if (logoutBusyRef.current) return;
+    logoutBusyRef.current = true;
+    setLogoutPending(true);
+    setLogoutError(null);
+    const controller = new AbortController();
+    logoutAbortRef.current = controller;
+    void api.logout(controller.signal).then(
+      () => {
+        if (controller.signal.aborted) return;
+        logoutBusyRef.current = false;
+        setLogoutPending(false);
+        contextStore.replace(null, null);
+        queryClient.clear();
+        window.location.assign("/#/L01");
+      },
+      (failure: unknown) => {
+        if (controller.signal.aborted) return;
+        logoutBusyRef.current = false;
+        setLogoutPending(false);
+        setLogoutError(failure);
+        void queryClient.invalidateQueries({ queryKey: ["session"] });
+      },
+    );
+  }, [api]);
   const notificationDelivery = useNotificationDelivery(
     api,
     session.isError ? undefined : session.data,
   );
-  const [role, setRole] = useState<Workbench>(() => {
-    const previous = window.sessionStorage.getItem("senly.workbench");
-    return previous === "developer" || previous === "governance"
-      ? previous
-      : "employee";
-  });
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
@@ -606,6 +726,10 @@ function Workspace({
     (environments.length === 1 ? environments[0] : "") ??
     "";
   const requiresSelection = session.data?.current_scope === null && !run_id;
+  const routeSearch = new URLSearchParams(route.params);
+  routeSearch.delete("return");
+  routeSearch.sort();
+  const queryScope = routeSearch.toString();
   const context =
     storedContext &&
     !standalonePage &&
@@ -617,12 +741,13 @@ function Workspace({
     !requiresSelection &&
     (!run_id || runContext.run !== null) &&
     storedContext.screen_id === route.screen_id &&
+    storedContext.route_search === queryScope &&
     storedContext.object_id === objectIdentity(route.screen_id, route.params) &&
     storedContext.organization_id === organization_id &&
     storedContext.environment_id === environment_id
       ? storedContext
       : null;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (
       !session.data ||
       !screen ||
@@ -642,21 +767,20 @@ function Workspace({
       environment_id,
       organization_id,
       screen_id: screen.screen_id,
+      route_search: queryScope,
       object_id: objectIdentity(screen.screen_id, route.params),
       object_version: route.params.get("version"),
       session_id: route.params.get("session"),
       scope_source: run_id ? "RUN" : "SESSION",
       ...scopeIdentity(session.data.current_scope),
     });
-    return () => {
-      contextStore.replace(null, null);
-    };
   }, [
     session.data,
     screen,
     organization_id,
     environment_id,
     location.search,
+    queryScope,
     requiresSelection,
     run_id,
     runContext.run,
@@ -677,9 +801,10 @@ function Workspace({
     return () => clearTimeout(timer);
   }, [session.data?.current_scope]);
   const loader = modules[route.screen_id];
+  const selection = requiredRecord(route.screen_id, route.params, role);
   const projectTriggers =
     route.screen_id === "F08" && route.params.has("project");
-  const Page = useMemo(() => (loader ? lazy(loader) : null), [loader]);
+  const Page = pageComponent(loader);
   const workbench = role;
   const visibleScreens = screens.filter(
     (item) =>
@@ -707,11 +832,12 @@ function Workspace({
       </a>
       <Sidebar
         role={workbench}
-        currentId={activeNav(route.screen_id, workbench)}
+        currentId={activeNav(route.screen_id, workbench, route.params)}
       />
       <div className="workspace">
         <Topbar
           role={workbench}
+          allowedWorkbenches={allowedWorkbenches}
           onRoleChange={(next) => {
             window.sessionStorage.setItem("senly.workbench", next);
             setRole(next);
@@ -723,6 +849,8 @@ function Workspace({
           }
           onSearch={() => setSearchOpen(true)}
           onLogin={() => navigate("/L01")}
+          onLogout={handleLogout}
+          logoutPending={logoutPending}
           onAccount={() => navigate("/X04")}
           onNotifications={() => navigate("/L04")}
           menuOpen={
@@ -743,6 +871,8 @@ function Workspace({
             });
           }}
         />
+        <SectionRoute.Provider value={route}><RecoveryDestination.Provider value={crumbs(route.screen_id, workbench, route.params).slice(1,-1).reverse().find(item =>
+          discoverable(item.id, workbench)) ?? (route.screen_id !== "H01" ? {id:"H01",label:"工作台"} : null)}>
         <main
           id="content"
           tabIndex={-1}
@@ -753,9 +883,16 @@ function Workspace({
           }
         >
           {session.isPending && <StatusPanel state="loading" />}
+          {logoutError !== null && (
+            <section aria-label="退出登录状态">
+              <ErrorPanel error={logoutError} />
+            </section>
+          )}
           {notificationDelivery.error !== null && (
             <section aria-label="通知连接状态">
-              <ErrorPanel error={notificationDelivery.error} />
+              <RecoveryDestination.Provider value={null}>
+                <ErrorPanel error={notificationDelivery.error} title="通知连接需要处理" />
+              </RecoveryDestination.Provider>
               <div className="actions">
                 <button
                   type="button"
@@ -775,7 +912,7 @@ function Workspace({
             </section>
           )}
           {session.isError && !publicPage && !showPublicTerms && (
-            <ErrorPanel error={session.error} />
+            <ErrorPanel error={session.error} onRead={() => void session.refetch()} />
           )}
           {runContext.pending && <StatusPanel state="loading" />}
           {runContext.error !== null && <ErrorPanel error={runContext.error} />}
@@ -812,9 +949,7 @@ function Workspace({
                 params={route.params}
               />
             )}
-          {route.screen_id === "L01" && (
-            <LoginPage navigation={{ breadcrumb: crumbs("L01", workbench) }} />
-          )}
+          {route.screen_id === "L01" && <LoginPage />}
           {showPublicTerms && <PublicTermsPage />}
           {route.screen_id === "L06" && <MissingPage />}
           {session.data && !session.isError && route.screen_id === "X01" && (
@@ -876,14 +1011,19 @@ function Workspace({
             screen?.primary_fr !== "FR16" && (
               <ErrorBoundary key={`${context.request_epoch}`}>
                 <Suspense fallback={<StatusPanel state="loading" />}>
-                  {Page ? (
+                  {selection ? (
+                    <StatusPanel state="selection">
+                      <p>打开「{screen?.page_name}」需要选择相应记录。</p>
+                      <Link className="button" to={`/${selection.list}`}>{selection.label}</Link>
+                    </StatusPanel>
+                  ) : Page ? (
                     <Page
                       context={context}
                       api={api}
                       params={route.params}
                       workbench={workbench}
                       navigation={{
-                        breadcrumb: crumbs(route.screen_id, workbench),
+                        breadcrumb: crumbs(route.screen_id, workbench, route.params),
                         secondary: (
                           <SecondaryNav
                             role={workbench}
@@ -1007,15 +1147,24 @@ function Workspace({
                       workbench={workbench}
                     />
                   ) : (
-                    <section aria-label="当前功能接入状态">
-                      <p>该业务功能等待对应开发任务接入</p>
-                      <p>需求编号 {screen?.primary_fr}</p>
-                    </section>
+                    <>
+                      {screen && screensWithOwnHeading.has(route.screen_id) && (
+                        <PageHead
+                          title={screen.page_name}
+                          breadcrumb={crumbs(route.screen_id, workbench)}
+                        />
+                      )}
+                      <section aria-label="当前功能接入状态">
+                        <p>该业务功能等待对应开发任务接入</p>
+                        <p>需求编号 {screen?.primary_fr}</p>
+                      </section>
+                    </>
                   )}
                 </Suspense>
               </ErrorBoundary>
             )}
         </main>
+        </RecoveryDestination.Provider></SectionRoute.Provider>
       </div>
       {searchOpen && (
         <Dialog title="搜索" close={() => setSearchOpen(false)}>
@@ -1067,6 +1216,10 @@ export function SenlyApplication({
   api: ApiClient;
   modules?: ScreenModules;
 }) {
+  useEffect(() => api.subscribeWrite(() => {
+    queryClient.removeQueries({queryKey: ["scope"], type: "inactive"});
+    void queryClient.invalidateQueries({queryKey: ["scope"], refetchType: "none"});
+  }), [api]);
   useEffect(
     () => () => {
       contextStore.replace(null, null);
@@ -1098,6 +1251,15 @@ function NavigationGuard({
   const navigate = useNavigate();
   const [admitted, setAdmitted] = useState(location);
   const dirty = useStore(unsavedStore, (state) => state.forms.size > 0);
+  useEffect(() => {
+    if (!dirty) return;
+    const protectEdit = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", protectEdit);
+    return () => window.removeEventListener("beforeunload", protectEdit);
+  }, [dirty]);
   const changed =
     location.pathname !== admitted.pathname ||
     location.search !== admitted.search;

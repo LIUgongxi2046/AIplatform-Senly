@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import {modelTabs} from "../../app/routes";
 
 export type ModelWorkbench = "employee" | "developer" | "governance";
 
@@ -12,15 +13,6 @@ export function modelRoleLabel(role: ModelWorkbench): string {
   return roleNames[role];
 }
 
-const links = [
-  { id: "M01", label: "模型服务" },
-  { id: "M02", label: "模型登记" },
-  { id: "M03", label: "模型验证" },
-  { id: "M05", label: "版本与启用" },
-  { id: "M08", label: "服务凭证" },
-  { id: "M12", label: "调用授权" },
-];
-
 export function ModelSecondaryNav({
   currentId,
   role,
@@ -30,7 +22,7 @@ export function ModelSecondaryNav({
   role: ModelWorkbench;
   params?: URLSearchParams;
 }) {
-  const query = params ? params.toString() : "";
+  const links = modelTabs(currentId, params);
   return (
     <nav className="section-nav" aria-label={`${roleNames[role]}二级导航`}>
       {links.map((item) => (
@@ -38,7 +30,7 @@ export function ModelSecondaryNav({
           key={item.id}
           className={item.id === currentId ? "active" : undefined}
           aria-current={item.id === currentId ? "page" : undefined}
-          to={`/${item.id}${query ? `?${query}` : ""}`}
+          to={`/${item.id}${item.query ?? ""}`}
         >
           {item.label}
         </Link>

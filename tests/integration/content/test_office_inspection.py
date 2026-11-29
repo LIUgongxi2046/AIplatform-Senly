@@ -30,7 +30,10 @@ def test_docx_rendering_uses_fixed_environment_and_policy(tmp_path: Path) -> Non
     font_manifest = Path(os.environ["SENLY_SIMULATED_DOCX_FONT_MANIFEST"])
     inspector = SimulatedDocxInspector(
         executable,
-        "034ccdfb703d706cdfeae979c7e7731cf255f967f5618b62e5b3a1cefa0f3ce9",
+        os.environ.get(
+            "SENLY_SIMULATED_DOCX_EXECUTABLE_SHA256",
+            "0a2b73a4c4b1a73a855112a1099064c55b96a3fb223a889573126e4569da0f6a",
+        ),
         font_manifest,
         "632c31bfc173f127d7fbff665e9ea9fc937cb4e88818ce02534fe7f872934609",
         Path("/usr/bin/sandbox-exec"),
@@ -104,7 +107,10 @@ def test_xlsx_print_pagination_and_encryption(tmp_path: Path) -> None:
     policy_id = uuid4()
     inspector = SimulatedXlsxInspector(
         Path(os.environ["SENLY_SIMULATED_DOCX_EXECUTABLE"]),
-        "034ccdfb703d706cdfeae979c7e7731cf255f967f5618b62e5b3a1cefa0f3ce9",
+        os.environ.get(
+            "SENLY_SIMULATED_DOCX_EXECUTABLE_SHA256",
+            "0a2b73a4c4b1a73a855112a1099064c55b96a3fb223a889573126e4569da0f6a",
+        ),
         Path(os.environ["SENLY_SIMULATED_DOCX_FONT_MANIFEST"]),
         "632c31bfc173f127d7fbff665e9ea9fc937cb4e88818ce02534fe7f872934609",
         Path("/usr/bin/sandbox-exec"),

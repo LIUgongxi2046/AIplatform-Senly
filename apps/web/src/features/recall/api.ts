@@ -13,8 +13,8 @@ export interface StoreTaskView {
   evidence_note: string | null;
   source_disposal_ref: string | null;
   deadline_at: string | null;
-  status: string;
-  status_label: string;
+  acceptance_status: string;
+  disposal_status: string;
   updated_at: string;
 }
 
@@ -37,7 +37,7 @@ export interface NoticeView {
   status: string;
   status_label: string;
   tasks: StoreTaskView[];
-  version: string;
+  version: number;
   created_at: string;
   updated_at: string;
 }
@@ -52,15 +52,15 @@ export interface RecallAnalysisView {
   recall_id: string;
   summary: string;
   unresolved_gaps: string[];
-  model_run_id: string;
-  model_call_id: string;
-  model_version: string;
+  model_run_id: string | null;
+  model_call_id: string | null;
+  model_version: string | null;
 }
 
 export interface StoreInput {
   store_id: string;
   store_name: string;
-  assignee_name?: string | null;
+  assignee_name: string;
   target_qty: number;
 }
 
@@ -71,7 +71,7 @@ export interface NoticeCreateInput {
   sku: string;
   batch_number: string;
   has_trace_gap: boolean;
-  trace_gap_detail: string | null;
+  trace_gap_detail?: string;
   stores: StoreInput[];
 }
 
@@ -123,8 +123,8 @@ function isTask(value: unknown): boolean {
     nullableText(value.evidence_note) &&
     nullableText(value.source_disposal_ref) &&
     nullableText(value.deadline_at) &&
-    text(value.status) &&
-    text(value.status_label)
+    text(value.acceptance_status) &&
+    text(value.disposal_status)
   );
 }
 
@@ -150,7 +150,7 @@ const noticeView = validated<NoticeView>(
     text(value.status_label) &&
     Array.isArray(value.tasks) &&
     value.tasks.every(isTask) &&
-    text(value.version),
+    Number.isSafeInteger(value.version),
 );
 
 const noticePage = validated<NoticePage>(
@@ -168,9 +168,9 @@ const analysisView = validated<RecallAnalysisView>(
     text(value.recall_id) &&
     text(value.summary) &&
     Array.isArray(value.unresolved_gaps) &&
-    text(value.model_run_id) &&
-    text(value.model_call_id) &&
-    text(value.model_version),
+    nullableText(value.model_run_id) &&
+    nullableText(value.model_call_id) &&
+    nullableText(value.model_version),
 );
 
 function search(input: Record<string, string | number | undefined>): string {

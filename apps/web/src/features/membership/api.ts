@@ -21,7 +21,7 @@ export interface OutreachView {
   unknown_count: number;
   state: string;
   recipient_receipts: RecipientReceiptView[];
-  source_receipt: string | null;
+  source_receipt: Record<string, string> | null;
   created_at: string;
   updated_at: string;
 }
@@ -49,7 +49,7 @@ export interface CampaignView {
   status: string;
   status_label: string;
   latest_outreach: OutreachView | null;
-  version: string;
+  version: number;
   created_at: string;
   updated_at: string;
 }
@@ -64,18 +64,17 @@ export interface GeneratedCopyView {
   campaign_id: string;
   draft_content: string;
   basis: string;
-  model_run_id: string;
-  model_call_id: string;
-  model_version: string;
+  model_run_id: string | null;
+  model_call_id: string | null;
+  model_version: string | null;
 }
 
 export interface MemberConsentView {
   member_id: string;
   member_name: string;
-  channel: string;
-  consented: boolean;
+  region: string;
+  consent_active: boolean;
   unsubscribed: boolean;
-  reason: string;
   updated_at: string;
 }
 
@@ -149,7 +148,7 @@ function isOutreach(value: unknown): boolean {
     num(value.unknown_count) &&
     text(value.state) &&
     Array.isArray(value.recipient_receipts) &&
-    nullableText(value.source_receipt)
+    (value.source_receipt === null || (isRecord(value.source_receipt) && Object.values(value.source_receipt).every(text)))
   );
 }
 
@@ -178,7 +177,7 @@ const campaignView = validated<CampaignView>(
     text(value.status) &&
     text(value.status_label) &&
     (value.latest_outreach === null || isOutreach(value.latest_outreach)) &&
-    text(value.version),
+    Number.isSafeInteger(value.version),
 );
 
 const campaignPage = validated<CampaignPage>(
@@ -198,9 +197,9 @@ const generatedCopyView = validated<GeneratedCopyView>(
     text(value.campaign_id) &&
     text(value.draft_content) &&
     text(value.basis) &&
-    text(value.model_run_id) &&
-    text(value.model_call_id) &&
-    text(value.model_version),
+    nullableText(value.model_run_id) &&
+    nullableText(value.model_call_id) &&
+    nullableText(value.model_version),
 );
 
 const memberConsentView = validated<MemberConsentView>(
@@ -208,10 +207,10 @@ const memberConsentView = validated<MemberConsentView>(
     isRecord(value) &&
     text(value.member_id) &&
     text(value.member_name) &&
-    text(value.channel) &&
-    typeof value.consented === "boolean" &&
+    text(value.region) &&
+    typeof value.consent_active === "boolean" &&
     typeof value.unsubscribed === "boolean" &&
-    text(value.reason),
+    text(value.updated_at),
 );
 
 function search(input: Record<string, string | number | undefined>): string {

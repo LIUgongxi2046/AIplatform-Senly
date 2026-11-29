@@ -371,6 +371,11 @@ def test_skill_context_registration_detail_and_separate_read(
     )
     assert reread.status_code == 200
     assert reread.json()["definition"]["max_context_tokens"] == 16000
+    profile_versions = asset_client.get(
+        f"/api/v1/context-profiles/{profile['profile_id']}/versions", headers=headers
+    )
+    assert profile_versions.status_code == 200
+    assert {item["revision"] for item in profile_versions.json()["items"]} == {"1", "2"}
 
     skill_body = {
         "name": "SIMULATED代码变更与合并检查",
@@ -395,6 +400,9 @@ def test_skill_context_registration_detail_and_separate_read(
     )
     detail = asset_client.get(f"/api/v1/skills/{skill['skill_id']}", headers=headers)
     assert detail.status_code == 200 and detail.json()["checksum"] == skill["checksum"]
+    skill_versions = asset_client.get(f"/api/v1/skills/{skill['skill_id']}/versions", headers=headers)
+    assert skill_versions.status_code == 200
+    assert [item["asset_revision_id"] for item in skill_versions.json()["items"]] == [skill["asset_revision_id"]]
     listing = asset_client.get("/api/v1/skills", headers=headers)
     assert listing.status_code == 200
     assert any(item["skill_id"] == skill["skill_id"] for item in listing.json()["items"])

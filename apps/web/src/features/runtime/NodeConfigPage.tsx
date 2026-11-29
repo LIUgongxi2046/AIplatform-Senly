@@ -14,7 +14,11 @@ import { screenDefinition } from "./screens-data";
 export default function NodeConfigPage({ api, params }: ScreenProps) {
   const screen = screenDefinition("F03");
   const [selected, setSelected] = useState(params.get("run") ?? "");
-  const runs = useLoad((signal) => listRuns(api, signal, { limit: 50 }), [api]);
+  const project = params.get("project");
+  const application = params.get("application");
+  const runs = useLoad((signal) => listRuns(api, signal, {
+    limit: 50, project_id: project, application_id: application,
+  }), [api, project, application]);
   const firstRun = runs.status === "ready" ? runs.data.items[0]?.run_id ?? "" : "";
   const run_id = selected || firstRun;
   const technical = useLoad(
@@ -23,7 +27,7 @@ export default function NodeConfigPage({ api, params }: ScreenProps) {
   );
 
   if (runs.status === "loading") return <StatusPanel state="loading" />;
-  if (runs.status === "error") return <ErrorPanel error={runs.error} />;
+  if (runs.status === "error") return <ErrorPanel error={runs.error} onRead={runs.reload} />;
   if (runs.data.items.length === 0)
     return (
       <StatusPanel state="empty">
@@ -31,7 +35,7 @@ export default function NodeConfigPage({ api, params }: ScreenProps) {
       </StatusPanel>
     );
   if (technical.status === "loading") return <StatusPanel state="loading" />;
-  if (technical.status === "error") return <ErrorPanel error={technical.error} />;
+  if (technical.status === "error") return <ErrorPanel error={technical.error} onRead={technical.reload} />;
   if (technical.status === "ready" && technical.data === null)
     return <ErrorPanel error={new Error("缺少运行编号")} />;
   const view = technical.data!;

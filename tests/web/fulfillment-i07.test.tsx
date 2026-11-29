@@ -31,6 +31,16 @@ test("I07 读取提交前核验并提交业务单据", async () => {
   );
   assert.ok(screen.getByText("提交前核验"));
   assert.ok(screen.getAllByText("维生素C片").length > 0);
+  const approvalLinks = screen
+    .getAllByRole("link")
+    .filter((link) => (link.getAttribute("href") ?? "").includes("#I06"));
+  assert.ok(approvalLinks.length >= 2);
+  for (const link of approvalLinks) {
+    assert.match(
+      link.getAttribute("href") ?? "",
+      /approval=68000000-0000-4000-8000-000000000248/,
+    );
+  }
 
   fireEvent.change(
     screen.getByPlaceholderText("填写核对结果、审批依据或需要说明的事项"),

@@ -1,8 +1,18 @@
 import type { ScreenProps } from "../../app/SenlyApplication";
+import type { StepOutputView } from "@senly/contracts/runtime";
+import { MarkdownView } from "../../components/MarkdownView";
 import { StatusPanel } from "../../components/screen";
 import { ErrorPanel } from "../../components/States";
 import { readResult, type ArtifactView } from "./api";
 import { formatMoment, useLoad } from "./common";
+
+export function StepOutputContent({ result }: { result: StepOutputView }) {
+  if (result.schema_id === "urn:senly:lld:shared:1.0.0#/$defs/MessageResult") {
+    if (typeof result.output !== "string") throw new Error("会话正文格式无效");
+    return <MarkdownView text={result.output} label="会话答复" />;
+  }
+  return <pre>{JSON.stringify(result.output, null, 2)}</pre>;
+}
 
 export function ArtifactPreview({
   api,
@@ -26,7 +36,7 @@ export function ArtifactPreview({
     [api, artifact.result_ref, artifact.schema_id, artifact.schema_version],
   );
   if (preview.status === "loading") return <StatusPanel state="loading" />;
-  if (preview.status === "error") return <ErrorPanel error={preview.error} />;
+  if (preview.status === "error") return <ErrorPanel error={preview.error} onRead={preview.reload} />;
   return (
     <>
       <p>

@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import Decimal from "decimal.js";
 import { Link } from "react-router";
 import type {
   ModelStatus,
@@ -113,7 +115,7 @@ function ModelDetail({
       return result;
     },
   });
-  const range = isoRange(1);
+  const [range] = useState(() => isoRange(1));
   const usage = useQuery({
     queryKey: resourceKey(context, "model-usage", { modelId, range }),
     enabled: modelId !== null && modelId !== "",
@@ -130,8 +132,9 @@ function ModelDetail({
   const source = parseRoute(params.get("return") ?? "#M01");
   return (
     <section className="cap4-page" aria-label="模型详情">
-      {model.isPending && <StatusPanel state="loading" />}
-      {model.isError && <ErrorPanel error={model.error} />}
+      {model.isLoading && <StatusPanel state="loading" />}
+      {model.isError && <ErrorPanel error={model.error} onRead={model.refetch} />}
+      {usage.isError && <ErrorPanel error={usage.error} onRead={usage.refetch} />}
       {model.data && (
         <>
           <div className="page-head">
@@ -196,7 +199,7 @@ function ModelDetail({
             <article className="metric">
               <div className="metric-label">累计确认费用</div>
               <div className="metric-number">
-                {usage.data ? `CNY ${Number(usage.data.confirmed_amount).toFixed(2)}` : "—"}
+                {usage.data ? `${usage.data.currency} ${new Decimal(usage.data.confirmed_amount).toFixed(2)}` : "—"}
                 <small>按已取得原生用量归集</small>
               </div>
             </article>

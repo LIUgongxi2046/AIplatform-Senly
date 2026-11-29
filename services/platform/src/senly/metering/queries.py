@@ -402,11 +402,16 @@ class MeteringQueries:
         call_id: UUID | None = None,
         run_id: UUID | None = None,
         application_id: UUID | None = None,
+        mine: bool = False,
+        since: datetime | None = None,
+        until: datetime | None = None,
         limit: int = 50,
         connection: Connection | None = None,
     ) -> ModelCallPage:
         if limit < 1 or limit > 100:
             raise ValueError("计量查询数量无效")
+        if since is not None and until is not None and until <= since:
+            raise ValueError("计量查询的结束时间必须晚于开始时间")
         if connection is not None and not connection.in_transaction():
             raise ValueError("调用计量读取需要当前事务")
         transaction = self.engine.begin() if connection is None else nullcontext(connection)
@@ -418,6 +423,18 @@ class MeteringQueries:
                 "limit": limit,
             }
             clauses: list[str] = []
+            if mine:
+                clauses.append(
+                    "(ra.attribution->>'initiator_id'=:person "
+                    "OR ra.attribution->>'responsible_employee_id'=:person)"
+                )
+                parameters["person"] = str(context.initiator_id)
+            if since is not None:
+                clauses.append("c.created_at>=:since")
+                parameters["since"] = since
+            if until is not None:
+                clauses.append("c.created_at<:until")
+                parameters["until"] = until
             if call_id is not None:
                 clauses.append("c.call_id=:call")
                 parameters["call"] = call_id

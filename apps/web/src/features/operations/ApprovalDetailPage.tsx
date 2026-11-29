@@ -30,14 +30,14 @@ function phases(item: Approval): PhaseState[] {
       label: "库存异常登记",
       state: "completed",
       description: "库存与批次快照已核对",
-      target: "I03",
+      target: `I03?case=${encodeURIComponent(item.case_id)}`,
     },
     {
       id: "recommendation",
       label: "处置建议确认",
       state: "completed",
       description: `建议版本 r${item.recommendation_revision}`,
-      target: "I04",
+      target: `I04?recommendation=${encodeURIComponent(item.recommendation_id)}&case=${encodeURIComponent(item.case_id)}`,
     },
     {
       id: "application",
@@ -45,7 +45,7 @@ function phases(item: Approval): PhaseState[] {
       state: "completed",
       at: formatTime(item.submitted_at).slice(11, 16),
       description: `${item.approval_number} · ${item.external_ref}`,
-      target: "I05",
+      target: `I05?recommendation=${encodeURIComponent(item.recommendation_id)}&case=${encodeURIComponent(item.case_id)}`,
     },
     {
       id: "approval",
@@ -55,7 +55,7 @@ function phases(item: Approval): PhaseState[] {
         ? { at: formatTime(item.decided_at).slice(11, 16) }
         : {}),
       description: item.decision_reason ?? "等待原审批岗位返回决定",
-      target: "I06",
+      target: `I06?approval=${encodeURIComponent(item.approval_id)}`,
     },
     {
       id: "submit",
@@ -91,16 +91,19 @@ export function ApprovalDetailPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (query.isPending) return <StateView pending error={null}>{null}</StateView>;
+  if (query.isLoading) return <StateView pending error={null}>{null}</StateView>;
   if (query.error)
     return (
       <StateView pending={false} error={query.error}>
         {null}
       </StateView>
     );
+  if (!query.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const item = query.data;
   const fields: FieldEntry[] = [
     { name: "审批编号", value: item.approval_number },
+    ...(item.title ? [{ name: "申请名称", value: item.title }] : []),
     ...(item.case_number ? [{ name: "业务对象", value: item.case_number }] : []),
     ...(item.run_id ? [{ name: "关联审批任务", value: item.run_id }] : []),
     { name: "申请人", value: item.applicant_name },
@@ -141,7 +144,7 @@ export function ApprovalDetailPage({ context, api, params }: ScreenProps) {
   return (
     <DetailScreen
       screen={screen}
-      parent={{ id: "I05", label: "审批申请" }}
+      parent={{ id: "I05", label: "审批申请", href: `#I05?recommendation=${encodeURIComponent(item.recommendation_id)}&case=${encodeURIComponent(item.case_id)}` }}
       fields={fields}
       sections={sections}
       currentSection="I06"

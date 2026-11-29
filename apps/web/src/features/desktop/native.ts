@@ -12,14 +12,29 @@ export interface SenlyNativeBridge {
   subscribeDeviceEvents(payload: Payload): Promise<NativeResponse>;
 }
 
+export interface SenlyDesktopBridge {
+  applyToggleShortcut(shortcut: string): Promise<{ applied: boolean; accelerator: string }>;
+  getToggleShortcut(): Promise<string>;
+}
+
 declare global {
   interface Window {
     senly?: SenlyNativeBridge;
+    senlyDesktop?: SenlyDesktopBridge;
   }
 }
 
 export function hasNativeBridge(): boolean {
   return typeof window !== "undefined" && typeof window.senly === "object" && window.senly !== null;
+}
+
+export async function applyDesktopToggleShortcut(
+  shortcut: string,
+): Promise<{ applied: boolean; accelerator: string } | null> {
+  if (typeof window === "undefined" || !window.senlyDesktop) {
+    return null;
+  }
+  return window.senlyDesktop.applyToggleShortcut(shortcut);
 }
 
 export function buildNativePayload(

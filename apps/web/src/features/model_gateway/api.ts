@@ -704,7 +704,7 @@ export function readModelUsage(
 export function listCalls(
   api: Api,
   signal: AbortSignal,
-  filters: { call_id?: string; run_id?: string; application_id?: string } = {},
+  filters: { call_id?: string; run_id?: string; application_id?: string; mine?: "true"; since?: string; until?: string } = {},
 ) {
   return api.read(
     `/api/v1/usage/calls${query({ ...filters, limit: 50 })}`,

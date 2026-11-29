@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Annotated, cast
 from uuid import UUID
 from zoneinfo import ZoneInfoNotFoundError
@@ -181,10 +182,20 @@ def install_catalog(
         return body
 
     def visible(
-        request: Request, context: TrustedExecutionContext, *,
+        request: Request, connection: Connection, context: TrustedExecutionContext, *,
         application_action: str = "application.read",
     ) -> dict[DraftKind, list[UUID]]:
-        current = identity.read_current(trusted_request_identity(request))
+        authenticated = trusted_request_identity(request)
+        store = identity.store
+        if isinstance(store, PostgresIdentityStore):
+            read_identity = partial(store.read_identity_in_transaction, connection, restricted_locks=True)
+            current = identity.validate_current(
+                authenticated, read_identity, partial(store.is_token_revoked_in_transaction, connection),
+                partial(store.read_session_in_transaction, connection, restricted_locks=True),
+            )
+        else:
+            read_identity = store.read_identity
+            current = identity.read_current(authenticated)
         now = datetime.now(UTC)
         result: dict[DraftKind, list[UUID]] = {"project": [], "application": []}
         for kind in result:
@@ -203,7 +214,7 @@ def install_catalog(
                         organization_id=context.organization_id,
                         resource_id=resource, action=action, purpose=context.purpose,
                         delegation_id=context.delegation_id,
-                    ), identity.store.read_identity), TrustedExecutionContext,
+                    ), read_identity), TrustedExecutionContext,
                 )]
         return result
 
@@ -212,11 +223,11 @@ def install_catalog(
     ) -> tuple[list[DraftView], str | None, datetime]:
         context = collection_authority(request, f"{kind}.read")
         return drafts(request).list_page(
-            context, kind, lambda: visible(request, context),
+            context, kind, lambda connection: visible(request, connection, context),
             query.model_dump(mode="json", exclude={"cursor", "limit"}), query.cursor, query.limit,
             debug_counts=schema_debug.project_counts if schema_debug is not None else None,
-            debuggable=lambda: visible(
-                request, context, application_action="application.debug",
+            debuggable=lambda connection: visible(
+                request, connection, context, application_action="application.debug",
             )["application"],
         )
 

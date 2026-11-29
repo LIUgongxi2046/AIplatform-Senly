@@ -8,7 +8,7 @@ from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Connection
 
-from senly.contracts.models import ErrorEnvelope, RunSnapshot, RunView, StreamEvent
+from senly.contracts.models import ErrorEnvelope, MessageContent, MessageResult, RunSnapshot, RunView, StreamEvent
 from senly.contracts.runtime_models import (
     Dependency,
     Kind,
@@ -485,7 +485,7 @@ class RuntimeInspection:
     def step_output(
         self, context: TrustedExecutionContext, run_id: UUID, step_id: UUID, result_ref: UUID,
         *, revalidate: Callable[[Connection], None],
-        require_result: Callable[[Connection], None],
+        require_result: Callable[[Connection, UUID], None],
     ) -> StepOutputView:
         scope = self._scope(context, run_id)
         with self.engine.begin() as connection:
@@ -501,16 +501,36 @@ class RuntimeInspection:
                 raise LookupError("当前Run的原步骤没有可读取的输出")
             if step.result_ref != result_ref:
                 raise VersionConflict("原步骤的结果引用已经变化")
-            require_result(connection)
+            require_result(connection, step_id)
             owner = self.service.results.row(connection, scope, result_ref)
-            if (owner["resource_type"], owner["object_id"]) != ("step_output", step_id):
+            message_output = owner["resource_type"] == "message"
+            if message_output:
+                require_result(connection, owner["object_id"])
+            elif (owner["resource_type"], owner["object_id"]) != ("step_output", step_id):
                 raise ValueError("原结果类型或所属步骤不一致")
             result = self.service.results.read(connection, scope, result_ref)
             payload: Any = result.content
             captured_input: JsonValue = None
             output: JsonValue = result.content
             schema_id = str(result.schema_id)
-            if schema_id == WORKFLOW_DEBUG_OUTPUT:
+            if message_output:
+                if schema_id != "urn:senly:lld:shared:1.0.0#/$defs/MessageResult":
+                    raise ValueError("消息结果格式与登记记录不一致")
+                message = MessageResult.model_validate(payload)
+                content_ref = UUID(message.content_ref)
+                body = self.service.results.row(connection, scope, content_ref)
+                if (body["resource_type"], body["object_id"], body["version"], body["schema_id"]) != (
+                    "message_content", message.message_id, owner["version"],
+                    "urn:senly:lld:shared:1.0.0#/$defs/MessageContent",
+                ):
+                    raise ValueError("消息正文与原消息或版本不一致")
+                content = MessageContent.model_validate(
+                    self.service.results.read(connection, scope, content_ref).content
+                )
+                if content.next_part_index != message.next_part_index:
+                    raise ValueError("消息正文与已记录的消息进度不一致")
+                output = content.text
+            elif schema_id == WORKFLOW_DEBUG_OUTPUT:
                 captured_input, output = payload.get("input"), payload["variables"]
             elif schema_id == SCHEMA_DEBUG_REPORT:
                 workflow = payload.get("workflow")

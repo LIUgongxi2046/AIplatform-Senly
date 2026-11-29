@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import {useSectionHref} from "../../app/section-route";
 
 /** 原型 `link()`（app.js:11）。 */
 export function ActionLink({
@@ -10,8 +11,9 @@ export function ActionLink({
   label: ReactNode;
   kind?: "button" | "button primary" | "text-button" | "citation";
 }) {
+  const scopedHref = useSectionHref();
   return (
-    <a className={kind} href={href}>
+    <a className={kind} href={scopedHref(href)}>
       {label}
     </a>
   );

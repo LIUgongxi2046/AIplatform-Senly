@@ -76,7 +76,7 @@ export function RecommendationPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (recommendation.isPending || exception.isPending)
+  if (recommendation.isLoading || exception.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
   if (recommendation.error || exception.error)
     return (
@@ -87,6 +87,8 @@ export function RecommendationPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!recommendation.data || !exception.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const value = recommendation.data;
   const item = exception.data;
   const fields: FieldEntry[] = [
@@ -132,7 +134,7 @@ export function RecommendationPage({ context, api, params }: ScreenProps) {
     <>
       <ReviewScreen
         screen={screen}
-        parent={{ id: "I03", label: "异常详情" }}
+        parent={{ id: "I03", label: "异常详情", href: `#I03?case=${encodeURIComponent(item.case_id)}` }}
         sections={sections}
         currentSection="I04"
         fields={fields}

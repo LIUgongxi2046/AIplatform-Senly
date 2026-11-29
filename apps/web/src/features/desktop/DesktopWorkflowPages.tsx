@@ -3,7 +3,8 @@ import { useNavigate } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
-import { ErrorPanel } from "../../components/States";
+import { ErrorPanel, StatusPanel } from "../../components/States";
+import { ApiError } from "../../lib/api";
 import {
   ActionButton,
   ActionLink,
@@ -57,6 +58,27 @@ import { StateView } from "./support";
 
 function uuidKey(prefix: string): string {
   return `${prefix}-${crypto.randomUUID()}`;
+}
+
+function isMissingSessionError(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 404 &&
+    error.envelope.code === "DESKTOP_SESSION_UNAVAILABLE"
+  );
+}
+
+function blockingSessionError(error: unknown): unknown {
+  return isMissingSessionError(error) ? null : error;
+}
+
+function MissingSessionNotice() {
+  return (
+    <StatusPanel state="empty">
+      <p>当前账号尚未激活受控桌面客户端会话，可先前往 Y01 安装配对 HeySenly 客户端。</p>
+      <ActionLink href="#Y01" label="前往客户端安装与接入 (Y01)" kind="button" />
+    </StatusPanel>
+  );
 }
 
 export function ContinuousGuidancePage({ context, api, params }: ScreenProps) {
@@ -219,8 +241,9 @@ export function ContinuousGuidancePage({ context, api, params }: ScreenProps) {
           <h2 className="assistant-page-title">连续指导</h2>
           <StateView
             pending={targetsQuery.isPending || sessionQuery.isPending || policyQuery.isPending}
-            error={targetsQuery.error ?? sessionQuery.error ?? policyQuery.error}
+            error={targetsQuery.error ?? blockingSessionError(sessionQuery.error) ?? policyQuery.error}
           >
+            {isMissingSessionError(sessionQuery.error) && <MissingSessionNotice />}
             <form
               id="business-form"
               onSubmit={(event) => {
@@ -468,8 +491,9 @@ export function DictationDraftConfirmPage({ context, api }: ScreenProps) {
           <h2 className="assistant-page-title">口述草稿确认</h2>
           <StateView
             pending={voiceQuery.isPending || targetsQuery.isPending || sessionQuery.isPending}
-            error={voiceQuery.error ?? targetsQuery.error ?? sessionQuery.error}
+            error={voiceQuery.error ?? targetsQuery.error ?? blockingSessionError(sessionQuery.error)}
           >
+            {isMissingSessionError(sessionQuery.error) && <MissingSessionNotice />}
             <form
               id="business-form"
               onSubmit={(event) => {
@@ -700,8 +724,9 @@ export function ExecutionGrantPage({ context, api }: ScreenProps) {
           <h2 className="assistant-page-title">执行授权</h2>
           <StateView
             pending={sessionQuery.isPending || targetsQuery.isPending || policyQuery.isPending}
-            error={sessionQuery.error ?? targetsQuery.error ?? policyQuery.error}
+            error={blockingSessionError(sessionQuery.error) ?? targetsQuery.error ?? policyQuery.error}
           >
+            {isMissingSessionError(sessionQuery.error) && <MissingSessionNotice />}
             <form
               id="business-form"
               onSubmit={(event) => {
@@ -1084,8 +1109,9 @@ export function DeviceWaitPage({ context, api }: ScreenProps) {
           <h2 className="assistant-page-title">等待设备</h2>
           <StateView
             pending={sessionQuery.isPending || waitsQuery.isPending}
-            error={sessionQuery.error ?? waitsQuery.error}
+            error={blockingSessionError(sessionQuery.error) ?? waitsQuery.error}
           >
+            {isMissingSessionError(sessionQuery.error) && <MissingSessionNotice />}
             <Facts
               fields={{
                 设备连接状态: sessionQuery.data ? sessionQuery.data.state_label : "离线或未连接",
@@ -1388,8 +1414,9 @@ function AppGuidancePage({
           <h2 className="assistant-page-title">{title}</h2>
           <StateView
             pending={targetsQuery.isPending || sessionQuery.isPending || policyQuery.isPending}
-            error={targetsQuery.error ?? sessionQuery.error ?? policyQuery.error}
+            error={targetsQuery.error ?? blockingSessionError(sessionQuery.error) ?? policyQuery.error}
           >
+            {isMissingSessionError(sessionQuery.error) && <MissingSessionNotice />}
             <form
               id="business-form"
               onSubmit={(event) => {

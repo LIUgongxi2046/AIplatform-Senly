@@ -81,10 +81,10 @@ export function ReviewExitPage({ context, api, params }: ScreenProps) {
   if (
     scenes.isPending ||
     (scene_id !== null &&
-      (scene.isPending ||
-        exits.isPending ||
-        reviews.isPending ||
-        history.isPending))
+      (scene.isLoading ||
+        exits.isLoading ||
+        reviews.isLoading ||
+        history.isLoading))
   )
     return <StatusPanel state="loading" />;
   const failed = [scenes, scene, exits, reviews, history].find(

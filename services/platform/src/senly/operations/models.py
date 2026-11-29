@@ -497,6 +497,7 @@ class ApprovalCreateInput(BaseModel):
     recommendation_version: Annotated[str, Field(pattern="^[1-9][0-9]*$")]
     approver_id: UUID
     approver_name: Annotated[str, Field(min_length=1, max_length=200)]
+    title: Annotated[str | None, Field(min_length=1, max_length=200)] = None
     valid_until: AwareDatetime
     original_flow: Annotated[str, Field(min_length=1, max_length=200)]
     reason: Annotated[str, Field(min_length=1, max_length=2000)]
@@ -564,6 +565,7 @@ class ApprovalView(BaseModel):
     case_number: str | None = None
     run_id: UUID | None = None
     wait_id: UUID | None = None
+    title: str | None = None
 
 
 class TimelinessView(BaseModel):

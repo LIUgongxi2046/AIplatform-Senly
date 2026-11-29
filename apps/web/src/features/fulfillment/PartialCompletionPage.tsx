@@ -51,7 +51,7 @@ export function PartialCompletionPage({ context, api, params }: ScreenProps) {
       void page.refetch();
     },
   });
-  if (page.isPending || (runRef !== null && acceptance.isPending))
+  if (page.isPending || (runRef !== null && acceptance.isLoading))
     return <StateView pending error={null}>{null}</StateView>;
   if (page.error || (runRef !== null && acceptance.error))
     return (

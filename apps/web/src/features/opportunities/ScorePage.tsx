@@ -77,7 +77,7 @@ export function ScorePage({ context, api, params }: ScreenProps) {
   if (
     scenes.isPending ||
     (scene_id !== null &&
-      (scene.isPending || scores.isPending || history.isPending))
+      (scene.isLoading || scores.isLoading || history.isLoading))
   )
     return <StatusPanel state="loading" />;
   const failed = [scenes, scene, scores, history].find((query) => query.isError);

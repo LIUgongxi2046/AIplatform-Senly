@@ -65,7 +65,7 @@ const SETTINGS_ENTRIES = [
   {
     id: "X04",
     title: "账户与会话",
-    description: "当前身份、任职范围与退出会话",
+    description: "当前账号信息与退出登录",
     icon: "users",
   },
   {
@@ -147,7 +147,7 @@ export function AccountPage({ api }: { api: ApiClient }) {
         if (controller.signal.aborted) return;
         contextStore.replace(null, null);
         queryClient.clear();
-        window.location.assign("/#L01");
+        window.location.assign("/#/L01");
       },
       (failure: unknown) => {
         if (controller.signal.aborted) return;
@@ -196,9 +196,6 @@ export function AccountPage({ api }: { api: ApiClient }) {
             </label>
           </div>
           <div className="form-actions">
-            <Link className="button" to="/L02">
-              选择组织与岗位
-            </Link>
             <Link className="button" to="/U03">
               查看本人费用归属
             </Link>

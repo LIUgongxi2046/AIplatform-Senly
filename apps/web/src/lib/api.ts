@@ -16,13 +16,32 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly envelope: ErrorEnvelope,
+    readonly method: string = "GET",
   ) {
     super(envelope.message);
   }
 }
 
+export type WorkbenchScope = "employee" | "developer" | "governance";
+
+export class HttpResponseError extends Error {
+  constructor(readonly status: number, readonly method: string) {
+    super(`服务未能返回有效响应（HTTP ${status}）`);
+  }
+}
+
+export interface HeaderWorkbenchProfile {
+  allowed_workbenches: WorkbenchScope[];
+  default_workbench: WorkbenchScope;
+}
+
+const isWorkbenchScope = (value: string): value is WorkbenchScope =>
+  value === "employee" || value === "developer" || value === "governance";
+
 export class ApiClient {
   private readonly accessListeners = new Set<(error: ApiError) => void>();
+  private readonly writeListeners = new Set<() => void>();
+  workbenchProfile: HeaderWorkbenchProfile | null = null;
   constructor(private readonly csrf: () => string | Promise<string>) {}
 
   subscribeAccessFailure(listener: (error: ApiError) => void) {
@@ -32,8 +51,15 @@ export class ApiClient {
     };
   }
 
+  subscribeWrite(listener: () => void) {
+    this.writeListeners.add(listener);
+    return () => { this.writeListeners.delete(listener); };
+  }
+
   async response(path: string, signal: AbortSignal, init: RequestInit = {}) {
     if (!path.startsWith("/api/v1/")) throw new Error("API路径未登记");
+    const writing = init.method && !["GET", "HEAD"].includes(init.method);
+    if (writing) for (const listener of this.writeListeners) listener();
     const response = await fetch(path, {
       ...init,
       signal,
@@ -41,19 +67,29 @@ export class ApiClient {
       cache: "no-store",
     });
     if (!response.ok) {
+      if (!response.headers.get("content-type")?.toLowerCase().includes("json"))
+        throw new HttpResponseError(response.status, init.method ?? "GET");
       const envelope = checked(
         sharedValidator<ErrorEnvelope>("ErrorEnvelope"),
         await response.json(),
       );
-      const error = new ApiError(response.status, envelope);
-      const stepOutputDenied =
-        response.status === 403 &&
-        envelope.code === "STEP_OUTPUT_ACCESS_DENIED" &&
-        /^\/api\/v1\/runs\/[^/]+\/steps\/[^/]+\/output\?/.test(path);
-      if ([401, 403].includes(response.status) && !stepOutputDenied)
+      const error = new ApiError(response.status, envelope, init.method ?? "GET");
+      const isGlobalAuthOrSessionFailure =
+        response.status === 401 ||
+        (response.status === 403 &&
+          (envelope.code.startsWith("AUTH_") ||
+            envelope.code.startsWith("SESSION_") ||
+            envelope.code.startsWith("SCOPE_") ||
+            envelope.code.startsWith("CSRF_") ||
+            envelope.code.startsWith("ORIGIN_") ||
+            envelope.code.startsWith("LOGIN_") ||
+            envelope.code.startsWith("NOTIFICATION_EXPORT_") ||
+            path.startsWith("/api/v1/session")));
+      if (isGlobalAuthOrSessionFailure)
         for (const listener of this.accessListeners) listener(error);
       throw error;
     }
+    if (writing) for (const listener of this.writeListeners) listener();
     return response;
   }
 
@@ -187,12 +223,35 @@ export class ApiClient {
     );
   }
 
-  session(signal: AbortSignal) {
-    return this.read(
-      "/api/v1/session",
-      coreValidator<SessionView>("SessionView"),
-      signal,
-    );
+  async session(signal: AbortSignal) {
+    const response = await this.response("/api/v1/session", signal);
+    const allowedHeader = response.headers.get("x-senly-allowed-workbenches");
+    if (allowedHeader !== null) {
+      const allowed = allowedHeader
+        .split(",")
+        .map((item) => item.trim())
+        .filter(isWorkbenchScope);
+      const defaultHeader = response.headers
+        .get("x-senly-default-workbench")
+        ?.trim();
+      if (allowed.length > 0) {
+        const defaultWorkbench =
+          defaultHeader &&
+          isWorkbenchScope(defaultHeader) &&
+          allowed.includes(defaultHeader)
+            ? defaultHeader
+            : allowed[0]!;
+        this.workbenchProfile = {
+          allowed_workbenches: allowed,
+          default_workbench: defaultWorkbench,
+        };
+      } else {
+        this.workbenchProfile = null;
+      }
+    } else {
+      this.workbenchProfile = null;
+    }
+    return checked(coreValidator<SessionView>("SessionView"), await response.json());
   }
   selectScope(
     input: SessionScopeSelectionInput,

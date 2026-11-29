@@ -9,13 +9,14 @@ import {
 import type { ApplicationView, ProjectView } from "@senly/contracts/catalog";
 import { Link, useNavigate } from "react-router";
 import type { ScreenProps } from "../../app/SenlyApplication";
+import {ProjectTabs} from "../../shell/ProjectTabs";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { PageHead, icon } from "../../shell/ShellChrome";
 import {
   getEvaluation,
   listPublishedAssets,
-  loadProjectConfiguration,
+  projectConfigurationQuery,
   publishApplication,
   reviewApplication,
   scopeAllows,
@@ -135,8 +136,8 @@ function PublishWorkbench({
         return { datasets: [], evaluators: [] };
       }
       const [datasets, evaluators] = await Promise.all([
-        listPublishedAssets(api, "EVALUATION_DATASET", signal),
-        listPublishedAssets(api, "EVALUATOR", signal),
+        listPublishedAssets(api, "EVALUATION_DATASET", signal, project.project_id),
+        listPublishedAssets(api, "EVALUATOR", signal, project.project_id),
       ]);
       return { datasets, evaluators };
     },
@@ -356,7 +357,7 @@ function PublishWorkbench({
               >
                 {!assetsQuery.data?.datasets.length && (
                   <option value="">
-                    {assetsQuery.isPending ? "正在读取已发布数据集..." : "暂无已发布数据集"}
+                    {assetsQuery.isLoading ? "正在读取已发布数据集..." : "暂无已发布数据集"}
                   </option>
                 )}
                 {assetsQuery.data?.datasets.map((item) => (
@@ -377,7 +378,7 @@ function PublishWorkbench({
               >
                 {!assetsQuery.data?.evaluators.length && (
                   <option value="">
-                    {assetsQuery.isPending ? "正在读取已发布评估器..." : "暂无已发布评估器"}
+                    {assetsQuery.isLoading ? "正在读取已发布评估器..." : "暂无已发布评估器"}
                   </option>
                 )}
                 {assetsQuery.data?.evaluators.map((item) => (
@@ -579,13 +580,7 @@ export default function ApplicationPublishPage({
   const selectedApp = params.get("application");
   const [overrideApp, setOverrideApp] = useState<ApplicationView | null>(null);
 
-  const query = useQuery({
-    queryKey: resourceKey(context, "project-configuration", projectId),
-    enabled: projectId.length > 0,
-    placeholderData: keepPreviousData,
-    queryFn: ({ signal }) =>
-      loadProjectConfiguration(api, context, projectId, signal, false),
-  });
+  const query = useQuery(projectConfigurationQuery(api, context, projectId));
 
   const queriedApp = selectedApp
     ? query.data?.applications.find(
@@ -626,7 +621,8 @@ export default function ApplicationPublishPage({
           </Link>
         }
       />
-      {projectId && query.isPending && <StatusPanel state="loading" />}
+      {projectId && !(project && application) && <ProjectTabs id={context.screen_id} params={params} />}
+      {projectId && query.isLoading && <StatusPanel state="loading" />}
       {query.isError && <ErrorPanel error={query.error} />}
       {!projectId && (
         <StatusPanel state="empty">
@@ -698,51 +694,7 @@ export default function ApplicationPublishPage({
               </Link>
             </div>
           </div>
-          <nav
-            className="section-nav persistent-secondary nav7-secondary"
-            aria-label="当前项目功能"
-          >
-            <Link
-              className="section-link"
-              to={projectRoute(
-                project,
-                "D02",
-                source,
-                application.application_id,
-              )}
-            >
-              配置与依赖
-            </Link>
-            <Link
-              className="section-link"
-              to={projectRoute(
-                project,
-                "F02",
-                source,
-                application.application_id,
-              )}
-            >
-              构建
-            </Link>
-            <Link
-              className="section-link"
-              to={projectRoute(
-                project,
-                "D03",
-                source,
-                application.application_id,
-              )}
-            >
-              调试
-            </Link>
-            <Link
-              className="section-link selected"
-              aria-current="page"
-              to={"/F07?" + params}
-            >
-              发布与接入
-            </Link>
-          </nav>
+          <ProjectTabs id={context.screen_id} params={new URLSearchParams({...Object.fromEntries(params),application:application.application_id})} />
           <PublishWorkbench
             key={application.application_id}
             api={api}

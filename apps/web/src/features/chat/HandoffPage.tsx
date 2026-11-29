@@ -252,9 +252,9 @@ export default function HandoffPage({ api, context, params }: ScreenProps) {
       </StatusPanel>
     );
   if (
-    (needsList && retrievalList.isPending) ||
-    (retrievalId !== null && retrieval.isPending) ||
-    (existingHandoff !== null && receipt.isPending)
+    (needsList && retrievalList.isLoading) ||
+    (retrievalId !== null && retrieval.isLoading) ||
+    (existingHandoff !== null && receipt.isLoading)
   )
     return <StatusPanel state="loading" />;
   if (retrievalList.isError) return <ErrorPanel error={retrievalList.error} />;

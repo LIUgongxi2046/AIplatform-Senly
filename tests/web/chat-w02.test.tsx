@@ -20,9 +20,7 @@ test("BDD-FR01-UI01 W02创建会话并发送真实问题", async (t) => {
   const { origin, requests } = await startChatServer(t, (request, response) => {
     if (request.path === "/api/v1/conversation/threads" && request.method === "GET")
       return respond(response, 200, responsePage());
-    if (request.path === "/api/v1/conversation/threads" && request.method === "POST")
-      return respond(response, 201, thread());
-    if (request.path.endsWith("/turns") && request.method === "POST")
+    if (request.path === "/api/v1/conversation/threads/first-turn" && request.method === "POST")
       return respond(response, 201, turnResult());
     if (request.path === `/api/v1/conversation/threads/${ids.thread}`)
       return respond(response, 200, {
@@ -45,32 +43,19 @@ test("BDD-FR01-UI01 W02创建会话并发送真实问题", async (t) => {
       assert.ok(
         requests.some(
           (item) =>
-            item.path === "/api/v1/conversation/threads" &&
+            item.path === "/api/v1/conversation/threads/first-turn" &&
             item.method === "POST",
-        ),
-      );
-      assert.ok(
-        requests.some(
-          (item) =>
-            item.path === `/api/v1/conversation/threads/${ids.thread}/turns`,
         ),
       );
     },
     { timeout: 15000 },
   );
-  const create = requests.find(
-    (item) =>
-      item.path === "/api/v1/conversation/threads" && item.method === "POST",
-  ) as RecordedRequest;
+  assert.equal(requests.filter(item => item.method === "POST").length, 1);
   const turn = requests.find((item) =>
-    item.path.endsWith(`/${ids.thread}/turns`),
+    item.path === "/api/v1/conversation/threads/first-turn",
   ) as RecordedRequest;
-  assert.deepEqual(JSON.parse(create.body), {
-    title: "门店经营日报需要由谁复核？",
-    capability: "自动选择能力",
-    application_version: "v1",
-  });
+  assert.equal(JSON.parse(turn.body).capability, "自动选择能力");
   assert.equal(JSON.parse(turn.body).question, "门店经营日报需要由谁复核？");
   assert.equal(JSON.parse(turn.body).top_k, 5);
-  assert.equal(JSON.parse(turn.body).expected_thread_version, "2");
+  assert.equal(JSON.parse(turn.body).expected_thread_version, "1");
 });

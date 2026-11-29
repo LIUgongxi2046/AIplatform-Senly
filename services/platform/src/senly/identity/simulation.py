@@ -5,7 +5,7 @@ from uuid import UUID
 from senly.contracts.core_models import SessionScope, SessionScopeSelectionInput
 from senly.contracts.models import RecoveryAction
 from senly.identity.errors import IdentityFailure
-from senly.identity.models import AuthorizationRecord, IdentityRecord, SessionRecord
+from senly.identity.models import AccessRequest, AuthorizationRecord, IdentityRecord, SessionRecord
 from senly.identity.scopes import (
     new_scope,
     scope_is_current,
@@ -44,9 +44,26 @@ class SimulatedIdentityStore:
                 ):
                     self._scopes.pop(digest, None)
 
-    def read_identity(self, issuer: str, subject: str) -> IdentityRecord | None:
+    def read_identity(
+        self, issuer: str, subject: str, *, grant_for: AccessRequest | None = None,
+        include_grants: bool = True,
+    ) -> IdentityRecord | None:
         record = self._identities.get((issuer, subject))
-        return None if record is None else record.model_copy(deep=True)
+        if record is None:
+            return None
+        if not include_grants:
+            record = record.model_copy(update={"grants": ()})
+        elif grant_for is not None:
+            grants = tuple(
+                grant for grant in record.grants
+                if grant.environment_id == grant_for.environment_id
+                and grant.organization_id == grant_for.organization_id
+                and grant.resource_id == grant_for.resource_id
+                and grant.action == grant_for.action
+                and grant.purpose == grant_for.purpose
+            )
+            record = record.model_copy(update={"grants": grants})
+        return record.model_copy(deep=True)
 
     def read_principal(self, environment_id: UUID, principal_id: UUID) -> IdentityRecord | None:
         with self._lock:

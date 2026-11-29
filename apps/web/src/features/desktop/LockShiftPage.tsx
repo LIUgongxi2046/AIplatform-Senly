@@ -73,7 +73,7 @@ export function LockShiftPage({ context, api }: ScreenProps) {
                     <button
                       type="button"
                       className="button primary"
-                      onClick={() => navigate("/L02")}
+                      onClick={() => window.location.assign("/api/v1/auth/login")}
                     >
                       重新认证
                     </button>
@@ -92,7 +92,7 @@ export function LockShiftPage({ context, api }: ScreenProps) {
                 <button
                   type="button"
                   className="button primary"
-                  onClick={() => navigate("/L02")}
+                  onClick={() => window.location.assign("/api/v1/auth/login")}
                 >
                   重新认证
                 </button>

@@ -148,6 +148,8 @@ def test_published_approval_worker_completes_original_run(
     from sqlalchemy import create_engine
     from sqlalchemy.engine import Connection
 
+    if not isinstance(environment.store, PostgresIdentityStore):
+        pytest.skip("人工审批持久恢复用例需要 PostgresIdentityStore")
     client, api_runs, provider, request = runtime_client(environment)
     identity = cast(IdentityService, cast(FastAPI, client.app).state.identity_service)
     store = identity.store
@@ -368,6 +370,8 @@ def test_agent_question_wait_is_published_authorized_and_resumable(
         nonlocal authenticated
         authenticated = trusted_request_identity(request)
 
+    if not isinstance(environment.store, PostgresIdentityStore):
+        pytest.skip("Agent 提问持久恢复用例需要 PostgresIdentityStore")
     client, service, provider, request = runtime_client(
         environment, after_run_authorize=capture_identity,
     )

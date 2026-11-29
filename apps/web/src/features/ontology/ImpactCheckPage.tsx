@@ -86,7 +86,7 @@ export function ImpactCheckPage({ context, api, params }: ScreenProps) {
       },
     );
   };
-  if (object.isPending) return <StatusPanel state="loading" />;
+  if (object.isLoading) return <StatusPanel state="loading" />;
   if (object.isError) return <ErrorPanel error={object.error} />;
   const current = object.data;
   return (

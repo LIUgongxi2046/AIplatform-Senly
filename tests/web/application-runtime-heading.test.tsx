@@ -404,8 +404,8 @@ test("AC-C05 R01与R02正常应用入口读取SIMULATED接口后只显示一份�
   assert.equal(window.location.hash, "#/X04");
   assert.equal(logoutRequests, 0);
   await screen.findByLabelText("当前身份");
-  fireEvent.click(screen.getByRole("link", { name: "选择组织与岗位" }));
-  await screen.findByRole("button", { name: "进入工作空间" });
+  assert.ok(screen.getByRole("button", { name: "退出当前会话" }));
+  assert.equal(screen.queryByRole("link", { name: "选择组织与岗位" }), null);
   fireEvent.click(screen.getByRole("button", { name: "通知" }));
   await screen.findByText("没有找到相关记录");
   assert.equal(window.location.hash, "#/L04");

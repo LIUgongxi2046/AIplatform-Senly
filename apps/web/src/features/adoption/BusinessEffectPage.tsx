@@ -44,7 +44,7 @@ export function BusinessEffectPage({ context, api, params }: ScreenProps) {
       ),
     enabled: cohort !== null && business !== "",
   });
-  if (cohorts.isPending || (cohort !== null && tasks.isPending))
+  if (cohorts.isPending || (cohort !== null && tasks.isLoading))
     return <StatusPanel state="loading" />;
   if (cohorts.isError) return <ErrorPanel error={cohorts.error} />;
   if (tasks.isError) return <ErrorPanel error={tasks.error} />;

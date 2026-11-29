@@ -24,14 +24,15 @@ export default function ArtifactsPage({
   params,
   navigation,
 }: ScreenProps) {
+  const project = params.get("project");
+  const application = params.get("application");
   const runs = useLoad(
-    (signal) => listRuns(api, signal, { limit: 50 }),
-    [api, context.request_epoch],
+    (signal) => listRuns(api, signal, { limit: 50, project_id: project, application_id: application }),
+    [api, context.request_epoch, project, application],
   );
   const runId =
     params.get("run") ??
     (runs.status === "ready" ? runs.data.items[0]?.run_id : undefined);
-  const project = params.get("project");
   const projectParams = new URLSearchParams();
   if (project !== null) projectParams.set("project", project);
   return (
@@ -56,7 +57,7 @@ export default function ArtifactsPage({
       {runs.status === "loading" ? (
         <StatusPanel state="loading" />
       ) : runs.status === "error" ? (
-        <ErrorPanel error={runs.error} />
+        <ErrorPanel error={runs.error} onRead={runs.reload} />
       ) : runId ? (
         <RunArtifactList
           key={`${context.request_epoch}:${runId}`}

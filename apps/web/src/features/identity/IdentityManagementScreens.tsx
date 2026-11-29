@@ -9,6 +9,7 @@ import type {
   ServiceIdentityView,
 } from "@senly/contracts/identity";
 import type { ScreenProps } from "../../app/SenlyApplication";
+import { AdminRolesPanel } from "./AdminRbacPanels";
 import { DirectoryExport } from "./DirectoryExport";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
@@ -424,6 +425,7 @@ export function RoleAuthorizationScreen({ context, api }: ScreenProps) {
           </>
         )}
       </Panel>
+      <AdminRolesPanel context={context} api={api} />
     </>
   );
 }
@@ -967,7 +969,7 @@ export function AuthorizationChangeScreen({ context, api }: ScreenProps) {
             </div>
             {pending && <StatusPanel state="loading" />}
             {error !== null && <ErrorPanel error={error} />}
-            {history.isPending && <StatusPanel state="loading" />}
+            {history.isLoading && <StatusPanel state="loading" />}
             {history.isError && <ErrorPanel error={history.error} />}
             {history.data && (
               <ol>

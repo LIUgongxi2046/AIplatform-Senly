@@ -10,6 +10,7 @@ import {
   StatusPanel,
 } from "../../components/screen";
 import { ErrorPanel } from "../../components/States";
+import { ApiError } from "../../lib/api";
 import { decideWait, getSnapshot, getStep, listRunWaits } from "./api";
 import type { WaitResult, WaitView } from "./api";
 import {
@@ -101,6 +102,14 @@ function DecisionForm({
       },
       (failure: unknown) => {
         if (request.signal.aborted) return;
+        const inputRejected =
+          failure instanceof ApiError &&
+          (failure.status === 400 ||
+            failure.status === 422 ||
+            failure.envelope.recovery_action === "REVISE_INPUT");
+        if (inputRejected) {
+          key.current = null;
+        }
         setError(failure);
         pending.current = false;
         setBusy(false);

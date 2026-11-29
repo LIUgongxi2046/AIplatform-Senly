@@ -22,7 +22,7 @@ export function TicketDetailPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (ticket.isPending)
+  if (ticket.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
   if (ticket.error)
     return (
@@ -30,6 +30,8 @@ export function TicketDetailPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!ticket.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const data = ticket.data;
   const fields: FieldEntry[] = [
     { name: "工单编号", value: data.ticket_number },

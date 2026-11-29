@@ -511,7 +511,8 @@ class BudgetApprovalService:
                 connection.execute(
                     text(
                         "SELECT * FROM metering.budget_scope WHERE environment_id=:environment "
-                        "AND organization_id=:organization ORDER BY created_at DESC,scope_id "
+                        "AND organization_id=:organization AND scope_kind IS NOT NULL "
+                        "ORDER BY created_at DESC,scope_id "
                         "LIMIT :limit"
                     ),
                     {
@@ -539,7 +540,8 @@ class BudgetApprovalService:
             connection.execute(
                 text(
                     "SELECT * FROM metering.budget_scope WHERE environment_id=:environment "
-                    "AND organization_id=:organization AND scope_id=:scope FOR SHARE"
+                    "AND organization_id=:organization AND scope_id=:scope "
+                    "AND scope_kind IS NOT NULL FOR SHARE"
                 ),
                 {
                     "environment": context.environment_id,

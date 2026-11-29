@@ -29,7 +29,7 @@ export function CourseLearningPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (course.isPending)
+  if (course.isLoading)
     return (
       <StateView pending error={null}>
         {null}
@@ -41,6 +41,8 @@ export function CourseLearningPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!course.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   return (
     <LearningContent
       key={`${courseId}/${course.data.syllabus_version}`}

@@ -125,6 +125,12 @@ class RunPage(BaseModel):
     as_of: AwareDatetime
 
 
+class SubmissionStep(BaseModel):
+    step_id: UUID
+    node_key: str
+    status: str
+
+
 class TriggerStateInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     application_id: UUID
@@ -264,7 +270,7 @@ def build_router(
             is not None
         ]
         if not matches and debug_authority is not None:
-            debug = debug_authority.debug_access(request, run_id, action)
+            debug = debug_authority.debug_access(request, run_id, action, scope_hint=scope_hint)
             if debug is not None:
                 matches.append(debug)
         if len(matches) > 1:
@@ -394,6 +400,57 @@ def build_router(
             update={"cursor": cursors.encode(context, run.run_id, UUID(run.cursor))}
         )
 
+    @router.get("/runtime/application-activity", operation_id="readApplicationActivity")
+    def application_activity(
+        request: Request, created_after: AwareDatetime,
+        application_id: Annotated[list[UUID], Query(min_length=1, max_length=100)],
+    ) -> dict[UUID, dict[str, int]]:
+        context, visible = list_authority(request)
+        if context is None or not visible:
+            return {}
+        scope = RunScope(context.environment_id, context.organization_id, context.resource_id)
+        with service.engine.begin() as connection:
+            set_scope(connection, scope)
+            rows = connection.execute(text("""
+                SELECT application_id, count(*) AS total,
+                    count(*) FILTER (WHERE status='Succeeded') AS succeeded,
+                    count(*) FILTER (WHERE metering_state='NotApplicable') AS unmetered
+                FROM runtime.run
+                WHERE environment_id=:environment_id AND organization_id=:organization_id
+                    AND purpose=:purpose AND run_id=ANY(:visible) AND application_id=ANY(:apps)
+                    AND created_at>:started AND created_at<=CURRENT_TIMESTAMP
+                GROUP BY application_id
+            """), {**scope.parameters(), "purpose": context.purpose, "visible": visible,
+                   "apps": application_id, "started": created_after})
+            return {row.application_id: {"total": row.total, "succeeded": row.succeeded,
+                                         "unmetered": row.unmetered} for row in rows}
+
+    @router.get("/applications/{application_id}/submissions/{submission_id}/steps",
+                response_model=list[SubmissionStep], operation_id="readSubmittedWorkflowSteps")
+    def submitted_workflow_steps(
+        request: Request, application_id: UUID, submission_id: UUID, manifest_id: UUID,
+    ) -> list[SubmissionStep]:
+        context = base_authorize(request, application_id, "application.run")
+        if published_authority is None:
+            raise LookupError("当前环境没有发布工作流")
+        with service.engine.begin() as connection:
+            run_id = published_authority.submitted_run(
+                connection, request, application_id, manifest_id, submission_id,
+            )
+            if run_id is None:
+                return []
+            scope = RunScope(context.environment_id, context.organization_id, run_id)
+            rows = connection.execute(text("""
+                SELECT s.step_id,s.node_key,s.status FROM runtime.run r
+                JOIN runtime.step s USING(environment_id,organization_id,run_id)
+                CROSS JOIN LATERAL jsonb_array_elements(r.admission->'nodes')
+                    WITH ORDINALITY AS n(node,position)
+                WHERE r.environment_id=:environment_id AND r.organization_id=:organization_id
+                    AND r.run_id=:run_id AND n.node->>'node_key'=s.node_key
+                ORDER BY n.position,s.activation_no
+            """), scope.parameters()).mappings()
+            return [SubmissionStep.model_validate(row) for row in rows]
+
     @router.get("/runs", response_model=RunPage, operation_id="listRuns")
     def list_runs(
         request: Request,
@@ -437,8 +494,15 @@ def build_router(
         )
         items: list[RunView] = []
         for row in rows[:limit]:
-            current, snapshot = read_snapshot(request, row["run_id"])
-            items.append(personalize(snapshot, current).run)
+            run_id = row["run_id"]
+            access = inspection_access(request, run_id)
+            current = access.context
+            scope = RunScope(current.environment_id, current.organization_id, run_id)
+            with service.engine.begin() as connection:
+                set_scope(connection, scope)
+                access.revalidate(connection)
+                view = service.stream.read_view(connection, scope)
+            items.append(view.model_copy(update={"cursor": cursors.encode(current, run_id, UUID(view.cursor))}))
         next_cursor = None
         if len(rows) > limit:
             last = rows[limit - 1]
@@ -607,11 +671,11 @@ def build_router(
     ) -> StepOutputView:
         access = inspection_access(request, run_id)
 
-        def require_result(connection: Connection) -> None:
+        def require_result(connection: Connection, object_id: UUID) -> None:
             if direct_decision is None:
-                reader = base_authorize(request, step_id, "result.read")
+                reader = base_authorize(request, object_id, "result.read")
             else:
-                decision = direct_decision(request, step_id, "result.read")
+                decision = direct_decision(request, object_id, "result.read")
                 if isinstance(decision, IdentityFailure):
                     if decision.code == "RESOURCE_ACCESS_DENIED":
                         raise IdentityFailure(
@@ -622,7 +686,7 @@ def build_router(
                 reader = decision
             original = access.context
             if (
-                (reader.resource_id, reader.action) != (step_id, "result.read")
+                (reader.resource_id, reader.action) != (object_id, "result.read")
                 or (reader.environment_id, reader.organization_id, reader.executor_id,
                     reader.purpose, reader.policy_version)
                 != (original.environment_id, original.organization_id, original.executor_id,

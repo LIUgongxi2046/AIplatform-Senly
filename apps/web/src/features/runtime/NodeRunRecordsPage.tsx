@@ -1,4 +1,4 @@
-import { listRuns, listSteps } from "./api";
+import { getRun, listRuns, listSteps } from "./api";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import {
   ActionLink,
@@ -21,20 +21,25 @@ const phaseState = {
 
 export default function NodeRunRecordsPage({ api, params }: ScreenProps) {
   const screen = screenDefinition("F05");
-  const runs = useLoad((signal) => listRuns(api, signal, { limit: 50 }), [api]);
-  const requestedRun = params.get("run") ?? "";
-  const firstRun = runs.status === "ready" ? runs.data.items[0]?.run_id ?? "" : "";
-  const selected = requestedRun || firstRun;
+  const requestedRun = params.get("run");
+  const project = params.get("project");
+  const application = params.get("application");
+  const run = useLoad(async (signal) => {
+    if (requestedRun) return getRun(api, requestedRun, signal);
+    const page = await listRuns(api, signal, { limit: 1, project_id: project, application_id: application });
+    return page.items[0] ?? null;
+  }, [api, requestedRun, project, application]);
+  const selected = run.status === "ready" ? run.data?.run_id : undefined;
   const steps = useLoad(
     (signal) => (selected ? listSteps(api, selected, signal) : Promise.resolve(null)),
     [api, selected],
   );
 
-  if (runs.status === "loading" || steps.status === "loading")
+  if (run.status === "loading" || steps.status === "loading")
     return <StatusPanel state="loading" />;
-  if (runs.status === "error") return <ErrorPanel error={runs.error} />;
-  if (steps.status === "error") return <ErrorPanel error={steps.error} />;
-  if (runs.data.items.length === 0)
+  if (run.status === "error") return <ErrorPanel error={run.error} onRead={run.reload} />;
+  if (steps.status === "error") return <ErrorPanel error={steps.error} onRead={steps.reload} />;
+  if (!run.data || !selected)
     return (
       <StatusPanel state="empty">
         <p>尚无运行记录。</p>
@@ -69,7 +74,7 @@ export default function NodeRunRecordsPage({ api, params }: ScreenProps) {
         { name: "节点数量", value: String(steps.data.items.length) },
         {
           name: "运行来源",
-          value: runs.data.items.find((item) => item.run_id === selected)?.manifest_id ?? "",
+          value: run.data.manifest_id,
         },
         {
           name: "等待节点",

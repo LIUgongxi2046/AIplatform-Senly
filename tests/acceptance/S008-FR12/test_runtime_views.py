@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from senly.contracts.models import CreateRunRequest
 from senly.governance.audit import AuditEventDraft, AuditStore
 from senly.runtime.admission import SCHEMA_DEBUG_REPORT, Admission, NodeDefinition
+from senly.runtime.messages import MessageWriter
 from senly.runtime.results import RunScope, set_scope
 from senly.runtime.schema_debug import SchemaDebug
 from senly.runtime.service import RunService
@@ -400,6 +401,33 @@ def test_step_output_is_bound_to_original_run_step_and_result_grant(
     revoked = client.get(uri, params=query, headers=headers)
     assert revoked.status_code == 403
     assert client.get(technical, headers=headers).status_code == 200
+    service.engine.dispose()
+
+
+def test_original_message_output_requires_step_and_message_access(environment: IdentityEnvironment) -> None:
+    client, service, publication, request = runtime_client(environment)
+    grant(environment, request.application_id, "application.run")
+    run_id, scope, headers = active_run(environment, client, service, request, "R06-message")
+    lease = service.claim_step(scope, "runtime-compute", uuid4(), 60)
+    assert lease is not None
+    message_id = uuid4()
+    publication.completion_receipts.add((run_id, publication.admissions[request.manifest_id].completion_rule_ref))
+    with service.engine.begin() as connection:
+        result_ref = MessageWriter(service.stream).save(
+            connection, scope, message_id, version=1, text_content="## 当前会话的结果",
+            next_part_index=1, status="Completed", reference_ids=[], summary="已生成会话答复",
+        )
+        service.commit_step_in_transaction(connection, lease, result_ref, lease.run_version)
+    uri = f"/api/v1/runs/{run_id}/steps/{lease.step_id}/output"
+    query = {"result_ref": str(result_ref)}
+    grant(environment, lease.step_id, "result.read")
+    assert client.get(uri, params=query, headers=headers).status_code == 403
+    grant(environment, message_id, "result.read")
+    result = client.get(uri, params=query, headers=headers)
+    assert result.status_code == 200, result.text
+    assert result.json()["output"] == "## 当前会话的结果"
+    assert result.json()["result_ref"] == str(result_ref)
+    assert result.json()["input_available"] is False
     service.engine.dispose()
 
 

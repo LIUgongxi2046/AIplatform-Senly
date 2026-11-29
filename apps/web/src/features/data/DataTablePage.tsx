@@ -79,7 +79,7 @@ export function DataTablePage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (table.isPending || records.isPending)
+  if (table.isLoading || records.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
   if (table.error || records.error)
     return (
@@ -87,6 +87,8 @@ export function DataTablePage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!table.data || !records.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const view = table.data;
   const effectivePrimary = primaryKey || view.primary_key;
   const effectivePolicy = rowPolicy || view.row_policy;

@@ -243,6 +243,7 @@ export interface ApprovalCreateInput {
   recommendation_version: string;
   approver_id: string;
   approver_name: string;
+  title?: string | null;
   valid_until: string;
   original_flow: string;
   reason: string;
@@ -268,6 +269,7 @@ export interface Approval {
   applicant_name: string;
   approver_id: string;
   approver_name: string;
+  title?: string | null;
   original_flow: string;
   reason: string;
   valid_until: string;
@@ -594,7 +596,8 @@ const approval = validated<Approval>(
     nullableText(value.approved_quantity) &&
     (value.case_number === undefined || nullableText(value.case_number)) &&
     (value.run_id === undefined || nullableText(value.run_id)) &&
-    (value.wait_id === undefined || nullableText(value.wait_id)),
+    (value.wait_id === undefined || nullableText(value.wait_id)) &&
+    (value.title === undefined || nullableText(value.title)),
 );
 
 const timeliness = validated<Timeliness>(

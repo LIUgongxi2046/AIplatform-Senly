@@ -125,8 +125,8 @@ export function PrescriptionReviewPage({
           }
         />
         <Panel title="请选择待复核的处方或药事材料任务">
-          {tasksQuery.isPending || tasksQuery.error ? (
-            <StateView pending={tasksQuery.isPending} error={tasksQuery.error}>
+          {tasksQuery.isLoading || tasksQuery.error || !tasksQuery.data ? (
+            <StateView pending={tasksQuery.isLoading} error={tasksQuery.error}>
               {null}
             </StateView>
           ) : tasksQuery.data.items.length === 0 ? (
@@ -178,7 +178,7 @@ export function PrescriptionReviewPage({
     );
   }
 
-  if (reviewQuery.isPending) {
+  if (reviewQuery.isLoading) {
     return <StateView pending error={null}>{null}</StateView>;
   }
   if (reviewQuery.error) {
@@ -190,6 +190,13 @@ export function PrescriptionReviewPage({
   }
 
   const view = reviewQuery.data;
+  if (!view) {
+    return (
+      <StateView pending={false} empty error={null}>
+        {null}
+      </StateView>
+    );
+  }
   const extracted = (view.material.extracted_fields ??
     null) as PharmacyExtractionFields | null;
   const medications = Array.isArray(extracted?.medications)

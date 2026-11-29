@@ -1,15 +1,19 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { resourceKey, sessionForView } from "../../app/context";
 import { Link } from "react-router";
 import type { ApplicationView, ProjectView } from "@senly/contracts/catalog";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { Facts, Icon, Metrics, PageHead, Panel, Pill } from "../../components/screen";
-import { listRuns, type RunView } from "../runtime/api";
+import { applicationActivity, listRuns, type Activity, type RunView } from "../runtime/api";
 import { formatMoment, stateLabel, useLoad } from "../runtime/common";
-import { listPublishedApplications, readAgentProject, readPublishedApplication } from "./api";
+import { listPublishedApplications, readAgentProject, readAgentProjects, readPublishedApplication, scopeAllows } from "./api";
 
 type Period = "week" | "today";
 type Agent = { application: ApplicationView; project: ProjectView; runs: RunView[] };
+type DirectoryAgent = {application: ApplicationView; project: ProjectView | undefined};
+const emptyActivity: Activity = { total: 0, succeeded: 0, unmetered: 0 };
 
 function detailPath(id: string) {
   return `/A02?${new URLSearchParams({ agent: id })}`;
@@ -35,12 +39,12 @@ function PeriodSelect({ period, onChange }: { period: Period; onChange: (period:
   );
 }
 
-function domain(agent: Agent) {
-  return agent.project.definition.business_domain_label ?? "未登记业务域";
+function domain(agent: DirectoryAgent) {
+  return agent.project?.definition.business_domain_label ?? (agent.project ? "未登记业务域" : "");
 }
 
-function owner(agent: Agent) {
-  return agent.application.owner_id === agent.project.owner_id
+function owner(agent: DirectoryAgent) {
+  return agent.project && agent.application.owner_id === agent.project.owner_id
     ? agent.project.owner_display_name ?? agent.application.owner_id
     : agent.application.owner_id;
 }
@@ -89,19 +93,23 @@ function checkAgentScope(application: ApplicationView, context: ScreenProps["con
   ) throw new Error("生效应用与当前组织范围不一致");
 }
 
-function AgentCard({ agent }: { agent: Agent }) {
-  const { application, project, runs } = agent;
+function activityCost(activity?: Activity) {
+  return activity?.total && activity.unmetered === activity.total ? "¥0.00" : "—";
+}
+
+function AgentCard({ agent, activity }: { agent: DirectoryAgent; activity: Activity | undefined }) {
+  const { application, project } = agent;
   return (
     <article className="panel product-agent-card">
       <div className="product-card-top">
         <span className="icon-tile"><Icon name="workflow" /></span>
         <div>
           <Link className="product-title-link" to={detailPath(application.application_id)}>{application.name}</Link>
-          <span className="caption block">{domain(agent)} · {owner(agent)} · 修订 {application.revision}</span>
+          <span className="caption block">{project && <>{domain(agent)} · {owner(agent)} · </>}修订 {application.revision}</span>
         </div>
         <Pill value="已发布" />
       </div>
-      <p className="product-description">{project.definition.description}</p>
+      <p className="product-description">{project?.definition.description}</p>
       <div className="product-system-tags">
         <span><Icon name="monitor" />Senly 工作台</span>
         {application.definition.channel_config_refs.length > 0 &&
@@ -109,9 +117,9 @@ function AgentCard({ agent }: { agent: Agent }) {
       </div>
       <div className="product-entry"><Icon name="arrow-up" /><span>当前发布修订 {application.revision}</span></div>
       <dl className="product-card-metrics">
-        <div><dt>执行次数</dt><dd>{runs.length.toLocaleString("zh-CN")}</dd></div>
-        <div><dt>执行成功率</dt><dd>{executionRate(runs)}</dd></div>
-        <div><dt>已确认费用</dt><dd>{cost(runs)}</dd></div>
+        <div><dt>执行次数</dt><dd>{activity?.total.toLocaleString("zh-CN") ?? "—"}</dd></div>
+        <div><dt>执行成功率</dt><dd>{activity?.total ? `${(100 * activity.succeeded / activity.total).toLocaleString("zh-CN", {maximumFractionDigits: 1})}%` : "—"}</dd></div>
+        <div><dt>已确认费用</dt><dd>{activityCost(activity)}</dd></div>
       </dl>
       <div className="product-card-footer">
         <Link className="text-button" to={detailPath(application.application_id)}>查看管理详情 →</Link>
@@ -128,35 +136,47 @@ function AgentDirectory({ api, context, navigation }: ScreenProps) {
   const [now] = useState(() => Date.now());
   const data = useLoad(async (signal) => {
     const applications = await listPublishedApplications(api, signal);
-    const projects = new Map(await Promise.all(
-      [...new Set(applications.map((item) => item.project_id))].map(async (id) =>
-        [id, await readAgentProject(api, id, signal)] as const,
-      ),
-    ));
-    return Promise.all(applications.map(async (application) => {
-      checkAgentScope(application, context);
-      const project = projects.get(application.project_id);
-      if (!project || project.environment_id !== context.environment_id ||
-        project.organization_id !== context.organization_id)
+    applications.forEach(application => checkAgentScope(application, context));
+    return applications;
+  }, [api, context.request_epoch]);
+  const applications = data.status === "ready" ? data.data : [];
+  const projectIds = [...new Set(applications.map(item => item.project_id))];
+  const projects = useQuery({
+    queryKey: resourceKey(context, "agent-projects", projectIds),
+    enabled: projectIds.length > 0,
+    queryFn: async ({signal}) => {
+      const rows = await readAgentProjects(api, context, projectIds, signal);
+      const map = new Map(rows.map(project => [project.project_id, project]));
+      if (projectIds.some(id => map.get(id)?.environment_id !== context.environment_id ||
+          map.get(id)?.organization_id !== context.organization_id))
         throw new Error("发布项目与当前组织范围不一致");
-      const runs = await readAgentRuns(api, context, application, startOfPeriod(now, period), signal);
-      return { application, project, runs };
-    }));
-  }, [api, context.request_epoch, now, period]);
-  const agents = data.status === "ready" ? data.data : [];
-  const domains = [...new Set(agents.map(domain))];
+      return map;
+    },
+  });
+  const agents = applications.map(application => ({application, project: projects.data?.get(application.project_id)}));
+  const ids = agents.map(agent => agent.application.application_id);
+  const started = startOfPeriod(now, period);
+  const activity = useQuery({
+    queryKey: resourceKey(context, "agent-activity", [ids, started]),
+    enabled: ids.length > 0,
+    queryFn: ({signal}) => applicationActivity(api, ids, started, signal),
+  });
+  const domains = [...new Set(agents.map(domain).filter(Boolean))];
   const term = search.trim().toLowerCase();
   const filtered = agents.filter((agent) => {
     if (domainFilter && domain(agent) !== domainFilter) return false;
     return [
       agent.application.name,
-      agent.project.definition.description,
+      agent.project?.definition.description,
       domain(agent),
       "Senly 工作台",
       ...agent.application.definition.channel_config_refs,
     ].some((value) => value?.toLowerCase().includes(term));
   });
-  const displayedRuns = filtered.flatMap((agent) => agent.runs);
+  const totals = filtered.reduce((sum, agent) => {
+    const counts = activity.data?.[agent.application.application_id] ?? emptyActivity;
+    return {total: sum.total + counts.total, succeeded: sum.succeeded + counts.succeeded, unmetered: sum.unmetered + counts.unmetered};
+  }, emptyActivity);
   const reset = () => {
     setSearch("");
     setDomain("");
@@ -166,13 +186,13 @@ function AgentDirectory({ api, context, navigation }: ScreenProps) {
       <PageHead title="智能体中心" breadcrumb={navigation?.breadcrumb} />
       <p className="product-page-intro">查看业务系统中的智能体、管理接入与效果，也可以在这里直接发起任务。</p>
       {data.status === "loading" && <StatusPanel state="loading" />}
-      {data.status === "error" && <ErrorPanel error={data.error} />}
+      {data.status === "error" && <ErrorPanel error={data.error} onRead={data.reload} />}
       {data.status === "ready" && <>
         <div className="product-registry-summary">
           <div><strong>{filtered.length}</strong><span>个智能体</span></div>
           <div><strong>{filtered.length ? 1 : 0}</strong><span>个接入系统</span></div>
-          <div><strong>{displayedRuns.length.toLocaleString("zh-CN")}</strong><span>次执行</span></div>
-          <div><strong>{cost(displayedRuns)}</strong><span>已确认费用</span></div>
+          <div><strong>{activity.data || !ids.length ? totals.total.toLocaleString("zh-CN") : "—"}</strong><span>次执行</span></div>
+          <div><strong>{activityCost(totals)}</strong><span>已确认费用</span></div>
           <div className="product-summary-period">
             <PeriodSelect period={period} onChange={setPeriod} />
             <small>当前授权范围 · {formatMoment(new Date(now).toISOString())}</small>
@@ -205,8 +225,11 @@ function AgentDirectory({ api, context, navigation }: ScreenProps) {
             />
           </label>
         </div>
+        {activity.isError && <ErrorPanel error={activity.error} onRead={() => void activity.refetch()} />}
+        {projects.isError && <ErrorPanel error={projects.error} onRead={() => void projects.refetch()} />}
         <div className="product-agent-grid" id="product-agent-results">
-          {filtered.map((agent) => <AgentCard key={agent.application.application_id} agent={agent} />)}
+          {filtered.map((agent) => <AgentCard key={agent.application.application_id} agent={agent}
+            activity={activity.data && (activity.data[agent.application.application_id] ?? emptyActivity)} />)}
           {!filtered.length && <section className="panel product-no-results"><h2>没有找到匹配的智能体</h2><p>换一个名称，或查看其他业务域。</p><button className="button" type="button" onClick={reset}>清除筛选</button></section>}
         </div>
       </>}
@@ -242,19 +265,31 @@ function AgentDetail({ api, context, navigation, params }: ScreenProps) {
     const application = await readPublishedApplication(api, id, signal);
     checkAgentScope(application, context);
     if (application.application_id !== id) throw new Error("生效应用编号不一致");
-    const [project, runs] = await Promise.all([
+    const [project, canInspectProject] = await Promise.all([
       readAgentProject(api, application.project_id, signal),
-      readAgentRuns(api, context, application, startOfPeriod(now, period), signal),
+      api.workbenchProfile?.allowed_workbenches.includes("developer") ??
+        sessionForView(api, context, signal).then(session => scopeAllows(session, context, id, "application.update_draft")),
     ]);
-    return { application, project, runs };
-  }, [api, context.request_epoch, id, now, period]);
+    return { application, project, canInspectProject };
+  }, [api, context.request_epoch, id]);
+  const published = data.status === "ready" ? data.data.application : undefined;
+  const since = startOfPeriod(now, period);
+  const history = useQuery({
+    queryKey: resourceKey(context, "published-agent-history", [id, since]),
+    enabled: !!published,
+    queryFn: ({ signal }) => readAgentRuns(api, context, published!, since, signal),
+  });
   if (data.status !== "ready") return <div className="product-v3">
     <PageHead title="智能体详情" backHref="#A01" breadcrumb={navigation?.breadcrumb} />
-    {data.status === "loading" ? <StatusPanel state="loading" /> : <ErrorPanel error={data.error} />}
+    {data.status === "loading" ? <StatusPanel state="loading" /> : <ErrorPanel error={data.error} onRead={data.reload} />}
   </div>;
   const agent = data.data;
-  const { application, project, runs } = agent;
+  const { application, project } = agent;
+  const runs = history.data;
+  const records = history.error ? <ErrorPanel error={history.error} onRead={history.refetch} /> :
+    runs ? <RunRows agent={{application, project, runs}} /> : <StatusPanel state="loading">正在读取运行记录</StatusPanel>;
   const skill = application.definition.dependency_bindings?.skill;
+  const projectParams = new URLSearchParams({project: project.project_id, application: application.application_id});
   const launch = launchPath(application.application_id);
   const action = <Link className="button primary" to={launch}>使用智能体</Link>;
   const entries = <div className="product-integration-list">
@@ -265,23 +300,30 @@ function AgentDetail({ api, context, navigation, params }: ScreenProps) {
     { name: "业务负责人", value: owner(agent) }, { name: "当前版本", value: `修订 ${application.revision}` },
     { name: "业务域", value: domain(agent) }, { name: "最近变更", value: formatMoment(application.updated_at) },
     { name: "状态", value: "已发布" },
+    { name: "开发项目", value: project.name },
   ]} />;
   return <div className="product-v3">
     <PageHead title={application.name} breadcrumb={navigation?.breadcrumb} backHref="#A01" actions={<><Link className="button" to="/A01">返回智能体中心</Link>{action}</>} />
     <p className="product-page-intro">{project.definition.description}</p>
     <div className="product-agent-meta"><Pill value="已发布" /><span>{domain(agent)}</span><span>{owner(agent)}</span><span>修订 {application.revision}</span><span>Senly 工作台</span></div>
     <div className="product-period-row"><span>业务运行与采用</span><PeriodSelect period={period} onChange={setPeriod} /></div>
-    <Metrics items={[{ label: "执行次数", value: runs.length.toLocaleString("zh-CN") }, { label: "执行成功率", value: executionRate(runs) }, { label: "结果采用率", value: "—" }, { label: "已确认费用", value: cost(runs) }]} />
+    <Metrics items={[{ label: "执行次数", value: runs?.length.toLocaleString("zh-CN") ?? "—" }, { label: "执行成功率", value: runs ? executionRate(runs) : "—" }, { label: "结果采用率", value: "—" }, { label: "已确认费用", value: runs ? cost(runs) : "—" }]} />
     <nav className="section-nav product-tabs" aria-label="智能体功能">
       {["概览", "运行记录", "系统接入"].map((name) => <button className={`section-link${name === tab ? " selected" : ""}`} aria-current={name === tab ? "page" : undefined} key={name} type="button" onClick={() => setTab(name)}>{name}</button>)}
     </nav>
     {tab === "概览" && <div className="product-detail-columns">
-      <section><Panel title="业务系统中的使用入口">{entries}</Panel><Panel title="最近运行" action={<button className="text-button" type="button" onClick={() => setTab("运行记录")}>查看全部运行 →</button>}><RunRows agent={agent} /></Panel></section>
+      <section><Panel title="业务系统中的使用入口">{entries}</Panel><Panel title="最近运行" action={<button className="text-button" type="button" onClick={() => setTab("运行记录")}>查看全部运行 →</button>}>{records}</Panel></section>
       <aside><Panel title="在中台使用"><p className="product-description">{project.definition.description}</p><Link className="button primary" to={launch}>开始处理</Link><div className="product-related-link"><button className="text-button" type="button" onClick={() => setTab("运行记录")}>打开相关业务记录 →</button></div></Panel>
         <Panel title="使用的 Skills">{skill ? <div className="product-skill-bindings"><code>{skill.resource_id} · {skill.version}</code></div> : <p className="caption">当前发布版本未登记 Skill</p>}</Panel><Panel title="责任与版本">{facts}</Panel></aside>
     </div>}
-    {tab === "运行记录" && <Panel title="运行记录"><RunRows agent={agent} /></Panel>}
-    {tab === "系统接入" && <div className="product-detail-columns"><Panel title="系统接入">{entries}</Panel><Panel title="版本与发布">{facts}</Panel></div>}
+    {tab === "运行记录" && <Panel title="运行记录">{records}</Panel>}
+    {tab === "系统接入" && <div className="product-detail-columns"><Panel title="系统接入">{entries}</Panel>
+      <Panel title="版本与发布">{facts}
+        {agent.canInspectProject && <div className="form-actions">
+          <Link className="button" to={`/D02?${projectParams}`}>打开开发项目</Link>
+          {application.definition.workflow_revision_ref && <Link className="button" to={`/F02?${projectParams}`}>打开工作流资产</Link>}
+        </div>}
+      </Panel></div>}
     {channel !== null && <dialog open className="product-v3-dialog" aria-label="系统入口" onCancel={() => setChannel(null)}><Panel title="系统入口"><Facts fields={[{ name: "应用", value: application.name }, { name: "渠道配置", value: channel }, { name: "当前版本", value: application.revision }]} /><button className="button" type="button" onClick={() => setChannel(null)}>关闭</button></Panel></dialog>}
   </div>;
 }

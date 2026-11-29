@@ -61,7 +61,7 @@ export function BusinessValuePage({ context, api }: ScreenProps) {
       listValueRecords(api, { task_cohort_id: current?.resource_id }, signal),
     enabled: current !== null,
   });
-  if (cohorts.isPending || (current !== null && values.isPending))
+  if (cohorts.isPending || (current !== null && values.isLoading))
     return <StatusPanel state="loading" />;
   if (cohorts.isError) return <ErrorPanel error={cohorts.error} />;
   if (values.isError) return <ErrorPanel error={values.error} />;

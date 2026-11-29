@@ -4,15 +4,16 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { Icon, Pill } from "../../components/screen";
+import { MarkdownView } from "../../components/MarkdownView";
 import { PublishedAgentConversation } from "./PublishedAgentConversation";
 import {
-  createThread,
+  createFirstTurn,
   createTurn,
   getRetrieval,
   getThread,
@@ -98,7 +99,7 @@ function AssistantAnswer({
           }
         />
       </div>
-      <p className="message-body">{message.text}</p>
+      <div className="message-body markdown-answer"><MarkdownView text={message.text} label="助手答复" /></div>
       {message.citations.map((item, index) => (
         <Link
           className="citation"
@@ -261,6 +262,14 @@ function EmptyConversation({ onPrompt }: { onPrompt: (value: string) => void }) 
   );
 }
 
+interface PendingTurn {
+  scope: string;
+  controller: AbortController;
+  receipt: Promise<{ thread: string } | { error: unknown }>;
+}
+
+const pendingTurns = new WeakMap<ScreenProps["api"], PendingTurn>();
+
 function ConversationWorkspace({
   api,
   context,
@@ -268,6 +277,13 @@ function ConversationWorkspace({
   answerPage,
 }: ScreenProps & { answerPage: boolean }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const scope = JSON.stringify([location.key, context.principal_id, context.environment_id,
+    context.organization_id, context.scope_id, context.membership_id, context.position_id,
+    context.purpose, context.session_id, location.pathname, location.search]);
+  const mounted = useRef(false);
+  const [recovering, setRecovering] = useState(false);
+  const [recoveryError, setRecoveryError] = useState<unknown>(null);
   const selectedAgent = answerPage ? null : params.get("agent");
   const queryClient = useQueryClient();
   const [searchInput, setSearchInput] = useState("");
@@ -277,13 +293,39 @@ function ConversationWorkspace({
   const [fileName, setFileName] = useState("");
   const [cancelled, setCancelled] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const firstCommand = useRef<{ signature: string; key: string } | null>(null);
   const [selected, setSelected] = useState<string | null>(
     params.get("thread"),
   );
   useEffect(() => {
     setSelected(params.get("thread"));
   }, [params]);
-  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    mounted.current = true;
+    let active = true;
+    const pending = pendingTurns.get(api);
+    if (pending && pending.scope === scope) {
+      setRecovering(true);
+      abort.current = pending.controller;
+      void pending.receipt.then(outcome => {
+        if (!active || pendingTurns.get(api) !== pending) return;
+        pendingTurns.delete(api);
+        setRecovering(false);
+        abort.current = null;
+        if (pending.controller.signal.aborted) return;
+        if ("error" in outcome) {
+          setRecoveryError(outcome.error);
+          return;
+        }
+        void queryClient.invalidateQueries({queryKey: resourceKey(context, "chat-thread", {thread: outcome.thread})});
+        navigate(`/W03?thread=${encodeURIComponent(outcome.thread)}`, {replace: true});
+      });
+    } else if (pending) {
+      pending.controller.abort();
+      pendingTurns.delete(api);
+    }
+    return () => { active = false; mounted.current = false; };
+  }, [api, scope, navigate, queryClient, context]);
   const history = useQuery({
     queryKey: resourceKey(context, "chat-threads", { search }),
     queryFn: ({ signal }) =>
@@ -303,31 +345,14 @@ function ConversationWorkspace({
     mutationFn: async (text: string) => {
       abort.current ??= new AbortController();
       const signal = abort.current.signal;
+      let request: ReturnType<typeof createTurn>;
       if (selectedId === null) {
-        const created = await createThread(
-          api,
-          {
-            title: text.trim().slice(0, 28),
-            capability,
-            application_version: "v1",
-          },
-          signal,
-        );
-        return createTurn(
-          api,
-          created.thread_id,
-          {
-            question: text,
-            capability,
-            top_k: 5,
-            document_id: null,
-            doc_version: null,
-            expected_thread_version: created.version,
-          },
-          signal,
-        );
-      }
-      return createTurn(
+        const signature = JSON.stringify([text, capability]);
+        if (firstCommand.current?.signature !== signature)
+          firstCommand.current = {signature, key: crypto.randomUUID()};
+        request = createFirstTurn(api, {question: text, capability, top_k: 5, document_id: null,
+          doc_version: null, expected_thread_version: "1"}, firstCommand.current.key, signal);
+      } else request = createTurn(
         api,
         selectedId,
         {
@@ -340,31 +365,44 @@ function ConversationWorkspace({
         },
         signal,
       );
+      pendingTurns.set(api, {scope, controller: abort.current,
+        receipt: request.then(result => ({thread: result.thread.thread_id}), (error: unknown) => ({error}))});
+      return request;
     },
     onMutate: () => {
       if (abort.current === null) abort.current = new AbortController();
       setCancelled(false);
     },
     onSuccess: (result) => {
+      if (!mounted.current || abort.current?.signal.aborted) return;
+      pendingTurns.delete(api);
+      firstCommand.current = null;
       setDraft("");
       setFileName("");
       setSelected(result.thread.thread_id);
       void queryClient.invalidateQueries({
         queryKey: resourceKey(context, "chat-threads"),
       });
-      void queryClient.invalidateQueries({
-        queryKey: resourceKey(context, "chat-thread"),
-      });
+      const threadKey = resourceKey(context, "chat-thread", {thread: result.thread.thread_id});
+      const previous = queryClient.getQueryData<ThreadDetail>(threadKey);
+      if (selectedId === null || (previous && previous.thread.version === thread?.version))
+        queryClient.setQueryData(threadKey, {thread: result.thread, messages: [
+          ...(selectedId === null ? [] : previous?.messages ?? []), result.user_message, result.assistant_message,
+        ]});
+      else void queryClient.invalidateQueries({queryKey: threadKey});
       if (!answerPage)
         navigate(`/W03?thread=${encodeURIComponent(result.thread.thread_id)}`);
     },
     onSettled: () => {
+      if (mounted.current && pendingTurns.get(api)?.controller === abort.current) pendingTurns.delete(api);
       abort.current = null;
     },
   });
+  const pending = send.isPending || recovering;
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (readOnly || send.isPending || !draft.trim()) return;
+    if (readOnly || pending || !draft.trim()) return;
+    setRecoveryError(null);
     if (fileName) {
       send.reset();
       return;
@@ -376,6 +414,7 @@ function ConversationWorkspace({
     setCancelled(true);
   };
   const newChat = () => {
+    firstCommand.current = null;
     setSelected(null);
     setDraft("");
     setFileName("");
@@ -384,7 +423,7 @@ function ConversationWorkspace({
   };
   return (
     <section aria-label={answerPage ? "知识回答" : "对话"}>
-      {send.isPending && (
+      {pending && (
         <StatusPanel state="waiting">
           <p>正在检索当前有效资料并生成有依据回答</p>
           <button className="button" type="button" onClick={stop}>
@@ -394,15 +433,16 @@ function ConversationWorkspace({
       )}
       {cancelled && <StatusPanel state="cancelled" />}
       {history.isPending && <StatusPanel state="loading" />}
-      {history.isError && <ErrorPanel error={history.error} />}
-      {detail.isPending && selectedId !== null && <StatusPanel state="loading" />}
-      {detail.isError && <ErrorPanel error={detail.error} />}
+      {history.isError && <ErrorPanel error={history.error} onRead={() => void history.refetch()} />}
+      {detail.isLoading && selectedId !== null && <StatusPanel state="loading" />}
+      {detail.isError && <ErrorPanel error={detail.error} onRead={() => void detail.refetch()} />}
       {send.isError && !cancelled && <ErrorPanel error={send.error} />}
+      {recoveryError != null && !cancelled && <ErrorPanel error={recoveryError} operation="write" />}
       <div className="conversation-shell">
         <aside className="conversation-history" aria-label="会话历史">
           <div className="conversation6-history-head">
             <strong>会话记录</strong>
-            <button className="text-button" type="button" onClick={newChat}>
+            <button className="text-button" type="button" disabled={pending} onClick={newChat}>
               新建对话
             </button>
           </div>
@@ -455,10 +495,10 @@ function ConversationWorkspace({
             </span>
             <Pill value={readOnly ? "只读会话" : "岗位能力已启用"} />
           </div>
-          {selectedAgent !== null ? <PublishedAgentConversation api={api} context={context} agent={selectedAgent} /> : <>
+          {selectedAgent !== null ? <PublishedAgentConversation key={selectedAgent} api={api} context={context} agent={selectedAgent} /> : <>
           <div className="messages" aria-live="polite">
             {messages.length === 0 &&
-            (selectedId === null || !detail.isPending) ? (
+            (selectedId === null || !detail.isLoading) && !pending ? (
               answerPage ? (
                 <StatusPanel state="empty">
                   <p>当前没有可读取的回答</p>
@@ -478,6 +518,7 @@ function ConversationWorkspace({
                 />
               ))
             )}
+            {send.isPending && <div className="message-user">{send.variables}</div>}
           </div>
           {!readOnly && (
             <form className="composer" id="chat-form" onSubmit={submit}>
@@ -489,7 +530,7 @@ function ConversationWorkspace({
                 required
                 maxLength={32000}
                 value={draft}
-                disabled={send.isPending}
+                disabled={pending}
                 onChange={(event) => setDraft(event.target.value)}
               />
               <div className="composer-footer">
@@ -512,7 +553,7 @@ function ConversationWorkspace({
                     name="capability"
                     aria-label="岗位能力"
                     value={capability}
-                    disabled={send.isPending}
+                    disabled={pending}
                     onChange={(event) => setCapability(event.target.value)}
                   >
                     {capabilities.map((item) => (
@@ -527,7 +568,7 @@ function ConversationWorkspace({
                   className="button primary send-button"
                   type="submit"
                   aria-label="发送问题"
-                  disabled={send.isPending || !draft.trim()}
+                  disabled={pending || !draft.trim()}
                 >
                   <Icon name="arrow-up" alt="" />
                 </button>

@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useNavigate, useSearchParams } from "react-router";
+import {ProjectTabs} from "../../shell/ProjectTabs";
+import {evaluationOrigin} from "../../app/routes";
+import {useSectionHref} from "../../app/section-route";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
-import { ErrorPanel } from "../../components/States";
+import { ErrorPanel, StatusPanel } from "../../components/States";
 import {
   ActionButton,
   ActionLink,
@@ -19,11 +22,13 @@ import {
 } from "../../components/screen";
 import {
   getEvaluation,
+  currentDirectoryProject,
   listPublishedAssets,
   loadProjectDirectory,
+  projectConfigurationQuery,
   startEvaluation,
 } from "../catalog/api";
-import { listNotifications, listRuns } from "../runtime/api";
+import { listRuns } from "../runtime/api";
 import {
   getEvaluationSnapshot,
   getQualityRevisionContent,
@@ -44,20 +49,48 @@ const QUALITY_SECTIONS = [
   { id: "J08", label: "线上反馈" },
 ];
 
-function useQualityDirectory(context: ScreenProps["context"], api: ScreenProps["api"]) {
-  const dirQuery = useQuery({
+function EvaluationNavigation({id}: {id: string}) {
+  const [params] = useSearchParams();
+  const project = params.has("project") && evaluationOrigin(params) === "D01";
+  return <>
+    {project && <ProjectTabs id={id} params={params} />}
+    <SectionNav label="评估栏目" items={project ? QUALITY_SECTIONS.map(item =>
+      item.id === "J01" ? {...item,label:"评估总览"} : item) : QUALITY_SECTIONS} currentId={id} />
+  </>;
+}
+
+function useEvaluationApplications(context: ScreenProps["context"], api: ScreenProps["api"]) {
+  const [params] = useSearchParams();
+  const project = params.get("project") ?? "";
+  const application = params.get("application");
+  const client = useQueryClient();
+  const scoped = useQuery(projectConfigurationQuery(api, context, project));
+  const directory = useQuery({
     queryKey: resourceKey(context, "quality-directory"),
+    enabled: !project,
     queryFn: ({ signal }) => loadProjectDirectory(api, context, signal),
   });
+  const dirQuery = project ? scoped : directory;
+  const fromDirectory = context.screen_id === "J01" && project && scoped.isPending
+    ? currentDirectoryProject(client, context, project) : undefined;
+  const apps = (fromDirectory?.applications ?? dirQuery.data?.applications ?? []).filter(app => !project ||
+    (app.project_id === project && (!application || app.application_id === application)));
+  return {dirQuery, apps, project, projectName: scoped.data?.project.name ?? fromDirectory?.project.name};
+}
+
+function useQualityDirectory(context: ScreenProps["context"], api: ScreenProps["api"]) {
+  const source = useEvaluationApplications(context, api);
   const datasetsQuery = useQuery({
-    queryKey: resourceKey(context, "quality-datasets"),
-    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATION_DATASET", signal),
+    queryKey: resourceKey(context, "quality-datasets", source.project),
+    staleTime: 15_000,
+    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATION_DATASET", signal, source.project),
   });
   const evaluatorsQuery = useQuery({
-    queryKey: resourceKey(context, "quality-evaluators"),
-    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATOR", signal),
+    queryKey: resourceKey(context, "quality-evaluators", source.project),
+    staleTime: 15_000,
+    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATOR", signal, source.project),
   });
-  return { dirQuery, datasetsQuery, evaluatorsQuery };
+  return { ...source, datasetsQuery, evaluatorsQuery };
 }
 
 function useSelectedEvaluation(
@@ -65,43 +98,47 @@ function useSelectedEvaluation(
   api: ScreenProps["api"],
   evalParam: string | null,
 ) {
-  const { dirQuery } = useQualityDirectory(context, api);
-  const apps = dirQuery.data?.applications ?? [];
+  const { dirQuery, apps, project } = useEvaluationApplications(context, api);
   const evalRefs = apps.flatMap((app) =>
     app.evaluation_ref ? [{ appName: app.name, evalId: app.evaluation_ref }] : [],
   );
   const resolvedEvalId = evalParam || evalRefs[0]?.evalId || null;
   const evalQuery = useQuery({
-    queryKey: resourceKey(context, "quality-evaluation", resolvedEvalId),
+    queryKey: resourceKey(context, "quality-evaluation", [project, resolvedEvalId]),
     enabled: Boolean(resolvedEvalId),
-    queryFn: ({ signal }) => getEvaluation(api, resolvedEvalId!, signal),
+    queryFn: async ({ signal }) => {
+      const record = await getEvaluation(api, resolvedEvalId!, signal);
+      if (project && record.project_id !== project) throw new Error("所选评估记录属于其他项目");
+      return record;
+    },
   });
   return { dirQuery, evalRefs, evalQuery, resolvedEvalId };
 }
 
 export function EvaluationHubPage({ context, api }: ScreenProps) {
   const navigate = useNavigate();
-  const { dirQuery, datasetsQuery, evaluatorsQuery } = useQualityDirectory(context, api);
-  const apps = dirQuery.data?.applications ?? [];
+  const scopedHref = useSectionHref();
+  const { dirQuery, datasetsQuery, evaluatorsQuery, apps, project, projectName } = useQualityDirectory(context, api);
   const evaluatedApps = apps.filter((a) => Boolean(a.evaluation_ref));
 
   return (
     <>
       <PageHead
-        title="测试与评估"
+        title={project ? (projectName ? `${projectName} · 项目评估` : "项目评估") : "测试与评估"}
         actions={<ActionLink href="#J03" label="启动运行评估" kind="button primary" />}
       />
-      <SectionNav items={QUALITY_SECTIONS} currentId="J01" />
+      <EvaluationNavigation id="J01" />
 
-      {dirQuery.error ? <ErrorPanel error={dirQuery.error} /> : null}
-      {datasetsQuery.error ? <ErrorPanel error={datasetsQuery.error} /> : null}
+      {dirQuery.error && <ErrorPanel error={dirQuery.error} onRead={dirQuery.refetch} />}
+      {datasetsQuery.error && <ErrorPanel error={datasetsQuery.error} onRead={datasetsQuery.refetch} />}
+      {evaluatorsQuery.error && <ErrorPanel error={evaluatorsQuery.error} onRead={evaluatorsQuery.refetch} />}
 
       <Metrics
         items={[
-          { label: "评估数据集版本", value: String(datasetsQuery.data?.items.length ?? 0) },
-          { label: "评分规则/评估器", value: String(evaluatorsQuery.data?.items.length ?? 0) },
-          { label: "已关联评估应用", value: String(evaluatedApps.length) },
-          { label: "候选应用总数", value: String(apps.length) },
+          { label: "评估数据集版本", value: datasetsQuery.isSuccess ? String(datasetsQuery.data.items.length) : "—" },
+          { label: "评分规则/评估器", value: evaluatorsQuery.isSuccess ? String(evaluatorsQuery.data.items.length) : "—" },
+          { label: "已关联评估应用", value: dirQuery.isSuccess ? String(evaluatedApps.length) : "—" },
+          { label: "候选应用总数", value: dirQuery.isSuccess ? String(apps.length) : "—" },
         ]}
       />
 
@@ -123,17 +160,19 @@ export function EvaluationHubPage({ context, api }: ScreenProps) {
                 app.evaluation_ref ?? "未运行评估",
                 app.release_pointer?.manifest_id ?? app.evaluation_manifest_id ?? "-",
               ],
-              target: app.evaluation_ref
-                ? `/J04?evaluation=${encodeURIComponent(app.evaluation_ref)}`
-                : `/J03`,
+              target: (app.evaluation_ref ? "/J04?" : "/J03?") + new URLSearchParams({
+                project: app.project_id, application: app.application_id,
+                ...(!project ? {evalFrom:"J01"} : {}),
+                ...(app.evaluation_ref ? {evaluation:app.evaluation_ref} : {}),
+              }),
             }))}
             target="J04"
             onOpen={(row) => {
-              if (row.target) navigate(row.target);
+              if (row.target) navigate(scopedHref("#"+row.target).slice(1));
             }}
           />
         ) : (
-          <EmptyState
+          dirQuery.isPending ? <StatusPanel state="loading" /> : !dirQuery.isError && <EmptyState
             title="暂无可评估应用"
             description="请先在智能体开发中配置应用并绑定评估清单。"
             onClear={() => dirQuery.refetch()}
@@ -146,13 +185,18 @@ export function EvaluationHubPage({ context, api }: ScreenProps) {
 
 export function DatasetListPage({ context, api, params }: ScreenProps) {
   const navigate = useNavigate();
+  const scopedHref = useSectionHref();
+  const project = params.get("project") ?? "";
   const revParam = params.get("revision");
   const datasetsQuery = useQuery({
-    queryKey: resourceKey(context, "quality-datasets-all"),
-    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATION_DATASET", signal),
+    queryKey: resourceKey(context, "quality-datasets", revParam && project ? [project,revParam] : project),
+    staleTime: 15_000,
+    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATION_DATASET", signal, project, revParam),
   });
   const items = datasetsQuery.data?.items ?? [];
-  const activeRevisionId = revParam || items[0]?.asset_revision_id || null;
+  const activeRevisionId = revParam && project
+    ? items.find(item => item.asset_revision_id === revParam)?.asset_revision_id
+    : revParam || items[0]?.asset_revision_id;
 
   const contentQuery = useQuery({
     queryKey: resourceKey(context, "quality-dataset-content", activeRevisionId),
@@ -165,9 +209,10 @@ export function DatasetListPage({ context, api, params }: ScreenProps) {
       <PageHead
         title="评估样本集"
         back={{ id: "J01", label: "测试与评估" }}
-        actions={<ActionLink href="#J03" label="使用样本集运行评估" kind="button primary" />}
+        actions={<ActionLink href={activeRevisionId ? "#/J03?datasetVersion="+encodeURIComponent(activeRevisionId) : "#J03"} label="使用样本集运行评估" kind="button primary" />}
       />
-      <SectionNav items={QUALITY_SECTIONS} currentId="J02" />
+      <EvaluationNavigation id="J02" />
+      {project && revParam && datasetsQuery.isSuccess && !activeRevisionId && <StatusPanel state="selection">请选择当前项目的数据集修订。</StatusPanel>}
 
       {datasetsQuery.error ? <ErrorPanel error={datasetsQuery.error} /> : null}
 
@@ -192,7 +237,7 @@ export function DatasetListPage({ context, api, params }: ScreenProps) {
               }))}
               target="J02"
               onOpen={(row) => {
-                if (row.target) navigate(row.target);
+              if (row.target) navigate(scopedHref("#"+row.target).slice(1));
               }}
             />
           ) : (
@@ -220,38 +265,43 @@ export function DatasetListPage({ context, api, params }: ScreenProps) {
   );
 }
 
-export function RunEvaluationPage({ context, api }: ScreenProps) {
+export function RunEvaluationPage({ context, api, params }: ScreenProps) {
   const navigate = useNavigate();
-  const dirQuery = useQuery({
-    queryKey: resourceKey(context, "quality-run-dir"),
-    queryFn: ({ signal }) => loadProjectDirectory(api, context, signal),
-  });
-  const datasetsQuery = useQuery({
-    queryKey: resourceKey(context, "quality-published-datasets"),
-    queryFn: ({ signal }) => listPublishedAssets(api, "EVALUATION_DATASET", signal),
-  });
-  const evaluatorsQuery = useQuery({
-    queryKey: resourceKey(context, "quality-published-evaluators"),
-    queryFn: ({ signal }) => listPublishedAssets(api, "EVALUATOR", signal),
-  });
-
-  const apps = (dirQuery.data?.applications ?? []).filter(
+  const scopedHref = useSectionHref();
+  const {dirQuery, apps: availableApps} = useEvaluationApplications(context, api);
+  const apps = availableApps.filter(
     (app) => Boolean(app.evaluation_manifest_id || app.release_pointer?.manifest_id),
   );
+  const [manifestId, setManifestId] = useState("");
+  const selectedApp = manifestId ? apps.find(app =>
+    (app.evaluation_manifest_id ?? app.release_pointer?.manifest_id) === manifestId) : apps[0];
+  const activeManifest = selectedApp?.evaluation_manifest_id ?? selectedApp?.release_pointer?.manifest_id ?? "";
+  const project = selectedApp?.project_id ?? params.get("project") ?? "";
+  const datasetsQuery = useQuery({
+    queryKey: resourceKey(context, "quality-published-datasets", project),
+    enabled: Boolean(project),
+    staleTime: 15_000,
+    queryFn: ({ signal }) => listPublishedAssets(api, "EVALUATION_DATASET", signal, project),
+  });
+  const evaluatorsQuery = useQuery({
+    queryKey: resourceKey(context, "quality-published-evaluators", project),
+    enabled: Boolean(project),
+    staleTime: 15_000,
+    queryFn: ({ signal }) => listPublishedAssets(api, "EVALUATOR", signal, project),
+  });
+
   const datasets = datasetsQuery.data ?? [];
   const evaluators = evaluatorsQuery.data ?? [];
 
-  const [manifestId, setManifestId] = useState("");
-  const [datasetVersion, setDatasetVersion] = useState("");
-  const [evaluatorVersion, setEvaluatorVersion] = useState("");
+  const [datasetVersion, setDatasetVersion] = useState(params.get("datasetVersion") ?? "");
+  const [evaluatorVersion, setEvaluatorVersion] = useState(params.get("evaluatorVersion") ?? "");
 
-  const activeManifest =
-    manifestId ||
-    apps[0]?.evaluation_manifest_id ||
-    apps[0]?.release_pointer?.manifest_id ||
-    "";
-  const activeDataset = datasetVersion || datasets[0]?.asset_revision_id || "";
-  const activeEvaluator = evaluatorVersion || evaluators[0]?.asset_revision_id || "";
+  const activeDataset = datasetVersion
+    ? datasets.find(item => item.asset_revision_id === datasetVersion)?.asset_revision_id ?? ""
+    : datasets[0]?.asset_revision_id ?? "";
+  const activeEvaluator = evaluatorVersion
+    ? evaluators.find(item => item.asset_revision_id === evaluatorVersion)?.asset_revision_id ?? ""
+    : evaluators[0]?.asset_revision_id ?? "";
 
   const startMutation = useMutation({
     mutationFn: () =>
@@ -266,7 +316,7 @@ export function RunEvaluationPage({ context, api }: ScreenProps) {
         new AbortController().signal,
       ),
     onSuccess: (created) => {
-      navigate(`/J04?evaluation=${encodeURIComponent(created.evaluation_id)}`);
+      navigate(scopedHref(`#/J04?evaluation=${encodeURIComponent(created.evaluation_id)}`).slice(1));
     },
   });
 
@@ -276,10 +326,15 @@ export function RunEvaluationPage({ context, api }: ScreenProps) {
         title="运行评估"
         back={{ id: "J02", label: "评估样本集" }}
       />
-      <SectionNav items={QUALITY_SECTIONS} currentId="J03" />
+      <EvaluationNavigation id="J03" />
+      {datasetVersion && datasetsQuery.isSuccess && !activeDataset &&
+        <StatusPanel state="selection">所选数据集版本未发布或不可用，请选择可用版本。</StatusPanel>}
+      {evaluatorVersion && evaluatorsQuery.isSuccess && !activeEvaluator &&
+        <StatusPanel state="selection">所选评分器版本未发布或不可用，请选择可用版本。</StatusPanel>}
 
-      {dirQuery.error ? <ErrorPanel error={dirQuery.error} /> : null}
-      {datasetsQuery.error ? <ErrorPanel error={datasetsQuery.error} /> : null}
+      {dirQuery.error && <ErrorPanel error={dirQuery.error} onRead={dirQuery.refetch} />}
+      {datasetsQuery.error && <ErrorPanel error={datasetsQuery.error} onRead={datasetsQuery.refetch} />}
+      {evaluatorsQuery.error && <ErrorPanel error={evaluatorsQuery.error} onRead={evaluatorsQuery.refetch} />}
 
       <Panel title="固定配置与样本集发起评估">
         <form
@@ -295,7 +350,11 @@ export function RunEvaluationPage({ context, api }: ScreenProps) {
             <span>目标应用运行清单 (Manifest)</span>
             <select
               value={activeManifest}
-              onChange={(e) => setManifestId(e.target.value)}
+              onChange={(e) => {
+                setManifestId(e.target.value);
+                setDatasetVersion("");
+                setEvaluatorVersion("");
+              }}
               required
             >
               {apps.map((app) => {
@@ -356,6 +415,7 @@ export function RunEvaluationPage({ context, api }: ScreenProps) {
 
 export function EvaluationReportPage({ context, api, params }: ScreenProps) {
   const navigate = useNavigate();
+  const scopedHref = useSectionHref();
   const [stateFilter, setStateFilter] = useState(ALL_FILTER);
   const { evalRefs, evalQuery, resolvedEvalId } = useSelectedEvaluation(
     context,
@@ -364,12 +424,12 @@ export function EvaluationReportPage({ context, api, params }: ScreenProps) {
   );
   const snapshotQuery = useQuery({
     queryKey: resourceKey(context, "quality-eval-snapshot", resolvedEvalId),
-    enabled: Boolean(resolvedEvalId),
+    enabled: Boolean(resolvedEvalId) && (!params.has("project") || evalQuery.isSuccess),
     queryFn: ({ signal }) => getEvaluationSnapshot(api, resolvedEvalId!, signal),
   });
   const samplesQuery = useQuery({
     queryKey: resourceKey(context, "quality-eval-samples", { resolvedEvalId, stateFilter }),
-    enabled: Boolean(resolvedEvalId),
+    enabled: Boolean(resolvedEvalId) && (!params.has("project") || evalQuery.isSuccess),
     queryFn: ({ signal }) =>
       listEvaluationSamples(
         api,
@@ -388,10 +448,10 @@ export function EvaluationReportPage({ context, api, params }: ScreenProps) {
         title="评估报告"
         back={{ id: "J03", label: "运行评估" }}
         actions={
-          <ActionLink href="#J05" label="实验比较" kind="button primary" />
+          <ActionLink href={resolvedEvalId ? "#/J05?baseline="+encodeURIComponent(resolvedEvalId) : "#J05"} label="实验比较" kind="button primary" />
         }
       />
-      <SectionNav items={QUALITY_SECTIONS} currentId="J04" />
+      <EvaluationNavigation id="J04" />
 
       {evalRefs.length > 0 ? (
         <Panel title="切换评估任务">
@@ -399,7 +459,7 @@ export function EvaluationReportPage({ context, api, params }: ScreenProps) {
             <span>评估记录</span>
             <select
               value={resolvedEvalId ?? ""}
-              onChange={(e) => navigate(`/J04?evaluation=${encodeURIComponent(e.target.value)}`)}
+              onChange={(e) => navigate(scopedHref(`#/J04?evaluation=${encodeURIComponent(e.target.value)}`).slice(1))}
             >
               {evalRefs.map((ref) => (
                 <option key={ref.evalId} value={ref.evalId}>
@@ -474,30 +534,39 @@ export function EvaluationReportPage({ context, api, params }: ScreenProps) {
         <EmptyState
           title="尚未选定评估报告"
           description="请先从测试评估入口或运行评估发起一次正式评估。"
-          onClear={() => navigate("/J03")}
+          onClear={() => navigate(scopedHref("#/J03").slice(1))}
         />
       )}
     </>
   );
 }
 
-export function ExperimentComparePage({ context, api }: ScreenProps) {
-  const { evalRefs } = useSelectedEvaluation(context, api, null);
-  const [baselineId, setBaselineId] = useState("");
-  const [candidateId, setCandidateId] = useState("");
-
-  const activeBase = baselineId || evalRefs[0]?.evalId || null;
-  const activeCand = candidateId || evalRefs[1]?.evalId || evalRefs[0]?.evalId || null;
+export function ExperimentComparePage({ context, api, params }: ScreenProps) {
+  const navigate = useNavigate();
+  const {apps, project} = useEvaluationApplications(context, api);
+  const evalRefs = apps.flatMap(app => app.evaluation_ref ? [{appName:app.name,evalId:app.evaluation_ref}] : []);
+  const activeBase = params.get("baseline") ?? evalRefs[0]?.evalId ?? null;
+  const activeCand = params.get("candidate") ?? evalRefs[1]?.evalId ?? evalRefs[0]?.evalId ?? null;
+  const change = (name: string, value: string) => {
+    const query = new URLSearchParams(params);
+    query.set(name,value);
+    navigate("/J05?"+query);
+  };
+  const read = async (id: string, signal: AbortSignal) => {
+    const result = await getEvaluation(api,id,signal);
+    if (project && result.project_id !== project) throw new Error("所选评估记录属于其他项目");
+    return result;
+  };
 
   const baseQuery = useQuery({
-    queryKey: resourceKey(context, "quality-compare-base", activeBase),
+    queryKey: resourceKey(context, "quality-evaluation", [project, activeBase]),
     enabled: Boolean(activeBase),
-    queryFn: ({ signal }) => getEvaluation(api, activeBase!, signal),
+    queryFn: ({ signal }) => read(activeBase!, signal),
   });
   const candQuery = useQuery({
-    queryKey: resourceKey(context, "quality-compare-cand", activeCand),
+    queryKey: resourceKey(context, "quality-evaluation", [project, activeCand]),
     enabled: Boolean(activeCand),
-    queryFn: ({ signal }) => getEvaluation(api, activeCand!, signal),
+    queryFn: ({ signal }) => read(activeCand!, signal),
   });
 
   const base = baseQuery.data;
@@ -509,13 +578,15 @@ export function ExperimentComparePage({ context, api }: ScreenProps) {
         title="实验比较"
         back={{ id: "J04", label: "评估报告" }}
       />
-      <SectionNav items={QUALITY_SECTIONS} currentId="J05" />
+      <EvaluationNavigation id="J05" />
+      {baseQuery.isError && <ErrorPanel error={baseQuery.error} onRead={baseQuery.refetch} />}
+      {candQuery.isError && <ErrorPanel error={candQuery.error} onRead={candQuery.refetch} />}
 
       <Panel title="基线与候选实验对比选择">
         <div className="form-grid">
           <label className="field">
             <span>基线评估 (Baseline)</span>
-            <select value={activeBase ?? ""} onChange={(e) => setBaselineId(e.target.value)}>
+            <select value={activeBase ?? ""} onChange={(e) => change("baseline",e.target.value)}>
               {evalRefs.map((ref) => (
                 <option key={ref.evalId} value={ref.evalId}>
                   {ref.appName} · {ref.evalId.slice(0, 8)}
@@ -525,7 +596,7 @@ export function ExperimentComparePage({ context, api }: ScreenProps) {
           </label>
           <label className="field">
             <span>候选评估 (Candidate)</span>
-            <select value={activeCand ?? ""} onChange={(e) => setCandidateId(e.target.value)}>
+            <select value={activeCand ?? ""} onChange={(e) => change("candidate",e.target.value)}>
               {evalRefs.map((ref) => (
                 <option key={ref.evalId} value={ref.evalId}>
                   {ref.appName} · {ref.evalId.slice(0, 8)}
@@ -583,13 +654,18 @@ export function ExperimentComparePage({ context, api }: ScreenProps) {
 
 export function ScoringRulesPage({ context, api, params }: ScreenProps) {
   const navigate = useNavigate();
+  const scopedHref = useSectionHref();
+  const project = params.get("project") ?? "";
   const revParam = params.get("revision");
   const evalsQuery = useQuery({
-    queryKey: resourceKey(context, "quality-scoring-evaluators"),
-    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATOR", signal),
+    queryKey: resourceKey(context, "quality-evaluators", revParam && project ? [project,revParam] : project),
+    staleTime: 15_000,
+    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATOR", signal, project, revParam),
   });
   const items = evalsQuery.data?.items ?? [];
-  const activeRevisionId = revParam || items[0]?.asset_revision_id || null;
+  const activeRevisionId = revParam && project
+    ? items.find(item => item.asset_revision_id === revParam)?.asset_revision_id
+    : revParam || items[0]?.asset_revision_id;
 
   const contentQuery = useQuery({
     queryKey: resourceKey(context, "quality-scoring-content", activeRevisionId),
@@ -603,7 +679,8 @@ export function ScoringRulesPage({ context, api, params }: ScreenProps) {
         title="评分规则"
         back={{ id: "J01", label: "测试与评估" }}
       />
-      <SectionNav items={QUALITY_SECTIONS} currentId="J06" />
+      <EvaluationNavigation id="J06" />
+      {project && revParam && evalsQuery.isSuccess && !activeRevisionId && <StatusPanel state="selection">请选择当前项目的评分器修订。</StatusPanel>}
 
       {evalsQuery.error ? <ErrorPanel error={evalsQuery.error} /> : null}
 
@@ -628,7 +705,7 @@ export function ScoringRulesPage({ context, api, params }: ScreenProps) {
               }))}
               target="J06"
               onOpen={(row) => {
-                if (row.target) navigate(row.target);
+                if (row.target) navigate(scopedHref("#"+row.target).slice(1));
               }}
             />
           ) : (
@@ -662,12 +739,12 @@ export function ManualReviewPage({ context, api, params }: ScreenProps) {
   );
   const samplesQuery = useQuery({
     queryKey: resourceKey(context, "quality-manual-samples", resolvedEvalId),
-    enabled: Boolean(resolvedEvalId),
+    enabled: Boolean(resolvedEvalId) && (!params.has("project") || evalQuery.isSuccess),
     queryFn: ({ signal }) => listEvaluationSamples(api, resolvedEvalId!, signal),
   });
   const runsQuery = useQuery({
     queryKey: resourceKey(context, "quality-manual-runs"),
-    queryFn: ({ signal }) => listRuns(api, signal, { limit: 15 }),
+    queryFn: ({ signal }) => listRuns(api, signal, { limit: 15, project_id:params.get("project"), application_id:params.get("application") }),
   });
 
   const [selectedSampleId, setSelectedSampleId] = useState("");
@@ -685,7 +762,7 @@ export function ManualReviewPage({ context, api, params }: ScreenProps) {
           <ActionLink href="#B13" label="前往独立验收复核" kind="button" />
         }
       />
-      <SectionNav items={QUALITY_SECTIONS} currentId="J07" />
+      <EvaluationNavigation id="J07" />
 
       {evalQuery.error ? <ErrorPanel error={evalQuery.error} /> : null}
       {samplesQuery.error ? <ErrorPanel error={samplesQuery.error} /> : null}
@@ -750,14 +827,10 @@ export function ManualReviewPage({ context, api, params }: ScreenProps) {
   );
 }
 
-export function OnlineFeedbackPage({ context, api }: ScreenProps) {
+export function OnlineFeedbackPage({ context, api, params }: ScreenProps) {
   const feedbackRulesQuery = useQuery({
     queryKey: resourceKey(context, "quality-feedback-rules"),
-    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATION_FEEDBACK_RULE", signal),
-  });
-  const notificationsQuery = useQuery({
-    queryKey: resourceKey(context, "quality-feedback-notifications"),
-    queryFn: ({ signal }) => listNotifications(api, context, signal, { limit: 15 }),
+    queryFn: ({ signal }) => listQualityRevisions(api, "EVALUATION_FEEDBACK_RULE", signal, params.get("project") ?? ""),
   });
 
   const rules = feedbackRulesQuery.data?.items ?? [];
@@ -768,10 +841,9 @@ export function OnlineFeedbackPage({ context, api }: ScreenProps) {
         title="线上反馈"
         back={{ id: "J01", label: "测试与评估" }}
       />
-      <SectionNav items={QUALITY_SECTIONS} currentId="J08" />
+      <EvaluationNavigation id="J08" />
 
       {feedbackRulesQuery.error ? <ErrorPanel error={feedbackRulesQuery.error} /> : null}
-      {notificationsQuery.error ? <ErrorPanel error={notificationsQuery.error} /> : null}
 
       <Panel
         title="线上评估回流规则"

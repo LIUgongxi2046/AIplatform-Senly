@@ -163,12 +163,12 @@ export function ApiAccessPage({ api, context, params, workbench }: ScreenProps) 
   }
 
   if (invalidRoute) return <ErrorPanel error={new Error("当前接口地址不可用")} />;
-  if (apiId && target.isPending) return <StatusPanel state="loading" />;
+  if (apiId && target.isLoading) return <StatusPanel state="loading" />;
   if (target.isError) return <ApiAccessError error={target.error} retry={() => void target.refetch()} />;
-  if (grants.isPending) return <StatusPanel state="loading" />;
+  if (grants.isLoading) return <StatusPanel state="loading" />;
   if (grants.isError) return <ApiAccessError error={grants.error} retry={() => void grants.refetch()} />;
 
-  const items = grants.data;
+  const items = grants.data ?? [];
   const options = target.data ? [target.data] : directory.data ?? [];
   const knownApi = new Map((target.data ? [...(directory.data ?? []), target.data] : options)
     .map((option) => [option.identity.resource_id, option]));
@@ -281,7 +281,7 @@ export function ApiAccessPage({ api, context, params, workbench }: ScreenProps) 
           </tr>;
         })}{visible.length === 0 && <tr><td colSpan={6}><StatusPanel state="empty" /></td></tr>}</tbody></table></div>
       </section>
-      {selectedId && selected.isPending && <StatusPanel state="loading" />}
+      {selectedId && selected.isLoading && <StatusPanel state="loading" />}
       {selected.isError && <ApiAccessError error={selected.error} retry={() => void selected.refetch()} />}
       {detail && (grantId || !operation) && <section className="panel panel-pad">
         <h2>授权详情 · {detail.grant_id}</h2>

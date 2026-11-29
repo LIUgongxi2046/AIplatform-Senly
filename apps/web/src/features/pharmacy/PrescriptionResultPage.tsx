@@ -73,8 +73,8 @@ export function PrescriptionResultPage({
           }
         />
         <Panel title="处方与药事复核归档档案">
-          {tasksQuery.isPending || tasksQuery.error ? (
-            <StateView pending={tasksQuery.isPending} error={tasksQuery.error}>
+          {tasksQuery.isLoading || tasksQuery.error || !tasksQuery.data ? (
+            <StateView pending={tasksQuery.isLoading} error={tasksQuery.error}>
               {null}
             </StateView>
           ) : tasksQuery.data.items.length === 0 ? (
@@ -126,7 +126,7 @@ export function PrescriptionResultPage({
     );
   }
 
-  if (detailQuery.isPending) {
+  if (detailQuery.isLoading) {
     return <StateView pending error={null}>{null}</StateView>;
   }
   if (detailQuery.error) {
@@ -138,6 +138,13 @@ export function PrescriptionResultPage({
   }
 
   const view = detailQuery.data;
+  if (!view) {
+    return (
+      <StateView pending={false} empty error={null}>
+        {null}
+      </StateView>
+    );
+  }
   const extracted = (view.material.extracted_fields ??
     null) as PharmacyExtractionFields | null;
   const gaps = Array.isArray(extracted?.gaps) ? extracted.gaps : [];

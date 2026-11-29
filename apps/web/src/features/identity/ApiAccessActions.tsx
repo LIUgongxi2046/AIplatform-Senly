@@ -245,7 +245,7 @@ export function ApiAccessRequest({
               onChange={(event) => setReason(event.target.value)} />
           </label>
         </fieldset>
-        {allowed && sources.isPending && <StatusPanel state="loading" />}
+        {allowed && sources.isLoading && <StatusPanel state="loading" />}
         {sources.isError && <ErrorPanel error={sources.error} />}
         {!allowed && <p role="status">当前身份只有读取权限。</p>}
         {allowed && resource && sources.data && quotas.length === 0 &&
@@ -376,7 +376,7 @@ export function ApiAccessManagement({
               {profiles.data?.map((item) => <option key={item.id} value={item.id}>{item.definition.name}</option>)}
             </select>
           </label>
-          {profiles.isPending && <StatusPanel state="loading" />}
+          {profiles.isLoading && <StatusPanel state="loading" />}
           {profiles.isError && <ErrorPanel error={profiles.error} />}
           {profiles.data?.length === 0 && <p role="status">当前授权无匹配的核查配置。</p>}
         </> : action !== "request" && <label className="field">

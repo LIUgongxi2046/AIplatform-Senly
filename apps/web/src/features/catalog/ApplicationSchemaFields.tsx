@@ -51,7 +51,7 @@ export function ApplicationSchemaFields({
       <h3>{label}</h3>
       {!readable ? (
         <StatusPanel state="denied">当前范围没有 Schema 读取权限</StatusPanel>
-      ) : query.isPending ? (
+      ) : query.isLoading ? (
         <StatusPanel state="loading" />
       ) : query.isError ? (
         <ErrorPanel error={query.error} />

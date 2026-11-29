@@ -22,7 +22,7 @@ export function ExamResultPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (attempt.isPending)
+  if (attempt.isLoading)
     return (
       <StateView pending error={null}>
         {null}
@@ -34,6 +34,8 @@ export function ExamResultPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!attempt.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const data = attempt.data;
   const courseParam = encodeURIComponent(data.course_id);
   const examHref = `#O04?course=${courseParam}`;

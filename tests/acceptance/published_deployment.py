@@ -106,7 +106,7 @@ class ProviderDeployment:
                         return True if probe.connect_ex(destination) == 0 else None
 
                 await_process(
-                    listening, "常驻模拟部署启动", Event(), process, timeout=300 if resume else 600,
+                    listening, "常驻模拟部署启动", Event(), process, timeout=480 if resume else 720,
                 )
                 with Client(
                     base_url=f"http://127.0.0.1:{self.port}", trust_env=False, timeout=25,

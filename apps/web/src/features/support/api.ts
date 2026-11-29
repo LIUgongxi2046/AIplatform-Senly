@@ -93,6 +93,7 @@ export interface ReplyCreateInput {
 }
 
 export interface ReplyConfirmInput {
+  ticket_id?: string;
   decision: "approved" | "returned" | "deferred";
   reason: string;
   verified: boolean;

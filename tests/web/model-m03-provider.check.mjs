@@ -26,15 +26,17 @@ test("M03 使用已发布配置执行验证并重读原运行", { timeout: 120_0
   await page.getByLabel("账号", { exact: true }).fill("senly.governance");
   await page.getByLabel("密码", { exact: true }).fill(accounts["senly.governance"]);
   await page.getByRole("button", { name: "登录", exact: true }).click();
-  await page.waitForURL(/#\/L02$/);
-  for (const label of ["授权组织", "当前环境", "当前任职", "访问用途"]) {
-    const field = page.getByLabel(label);
-    const allowed = field.locator("option").nth(1);
-    await allowed.waitFor({ state: "attached" });
-    await field.selectOption(await allowed.getAttribute("value"));
+  await page.waitForURL(/#\/(L02|H01|W01|G01|F07)$/);
+  if (/#\/?L02$/.test(page.url())) {
+    for (const label of ["授权组织", "当前环境", "当前任职", "访问用途"]) {
+      const field = page.getByLabel(label);
+      const allowed = field.locator("option").nth(1);
+      await allowed.waitFor({ state: "attached" });
+      await field.selectOption(await allowed.getAttribute("value"));
+    }
+    await page.getByRole("button", { name: "进入工作空间" }).click();
+    await page.waitForURL(/#\/(H01|W01|G01|F07)/);
   }
-  await page.getByRole("button", { name: "进入工作空间" }).click();
-  await page.waitForURL(/#\/(H01|W01)/);
   const session = await context.request.get(`${origin}/api/v1/session`);
   assert.equal(session.status(), 200);
   assert.equal((await session.json()).current_scope.purpose, dataset.purpose);

@@ -4,6 +4,7 @@ import math
 import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import cast
 
 import httpx2 as httpx
@@ -80,19 +81,19 @@ class IdentityService:
             token_id=None,
             session_digest=digest,
         )
-        self.read_current(identity)
+        self.read_current(identity, include_grants=False)
         return identity
 
     def authenticate_service_token(self, token: SecretStr) -> AuthenticatedIdentity:
         identity = self._authenticate_bearer(token.get_secret_value())
-        if self.read_current(identity).principal.kind != Kind.SERVICE:
+        if self.read_current(identity, include_grants=False).principal.kind != Kind.SERVICE:
             raise IdentityFailure(403, "SERVICE_IDENTITY_REQUIRED", "后台执行需要可信服务身份")
         return identity
 
     def _authenticate_bearer(self, value: str) -> AuthenticatedIdentity:
         token = self._verify_access_token(value)
         record = self.store.read_identity(
-            cast(str, token.claims["iss"]), cast(str, token.claims["sub"])
+            cast(str, token.claims["iss"]), cast(str, token.claims["sub"]), include_grants=False
         )
         if record is None:
             raise IdentityFailure(
@@ -109,7 +110,7 @@ class IdentityService:
             token_id=cast(str, token.claims["jti"]),
             session_digest=None,
         )
-        self.read_current(identity)
+        self.read_current(identity, include_grants=False)
         return identity
 
     def _verify_access_token(self, value: str) -> jwt.Token:
@@ -182,11 +183,58 @@ class IdentityService:
             else hashlib.sha256(previous_cookie.encode()).hexdigest()
         )
         self.store.rotate_session(session, previous_digest)
+        if self.settings.auto_bind_default_scope:
+            self._auto_bind_default_scope(record, session, now)
         return BrowserSession(
             session_cookie=SecretStr(session_cookie),
             csrf_cookie=SecretStr(csrf_cookie),
             record=session,
         )
+
+    def _auto_bind_default_scope(
+        self, record: IdentityRecord, session: SessionRecord, now: datetime
+    ) -> None:
+        memberships = [
+            item
+            for item in record.memberships
+            if item.environment_id == self.settings.environment_id
+            and item.valid_from <= now
+            and (item.valid_until is None or now < item.valid_until)
+        ]
+        for membership in memberships:
+            if membership.membership_id is None or membership.position_id is None:
+                continue
+            grant = next(
+                (
+                    item
+                    for item in record.grants
+                    if item.environment_id == self.settings.environment_id
+                    and item.organization_id == membership.organization_id
+                    and item.revoked_at is None
+                    and item.valid_from <= now < item.valid_until
+                ),
+                None,
+            )
+            if grant is None:
+                continue
+            selection = SessionScopeSelectionInput(
+                environment_id=self.settings.environment_id,
+                organization_id=membership.organization_id,
+                membership_id=membership.membership_id,
+                position_id=membership.position_id,
+                purpose=grant.purpose,
+                policy_version=record.policy_version,
+                expected_scope_version=None,
+            )
+            selection_expiry(record, session, selection, now)
+            self.store.select_scope(
+                session.session_digest,
+                record.principal.principal_id,
+                selection,
+                f"auto-bind/{session.session_digest}",
+                parameter_digest(selection.model_dump(mode="json")),
+            )
+            return
 
     def verify_cookie_write(self, request: Request, identity: AuthenticatedIdentity) -> None:
         self.read_current(identity)
@@ -202,10 +250,12 @@ class IdentityService:
         if not hmac.compare_digest(digest, session.csrf_digest):
             raise IdentityFailure(403, "CSRF_DENIED", "CSRF验证未通过")
 
-    def read_current(self, identity: AuthenticatedIdentity) -> IdentityRecord:
+    def read_current(
+        self, identity: AuthenticatedIdentity, *, include_grants: bool = True
+    ) -> IdentityRecord:
         return self.validate_current(
             identity,
-            self.store.read_identity,
+            partial(self.store.read_identity, include_grants=include_grants),
             self.store.is_token_revoked,
             self.store.read_session,
         )
@@ -347,8 +397,11 @@ class IdentityService:
         self, identity: AuthenticatedIdentity, access: AccessRequest
     ) -> TrustedExecutionContext:
         # 每次消费读取当前授权，历史归属继续使用经过验证的身份关联。
-        record = self.read_current(identity)
-        return self.authorize_record(record, access, self.store.read_identity)
+        read_identity = partial(self.store.read_identity, grant_for=access)
+        record = self.validate_current(
+            identity, read_identity, self.store.is_token_revoked, self.store.read_session
+        )
+        return self.authorize_record(record, access, read_identity)
 
     def authorize_record(
         self,

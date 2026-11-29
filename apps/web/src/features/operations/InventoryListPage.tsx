@@ -102,7 +102,7 @@ function InventoryList({
     }),
     [root],
   );
-  if (list.isPending || (root && summary.isPending))
+  if (list.isPending || (root && summary.isLoading))
     return <StateView pending error={null}>{null}</StateView>;
   if (list.error || summary.error)
     return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
   ApplicationView,
@@ -8,8 +8,8 @@ import type {
 } from "@senly/contracts/catalog";
 import type { ModelPage } from "@senly/contracts/capabilities";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
-import { ErrorPanel } from "../../components/States";
+import { resourceKey, sessionForView } from "../../app/context";
+import { ErrorPanel, StatusPanel } from "../../components/States";
 import {
   ActionButton,
   ActionLink,
@@ -35,14 +35,22 @@ import { listApis, listMcpServices } from "../tooling/api";
 import {
   exportWorkflowPackage,
   getApplicationWorkflow,
-  listPublishedApplications,
+  listApplications,
   listSchemaDebug,
   loadProjectDirectory,
   publishApplication,
   readPublishedApplication,
   reviewApplication,
+  scopeAllows,
   submitApplication,
 } from "./api";
+import {projectTabHref} from "../../app/routes";
+
+function changeApplication(id: string, params: URLSearchParams, application: string) {
+  const selected = new URLSearchParams(params);
+  selected.set("application", application);
+  return projectTabHref(id, selected);
+}
 
 const AGENT_DEV_SECTIONS = [
   { id: "D01", label: "开发项目" },
@@ -86,29 +94,52 @@ function useSelectedApplication(
   appParam: string | null,
   kindFilter?: ApplicationView["definition"]["kind"][],
 ) {
-  const dirQuery = useDirectory(context, api);
-  const allApps = dirQuery.data?.applications ?? [];
+  const dirQuery = useApplicationDirectory(context, api);
+  const allApps = dirQuery.data ?? [];
   const filteredApps = kindFilter
     ? allApps.filter((a) => kindFilter.includes(a.definition.kind))
     : allApps;
-  const candidateApps = filteredApps.length > 0 ? filteredApps : allApps;
-  const selectedApp =
-    (appParam ? allApps.find((a) => a.application_id === appParam) : undefined) ??
-    candidateApps[0] ??
-    null;
+  const candidateApps = filteredApps;
+  const selectedApp = appParam
+    ? allApps.find((app) => app.application_id === appParam) ?? null
+    : candidateApps[0] ?? null;
+  if (appParam && dirQuery.isSuccess && !selectedApp) {
+    throw new Error("当前范围找不到所选应用，请返回开发项目重新选择。");
+  }
   return { dirQuery, allApps, candidateApps, selectedApp };
 }
 
-export function AgentVersionPage({ context, api }: ScreenProps) {
+function useApplicationDirectory(context: ScreenProps["context"], api: ScreenProps["api"]) {
+  const [params] = useSearchParams();
+  const project = params.get("project");
+  return useQuery({
+    queryKey: resourceKey(context, "dev-application-directory", project),
+    queryFn: async ({ signal }) => {
+      const session = await sessionForView(api, context, signal);
+      if (!scopeAllows(session, context, context.organization_id, "application.read")) return [];
+      return listApplications(api, signal, undefined, project);
+    },
+  });
+}
+
+export function AgentVersionPage({ context, api, params }: ScreenProps) {
   const navigate = useNavigate();
-  const dirQuery = useDirectory(context, api);
+  const dirQuery = useApplicationDirectory(context, api);
+  const applicationId = params.get("application");
+  const projectId = params.get("project");
+  const apps = (dirQuery.data ?? []).filter(app =>
+    (!applicationId || app.application_id === applicationId) && (!projectId || app.project_id === projectId));
+  const scopedProject = projectId ?? (applicationId ? apps[0]?.project_id : null);
   const revisionsQuery = useQuery({
-    queryKey: resourceKey(context, "dev-asset-revisions-all"),
-    queryFn: ({ signal }) =>
-      api.read("/api/v1/asset-revisions?limit=50", assetRevisionPageValidator, signal),
+    queryKey: resourceKey(context, "dev-asset-revisions-all", [applicationId, scopedProject]),
+    enabled: !applicationId || apps.length > 0,
+    queryFn: ({ signal }) => {
+      const query = new URLSearchParams({limit: "50"});
+      if (scopedProject) query.set("project_id", scopedProject);
+      return api.read("/api/v1/asset-revisions?" + query, assetRevisionPageValidator, signal);
+    },
   });
 
-  const apps = dirQuery.data?.applications ?? [];
   const revisions = revisionsQuery.data?.items ?? [];
 
   return (
@@ -117,7 +148,7 @@ export function AgentVersionPage({ context, api }: ScreenProps) {
         title="版本管理"
         back={{ id: "D01", label: "开发项目" }}
         actions={
-          <ActionLink href="#D06" label="智能体停用控制" kind="button" />
+          <ActionLink href={`#/D06?${params}`} label="智能体停用控制" kind="button" />
         }
       />
       <SectionNav items={AGENT_DEV_SECTIONS} currentId="D05" />
@@ -173,7 +204,7 @@ export function AgentVersionPage({ context, api }: ScreenProps) {
                 rev.status,
                 rev.review_state,
               ],
-              target: `/D06?revision=${encodeURIComponent(rev.asset_revision_id)}`,
+              target: `/D06?${new URLSearchParams({...Object.fromEntries(params), revision: rev.asset_revision_id})}`,
             }))}
             target="D06"
             onOpen={(row) => {
@@ -191,25 +222,40 @@ export function AgentVersionPage({ context, api }: ScreenProps) {
 export function AgentDisablePage({ context, api, params }: ScreenProps) {
   const navigate = useNavigate();
   const revParam = params.get("revision");
+  const project = params.get("project");
+  const application = params.get("application");
 
   const revisionsQuery = useQuery({
-    queryKey: resourceKey(context, "dev-disable-revisions"),
-    queryFn: ({ signal }) =>
-      api.read("/api/v1/asset-revisions?limit=50", assetRevisionPageValidator, signal),
+    queryKey: resourceKey(context, "dev-disable-revisions", [project, revParam]),
+    queryFn: async ({ signal }) => {
+      if (revParam && !project) {
+        const revision = await api.read(`/api/v1/asset-revisions/${encodeURIComponent(revParam)}`, assetRevisionViewValidator, signal);
+        if (revision.asset_revision_id !== revParam) throw new Error("修订编号与当前选择不一致");
+        return [revision];
+      }
+      const query = new URLSearchParams({limit: "50"});
+      if (project) query.set("project_id", project);
+      const items: AssetRevisionView[] = [];
+      let cursor: string | null = null;
+      do {
+        if (cursor) query.set("cursor", cursor);
+        const result = await api.read("/api/v1/asset-revisions?" + query, assetRevisionPageValidator, signal);
+        items.push(...result.items);
+        cursor = result.next_cursor;
+      } while (revParam && cursor && !items.some(item => item.asset_revision_id === revParam));
+      return items;
+    },
   });
   const runsQuery = useQuery({
-    queryKey: resourceKey(context, "dev-disable-runs"),
-    queryFn: ({ signal }) => listRuns(api, signal, { limit: 15 }),
+    queryKey: resourceKey(context, "dev-disable-runs", [project, application]),
+    queryFn: ({ signal }) => listRuns(api, signal, { limit: 15, project_id: project, application_id: application }),
   });
 
-  const revisions = revisionsQuery.data?.items ?? [];
-  const selectedRev =
-    (revParam ? revisions.find((r) => r.asset_revision_id === revParam) : undefined) ??
-    revisions[0] ??
-    null;
+  const revisions = revisionsQuery.data ?? [];
+  const selectedRev = revParam ? revisions.find(r => r.asset_revision_id === revParam) : revisions[0];
 
-  const [reason, setReason] = useState("架构升级后停用旧版资产，确保无在途阻塞任务");
-  const [snapshotRef, setSnapshotRef] = useState<string>(() => crypto.randomUUID());
+  const [reason, setReason] = useState("");
+  const [snapshotRef, setSnapshotRef] = useState("");
 
   const disableMutation = useMutation({
     mutationFn: () =>
@@ -238,7 +284,9 @@ export function AgentDisablePage({ context, api, params }: ScreenProps) {
       />
       <SectionNav items={AGENT_DEV_SECTIONS} currentId="D06" />
 
-      {revisionsQuery.error ? <ErrorPanel error={revisionsQuery.error} /> : null}
+      {revisionsQuery.isPending && <StatusPanel state="loading" />}
+      {revisionsQuery.error && <ErrorPanel error={revisionsQuery.error} onRead={revisionsQuery.refetch} />}
+      {runsQuery.error && <ErrorPanel error={runsQuery.error} onRead={runsQuery.refetch} />}
 
       {revisions.length > 0 ? (
         <Panel title="选择已发布资产修订">
@@ -247,7 +295,7 @@ export function AgentDisablePage({ context, api, params }: ScreenProps) {
             <select
               value={selectedRev?.asset_revision_id ?? ""}
               onChange={(e) =>
-                navigate(`/D06?revision=${encodeURIComponent(e.target.value)}`)
+                navigate(`/D06?${new URLSearchParams({...Object.fromEntries(params), revision: e.target.value})}`)
               }
             >
               {revisions.map((item) => (
@@ -268,7 +316,7 @@ export function AgentDisablePage({ context, api, params }: ScreenProps) {
               类型与版本: `${selectedRev.kind} · v${selectedRev.revision}`,
               当前状态: selectedRev.status,
               当前记录版本: selectedRev.version,
-              关联在途运行数: String(runsQuery.data?.items.length ?? 0),
+              当前页可见运行数: runsQuery.data ? String(runsQuery.data.items.length) : "—",
             }}
           />
           <form
@@ -311,13 +359,13 @@ export function AgentDisablePage({ context, api, params }: ScreenProps) {
           </form>
           {disableMutation.error ? <ErrorPanel error={disableMutation.error} /> : null}
         </Panel>
-      ) : (
+      ) : revisionsQuery.isSuccess ? (
         <EmptyState
-          title="暂无可停用的资产修订"
-          description="请先发布工作流或能力修订。"
+          title={revParam ? "当前项目中没有所选修订" : "暂无可停用的资产修订"}
+          description="请从版本管理选择当前项目的资产修订。"
           onClear={() => revisionsQuery.refetch()}
         />
-      )}
+      ) : null}
     </>
   );
 }
@@ -328,10 +376,24 @@ export function PromptEditorPage({ context, api, params }: ScreenProps) {
     context,
     api,
     params.get("application"),
-    ["Prompt", "Chatflow"],
+    ["Prompt", "Chatflow", "Workflow"],
   );
+  const workflowApp = selectedApp?.definition.workflow_revision_ref ? selectedApp : null;
+  const workflow = useQuery({
+    queryKey: resourceKey(context, "application-prompt-workflow", [workflowApp?.application_id, workflowApp?.revision]),
+    enabled: !!workflowApp,
+    queryFn: async ({ signal }) => {
+      if (!workflowApp) throw new Error("缺少工作流应用");
+      const result = await getApplicationWorkflow(api, workflowApp.application_id, signal, workflowApp.revision);
+      if (result.workflow_revision_ref !== workflowApp.definition.workflow_revision_ref ||
+          result.application_id !== workflowApp.application_id || result.application_revision !== workflowApp.revision)
+        throw new Error("工作流修订与当前应用不一致");
+      return result;
+    },
+  });
   const revisionsQuery = useQuery({
     queryKey: resourceKey(context, "prompt-asset-revisions"),
+    enabled: !!selectedApp && !workflowApp,
     queryFn: ({ signal }) =>
       api.read("/api/v1/asset-revisions?limit=50", assetRevisionPageValidator, signal),
   });
@@ -364,6 +426,13 @@ export function PromptEditorPage({ context, api, params }: ScreenProps) {
       ),
   });
 
+  if (dirQuery.isPending) return <StatusPanel state="loading" />;
+  if (dirQuery.error) return <ErrorPanel error={dirQuery.error} onRead={dirQuery.refetch} />;
+  if (!selectedApp) return <StatusPanel state="empty">
+    <p>当前范围没有可编辑提示词的应用。</p>
+    <ActionLink href="#D01" label="返回开发项目" kind="button" />
+  </StatusPanel>;
+
   return (
     <>
       <PageHead
@@ -381,8 +450,6 @@ export function PromptEditorPage({ context, api, params }: ScreenProps) {
       />
       <SectionNav items={AGENT_DEV_SECTIONS} currentId="D07" />
 
-      {dirQuery.error ? <ErrorPanel error={dirQuery.error} /> : null}
-
       {candidateApps.length > 0 ? (
         <Panel title="选择关联应用">
           <label className="field">
@@ -390,7 +457,7 @@ export function PromptEditorPage({ context, api, params }: ScreenProps) {
             <select
               value={selectedApp?.application_id ?? ""}
               onChange={(e) =>
-                navigate(`/D07?application=${encodeURIComponent(e.target.value)}`)
+                navigate(changeApplication("D07", params, e.target.value))
               }
             >
               {candidateApps.map((app) => (
@@ -403,7 +470,21 @@ export function PromptEditorPage({ context, api, params }: ScreenProps) {
         </Panel>
       ) : null}
 
-      <div className="configuration">
+      {workflowApp ? <Panel title={workflowApp.name + " · 工作流提示词"}>
+        {workflow.isPending && <p role="status">正在读取工作流修订</p>}
+        {workflow.isError && <ErrorPanel error={workflow.error} />}
+        {workflow.data?.workflow?.nodes.filter(node => node.kind === "llm").map(node => (
+          <section key={node.id} aria-label={node.title}>
+            <h3>{node.title}</h3>
+            <Facts fields={Object.entries({
+              模型: node.configuration?.["模型"], 系统提示词: node.configuration?.System,
+              用户输入: node.configuration?.User, 工作流修订: workflow.data.workflow_revision_ref,
+            }).flatMap(([name, value]) => typeof value === "string" ? [{name, value}] : [])} />
+          </section>
+        ))}
+        <ActionLink href={`#F02?${new URLSearchParams({project: workflowApp.project_id, application: workflowApp.application_id})}`}
+          label="打开对应工作流" kind="button" />
+      </Panel> : <div className="configuration">
         <Panel title="Prompt 模板内容登记">
           <form
             className="form-grid one-column"
@@ -472,7 +553,7 @@ export function PromptEditorPage({ context, api, params }: ScreenProps) {
             />
           ) : null}
         </Panel>
-      </div>
+      </div>}
     </>
   );
 }
@@ -515,7 +596,7 @@ export function PromptComparePage({ context, api, params }: ScreenProps) {
             <select
               value={selectedApp?.application_id ?? ""}
               onChange={(e) =>
-                navigate(`/D15?application=${encodeURIComponent(e.target.value)}`)
+                navigate(changeApplication("D15", params, e.target.value))
               }
             >
               {candidateApps.map((app) => (
@@ -603,7 +684,7 @@ export function PromptComparePage({ context, api, params }: ScreenProps) {
   );
 }
 
-export function RuntimeEnvironmentPage({ context, api }: ScreenProps) {
+export function RuntimeEnvironmentPage({ context, api, params }: ScreenProps) {
   const dirQuery = useDirectory(context, api);
   const policyQuery = useQuery({
     queryKey: resourceKey(context, "dev-runtime-policy"),
@@ -615,7 +696,8 @@ export function RuntimeEnvironmentPage({ context, api }: ScreenProps) {
       api.read("/api/v1/models?limit=50", modelPageValidator, signal) as Promise<ModelPage>,
   });
 
-  const projects = dirQuery.data?.projects ?? [];
+  const project = params.get("project");
+  const projects = (dirQuery.data?.projects ?? []).filter(item => !project || item.project_id === project);
   const models = modelsQuery.data?.items ?? [];
 
   return (
@@ -686,7 +768,7 @@ export function CodeAgentPage({ context, api }: ScreenProps) {
   const navigate = useNavigate();
   const { allApps, dirQuery } = useSelectedApplication(context, api, null);
   const codeApps = allApps.filter((app) => app.definition.kind === "CodeAgent");
-  const firstCodeApp = codeApps[0] ?? allApps[0] ?? null;
+  const firstCodeApp = codeApps[0] ?? null;
 
   const debugQuery = useQuery({
     queryKey: resourceKey(context, "code-agent-debugs", firstCodeApp?.application_id ?? null),
@@ -812,10 +894,11 @@ export function ExternalAgentPage({ context, api }: ScreenProps) {
   );
 }
 
-export function ChannelSessionPage({ context, api }: ScreenProps) {
+export function ChannelSessionPage({ context, api, params }: ScreenProps) {
+  const project = params.get("project"), application = params.get("application");
   const publishedQuery = useQuery({
     queryKey: resourceKey(context, "channel-published-apps"),
-    queryFn: ({ signal }) => listPublishedApplications(api, signal),
+    queryFn: ({ signal }) => listApplications(api, signal, "Published", project),
   });
   const triggersQuery = useQuery({
     queryKey: resourceKey(context, "channel-triggers"),
@@ -823,11 +906,12 @@ export function ChannelSessionPage({ context, api }: ScreenProps) {
   });
   const runsQuery = useQuery({
     queryKey: resourceKey(context, "channel-runs"),
-    queryFn: ({ signal }) => listRuns(api, signal, { limit: 15 }),
+    queryFn: ({ signal }) => listRuns(api, signal, { limit: 15, project_id:project, application_id:application }),
   });
 
-  const apps = publishedQuery.data ?? [];
-  const triggers = triggersQuery.data?.items ?? [];
+  const apps = (publishedQuery.data ?? []).filter(item => !application || item.application_id === application);
+  const triggers = (triggersQuery.data?.items ?? []).filter(item =>
+    !project || apps.some(app => app.application_id === item.application_id));
 
   return (
     <>
@@ -837,14 +921,17 @@ export function ChannelSessionPage({ context, api }: ScreenProps) {
       />
       <SectionNav items={AGENT_DEV_SECTIONS} currentId="D13" />
 
-      {publishedQuery.error ? <ErrorPanel error={publishedQuery.error} /> : null}
-      {triggersQuery.error ? <ErrorPanel error={triggersQuery.error} /> : null}
+      {publishedQuery.error && <ErrorPanel error={publishedQuery.error} onRead={publishedQuery.refetch} />}
+      {triggersQuery.error && <ErrorPanel error={triggersQuery.error} onRead={triggersQuery.refetch} />}
+      {runsQuery.error && <ErrorPanel error={runsQuery.error} onRead={runsQuery.refetch} />}
+      {(publishedQuery.isPending || triggersQuery.isPending || runsQuery.isPending) &&
+        <StatusPanel state="loading" title="正在读取渠道与运行记录" />}
 
       <Metrics
         items={[
-          { label: "已发布渠道应用", value: String(apps.length) },
-          { label: "Webhook/定时触发器", value: String(triggers.length) },
-          { label: "近期会话运行", value: String(runsQuery.data?.items.length ?? 0) },
+          { label: "已发布渠道应用", value: publishedQuery.isSuccess ? String(apps.length) : "—" },
+          { label: "Webhook/定时触发器", value: triggersQuery.isSuccess ? String(triggers.length) : "—" },
+          { label: "近期会话运行", value: runsQuery.isSuccess ? String(runsQuery.data.items.length) : "—" },
           { label: "回调安全边界", value: "受控范围验证" },
         ]}
       />
@@ -868,9 +955,9 @@ export function ChannelSessionPage({ context, api }: ScreenProps) {
             }))}
             target="D14"
           />
-        ) : (
+        ) : publishedQuery.isSuccess ? (
           <p className="caption">暂无已发布渠道应用。</p>
-        )}
+        ) : null}
       </Panel>
     </>
   );
@@ -881,10 +968,10 @@ export function ChatSdkEmbedPage({ context, api, params }: ScreenProps) {
   const appParam = params.get("application");
   const publishedQuery = useQuery({
     queryKey: resourceKey(context, "sdk-published-apps"),
-    queryFn: ({ signal }) => listPublishedApplications(api, signal),
+    queryFn: ({ signal }) => listApplications(api, signal, "Published", params.get("project")),
   });
   const apps = publishedQuery.data ?? [];
-  const selectedId = appParam || apps[0]?.application_id || null;
+  const selectedId = appParam ? apps.find(item => item.application_id === appParam)?.application_id : apps[0]?.application_id;
 
   const detailQuery = useQuery({
     queryKey: resourceKey(context, "sdk-published-detail", selectedId),
@@ -913,7 +1000,7 @@ export function ChatSdkEmbedPage({ context, api, params }: ScreenProps) {
             <select
               value={selectedId ?? ""}
               onChange={(e) =>
-                navigate(`/D14?application=${encodeURIComponent(e.target.value)}`)
+                navigate(changeApplication("D14", params, e.target.value))
               }
             >
               {apps.map((item) => (
@@ -971,9 +1058,9 @@ export function WorkflowAssetsPage({ context, api }: ScreenProps) {
   const navigate = useNavigate();
   const [searchText, setSearchText] = useState("");
   const [statusFilter, setStatusFilter] = useState(ALL_FILTER);
-  const dirQuery = useDirectory(context, api);
+  const dirQuery = useApplicationDirectory(context, api);
 
-  const workflowApps = (dirQuery.data?.applications ?? []).filter((app) => {
+  const workflowApps = (dirQuery.data ?? []).filter((app) => {
     const isWorkflow = app.definition.kind === "Workflow" || app.definition.kind === "Chatflow";
     if (!isWorkflow) return false;
     if (statusFilter !== ALL_FILTER && app.status !== statusFilter) return false;
@@ -1004,7 +1091,7 @@ export function WorkflowAssetsPage({ context, api }: ScreenProps) {
 
       {dirQuery.error ? <ErrorPanel error={dirQuery.error} /> : null}
 
-      {workflowApps.length > 0 ? (
+      {dirQuery.isPending ? <StatusPanel state="loading" /> : dirQuery.isError ? null : workflowApps.length > 0 ? (
         <RecordTable
           columns={[
             { header: "工作流名称" },
@@ -1138,7 +1225,7 @@ export function WorkflowValidatePublishPage({ context, api, params }: ScreenProp
             <select
               value={selectedApp?.application_id ?? ""}
               onChange={(e) =>
-                navigate(`/F04?application=${encodeURIComponent(e.target.value)}`)
+                navigate(changeApplication("F04", params, e.target.value))
               }
             >
               {candidateApps.map((app) => (
@@ -1218,8 +1305,11 @@ export function WorkflowVersionPage({ context, api, params }: ScreenProps) {
       selectedApp ? `${selectedApp.application_id}:${selectedApp.revision}` : null,
     ),
     enabled: Boolean(selectedApp),
-    queryFn: ({ signal }) =>
-      exportWorkflowPackage(api, selectedApp!.application_id, selectedApp!.revision, signal),
+    queryFn: async ({ signal }) => {
+      const session = await sessionForView(api, context, signal);
+      if (!scopeAllows(session, context, selectedApp!.application_id, "application.export")) return null;
+      return exportWorkflowPackage(api, selectedApp!.application_id, selectedApp!.revision, signal);
+    },
   });
 
   return (
@@ -1237,7 +1327,7 @@ export function WorkflowVersionPage({ context, api, params }: ScreenProps) {
             <select
               value={selectedApp?.application_id ?? ""}
               onChange={(e) =>
-                navigate(`/F06?application=${encodeURIComponent(e.target.value)}`)
+                navigate(changeApplication("F06", params, e.target.value))
               }
             >
               {candidateApps.map((app) => (
@@ -1250,8 +1340,9 @@ export function WorkflowVersionPage({ context, api, params }: ScreenProps) {
         </Panel>
       ) : null}
 
-      {wfQuery.error ? <ErrorPanel error={wfQuery.error} /> : null}
-      {pkgQuery.error ? <ErrorPanel error={pkgQuery.error} /> : null}
+      {wfQuery.isLoading && <StatusPanel state="loading" />}
+      {wfQuery.error && <ErrorPanel error={wfQuery.error} onRead={wfQuery.refetch} />}
+      {pkgQuery.error && <ErrorPanel error={pkgQuery.error} onRead={pkgQuery.refetch} />}
 
       {wfQuery.data ? (
         <Panel title="工作流版本与标准包定义">
@@ -1261,8 +1352,9 @@ export function WorkflowVersionPage({ context, api, params }: ScreenProps) {
               工作流版本引用: wfQuery.data.workflow_revision_ref ?? "未绑定资产版本",
               资产版本号: wfQuery.data.asset_revision ?? "-",
               工作流校验和: wfQuery.data.checksum ?? "-",
-              导出包格式版本: pkgQuery.data ? `${pkgQuery.data.kind} v${pkgQuery.data.version}` : "加载中",
-              包含依赖数: String(pkgQuery.data?.workflow.dependencies.length ?? 0),
+              导出包格式版本: pkgQuery.data ? `${pkgQuery.data.kind} v${pkgQuery.data.version}` :
+                pkgQuery.isLoading ? "正在读取" : pkgQuery.data === null ? "需要应用导出权限" : "未取得",
+              包含依赖数: pkgQuery.data ? String(pkgQuery.data.workflow.dependencies.length) : "—",
             }}
           />
           {pkgQuery.data ? (
@@ -1327,7 +1419,7 @@ export function WorkflowObservabilityConfigPage({ context, api, params }: Screen
             <select
               value={selectedApp?.application_id ?? ""}
               onChange={(e) =>
-                navigate(`/F14?application=${encodeURIComponent(e.target.value)}`)
+                navigate(changeApplication("F14", params, e.target.value))
               }
             >
               {candidateApps.map((app) => (

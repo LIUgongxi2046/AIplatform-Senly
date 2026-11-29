@@ -29,8 +29,10 @@ export default function RunListPage(props: ScreenProps) {
   );
 }
 
-function BusinessRunListPage({ api, context, navigation }: ScreenProps) {
-  const screen = screenDefinition("R01");
+export function BusinessRunListPage({ api, context, navigation }: ScreenProps) {
+  const flow = context.screen_id === "F10";
+  const target = flow ? "R09" : "R02";
+  const screen = screenDefinition(flow ? "F10" : "R01");
   const [query, setQuery] = useState("");
   const [activeStatus, setActiveStatus] = useState(ALL_FILTER);
   const [page, setPage] = useState(1);
@@ -123,7 +125,9 @@ function BusinessRunListPage({ api, context, navigation }: ScreenProps) {
     );
   };
   const rows = (runs.status === "ready" ? runs.data.items : []).map((run) => ({
-    cells: [
+    cells: flow ? [
+      run.run_id, formatMoment(run.created_at), statusClass(run.execution_state), "—", "查看运行",
+    ] : [
       run.run_id,
       run.business_state.state ?? run.business_state.authority,
       run.manifest_id.slice(0, 8),
@@ -132,7 +136,7 @@ function BusinessRunListPage({ api, context, navigation }: ScreenProps) {
       statusClass(run.execution_state),
     ],
     record: { run_id: run.run_id },
-    target: "R02",
+    target,
   }));
 
   return (
@@ -144,12 +148,15 @@ function BusinessRunListPage({ api, context, navigation }: ScreenProps) {
         runs.status === "loading" ? (
           <StatusPanel state="loading" />
         ) : runs.status === "error" ? (
-          <ErrorPanel error={runs.error} />
+          <ErrorPanel error={runs.error} onRead={runs.reload} />
         ) : undefined
       }
       actions={
         <>
-          <ActionLink href="#V02" label="服务执行链路" kind="button" />
+          {flow ? <>
+            <ActionLink href="#F02" label="返回编排" kind="button" />
+            <ActionLink href="#F05" label="节点运行记录" kind="button" />
+          </> : <ActionLink href="#V02" label="服务执行链路" kind="button" />}
           <button
             className="button"
             type="button"
@@ -178,14 +185,15 @@ function BusinessRunListPage({ api, context, navigation }: ScreenProps) {
           setQuery(value);
           reset();
         },
-        onExport: () =>
-          setActionError(new Error("运行记录导出需要接入受控导出服务")),
+        exportLabel: "受控导出尚未开放",
         statusLabel: "执行状态",
         searchLabel: "搜索运行",
         searchPlaceholder: "搜索 Run 编号或任务用途",
       }}
       table={{
-        columns: [
+        columns: flow ? [
+          { header: "Run" }, { header: "开始时间" }, { header: "执行状态" }, { header: "节点" }, { header: "操作" },
+        ] : [
           { header: "Run / 任务" },
           { header: "项目与来源" },
           { header: "环境 / 版本" },
@@ -194,10 +202,10 @@ function BusinessRunListPage({ api, context, navigation }: ScreenProps) {
           { header: "执行状态" },
         ],
         rows,
-        target: "R02",
+        target,
         onOpen: (row) => {
           const record = row.record as { run_id?: string } | undefined;
-          if (record?.run_id) openScreen("R02", { run: record.run_id });
+          if (record?.run_id) openScreen(target, { run: record.run_id });
         },
       }}
       pagination={{

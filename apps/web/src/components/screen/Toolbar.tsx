@@ -7,7 +7,7 @@ export interface ToolbarProps {
   onStatusChange: (status: string) => void;
   query: string;
   onQueryChange: (query: string) => void;
-  onExport: () => void;
+  onExport?: () => void;
   statusLabel?: string;
   searchLabel?: string;
   searchPlaceholder?: string;
@@ -64,6 +64,7 @@ export function Toolbar({
           type="button"
           className="button"
           data-action="export"
+          disabled={!onExport}
           onClick={onExport}
         >
           <Icon name="upload" />

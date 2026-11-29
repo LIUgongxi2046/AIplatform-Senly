@@ -13,6 +13,7 @@ from senly.contracts.models import RecoveryAction
 from senly.identity.encrypted_authorization import AuthorizationCipher, SealedAuthorization
 from senly.identity.errors import IdentityFailure
 from senly.identity.models import (
+    AccessRequest,
     AuthorizationRecord,
     IdentityRecord,
     ResourceGrant,
@@ -137,9 +138,14 @@ class PostgresIdentityStore:
                 insert(self.grant).values(**grant.model_dump(), principal_id=principal_id)
             )
 
-    def read_identity(self, issuer: str, subject: str) -> IdentityRecord | None:
+    def read_identity(
+        self, issuer: str, subject: str, *, grant_for: AccessRequest | None = None,
+        include_grants: bool = True,
+    ) -> IdentityRecord | None:
         with self.transaction() as connection:
-            return self.read_identity_in_transaction(connection, issuer, subject)
+            return self.read_identity_in_transaction(
+                connection, issuer, subject, grant_for=grant_for, include_grants=include_grants
+            )
 
     def read_identity_in_transaction(
         self,
@@ -148,6 +154,9 @@ class PostgresIdentityStore:
         subject: str,
         *,
         restricted_locks: bool = False,
+        grant_for: AccessRequest | None = None,
+        include_grants: bool = True,
+        scope_grant_at: tuple[SessionScope, datetime] | None = None,
     ) -> IdentityRecord | None:
         if restricted_locks:
             found = connection.execute(
@@ -178,7 +187,8 @@ class PostgresIdentityStore:
         row = connection.execute(statement).mappings().one_or_none()
         if row is None:
             return None
-        record = self.read_record(connection, row)
+        record = self.read_record(connection, row, grant_for=grant_for, include_grants=include_grants,
+                                  scope_grant_at=scope_grant_at)
         return record.model_copy(
             update={
                 "issuer": issuer,
@@ -217,7 +227,11 @@ class PostgresIdentityStore:
         row = connection.execute(statement).mappings().one_or_none()
         return None if row is None else self.read_record(connection, row)
 
-    def read_record(self, connection: Connection, row: RowMapping) -> IdentityRecord:
+    def read_record(
+        self, connection: Connection, row: RowMapping, *, grant_for: AccessRequest | None = None,
+        include_grants: bool = True,
+        scope_grant_at: tuple[SessionScope, datetime] | None = None,
+    ) -> IdentityRecord:
         memberships = (
             connection.execute(
                 select(self.membership)
@@ -230,17 +244,29 @@ class PostgresIdentityStore:
             .mappings()
             .all()
         )
-        grants = (
-            connection.execute(
-                select(self.grant)
-                .where(
-                    self.grant.c.environment_id == self.environment_id,
-                    self.grant.c.principal_id == row["principal_id"],
-                )
-                .order_by(self.grant.c.grant_id)
+        grant_query = select(self.grant).where(
+            self.grant.c.environment_id == self.environment_id,
+            self.grant.c.principal_id == row["principal_id"],
+        )
+        if grant_for is not None:
+            grant_query = grant_query.where(
+                self.grant.c.environment_id == grant_for.environment_id,
+                self.grant.c.organization_id == grant_for.organization_id,
+                self.grant.c.resource_id == grant_for.resource_id,
+                self.grant.c.action == grant_for.action,
+                self.grant.c.purpose == grant_for.purpose,
             )
-            .mappings()
-            .all()
+        if scope_grant_at is not None:
+            selected, now = scope_grant_at
+            grant_query = grant_query.where(
+                self.grant.c.environment_id == selected.environment_id,
+                self.grant.c.organization_id == selected.organization_id,
+                self.grant.c.purpose == selected.purpose, self.grant.c.revoked_at.is_(None),
+                self.grant.c.valid_from <= now, self.grant.c.valid_until > now,
+            ).limit(1)
+        grants = (
+            connection.execute(grant_query.order_by(self.grant.c.grant_id)).mappings().all()
+            if include_grants else ()
         )
         return IdentityRecord.model_validate(
             {

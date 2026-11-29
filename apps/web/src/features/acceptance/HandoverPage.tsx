@@ -85,7 +85,7 @@ export function HandoverPage({ context, api, params }: ScreenProps) {
       },
     );
   };
-  if (acceptance.isPending || handover.isPending)
+  if (acceptance.isLoading || handover.isLoading)
     return <StatusPanel state="loading" />;
   const failed = [acceptance, handover].find((item) => item.isError);
   if (failed?.isError) return <ErrorPanel error={failed.error} />;

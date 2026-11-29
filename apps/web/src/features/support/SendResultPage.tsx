@@ -28,7 +28,7 @@ export function SendResultPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (ticket.isPending || reply.isPending)
+  if (ticket.isLoading || reply.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
   if (ticket.error || reply.error)
     return (
@@ -36,8 +36,19 @@ export function SendResultPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!ticket.data || !reply.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const ticketData = ticket.data;
   const replyData = reply.data;
+  if (replyData.ticket_id !== ticketData.ticket_id)
+    return (
+      <StateView
+        pending={false}
+        error={new Error("工单与回复归属不一致，请返回原工单查看回执")}
+      >
+        {null}
+      </StateView>
+    );
   const fields: FieldEntry[] = [
     { name: "发送请求", value: replyData.channel_request_id ?? "未发送" },
     { name: "渠道回执", value: replyData.receipt_label ?? "尚未取得" },

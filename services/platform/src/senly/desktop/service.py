@@ -1,7 +1,14 @@
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import zipfile
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Any
-from uuid import UUID
+from pathlib import Path
+from typing import Any, cast
+from uuid import UUID, uuid4
 
 from sqlalchemy import func, select, text
 from sqlalchemy.engine import Connection, Engine
@@ -15,6 +22,7 @@ from senly.desktop.models import (
     AssistantSettingsInput,
     AssistantSettingsView,
     ClientReleasePage,
+    ClientReleaseVerifyView,
     ClientReleaseView,
     DesktopSessionCreateInput,
     DesktopSessionPage,
@@ -84,16 +92,52 @@ def _session_view(row: Any) -> DesktopSessionView:
     )
 
 
+def _default_releases_dir() -> Path:
+    return Path(__file__).resolve().parents[5] / ".research_work" / "releases" / "heysenly"
+
+
+def _load_release_index(releases_dir: Path) -> dict[str, dict[str, Any]]:
+    index_path = releases_dir / "releases-index.json"
+    if not index_path.is_file():
+        return {}
+    try:
+        data = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    entries = data.get("releases")
+    if not isinstance(entries, list):
+        return {}
+    result: dict[str, dict[str, Any]] = {}
+    for raw_item in cast(list[Any], entries):
+        if isinstance(raw_item, dict):
+            item = cast(dict[str, Any], raw_item)
+            platform = item.get("platform")
+            if isinstance(platform, str):
+                result[platform] = item
+    return result
+
+
+_PLATFORM_DISPLAY_NAMES = {
+    "Windows": "HeySenly Windows (x64)",
+    "macOS-arm64": "HeySenly macOS Apple Silicon (M系列 arm64)",
+    "macOS-x64": "HeySenly macOS Intel (x64)",
+    "macOS": "HeySenly macOS",
+}
+
+
 class Desktop:
     def __init__(
         self,
         engine: Engine,
         audit: AuditStore,
         policies: RetentionPolicySource,
+        *,
+        releases_dir: Path | None = None,
     ) -> None:
         self.engine = engine
         self.audit = audit
         self.policies = policies
+        self.releases_dir = releases_dir or _default_releases_dir()
 
     def _scope(self, connection: Connection, context: TrustedExecutionContext) -> dict[str, str]:
         values = {
@@ -594,6 +638,7 @@ class Desktop:
 
     def list_client_releases(self, context: TrustedExecutionContext) -> ClientReleasePage:
         self._require_action(context, "desktop.client_release.read")
+        index_by_platform = _load_release_index(self.releases_dir)
         with self.engine.begin() as connection:
             scope = self._scope(connection, context)
             rows = (
@@ -609,10 +654,277 @@ class Desktop:
                 .all()
             )
             return ClientReleasePage(
-                items=[_release_view(row) for row in rows],
+                items=[_release_view(row, index_by_platform) for row in rows],
                 next_cursor=None,
                 total=len(rows),
                 as_of=datetime.now(UTC),
+            )
+
+    def _release_artifact(
+        self,
+        connection: Connection,
+        context: TrustedExecutionContext,
+        release_id: UUID,
+    ) -> tuple[Any, dict[str, Any] | None, Path]:
+        scope = self._scope(connection, context)
+        row = (
+            connection.execute(
+                select(store.client_release).where(
+                    store.client_release.c.environment_id == scope["environment"],
+                    store.client_release.c.organization_id == scope["organization"],
+                    store.client_release.c.release_id == str(release_id),
+                )
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if row is None:
+            raise DesktopFailure(404, "CLIENT_RELEASE_NOT_FOUND", "当前范围没有对应客户端版本")
+        if row["state"] != "Available":
+            raise DesktopFailure(409, "CLIENT_RELEASE_NOT_AVAILABLE", "该平台安装包尚未就绪")
+        index_by_platform = _load_release_index(self.releases_dir)
+        meta = index_by_platform.get(str(row["platform"]))
+        file_name = (
+            str(meta["file_name"])
+            if meta and isinstance(meta.get("file_name"), str)
+            else f"HeySenly-{row['client_version'] or '0.1.0'}-{str(row['platform']).lower()}.zip"
+        )
+        artifact_path = (self.releases_dir / file_name).resolve()
+        if not artifact_path.is_file() or self.releases_dir.resolve() not in artifact_path.parents:
+            raise DesktopFailure(404, "RELEASE_ARTIFACT_MISSING", f"安装包文件缺失: {file_name}")
+        return row, meta, artifact_path
+
+    def download_client_release(
+        self,
+        context: TrustedExecutionContext,
+        release_id: UUID,
+    ) -> tuple[str, Path, str]:
+        self._require_action(context, "desktop.client_release.read")
+        with self.engine.begin() as connection:
+            row, _, artifact_path = self._release_artifact(connection, context, release_id)
+            with artifact_path.open("rb") as fh:
+                actual_sha256 = hashlib.file_digest(fh, "sha256").hexdigest()
+            expected_sha256 = row["checksum"]
+            if expected_sha256 and actual_sha256 != expected_sha256:
+                raise DesktopFailure(
+                    409,
+                    "RELEASE_CHECKSUM_MISMATCH",
+                    "安装包校验和不一致，可能已被修改，拒绝分发",
+                )
+            self._audit(
+                connection,
+                context,
+                resource_id=release_id,
+                event_type="desktop.client_release.downloaded",
+                object_ref=f"desktop.client_release:{release_id}",
+                object_version=int(row["version"]),
+                evidence=[actual_sha256],
+            )
+            return artifact_path.name, artifact_path, actual_sha256
+
+    def _verify_macos_codesign(
+        self,
+        artifact_path: Path,
+        *,
+        expected_signer: str | None,
+        signature_mode: str | None,
+    ) -> tuple[bool, str | None, list[str]]:
+        if sys.platform != "darwin" or not Path("/usr/bin/codesign").is_file():
+            return (
+                signature_mode in {"ad_hoc", "unsigned"},
+                "当前主机非 macOS 或缺少 codesign 工具，仅完成签名清单校验",
+                [],
+            )
+        if not Path("/usr/bin/ditto").is_file():
+            return False, "缺少 ditto 解压工具，无法执行 macOS 代码签名校验", [
+                "signature_verify_unavailable"
+            ]
+        stage_dir = self.releases_dir / f".verify-{uuid4().hex}"
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            subprocess.run(
+                ["/usr/bin/ditto", "-x", "-k", str(artifact_path), str(stage_dir)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            app_bundle = stage_dir / "HeySenly.app"
+            if not app_bundle.is_dir():
+                return False, "安装包内缺少 HeySenly.app", ["HeySenly.app"]
+            verify_proc = subprocess.run(
+                ["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app_bundle)],
+                capture_output=True,
+                text=True,
+            )
+            if verify_proc.returncode != 0:
+                if signature_mode == "unsigned":
+                    return True, "未签名 (无可用代码签名)", []
+                return (
+                    False,
+                    f"macOS codesign 校验失败: {(verify_proc.stderr or verify_proc.stdout).strip()[:200]}",
+                    ["codesign_verify_failed"],
+                )
+            info_proc = subprocess.run(
+                ["/usr/bin/codesign", "-dvv", str(app_bundle)],
+                capture_output=True,
+                text=True,
+            )
+            info_text = f"{info_proc.stdout}\n{info_proc.stderr}"
+            authorities = [
+                line.split("=", 1)[1].strip()
+                for line in info_text.splitlines()
+                if line.startswith("Authority=")
+            ]
+            signature_line = next(
+                (
+                    line.split("=", 1)[1].strip()
+                    for line in info_text.splitlines()
+                    if line.startswith("Signature=")
+                ),
+                "",
+            )
+            is_adhoc = signature_line.lower() == "adhoc" or (
+                not authorities and "adhoc" in signature_line.lower()
+            )
+            if signature_mode == "ad_hoc":
+                if not is_adhoc or not expected_signer or "ad-hoc" not in expected_signer.lower():
+                    return (
+                        False,
+                        "安装包实际签名方式与 ad-hoc 声明不符",
+                        ["signature_identity_mismatch"],
+                    )
+                return True, "ad-hoc 本地签名（非企业证书签名）", []
+            if signature_mode == "enterprise_codesign":
+                if is_adhoc or not expected_signer or not any(
+                    expected_signer == auth or expected_signer in auth for auth in authorities
+                ):
+                    actual = ", ".join(authorities) if authorities else (signature_line or "adhoc")
+                    return (
+                        False,
+                        f"实际签名主体 ({actual}) 与登记签名主体 ({expected_signer or '未登记'}) 不符",
+                        ["signature_identity_mismatch"],
+                    )
+                return True, f"企业证书签名已验证: {authorities[0]}", []
+            return (
+                False,
+                f"签名模式声明 ({signature_mode or '未声明'}) 与实际签名状态不匹配",
+                ["signature_identity_mismatch"],
+            )
+        finally:
+            shutil.rmtree(stage_dir, ignore_errors=True)
+
+    def verify_client_release(
+        self,
+        context: TrustedExecutionContext,
+        release_id: UUID,
+    ) -> ClientReleaseVerifyView:
+        self._require_action(context, "desktop.client_release.read")
+        with self.engine.begin() as connection:
+            row, _, artifact_path = self._release_artifact(connection, context, release_id)
+            with artifact_path.open("rb") as fh:
+                actual_sha256 = hashlib.file_digest(fh, "sha256").hexdigest()
+            file_size = artifact_path.stat().st_size
+            expected_sha256 = row["checksum"]
+            missing_entries: list[str] = []
+            file_count = 0
+            manifest_ok = False
+            signature_mode: str | None = None
+            signature_verified = False
+            signature_detail: str | None = None
+            expected_signer = row["signer"]
+            try:
+                with zipfile.ZipFile(artifact_path) as archive:
+                    names = set(archive.namelist())
+                    file_count = len(names)
+                    required = ["manifest.json", "package.json", "app/dist/cli.js"]
+                    if str(row["platform"]) == "Windows":
+                        required.extend(
+                            [
+                                "install-win.ps1",
+                                "HeySenly.exe",
+                                "resources/app/dist/cli.js",
+                            ]
+                        )
+                    else:
+                        required.extend(
+                            [
+                                "install-macos.sh",
+                                "HeySenly.app/Contents/Info.plist",
+                                "HeySenly.app/Contents/MacOS/HeySenly",
+                                "HeySenly.app/Contents/Resources/app/dist/cli.js",
+                            ]
+                        )
+                    missing_entries = [entry for entry in required if entry not in names]
+                    if "manifest.json" in names:
+                        manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
+                        signature_mode = (
+                            str(manifest["signature_mode"])
+                            if manifest.get("signature_mode") is not None
+                            else None
+                        )
+                        manifest_signer = manifest.get("signer")
+                        signer_matches = (
+                            manifest_signer == expected_signer
+                            if expected_signer is not None or manifest_signer is not None
+                            else True
+                        )
+                        manifest_ok = (
+                            manifest.get("platform") == row["platform"]
+                            and manifest.get("architecture") == row["architecture"]
+                            and signer_matches
+                        )
+                        if (
+                            manifest.get("platform") != row["platform"]
+                            or manifest.get("architecture") != row["architecture"]
+                        ):
+                            missing_entries.append("manifest.platform_mismatch")
+                        if not signer_matches:
+                            missing_entries.append("manifest.signer_mismatch")
+                    if not missing_entries and manifest_ok:
+                        if str(row["platform"]) == "Windows":
+                            if signature_mode == "unsigned":
+                                signature_verified = True
+                                signature_detail = "未进行企业 Authenticode 签名"
+                            else:
+                                signature_verified = False
+                                signature_detail = f"Windows 签名模式 ({signature_mode or '未声明'}) 未通过验证"
+                                missing_entries.append("signature_identity_mismatch")
+                        else:
+                            (
+                                signature_verified,
+                                signature_detail,
+                                sig_errors,
+                            ) = self._verify_macos_codesign(
+                                artifact_path,
+                                expected_signer=expected_signer,
+                                signature_mode=signature_mode,
+                            )
+                            missing_entries.extend(sig_errors)
+            except zipfile.BadZipFile:
+                missing_entries.append("invalid_zip_archive")
+            verified = (
+                bool(expected_sha256)
+                and actual_sha256 == expected_sha256
+                and not missing_entries
+                and manifest_ok
+                and signature_verified
+            )
+            return ClientReleaseVerifyView(
+                release_id=release_id,
+                platform=str(row["platform"]),
+                architecture=row["architecture"],
+                verified=verified,
+                expected_sha256=expected_sha256,
+                actual_sha256=actual_sha256,
+                file_name=artifact_path.name,
+                file_count=file_count,
+                size_bytes=file_size,
+                missing_entries=missing_entries,
+                signer=expected_signer,
+                signature_mode=signature_mode,
+                signature_verified=signature_verified,
+                signature_detail=signature_detail,
+                checked_at=datetime.now(UTC),
             )
 
 
@@ -644,7 +956,7 @@ def _default_settings(context: TrustedExecutionContext) -> AssistantSettingsView
         principal_id=context.executor_id,
         version="1",
         updated_at=datetime.now(UTC),
-        shortcut_key="Ctrl + S + H",
+        shortcut_key="CommandOrControl+Shift+Space",
         tray_entry=True,
         floating_entry=True,
         voice_input=True,
@@ -658,12 +970,18 @@ def _default_settings(context: TrustedExecutionContext) -> AssistantSettingsView
     )
 
 
-def _release_view(row: Any) -> ClientReleaseView:
+def _release_view(
+    row: Any, index_by_platform: dict[str, dict[str, Any]] | None = None
+) -> ClientReleaseView:
+    platform = str(row["platform"])
+    meta = (index_by_platform or {}).get(platform, {})
+    is_available = row["state"] == "Available"
+    release_id = UUID(row["release_id"])
     return ClientReleaseView(
         environment_id=UUID(row["environment_id"]),
         organization_id=UUID(row["organization_id"]),
-        release_id=UUID(row["release_id"]),
-        platform=row["platform"],
+        release_id=release_id,
+        platform=platform,
         client_version=row["client_version"],
         architecture=row["architecture"],
         state=row["state"],
@@ -671,6 +989,13 @@ def _release_view(row: Any) -> ClientReleaseView:
         signer=row["signer"],
         checksum=row["checksum"],
         install_doc_ref=row["install_doc_ref"],
+        display_name=meta.get("display_name") or _PLATFORM_DISPLAY_NAMES.get(platform, platform),
+        package_format=meta.get("package_format") or ("zip" if is_available else None),
+        file_name=meta.get("file_name"),
+        size_bytes=int(meta["size_bytes"]) if meta.get("size_bytes") is not None else None,
+        download_url=(
+            f"/api/v1/desktop/client-releases/{release_id}/download" if is_available else None
+        ),
         version=str(row["version"]),
         updated_at=_utc(row["updated_at"]),
     )
@@ -682,10 +1007,13 @@ def seed_reference_data(
     organization_id: UUID,
     *,
     actor_id: UUID,
+    releases_dir: Path | None = None,
 ) -> None:
     now = datetime.now(UTC)
     environment = str(environment_id)
     organization = str(organization_id)
+    target_dir = releases_dir or _default_releases_dir()
+    index_by_platform = _load_release_index(target_dir)
     with engine.begin() as connection:
         connection.execute(
             text(
@@ -694,6 +1022,52 @@ def seed_reference_data(
             ),
             {"environment": environment, "organization": organization},
         )
+        if index_by_platform:
+            for platform, meta in index_by_platform.items():
+                existing_row = (
+                    connection.execute(
+                        select(store.client_release).where(
+                            store.client_release.c.environment_id == environment,
+                            store.client_release.c.organization_id == organization,
+                            store.client_release.c.platform == platform,
+                        )
+                    )
+                    .mappings()
+                    .one_or_none()
+                )
+                values = {
+                    "client_version": str(meta.get("client_version", "0.1.0")),
+                    "architecture": str(meta.get("architecture", "x64")),
+                    "state": "Available",
+                    "signer": str(meta["signer"]) if meta.get("signer") else None,
+                    "checksum": str(meta.get("sha256", "")),
+                    "install_doc_ref": str(meta.get("install_doc_ref", "")),
+                    "updated_at": now,
+                }
+                if existing_row is None:
+                    connection.execute(
+                        store.client_release.insert().values(
+                            environment_id=environment,
+                            organization_id=organization,
+                            release_id=str(store.new_id()),
+                            version=1,
+                            created_at=now,
+                            created_by=str(actor_id),
+                            platform=platform,
+                            **values,
+                        )
+                    )
+                else:
+                    connection.execute(
+                        store.client_release.update()
+                        .where(
+                            store.client_release.c.environment_id == environment,
+                            store.client_release.c.organization_id == organization,
+                            store.client_release.c.release_id == existing_row["release_id"],
+                        )
+                        .values(version=int(existing_row["version"]) + 1, **values)
+                    )
+            return
         existing = connection.execute(
             select(func.count())
             .select_from(store.client_release)

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import {useSectionHref} from "../../app/section-route";
+import {ProjectDetailTabs} from "../../shell/ProjectTabs";
 import { Icon } from "./Icon";
 import type { SectionItem } from "./types";
 
@@ -19,8 +21,9 @@ export function PageHead({
   breadcrumb?: { id: string; label: string }[] | undefined;
   backHref?: string | undefined;
 }) {
+  const scopedHref = useSectionHref();
   return (
-    <div className="page-head">
+    <><div className="page-head">
       <div
         className={
           breadcrumb.length > 0
@@ -39,7 +42,7 @@ export function PageHead({
           </a>
         ) : back ? (
           <a
-            href={back.href ?? `#${back.id}`}
+            href={scopedHref(back.href ?? `#${back.id}`)}
             className="back-link"
             aria-label={`返回${back.label}`}
           >
@@ -57,7 +60,7 @@ export function PageHead({
                 {index === breadcrumb.length - 1 ? (
                   <span aria-current="page">{item.label}</span>
                 ) : (
-                  <a href={`#${item.id}`}>{item.label}</a>
+                  <a href={scopedHref(`#${item.id}`)}>{item.label}</a>
                 )}
                 {index < breadcrumb.length - 1 && (
                   <span className="nav7-separator" aria-hidden="true">
@@ -70,6 +73,6 @@ export function PageHead({
         )}
       </div>
       <div className="actions">{actions}</div>
-    </div>
+    </div><ProjectDetailTabs /></>
   );
 }

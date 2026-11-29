@@ -12,6 +12,7 @@ import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { validator } from "../../lib/schema";
 import { CredentialReferenceScreen } from "./IdentityManagementScreens";
+import { AdminRolesPanel } from "./AdminRbacPanels";
 import { readCase, readCases } from "../cases/api";
 
 const SCHEMA = "urn:senly:lld:identity:1.0.0";
@@ -479,7 +480,7 @@ export function AccessRequestPage({ context, api, params }: ScreenProps) {
       <aside>
         <section className="panel panel-pad">
           <h2>任务当前状态</h2>
-          {run.isPending && runId && <StatusPanel state="loading" />}
+          {run.isLoading && runId && <StatusPanel state="loading" />}
           {run.isError && <ErrorPanel error={run.error} />}
           {run.data ? (
             <dl className="facts">
@@ -589,6 +590,7 @@ export function AuthorizationRolePage({ context, api }: ScreenProps) {
         {query.data.items.length === 0 && <StatusPanel state="empty" />}
         <p className="caption">数据时点 {stamped(query.data.as_of)}</p>
       </div>
+      <AdminRolesPanel context={context} api={api} />
     </section>
   );
 }

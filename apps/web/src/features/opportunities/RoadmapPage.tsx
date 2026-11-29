@@ -69,7 +69,7 @@ export function RoadmapPage({ context, api, params }: ScreenProps) {
   });
   if (
     scenes.isPending ||
-    (scene_id !== null && (scene.isPending || roadmaps.isPending))
+    (scene_id !== null && (scene.isLoading || roadmaps.isLoading))
   )
     return <StatusPanel state="loading" />;
   const failed = [scenes, scene, roadmaps].find((query) => query.isError);

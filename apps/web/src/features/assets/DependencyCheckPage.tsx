@@ -72,8 +72,9 @@ export default function DependencyCheckPage({ api, context, params }: ScreenProp
         <p>缺少 Skill 标识，请从 Skills 资产进入</p>
       </StatusPanel>
     );
-  if (skill.isPending) return <StatusPanel state="loading" />;
+  if (skill.isLoading) return <StatusPanel state="loading" />;
   if (skill.isError) return <ErrorPanel error={skill.error} />;
+  if (!skill.data) return <StatusPanel state="empty" />;
   const definition = skill.data.definition;
   const rows = [
     ...definition.tool_versions.map((item) => ({ category: "工具", ...item })),

@@ -60,7 +60,7 @@ export function ApprovalFormPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (recommendation.isPending || exception.isPending || approvers.isPending)
+  if (recommendation.isLoading || exception.isLoading || approvers.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
   if (recommendation.error || exception.error || approvers.error)
     return (
@@ -73,6 +73,8 @@ export function ApprovalFormPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
+  if (!recommendation.data || !exception.data || !approvers.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const value = recommendation.data;
   const item = exception.data;
   if (value.status !== "Confirmed" || !value.can_apply)
@@ -176,6 +178,10 @@ function ApprovalForm({
       : String(approverName);
     const approver = approvers.find((item) => item.approver_name === name);
     if (!approver) throw new Error("请选择当前有效的审批岗位");
+    const title = String(
+      fields.find((field) => field.name === "申请名称")?.value ?? "",
+    ).trim();
+    if (!title) throw new Error("申请名称不能为空");
     const valid = String(
       fields.find((field) => field.name === "有效期限")?.value ?? "",
     );
@@ -184,6 +190,7 @@ function ApprovalForm({
       recommendation_version: recommendationVersion,
       approver_id: approver.approver_id,
       approver_name: approver.approver_name,
+      title,
       valid_until: `${valid}T23:59:59Z`,
       original_flow: originalFlow,
       reason: String(

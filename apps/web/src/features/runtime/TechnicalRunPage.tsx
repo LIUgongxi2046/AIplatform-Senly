@@ -6,6 +6,7 @@ import {
   type TechnicalView,
 } from "./api";
 import { listCalls } from "../model_gateway/api";
+import { scopeAllows } from "../catalog/api";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { parseRoute, routeHref } from "../../app/routes";
 import {
@@ -18,7 +19,7 @@ import {
   StatusPanel,
 } from "../../components/screen";
 import { ErrorPanel } from "../../components/States";
-import { ArtifactPreview } from "./ArtifactPreview";
+import { ArtifactPreview, StepOutputContent } from "./ArtifactPreview";
 import { StepEvidenceLinks } from "./StepEvidenceLinks";
 import { formatMoment, statusClass, useLoad } from "./common";
 import { screenDefinition } from "./screens-data";
@@ -80,8 +81,8 @@ function StepEvidence({
       if (
         !ref ||
         ref.run_id !== node.run_id ||
-        ref.object_id !== node.step_id ||
-        ref.resource_type !== "step_output"
+        !(ref.resource_type === "message" ||
+          (ref.resource_type === "step_output" && ref.object_id === node.step_id))
       ) {
         throw new Error("原结果与当前运行或步骤不一致");
       }
@@ -108,7 +109,7 @@ function StepEvidence({
   return (
     <Panel title={`节点证据 · ${node.node_key}`}>
       {stored.status === "loading" && <StatusPanel state="loading" />}
-      {stored.status === "error" && <ErrorPanel error={stored.error} />}
+      {stored.status === "error" && <ErrorPanel error={stored.error} onRead={stored.reload} />}
       {stored.status === "ready" && (
         <div className="grid-two">
           <div>
@@ -122,7 +123,7 @@ function StepEvidence({
           <div>
             <h3>输出</h3>
             {stored.data ? (
-              <pre>{JSON.stringify(stored.data.output, null, 2)}</pre>
+              <StepOutputContent result={stored.data} />
             ) : (
               <p>当前步骤尚无原输出。</p>
             )}
@@ -181,13 +182,17 @@ export default function TechnicalRunPage({
       ) {
         throw new Error("调用 Span 与当前运行不一致");
       }
-      const calls: ModelCallView[] = spans.items.length
-        ? (await listCalls(api, signal, { run_id })).items
-        : [];
-      return { view, spans: spans.items, calls };
+      return { view, spans: spans.items };
     },
     [api, run_id, debugRun, serviceRun, project, kind, context.request_epoch],
   );
+  const hasSpans = data.status === "ready" && data.data.spans.length > 0;
+  const usageData = useLoad(async signal => {
+    if (!hasSpans || !run_id) return [];
+    const session = await api.session(signal);
+    if (!scopeAllows(session, context, context.organization_id, "usage.read")) return null;
+    return (await listCalls(api, signal, {run_id})).items;
+  }, [api, context.request_epoch, run_id, hasSpans]);
   const returnParams = requestedReturn?.startsWith("#/D11?")
     ? new URLSearchParams(requestedReturn.slice("#/D11?".length))
     : null;
@@ -215,11 +220,12 @@ export default function TechnicalRunPage({
         {data.status === "loading" ? (
           <StatusPanel state="loading" />
         ) : (
-          <ErrorPanel error={data.error} />
+          <ErrorPanel error={data.error} onRead={data.reload} />
         )}
       </>
     );
-  const { view, spans, calls } = data.data;
+  const { view, spans } = data.data;
+  const calls = usageData.status === "ready" ? usageData.data ?? [] : [];
   const usage = summarizeUsage(calls);
   const inspected = view.steps.filter(
     (item) =>
@@ -355,13 +361,14 @@ export default function TechnicalRunPage({
           />
         </Panel>
         <Panel title="结果与计量">
+          {usageData.status === "error" && <ErrorPanel error={usageData.error} onRead={usageData.reload} />}
           <Facts
             fields={[
               { name: "节点数量", value: String(view.steps.length) },
               { name: "结果数量", value: String(view.results.length) },
               { name: "等待数量", value: String(view.waits.length) },
               { name: "事件数量", value: String(view.events.length) },
-              { name: "模型调用", value: String(calls.length) },
+              { name: "模型调用", value: usageData.status !== "ready" ? "—" : usageData.data === null ? "无用量查看权限" : String(calls.length) },
               {
                 name: "Token 消耗",
                 value: calls.length

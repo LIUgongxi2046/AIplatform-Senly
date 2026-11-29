@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from threading import RLock
@@ -36,6 +37,27 @@ from senly.contracts.signing import parameter_digest
 from senly.governance.audit import AuditEventDraft, AuditStore
 from senly.identity.models import TrustedExecutionContext
 from senly.identity.organizations import RetentionPolicySource
+
+_GENERIC_TARGET_TOKENS = frozenset({"窗口", "应用", "页面", "网页", "系统", "桌面", "工作台"})
+
+
+def _window_title_matches_target(window_title: str, target_name: str) -> bool:
+    normalized_title = window_title.strip().lower()
+    normalized_target = target_name.strip().lower()
+    if not normalized_title or not normalized_target:
+        return False
+    if "heysenly" in normalized_title:
+        return False
+    if normalized_target in normalized_title:
+        return True
+    tokens = [
+        token.strip().lower()
+        for token in re.split(r"[·\-/|｜()（）\s]+", target_name)
+        if len(token.strip()) >= 2 and token.strip().lower() not in _GENERIC_TARGET_TOKENS
+    ]
+    return any(token in normalized_title for token in tokens) or (
+        len(normalized_title) >= 2 and normalized_title in normalized_target
+    )
 
 
 class ContextFailure(Exception):
@@ -528,6 +550,15 @@ class Context:
             self._require_active_grant(
                 connection, scope, context, body.context_grant_id, body.target_ref
             )
+            target_name = self._target_name(connection, scope, body.target_ref)
+            if target_name is None:
+                raise ContextFailure(404, "CONTEXT_TARGET_UNAVAILABLE", "目标窗口未登记或不在当前范围")
+            if not _window_title_matches_target(body.window_title, target_name):
+                raise ContextFailure(
+                    403,
+                    "CONTEXT_CAPTURE_TARGET_MISMATCH",
+                    "采集窗口标题与已授权目标窗口不匹配，已拒绝保存",
+                )
             view = ContextCaptureView(
                 capture_ref=body.capture_ref,
                 context_grant_id=body.context_grant_id,
@@ -616,6 +647,15 @@ class Context:
             self._require_active_grant(
                 connection, scope, context, body.context_grant_id, body.target_ref
             )
+            target_name = self._target_name(connection, scope, body.target_ref)
+            if target_name is None:
+                raise ContextFailure(404, "CONTEXT_TARGET_UNAVAILABLE", "目标窗口未登记或不在当前范围")
+            if not _window_title_matches_target(body.window_title, target_name):
+                raise ContextFailure(
+                    403,
+                    "CONTEXT_CAPTURE_TARGET_MISMATCH",
+                    "采集窗口标题与已授权目标窗口不匹配，已拒绝保存",
+                )
             target_name = self._target_name(connection, scope, body.target_ref)
         image_data_url: str | None = None
         window_title = body.window_title or target_name

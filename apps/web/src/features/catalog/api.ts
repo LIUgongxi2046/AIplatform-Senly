@@ -30,9 +30,11 @@ import type {
   SchemaDebugView,
 } from "@senly/contracts/runtime";
 import type { ViewContext } from "../../app/context";
+import { resourceKey, sessionForView } from "../../app/context";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { ApiClient } from "../../lib/api";
 import { checked, validator } from "../../lib/schema";
-import { modelCallValidator, modelPageValidator } from "../model_gateway/api";
+import { modelCallValidator } from "../model_gateway/api";
 
 const catalog = "urn:senly:lld:catalog:1.0.0";
 const core = "urn:senly:lld:core:1.0.0";
@@ -224,7 +226,7 @@ export async function loadProjectDirectory(
   context: ViewContext,
   signal: AbortSignal,
 ) {
-  const session = await api.session(signal);
+  const session = await sessionForView(api, context, signal);
   const can = (action: string) =>
     scopeAllows(session, context, context.organization_id, action);
   const canReadApplications = can("application.read");
@@ -246,31 +248,48 @@ export async function loadProjectDirectory(
   };
 }
 
-export async function loadProjectConfiguration(
+export function projectConfigurationQuery(api: ApiClient, context: ViewContext, projectId: string) {
+  return queryOptions({
+    queryKey: resourceKey(context, "project-configuration", projectId),
+    enabled: !!projectId,
+    staleTime: 15_000,
+    queryFn: ({client, signal}) => loadProjectConfiguration(api, context, projectId, signal, client),
+  });
+}
+
+export function currentDirectoryProject(client: QueryClient, context: ViewContext, projectId: string) {
+  const key = resourceKey({...context, object_id: null, object_version: null}, "project-directory");
+  const state = client.getQueryState<Awaited<ReturnType<typeof loadProjectDirectory>>>(key);
+  if (context.object_version || !state?.data || state.status !== "success" ||
+      state.isInvalidated || Date.now() - state.dataUpdatedAt >= 15_000) return;
+  const project = state.data.projects.find(item => item.project_id === projectId);
+  if (project) return {
+    project,
+    projects: state.data.projects,
+    applications: state.data.applications?.filter(app => app.project_id === projectId) ?? [],
+  };
+}
+
+async function loadProjectConfiguration(
   api: ApiClient,
   context: ViewContext,
   projectId: string,
   signal: AbortSignal,
-  includeModels = true,
+  client: QueryClient,
 ) {
-  const [session, project] = await Promise.all([
-    api.session(signal),
-    api.read(
-      `/api/v1/projects/${encodeURIComponent(projectId)}`,
-      projectView,
-      signal,
-    ),
-  ]);
+  const session = await sessionForView(api, context, signal);
+  const directory = currentDirectoryProject(client, context, projectId);
   const has = (resource: string, action: string) =>
     scopeAllows(session, context, resource, action);
-  const [projects, applications, models] = await Promise.all([
+  const [project, projects, applications] = await Promise.all([
+    api.read(`/api/v1/projects/${encodeURIComponent(projectId)}`, projectView, signal),
     has(context.organization_id, "project.read")
-      ? readAll((query) =>
+      ? directory?.projects ?? readAll((query) =>
           api.read(`/api/v1/projects?${query}`, projectPage, signal),
         )
-      : [project],
+      : null,
     has(context.organization_id, "application.read")
-      ? readAll((query) =>
+      ? directory?.applications ?? readAll((query) =>
           api.read(
             `/api/v1/applications?${query}&project_id=${encodeURIComponent(projectId)}`,
             applicationPage,
@@ -278,17 +297,11 @@ export async function loadProjectConfiguration(
           ),
         )
       : [],
-    includeModels
-      ? readAll((query) =>
-          api.read(`/api/v1/models?${query}`, modelPageValidator, signal),
-        )
-      : [],
   ]);
   return {
     project,
-    projects,
+    projects: projects ?? [project],
     applications,
-    models,
     canCreateApplication: has(context.organization_id, "application.create"),
     readableSchemaRefs: new Set(
       applications
@@ -460,14 +473,25 @@ export function readPublishedApplication(
   );
 }
 
-export function listPublishedApplications(api: ApiClient, signal: AbortSignal) {
+export function listApplications(api: ApiClient, signal: AbortSignal, status?: ApplicationView["status"], project?: string | null) {
   return readAll((query) =>
-    api.read(`/api/v1/applications?${query}&status=Published`, applicationPage, signal),
+    api.read(`/api/v1/applications?${query}${status ? "&status=" + encodeURIComponent(status) : ""}${project ? "&project_id=" + encodeURIComponent(project) : ""}`, applicationPage, signal),
   );
+}
+
+export function listPublishedApplications(api: ApiClient, signal: AbortSignal) {
+  return listApplications(api, signal, "Published");
 }
 
 export function readAgentProject(api: ApiClient, projectId: string, signal: AbortSignal) {
   return api.read(`/api/v1/projects/${encodeURIComponent(projectId)}`, projectView, signal);
+}
+
+export async function readAgentProjects(api: ApiClient, context: ViewContext, ids: string[], signal: AbortSignal) {
+  const session = await sessionForView(api, context, signal);
+  if (scopeAllows(session, context, context.organization_id, "project.read"))
+    return readAll((query) => api.read(`/api/v1/projects?${query}`, projectPage, signal));
+  return Promise.all(ids.map(id => readAgentProject(api, id, signal)));
 }
 
 export function updateApplication(
@@ -569,10 +593,12 @@ export function listPublishedAssets(
   api: ApiClient,
   kind: string,
   signal: AbortSignal,
+  project: string,
 ) {
+  const filters = new URLSearchParams({kind, status: "Published", project_id: project});
   return readAll((query) =>
     api.read(
-      `/api/v1/asset-revisions?${query}&kind=${encodeURIComponent(kind)}&status=Published`,
+      `/api/v1/asset-revisions?${query}&${filters}`,
       assetRevisionPage,
       signal,
     ),

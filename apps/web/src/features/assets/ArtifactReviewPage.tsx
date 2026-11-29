@@ -87,11 +87,12 @@ export default function ArtifactReviewPage({ api, context, params }: ScreenProps
         <p>缺少成果标识，请从成果文件进入</p>
       </StatusPanel>
     );
-  if (artifact.isPending || deliveries.isPending)
+  if (artifact.isLoading || deliveries.isLoading)
     return <StatusPanel state="loading" />;
   if (artifact.isError) return <ErrorPanel error={artifact.error} />;
   if (deliveries.isError) return <ErrorPanel error={deliveries.error} />;
   const value = artifact.data;
+  if (!value) return <StatusPanel state="empty" />;
   return (
     <>
       <ReviewScreen

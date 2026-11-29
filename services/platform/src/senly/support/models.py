@@ -173,6 +173,7 @@ class ReplyCreateInput(BaseModel):
 class ReplyConfirmInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    ticket_id: UUID | None = None
     decision: Literal["approved", "returned", "deferred"]
     reason: Annotated[str, Field(min_length=1)]
     verified: bool

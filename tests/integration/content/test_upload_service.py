@@ -311,7 +311,10 @@ def test_create_upload_preserves_policy_authority_and_concurrent_idempotency(
     if docx_enabled:
         inspector = SimulatedDocxInspector(
             Path(os.environ["SENLY_SIMULATED_DOCX_EXECUTABLE"]),
-            "034ccdfb703d706cdfeae979c7e7731cf255f967f5618b62e5b3a1cefa0f3ce9",
+            os.environ.get(
+                "SENLY_SIMULATED_DOCX_EXECUTABLE_SHA256",
+                "0a2b73a4c4b1a73a855112a1099064c55b96a3fb223a889573126e4569da0f6a",
+            ),
             Path(os.environ["SENLY_SIMULATED_DOCX_FONT_MANIFEST"]),
             "632c31bfc173f127d7fbff665e9ea9fc937cb4e88818ce02534fe7f872934609",
             Path("/usr/bin/sandbox-exec"),
@@ -327,7 +330,10 @@ def test_create_upload_preserves_policy_authority_and_concurrent_idempotency(
         policy_inspectors[DOCX_MEDIA_TYPE] = inspector.inspect
         spreadsheet_inspector = SimulatedXlsxInspector(
             Path(os.environ["SENLY_SIMULATED_DOCX_EXECUTABLE"]),
-            "034ccdfb703d706cdfeae979c7e7731cf255f967f5618b62e5b3a1cefa0f3ce9",
+            os.environ.get(
+                "SENLY_SIMULATED_DOCX_EXECUTABLE_SHA256",
+                "0a2b73a4c4b1a73a855112a1099064c55b96a3fb223a889573126e4569da0f6a",
+            ),
             Path(os.environ["SENLY_SIMULATED_DOCX_FONT_MANIFEST"]),
             "632c31bfc173f127d7fbff665e9ea9fc937cb4e88818ce02534fe7f872934609",
             Path("/usr/bin/sandbox-exec"),

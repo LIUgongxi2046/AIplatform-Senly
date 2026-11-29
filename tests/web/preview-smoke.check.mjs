@@ -130,17 +130,19 @@ test("本地体验版登录后读取工作台、任务及本人上报", async (t
     await password.fill(accounts["senly.governance"]);
     await submit.click();
   }
-  await page.waitForURL((url) => /^#\/?L02$/.test(url.hash));
-  for (const label of ["授权组织", "当前环境", "当前任职", "访问用途"]) {
-    const field = page.getByLabel(label);
-    const available = field.locator("option").nth(1);
-    await available.waitFor({ state: "attached" });
-    const value = await available.getAttribute("value");
-    assert.ok(value);
-    await field.selectOption(value);
+  await page.waitForURL(/#\/(L02|H01|W01|G01|F07)$/);
+  if (/#\/?L02$/.test(page.url())) {
+    for (const label of ["授权组织", "当前环境", "当前任职", "访问用途"]) {
+      const field = page.getByLabel(label);
+      const available = field.locator("option").nth(1);
+      await available.waitFor({ state: "attached" });
+      const value = await available.getAttribute("value");
+      assert.ok(value);
+      await field.selectOption(value);
+    }
+    await page.getByRole("button", { name: "进入工作空间" }).click();
+    await page.waitForURL(/#\/(H01|W01|G01|F07)/);
   }
-  await page.getByRole("button", { name: "进入工作空间" }).click();
-  await page.waitForURL(/#\/(H01|W01)/);
   await page
     .getByRole("main")
     .getByRole("heading", { level: 1 })

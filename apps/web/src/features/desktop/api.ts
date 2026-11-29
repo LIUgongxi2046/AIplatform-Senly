@@ -83,8 +83,31 @@ export interface ClientReleaseView {
   signer: string | null;
   checksum: string | null;
   install_doc_ref: string | null;
+  display_name?: string | null;
+  package_format?: string | null;
+  file_name?: string | null;
+  size_bytes?: number | null;
+  download_url?: string | null;
   version: string;
   updated_at: string;
+}
+
+export interface ClientReleaseVerifyView {
+  release_id: string;
+  platform: string;
+  architecture: string | null;
+  verified: boolean;
+  expected_sha256: string | null;
+  actual_sha256: string | null;
+  file_name: string | null;
+  file_count: number;
+  size_bytes: number;
+  missing_entries: string[];
+  signer?: string | null;
+  signature_mode?: string | null;
+  signature_verified?: boolean;
+  signature_detail?: string | null;
+  checked_at: string;
 }
 
 export interface ClientReleasePage {
@@ -197,8 +220,35 @@ const clientReleaseView = validated<ClientReleaseView>(
     nullableText(value.signer) &&
     nullableText(value.checksum) &&
     nullableText(value.install_doc_ref) &&
+    (value.display_name === undefined || nullableText(value.display_name)) &&
+    (value.package_format === undefined || nullableText(value.package_format)) &&
+    (value.file_name === undefined || nullableText(value.file_name)) &&
+    (value.size_bytes === undefined ||
+      value.size_bytes === null ||
+      typeof value.size_bytes === "number") &&
+    (value.download_url === undefined || nullableText(value.download_url)) &&
     text(value.version) &&
     text(value.updated_at),
+);
+
+const clientReleaseVerifyView = validated<ClientReleaseVerifyView>(
+  (value) =>
+    isRecord(value) &&
+    text(value.release_id) &&
+    text(value.platform) &&
+    nullableText(value.architecture) &&
+    typeof value.verified === "boolean" &&
+    nullableText(value.expected_sha256) &&
+    nullableText(value.actual_sha256) &&
+    nullableText(value.file_name) &&
+    typeof value.file_count === "number" &&
+    typeof value.size_bytes === "number" &&
+    Array.isArray(value.missing_entries) &&
+    (value.signer === undefined || nullableText(value.signer)) &&
+    (value.signature_mode === undefined || nullableText(value.signature_mode)) &&
+    (value.signature_verified === undefined || typeof value.signature_verified === "boolean") &&
+    (value.signature_detail === undefined || nullableText(value.signature_detail)) &&
+    text(value.checked_at),
 );
 
 const clientReleasePage = validated<ClientReleasePage>(
@@ -274,6 +324,20 @@ export function listClientReleases(
   signal: AbortSignal,
 ): Promise<ClientReleasePage> {
   return api.read("/api/v1/desktop/client-releases", clientReleasePage, signal);
+}
+
+export function verifyClientRelease(
+  api: ApiClient,
+  releaseId: string,
+  signal: AbortSignal,
+): Promise<ClientReleaseVerifyView> {
+  return api.write(
+    `/api/v1/desktop/client-releases/${encodeURIComponent(releaseId)}/verify`,
+    {},
+    `verify-release-${releaseId}-${crypto.randomUUID()}`,
+    clientReleaseVerifyView,
+    signal,
+  );
 }
 
 export function getAssistantSettings(

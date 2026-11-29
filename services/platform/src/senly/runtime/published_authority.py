@@ -19,7 +19,9 @@ from .authority import RuntimeSourceAccess, RuntimeSourceResult
 from .results import RunScope, set_scope
 from .service import RunService
 
-type PublishedOperation = Literal["run.read", "run.cancel", "wait.decide", "result.read"]
+type PublishedOperation = Literal[
+    "run.read", "run.cancel", "wait.decide", "result.read", "application.run",
+]
 
 
 @dataclass(frozen=True)
@@ -80,6 +82,39 @@ _DEBUG_RUNS = """
 class PublishedRunAuthority:
     def __init__(self, runs: RunService) -> None:
         self.runs = runs
+
+    @staticmethod
+    def _has_admission(
+        connection: Connection, hint: TrustedExecutionContext, run_id: UUID,
+        kind: Literal["schema_debug", "published_workflow"],
+    ) -> bool:
+        scope = RunScope(hint.environment_id, hint.organization_id, run_id)
+        set_scope(connection, scope)
+        return bool(connection.scalar(text("""
+            SELECT admission ? CAST(:kind AS text) FROM runtime.run
+            WHERE environment_id=:environment_id AND organization_id=:organization_id AND run_id=:run_id
+        """), {**scope.parameters(), "kind": kind}))
+
+    def submitted_run(
+        self, connection: Connection, request: Request, application_id: UUID,
+        manifest_id: UUID, submission_id: UUID,
+    ) -> UUID | None:
+        subject = self._subject(connection, request)
+        if subject is None:
+            raise PermissionError("读取任务进度需要有效的员工岗位")
+        row = connection.execute(text(_RELATED_RUNS + """
+            AND r.application_id=:application AND r.manifest_id=:manifest
+            AND r.client_key=:submission AND r.initiator_id::text=:principal
+            AND r.executor_id::text=:principal
+        """), {**self._parameters(subject), "application": application_id,
+               "manifest": manifest_id, "submission": str(submission_id)}).mappings().one_or_none()
+        if row is None:
+            return None
+        if not row["original_position"] or self._authorize(
+            connection, subject, row, "application.run",
+        ) is None:
+            raise PermissionError("当前岗位缺少原应用执行权限")
+        return row["run_id"]
 
     @staticmethod
     def _subject(connection: Connection, request: Request) -> PublishedSubject | None:
@@ -235,6 +270,8 @@ class PublishedRunAuthority:
         if action != "run.read" and action != "run.cancel":
             return None
         with self.runs.engine.begin() as connection:
+            if scope_hint and not self._has_admission(connection, scope_hint, run_id, "published_workflow"):
+                return None
             access = self._access(connection, request, run_id, action)
             if access is not None and action == "run.cancel":
                 identity: IdentityService = request.app.state.identity_service
@@ -285,7 +322,7 @@ class PublishedRunAuthority:
         return authority
 
     def debug_access(
-        self, request: Request, run_id: UUID, action: str,
+        self, request: Request, run_id: UUID, action: str, *, scope_hint: TrustedExecutionContext | None = None,
     ) -> RuntimeSourceAccess | None:
         def current(
             connection: Connection, subject: PublishedSubject,
@@ -297,6 +334,8 @@ class PublishedRunAuthority:
                     if binding is not None else None)
 
         with self.runs.engine.begin() as connection:
+            if scope_hint and not self._has_admission(connection, scope_hint, run_id, "schema_debug"):
+                return None
             subject = self._subject(connection, request)
             authority = current(connection, subject) if subject is not None else None
             if subject is None or authority is None:

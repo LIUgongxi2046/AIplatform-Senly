@@ -4,6 +4,7 @@ import type {
   ProjectDevelopmentState,
   ProjectView,
 } from "@senly/contracts/catalog";
+import { projectTabHref, parseRoute } from "../../app/routes";
 
 export const projectTypes: Record<ApplicationKind, string> = {
   Workflow: "工作流",
@@ -75,12 +76,14 @@ export function projectRoute(
   source: string,
   application?: string,
 ) {
-  const params = new URLSearchParams({
-    project: project.project_id,
-    return: source,
-  });
+  const from = parseRoute(source);
+  const params = new URLSearchParams({ project: project.project_id });
+  const back = from.screen_id === "D01" ? source : from.params.get("return");
+  if (back) params.set("return", back);
+  if (!application && from.params.get("project") === project.project_id)
+    application = from.params.get("application") ?? undefined;
   if (application) params.set("application", application);
-  return `/${screen}?${params}`;
+  return projectTabHref(screen, params);
 }
 
 export function filterProjects(

@@ -38,7 +38,7 @@ export function ObjectRelationPage({ context, api, params }: ScreenProps) {
         : listObjectConsumers(api, objectId, signal),
     enabled: objectId !== undefined,
   });
-  if (object.isPending || relations.isPending || consumers.isPending)
+  if (object.isLoading || relations.isLoading || consumers.isLoading)
     return <StatusPanel state="loading" />;
   const failed = [object, relations, consumers].find((item) => item.isError);
   if (failed?.isError) return <ErrorPanel error={failed.error} />;

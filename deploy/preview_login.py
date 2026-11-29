@@ -1,6 +1,6 @@
 import hmac
 import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from html import escape
 from typing import Annotated, Literal
 from urllib.parse import parse_qs
@@ -15,11 +15,18 @@ from senly.identity.simulation_environment import IdentityEnvironment
 ADMIN = "senly.governance"
 BUSINESS = "senly.employee"
 DEVELOPMENT = "senly.developer"
-ACCOUNTS = (BUSINESS, DEVELOPMENT, ADMIN)
-DISPLAY_NAMES = {BUSINESS: "测试业务员工", DEVELOPMENT: "测试应用开发员"}
+SUPER = "senly.super"
+ACCOUNTS = (BUSINESS, DEVELOPMENT, ADMIN, SUPER)
+DISPLAY_NAMES = {
+    BUSINESS: "测试业务员工",
+    DEVELOPMENT: "测试应用开发员",
+    ADMIN: "测试系统管理员",
+    SUPER: "测试全权限超管",
+}
 ROLE_ACTIONS = {
     BUSINESS: frozenset({
-        "application.run", "knowledge.read", "knowledge.write",
+        "application.run", "application.read", "artifact.read", "model.read", "model.call",
+        "knowledge.read", "knowledge.write",
         "inventory.sync", "inventory.read", "inventory.recommendation.read",
         "inventory.recommendation.write", "inventory.approval.read",
         "inventory.approval.create", "inventory.approval.cancel",
@@ -85,7 +92,8 @@ ROLE_ACTIONS = {
         "source_connection.validate", "source_connection.update_quality_rule",
         "data_sync.read", "data_sync.write", "data_lineage.read", "data_lineage.export",
         "data_table.read", "data_table.write",
-        "data_product.read", "data_product.create", "data_product.update_draft", "data_product.sync",
+        "data_product.read", "data_product.create", "data_product.update_draft",
+        "data_product.sync",
         "business_object.read", "business_object.create", "business_object.update_draft",
         "business_object.validate", "business_object.publish",
         "business_rule.read", "business_rule.create", "business_rule.update_draft",
@@ -93,7 +101,8 @@ ROLE_ACTIONS = {
         "use_case.read", "readiness.read", "acceptance.read", "acceptance.create", "adoption.read",
         "mcp.read", "mcp.write", "mcp.invoke",
         "evaluation.run", "evaluation.read", "evaluation.read_snapshot", "evaluation.read_samples",
-        "asset_revision.disable", "budget.read", "model.access.read", "support_item.read",
+        "asset_revision.disable", "budget_scope.read", "model.access.read", "support_item.read",
+        "notification.read", "desktop.client_release.read",
     }),
 }
 
@@ -115,6 +124,7 @@ def install_simulated_authorization(
     app: FastAPI,
     environment: IdentityEnvironment,
     accounts: tuple[Mapping[str, str], Mapping[str, str]] | None,
+    dynamic_verifier: Callable[[str, str], tuple[bool | None, str | None]] | None = None,
 ) -> None:
     if environment.settings.mode != "SIMULATED":
         raise ValueError("本地授权入口仅适用于SIMULATED环境")
@@ -169,7 +179,27 @@ def install_simulated_authorization(
         async def preview_authorization(request: Request) -> HTMLResponse | RedirectResponse:
             authorization, username, password = await read_login(request, origin)
             validate(authorization)
-            if not password_matches(passwords, username, password):
+            dynamic_ok: bool | None = None
+            dynamic_subject: str | None = None
+            if dynamic_verifier is not None:
+                dynamic_ok, dynamic_subject = dynamic_verifier(
+                    username, password.get_secret_value()
+                )
+            if dynamic_ok is False:
+                return login_page(authorization, invalid_username=username)
+            if dynamic_ok is True and dynamic_subject is not None:
+                target_record = environment.store.read_identity(
+                    environment.settings.issuer, dynamic_subject
+                )
+                if target_record is None or not target_record.enabled:
+                    return login_page(authorization, invalid_username=username)
+                return issue(authorization, dynamic_subject)
+            if not password_matches(passwords, username, password) or username not in subjects:
+                return login_page(authorization, invalid_username=username)
+            target_record = environment.store.read_identity(
+                environment.settings.issuer, subjects[username]
+            )
+            if target_record is None or not target_record.enabled:
                 return login_page(authorization, invalid_username=username)
             return issue(authorization, subjects[username])
 
@@ -184,7 +214,14 @@ def prepare_subjects(environment: IdentityEnvironment, *, resume: bool) -> dict[
     issuer = environment.settings.issuer
     primary = environment.identity
     subjects = {ADMIN: primary.subject}
-    for username, actions in ROLE_ACTIONS.items():
+    for username in (BUSINESS, DEVELOPMENT, SUPER):
+        actions = (
+            frozenset(grant.action for grant in primary.grants)
+            | ROLE_ACTIONS[BUSINESS]
+            | ROLE_ACTIONS[DEVELOPMENT]
+            if username == SUPER
+            else ROLE_ACTIONS[username]
+        )
         if resume:
             current = environment.store.read_identity(issuer, username)
             if current is None or not current.enabled:
@@ -248,7 +285,7 @@ def login_page(
         <img src="/prototype/assets/icons/users.svg" width="18" height="18" alt="">
         大药业集团
       </div>
-      <p class="preview-auth-environment">SIMULATED 本地测试环境</p>
+      <p class="preview-auth-environment">本地仿真环境</p>
       <form class="preview-auth-form" method="post" action="/__simulation/authorize">
         {fields}
         {error}

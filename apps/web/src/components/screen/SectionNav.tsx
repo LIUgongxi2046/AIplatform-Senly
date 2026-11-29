@@ -1,4 +1,5 @@
 import type { SectionItem } from "./types";
+import {useSectionHref} from "../../app/section-route";
 
 /**
  * 模块栏目，对应原型 `sections()`（app.js:47）。
@@ -13,6 +14,7 @@ export function SectionNav({
   currentId?: string | undefined;
   label?: string;
 }) {
+  const scopedHref = useSectionHref();
   if (items.length === 0) return null;
   return (
     <nav className="section-nav" aria-label={label}>
@@ -22,7 +24,7 @@ export function SectionNav({
           className={
             item.id === currentId ? "section-link selected" : "section-link"
           }
-          href={item.href ?? `#${item.id}`}
+          href={scopedHref(item.href ?? `#${item.id}`)}
         >
           {item.label}
         </a>

@@ -623,7 +623,7 @@ export function ModelVerificationPage({ api, context, params }: Props) {
                     ))}
                   </select>
                 </label>
-                {profiles.isPending && <StatusPanel state="loading" />}
+                {profiles.isLoading && <StatusPanel state="loading" />}
                 {profiles.isError && <ErrorPanel error={profiles.error} />}
                 {profiles.data && availableProfiles.length === 0 && (
                   <p>当前范围没有适用于此模型版本的已发布验证配置。</p>
@@ -677,7 +677,7 @@ export function ModelVerificationPage({ api, context, params }: Props) {
                 {reviewId && verifications.isSuccess && !selectedReview && (
                   <p role="status">当前模型范围内无法读取所选验证记录。</p>
                 )}
-                {review.isPending && selectedReview && <StatusPanel state="loading" />}
+                {review.isLoading && selectedReview && <StatusPanel state="loading" />}
                 {review.isError && !(review.error instanceof ApiError && review.error.status === 404) && (
                   <ErrorPanel error={review.error} />
                 )}

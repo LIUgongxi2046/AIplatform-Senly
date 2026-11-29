@@ -3,11 +3,14 @@ from typing import Protocol
 from uuid import UUID
 
 from senly.contracts.core_models import SessionScope, SessionScopeSelectionInput
-from senly.identity.models import AuthorizationRecord, IdentityRecord, SessionRecord
+from senly.identity.models import AccessRequest, AuthorizationRecord, IdentityRecord, SessionRecord
 
 
 class IdentityStore(Protocol):
-    def read_identity(self, issuer: str, subject: str) -> IdentityRecord | None: ...
+    def read_identity(
+        self, issuer: str, subject: str, *, grant_for: AccessRequest | None = None,
+        include_grants: bool = True,
+    ) -> IdentityRecord | None: ...
 
     def read_principal(self, environment_id: UUID, principal_id: UUID) -> IdentityRecord | None: ...
 

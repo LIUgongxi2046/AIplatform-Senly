@@ -47,13 +47,28 @@ export function idempotencyKey(prefix: string): string {
   return `${prefix}-${crypto.randomUUID()}`;
 }
 
-export function listQualityRevisions(
+export async function listQualityRevisions(
   api: ApiClient,
   kind: QualityAssetKind,
   signal: AbortSignal,
+  project?: string,
+  selected?: string | null,
 ): Promise<AssetRevisionPage> {
   const qs = new URLSearchParams({ kind, limit: "50" });
-  return api.read(`/api/v1/asset-revisions?${qs}`, assetRevisionPage, signal);
+  if (project) qs.set("project_id", project);
+  const read = () => api.read(`/api/v1/asset-revisions?${qs}`, assetRevisionPage, signal);
+  let page = await read();
+  if (!project || !selected) return page;
+  const items = [...page.items];
+  const visited = new Set<string>();
+  while (page.next_cursor && !items.some(item => item.asset_revision_id === selected)) {
+    if (visited.has(page.next_cursor)) throw new Error("资产目录返回重复游标");
+    visited.add(page.next_cursor);
+    qs.set("cursor", page.next_cursor);
+    page = await read();
+    items.push(...page.items);
+  }
+  return {...page, items};
 }
 
 export function getQualityRevisionContent(

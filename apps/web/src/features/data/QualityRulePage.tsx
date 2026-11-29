@@ -3,6 +3,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
+import { ErrorPanel, StatusPanel } from "../../components/States";
+import { ApiError } from "../../lib/api";
 import {
   FormScreen,
   type FieldEntry,
@@ -36,7 +38,7 @@ const screen: ScreenDefinition = {
 
 function ageSeconds(label: string): number {
   const match = /^(\d+)\s*(秒|分钟|小时|天)$/.exec(label.trim());
-  if (!match) return 600;
+  if (!match) throw new Error("时效阈值需要填写整数和时间单位，例如 10 分钟。");
   const value = Number(match[1]);
   const unit = match[2];
   if (unit === "秒") return value;
@@ -84,34 +86,45 @@ export function QualityRulePage({ context, api, params }: ScreenProps) {
         new AbortController().signal,
       ),
     onSuccess: () => {
+      setDraft({});
       void rule.refetch();
     },
   });
-  if (sourceId === null && fallback.isPending)
+  if (sourceId === null && fallback.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
+  if (sourceId === null && fallback.error)
+    return <ErrorPanel error={fallback.error} onRead={fallback.refetch} />;
   if (resolvedId === null)
     return (
       <StateView pending={false} error={null} empty>
         {null}
       </StateView>
     );
-  if (source.isPending || rule.isPending)
+  if (source.isLoading || rule.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
+  if (source.data && rule.error instanceof ApiError && rule.error.status === 404) {
+    return <StatusPanel state="empty">
+      <p>{source.data.name} · {rule.error.envelope.message}</p>
+      <a className="button" href="#/N01">选择其他数据来源</a>
+    </StatusPanel>;
+  }
   if (source.error || rule.error)
     return (
       <StateView pending={false} error={source.error ?? rule.error}>
         {null}
       </StateView>
     );
+  if (!rule.data || !source.data)
+    return <StateView pending={false} empty error={null}>{null}</StateView>;
   const view = rule.data;
   const fields: FieldEntry[] = [
     { name: "数据来源", value: source.data.name },
     {
       name: "更新频率",
       value: [
-        view.frequency,
+        String(draft["更新频率"] ?? view.frequency),
         ...FREQUENCY_OPTIONS.map((option) => option.label).filter(
-          (label) => label !== view.frequency,
+          (label) => label !== (draft["更新频率"] ?? view.frequency),
         ),
       ],
     },
@@ -132,8 +145,12 @@ export function QualityRulePage({ context, api, params }: ScreenProps) {
       onFieldChange={(name, value) => setDraft((prev) => ({ ...prev, [name]: value }))}
       onSubmit={() => {
         if (save.isPending) return;
-        save.mutate({ version: view.version, body: draft });
+        const body = Object.fromEntries(fields.map(({ name, value }) => [name, Array.isArray(value) ? value[0] ?? "" : value]));
+        save.mutate({ version: view.version, body });
       }}
+      submitting={save.isPending}
+      feedback={save.error ? <ErrorPanel error={save.error} operation="write" /> :
+        save.isSuccess && rule.data?.version === save.data.version ? <p role="status">当前规则已保存</p> : null}
       onCancel={() => navigate("/N01")}
       operator={source.data.owner_name}
       updatedAt={formatTime(view.updated_at)}

@@ -53,7 +53,7 @@ export function DuplicateCheckPage({ context, api, params }: ScreenProps) {
       void duplicate.refetch();
     },
   });
-  if (objects.isPending || (runRef !== null && acceptance.isPending))
+  if (objects.isPending || (runRef !== null && acceptance.isLoading))
     return <StateView pending error={null}>{null}</StateView>;
   if (objects.error || (runRef !== null && acceptance.error))
     return (
@@ -64,7 +64,7 @@ export function DuplicateCheckPage({ context, api, params }: ScreenProps) {
         {null}
       </StateView>
     );
-  if (requestId !== null && duplicate.isPending)
+  if (requestId !== null && duplicate.isLoading)
     return <StateView pending error={null}>{null}</StateView>;
   if (requestId !== null && duplicate.error)
     return (

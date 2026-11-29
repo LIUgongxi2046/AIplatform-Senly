@@ -664,7 +664,9 @@ class ModelGateway:
         ) != configuration:
             raise PermissionError("原调用登记的模型配置不一致")
         endpoint = self.endpoint_for(bound)
-        if endpoint.model_dump(mode="json") != profile.endpoint.model_dump(mode="json"):
+        if endpoint.model_dump(mode="json", exclude={"protocol"}) != profile.endpoint.model_dump(
+            mode="json"
+        ):
             raise PermissionError("当前供应商地址与原调用登记地址不一致")
         return bound, endpoint
 
@@ -722,7 +724,9 @@ class ModelGateway:
             activation_id=None, activation=None,
         )
         endpoint = self.endpoint_for(bound)
-        if endpoint.model_dump(mode="json") != profile.endpoint.model_dump(mode="json"):
+        if endpoint.model_dump(mode="json", exclude={"protocol"}) != profile.endpoint.model_dump(
+            mode="json"
+        ):
             raise PermissionError("当前供应方地址与原调用登记地址不一致")
         return bound, endpoint
 

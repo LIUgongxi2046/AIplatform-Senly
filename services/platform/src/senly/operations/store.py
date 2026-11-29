@@ -182,6 +182,7 @@ approval_application = Table(
     Column("applicant_name", String(200), nullable=False),
     Column("approver_id", String(36), nullable=False),
     Column("approver_name", String(200), nullable=False),
+    Column("title", String(200), nullable=True),
     Column("original_flow", String(200), nullable=False),
     Column("reason", Text, nullable=False),
     Column("valid_until", DateTime(timezone=True), nullable=False),

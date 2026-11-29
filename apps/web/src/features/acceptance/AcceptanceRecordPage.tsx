@@ -70,7 +70,7 @@ export function AcceptanceRecordPage({ context, api, params }: ScreenProps) {
       },
     );
   };
-  if (acceptance.isPending || items.isPending) return <StatusPanel state="loading" />;
+  if (acceptance.isLoading || items.isLoading) return <StatusPanel state="loading" />;
   const failed = [acceptance, items].find((item) => item.isError);
   if (failed?.isError) return <ErrorPanel error={failed.error} />;
   if (!acceptance.data || !items.data) return <StatusPanel state="loading" />;
