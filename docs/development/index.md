@@ -4,6 +4,8 @@
 
 接口、数据、运维与交接入口见[文档目录](../README.md)。知识审核、Run 恢复、模型用量和身份控制的调用顺序见[集成指南](../api-integration.md)，其中的范围与版本通过本页对应主记录追溯。
 
+模拟数据复建、生成的本机账号和模型凭据隔离见 [S008-C08](S008-C08.md#可复建的模拟体验数据)。
+
 任务状态唯一来源：[实施任务](../../planning/implementation-tasks.md)。开发约束：[AGENTS.md](../../AGENTS.md)。需求与验收：[验收映射](../../planning/验收映射.md)。当前上下文：[完成目标](../../planning/完成目标.md)、[LLD索引](../../design/LLD索引.md)、[TRB评审](../../design/TRB评审报告.md)。
 
 开发接收责任和两个工作目录的使用范围见实施任务第3.1及7.1节。各记录的证据从其实际执行目录读取。全部 47 项 S008 主记录已于 2026-11-27 补齐，新增并归档 [FR16](S008-FR16.md)、[FR17](S008-FR17.md)、[FR25](S008-FR25.md)、[FR34](S008-FR34.md)、[FR35](S008-FR35.md)、[FR36](S008-FR36.md)、[FR37](S008-FR37.md) 与 [FR39](S008-FR39.md)，阶段四最终回归与空库验证证据位于 `.research_work/verification/phase4-step5-20261127/`，本地启动与生产切换说明见 [一键启动与企业生产切换清单](../operations/quickstart-and-switchover.md)。

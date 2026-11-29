@@ -2,7 +2,7 @@
 
 | 使用场景 | 入口 | 维护依据 |
 |---|---|---|
-| 体验产品与了解角色 | [运行知识案例](../README.md#运行一个知识审核案例)、[产品功能说明书](Senly_产品功能说明书.html)、[原型设计](../design/ui/README.md) | PRD、页面映射及本机演示 |
+| 体验产品与了解角色 | [运行模拟平台](../README.md#运行模拟平台)、[知识审核案例](../README.md#运行一个知识审核案例)、[产品功能说明书](Senly_产品功能说明书.html)、[原型设计](../design/ui/README.md) | PRD、页面映射及本机演示 |
 | 查看目标与页面范围 | [完成目标](../planning/完成目标.md)、[建设规划](../planning/大药业AI中台规划.md)、[PRD](../design/PRD.md)、[页面映射](../design/prd-prototype-map.csv)、[页面核对](../design/PRD-原型对齐记录.md) | FR01—FR39、页面编号、批准原型 |
 | 理解架构与业务规则 | [HLD](../design/HLD.md)、[详细设计](../design/LLD索引.md)、[TRB 评审](../design/TRB评审报告.md) | 架构决定、设计 Schema、组件职责 |
 | 开发与接手实施 | [开发规则](../AGENTS.md)、[工程说明](engineering.md)、[开发记录](development/index.md)、[11 月 12 日交接资料](dsh开发交接.md) | 源码、锁文件、逐任务记录 |

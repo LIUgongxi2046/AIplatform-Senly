@@ -2,9 +2,9 @@
 
 Senly 面向大药业集团。业务工作台提供智能体、企业知识和个人工作入口，开发工作台用于构建、调试和发布应用，管理工作台用于审核内容、管理资源授权及查看运行与费用。HeySenly 是桌面助手，涵盖上下文理解、语音交互、步骤指导及授权操作。
 
-## 运行一个知识审核案例
+## 运行模拟平台
 
-使用未配置本机凭据的独立克隆。此案例需要 Python 3.12.7、Node.js 24.13.0、npm 11.6.2、uv、PostgreSQL 18 的命令行工具、libmagic、OpenSSL、curl 及支持 Unix socket 的 Bash 环境。Web 入口使用本机端口 5199。
+需要 Python 3.12.7、Node.js 24.13.0、npm 11.6.2、uv、PostgreSQL 18 的命令行工具、libmagic、OpenSSL、curl 及支持 Unix socket 的 Bash 环境。运行使用本机模拟模型，无需真实模型 Key。
 
 ```bash
 git clone https://github.com/LIUgongxi2046/AIplatform-Senly.git
@@ -14,12 +14,18 @@ export TMPDIR="$PWD/.research_work/install-temp"
 uv sync --frozen
 ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci
 npm run build --workspace @senly/web
-bash deploy/knowledge-demo.sh
+bash deploy/simulation-demo.sh
 ```
 
-脚本启动独立的 SIMULATED PostgreSQL 数据库和本机 HTTPS 服务，显示登录入口、受限账号文件位置与本次示例命令。保持该终端运行，在另一终端的仓库根目录执行脚本显示的示例命令。遇到 Unix socket 路径长度限制时，可通过 `SENLY_DEMO_SOCKET_DIR` 指定较短的受控本机目录。
+脚本从空库迁移并生成 SIMULATED 业务数据，包括开发项目、应用草稿、运行、会话、知识、需求、库存、审批和培训。出现 `ready_at` 后，打开 `https://localhost:5199/#/L01`。业务、开发和管理账号分别为 `senly.employee`、`senly.developer`、`senly.governance`，密码在脚本显示的本机账号文件中。样本版本和主要对象编号见当次 `runtime/domain-fixture.json`。
 
-示例读取仓库的 Apache-2.0 正文，由员工提交，另一名审核人员发布，再由员工重新读取正文、来源与索引。成功时输出 `Published / Ready` 和分段数。通过本机登录入口进入工作台，在 K16 企业知识中查阅《Senly 自有代码许可证》。Ctrl+C 停止当次服务，数据库和账号文件保存在当次运行目录。服务配置、证书和权限问题见[运维手册](docs/operations/knowledge-and-agent.md)。
+每次启动创建独立目录和登录密码。Ctrl+C 停止当次服务，数据库和受限账号文件保存在 `.research_work/`。遇到 Unix socket 长度限制，可通过 `SENLY_DEMO_SOCKET_DIR` 指定较短的本机专用目录。启动配置见[运行手册](docs/operations/quickstart-and-switchover.md)。
+
+## 运行一个知识审核案例
+
+保持模拟平台运行，在另一终端的仓库根目录执行启动脚本显示的知识审核示例命令。
+
+示例读取仓库的 Apache-2.0 正文，由员工提交，另一名审核人员发布，再由员工重新读取正文、来源与索引。成功时输出 `Published / Ready` 和分段数。员工可在 K16 企业知识中查阅《Senly 自有代码许可证》。服务配置、证书和权限问题见[运维手册](docs/operations/knowledge-and-agent.md)。
 
 ## 浏览静态原型
 

@@ -1923,13 +1923,8 @@ def load_default_test_model_configs(
     root: Path,
     *,
     local_provider_url: str,
+    simulation_models_only: bool = False,
 ) -> list[DefaultTestModelConfig]:
-    dotenv = _parse_dotenv(root / ".env")
-    keyfile = _parse_senly_key_file(root / "Senly-key.md")
-
-    def env_or_dotenv(name: str, fallback: str = "") -> str:
-        return os.environ.get(name, "").strip() or dotenv.get(name, "").strip() or fallback
-
     configs: list[DefaultTestModelConfig] = [
         DefaultTestModelConfig(
             key="senly-simulated-baseline",
@@ -1943,6 +1938,14 @@ def load_default_test_model_configs(
             api_key=SecretStr("simulated-default-model-token"),
         )
     ]
+    if simulation_models_only:
+        return configs
+
+    dotenv = _parse_dotenv(root / ".env")
+    keyfile = _parse_senly_key_file(root / "Senly-key.md")
+
+    def env_or_dotenv(name: str, fallback: str = "") -> str:
+        return os.environ.get(name, "").strip() or dotenv.get(name, "").strip() or fallback
 
     ds_key = env_or_dotenv("SENLY_DEEPSEEK_API_KEY") or keyfile.get("deepseek_key", "")
     if ds_key:

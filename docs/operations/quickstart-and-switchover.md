@@ -13,7 +13,9 @@
 
 ## 2. 本地 SIMULATED 环境
 
-知识审核案例及独立数据库的一键启动命令见[仓库首页](../../README.md)。需要逐项配置服务时按以下步骤操作。
+执行 `bash deploy/simulation-demo.sh` 可从空库复建模拟账号、运行与业务数据。入口使用本机 PostgreSQL Unix socket、后端回环地址和 HTTPS 端口 5199。脚本只向子进程传递本次配置，并禁用供应商模型配置读取。生成的账号文件、数据目录与证书保存在 `.research_work/simulation-demo.*`。后台就绪默认等待 600 秒，可通过 `SENLY_DEMO_STARTUP_TIMEOUT_SECONDS` 设置。
+
+依赖安装、Web 构建及知识审核示例见[仓库首页](../../README.md#运行模拟平台)。需要逐项配置服务时按以下步骤操作。
 
 以下命令均在项目根目录执行，临时缓存写入 `.research_work/`。
 
@@ -52,7 +54,7 @@ export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/sen
 
 ### 2.3 启动后端平台服务、Web 前端与 HeySenly 桌面端
 
-分别在不同终端窗口执行（确保均已继承上述 `SENLY_DATABASE_URL`、`SENLY_TEST_DATABASE_URL`、`SENLY_IDENTITY_DATABASE_URL` 与 `TIKTOKEN_CACHE_DIR`；首次启动不预创建 `.research_work/local-run`，若需重启已有实例则追加 `--resume`）：
+分别在不同终端执行，确保均已继承上述数据库连接配置与 `TIKTOKEN_CACHE_DIR`。首次启动无需预先创建 `.research_work/local-run`。恢复已有实例时使用该实例的原参数与目录，并加上 `--resume`。
 
 ```bash
 # 终端 1 启动 SIMULATED 平台服务，端口为 8780
@@ -62,7 +64,9 @@ export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/sen
   --port 8780 \
   --web-origin https://localhost:5173 \
   --output .research_work/local-run \
-  --preview-accounts
+  --preview-accounts \
+  --model-verification \
+  --demo-data
 
 # 终端 2：构建并启动前端三大工作台（默认端口 5173）
 npm --prefix apps/web run build

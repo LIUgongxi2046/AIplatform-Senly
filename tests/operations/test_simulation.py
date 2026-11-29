@@ -19,6 +19,7 @@ from sqlalchemy import create_engine, text
 from deploy.backup import create_backup
 from deploy.database import ManagedPostgres, create_runtime_roles, health_report, require_success
 from deploy.evidence import RecordedCommand, digest_file, record_command, write_json_once
+from deploy.real_model_adapter import load_default_test_model_configs
 from deploy.simulation import SimulationCheckpoint, SimulationSettings, read_private, write_private
 from deploy.simulation_cursor_keys import CursorConsumer, LEGACY_CURSOR_ORDER, restore_cursor_keys
 from tests.integration.cases.test_case_workbench import finance_profile
@@ -353,6 +354,8 @@ def test_simulation_requires_explicit_mode_origin_and_project_directory() -> Non
         SimulationSettings.model_validate(
             {**values, "upload_docx_executable": root / "office-executable"}
         )
+    with pytest.raises(ValidationError, match="预览账号"):
+        SimulationSettings.model_validate({**values, "demo_data": True})
 
 
 def test_simulation_policy_validity_is_explicit_and_positive() -> None:
@@ -372,6 +375,22 @@ def test_simulation_policy_validity_is_explicit_and_positive() -> None:
     )
     with pytest.raises(ValidationError):
         SimulationSettings.model_validate({**values, "policy_validity_seconds": 0})
+
+
+def test_simulation_models_only_does_not_read_local_credentials(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_bytes(b"\xff")
+    (tmp_path / "Senly-key.md").write_bytes(b"\xff")
+    local_provider = "http://127.0.0.1:8768/__simulation/provider/"
+
+    configs = load_default_test_model_configs(
+        tmp_path,
+        local_provider_url=local_provider,
+        simulation_models_only=True,
+    )
+
+    assert [(config.provider, config.base_url) for config in configs] == [
+        ("senly-simulated", local_provider),
+    ]
 
 
 def test_simulation_checkpoint_accepts_cursor_keys_by_consumer() -> None:

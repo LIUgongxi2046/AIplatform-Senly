@@ -513,15 +513,18 @@ class SimulationSettings(BaseModel):
     resume: bool = False
     preview_accounts: bool = False
     model_verification: bool = False
+    demo_data: bool = False
     tool_read_endpoint: tuple[str, ...] = ()
     tool_mcp_endpoint: tuple[str, ...] = ()
     upload_docx_executable: Path | None = None
     upload_font_manifest: Path | None = None
 
     @model_validator(mode="after")
-    def require_upload_environment(self) -> Self:
+    def require_compatible_settings(self) -> Self:
         if (self.upload_docx_executable is None) != (self.upload_font_manifest is None):
             raise ValueError("上传组合需要同时提供Office执行文件与字体清单")
+        if self.demo_data and not self.preview_accounts:
+            raise ValueError("模拟体验数据需要启用预览账号")
         return self
 
     def prepare(self) -> Path:
@@ -835,7 +838,7 @@ def run(settings: SimulationSettings) -> None:
         and settings.evaluation_worker_subject == "simulation-evaluation-worker"
     )
     if checkpoint is not None and {
-        "preview_accounts": False, "model_verification": False,
+        "preview_accounts": False, "model_verification": False, "demo_data": False,
         "evaluation_worker_subject": None, **checkpoint.configuration,
         **({"evaluation_worker_subject": settings.evaluation_worker_subject} if enable_preview_evaluation else {}),
     } != (
@@ -2470,7 +2473,7 @@ def run(settings: SimulationSettings) -> None:
                     if refreshed is not None:
                         environment.identity = refreshed
 
-        real_model_settings = RealModelSettings.from_env()
+        real_model_settings = None if settings.demo_data else RealModelSettings.from_env()
         real_conversation_adapter: RealModelConversationAdapter | None = None
         if real_model_settings is not None:
             real_conversation_adapter = RealModelConversationAdapter(
@@ -5760,6 +5763,7 @@ def run(settings: SimulationSettings) -> None:
                 load_default_test_model_configs(
                     Path(__file__).resolve().parents[1],
                     local_provider_url=f"http://127.0.0.1:{settings.port}/__simulation/provider/",
+                    simulation_models_only=settings.demo_data,
                 ),
                 environment_id=environment_id,
                 organization_id=organization_id,
@@ -6470,7 +6474,7 @@ def run(settings: SimulationSettings) -> None:
                 + "\n"
             )
 
-        def prepare_project_directory() -> dict[str, str | int]:
+        def prepare_project_directory(*, project_count: int = 13) -> dict[str, str | int]:
             owner = str(environment.identity.principal.principal_id)
             environment_ref = uuid5(organization_id, "SIMULATED 开发项目范围")
             budget_ref = uuid5(organization_id, "SIMULATED 开发项目预算引用")
@@ -6479,7 +6483,7 @@ def run(settings: SimulationSettings) -> None:
             headers = {"Authorization": "Bearer " + environment.token()}
             client = TestClient(app, base_url=web_origin)
             try:
-                for index in range(1, 14):
+                for index in range(1, project_count + 1):
                     response = client.post("/api/v1/projects", json={
                         "name": f"SIMULATED 开发目录 {index:02d}", "owner_id": owner,
                         "definition": {
@@ -7338,7 +7342,7 @@ def run(settings: SimulationSettings) -> None:
             )
             return {**projects, "application_revision": saved.json()["revision"]}
 
-        def seed_domains() -> None:
+        def seed_domains() -> dict[str, str]:
             seeded: dict[str, str] = {}
             seed_training_courses(
                 training_engine, environment_id, organization_id,
@@ -7507,17 +7511,7 @@ def run(settings: SimulationSettings) -> None:
                 )
             seeded["operations_case_number"] = "INV-0248"
             seeded["operations_approval_id"] = decided_response.json()["approval_id"]
-            (settings.output / "domain-fixture.json").write_text(
-                json.dumps(
-                    {
-                        "environment_mode": "SIMULATED",
-                        "dataset_version": "SIMULATED-wire-20261117-v1",
-                        **seeded,
-                    },
-                    indent=2,
-                )
-                + "\n"
-            )
+            return seeded
 
         server = uvicorn.Server(
             uvicorn.Config(
@@ -8667,7 +8661,7 @@ def run(settings: SimulationSettings) -> None:
                     seed_model_verification_policy()
                 create_model()
                 create_run()
-                seed_domains()
+                seeded = seed_domains()
                 if verification_runtime is not None:
                     seed_model_verification(verification_runtime)
                 if settings.preview_accounts:
@@ -8675,10 +8669,32 @@ def run(settings: SimulationSettings) -> None:
                     preview_subjects.update(prepare_subjects(environment, resume=False))
                     include_preview_training_position()
                     seed_preview_rbac_and_desktop()
+                    if settings.demo_data:
+                        project = prepare_project_directory(project_count=1)
+                        seeded["project_id"] = str(project["project_id"])
+                        seeded["application_id"] = str(project["application_id"])
+                        grant_subject_resources(DEVELOPMENT, [
+                            (UUID(seeded["project_id"]), "project.read"),
+                            (UUID(seeded["application_id"]), "application.read"),
+                        ])
                     write_private(
                         private / "test-accounts.json",
                         json.dumps(preview_passwords, indent=2).encode(),
                     )
+                (settings.output / "domain-fixture.json").write_text(
+                    json.dumps(
+                        {
+                            "environment_mode": "SIMULATED",
+                            "dataset_version": (
+                                "SIMULATED-demo-v1" if settings.demo_data
+                                else "SIMULATED-wire-20261117-v1"
+                            ),
+                            **seeded,
+                        },
+                        indent=2,
+                    )
+                    + "\n"
+                )
                 save_browser()
                 save_checkpoint()
             else:
@@ -9324,6 +9340,7 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--preview-accounts", action="store_true")
     parser.add_argument("--model-verification", action="store_true")
+    parser.add_argument("--demo-data", action="store_true")
     parser.add_argument("--tool-read-endpoint", action="append", default=[])
     parser.add_argument("--tool-mcp-endpoint", action="append", default=[])
     parser.add_argument("--upload-docx-executable", type=Path)
