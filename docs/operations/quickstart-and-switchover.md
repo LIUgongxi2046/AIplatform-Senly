@@ -13,7 +13,7 @@
 
 ## 2. 本地 SIMULATED 环境
 
-执行 `bash deploy/simulation-demo.sh` 可从空库复建模拟账号、运行与业务数据。入口使用本机 PostgreSQL Unix socket、后端回环地址和 HTTPS 端口 5199。脚本只向子进程传递本次配置，并禁用供应商模型配置读取。生成的账号文件、数据目录与证书保存在 `.research_work/simulation-demo.*`。后台就绪默认等待 600 秒，可通过 `SENLY_DEMO_STARTUP_TIMEOUT_SECONDS` 设置。
+执行 `bash deploy/simulation-demo.sh` 可从空库复建模拟账号、运行与业务数据。入口使用本机 PostgreSQL Unix socket、后端回环地址和 HTTPS 端口 5199（支持通过 `SENLY_DEMO_DB_PORT`、`SENLY_DEMO_WEB_PORT`、`SENLY_DEMO_WEB_HOST`、`SENLY_DEMO_BIND_HOST` 与 `SENLY_DEMO_SOCKET_DIR` 覆盖）。脚本只向子进程传递本次配置，并禁用供应商模型配置读取。生成的账号文件、数据目录与证书保存在 `.research_work/simulation-demo.*`。后台就绪默认等待 600 秒，可通过 `SENLY_DEMO_STARTUP_TIMEOUT_SECONDS` 设置。
 
 依赖安装、Web 构建及知识审核示例见[仓库首页](../../README.md#运行模拟平台)。需要逐项配置服务时按以下步骤操作。
 
@@ -72,7 +72,7 @@ export SENLY_IDENTITY_DATABASE_URL="postgresql+psycopg://senly_c08_identity@/sen
 npm --prefix apps/web run build
 SENLY_C05_SIMULATION_OUTPUT="$PWD/.research_work/local-run" \
 SENLY_C05_BACKEND_ORIGIN="http://127.0.0.1:8780" \
-SENLY_C05_WEB_BUILD="$PWD/apps/web/dist/app" node tests/web/runtime-server.mjs
+SENLY_C05_WEB_BUILD="$PWD/apps/web/dist/app" node deploy/web-proxy.mjs
 
 # 终端 3：启动本地设备执行服务（Device Executor）
 SENLY_NATIVE_SOCKET=".s/executor.sock" \

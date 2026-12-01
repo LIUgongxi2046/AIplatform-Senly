@@ -1,6 +1,6 @@
 # heyclicky 与集团桌面助手产品及技术调研
 
-调研日期：2026-11-06。证据来自官方产品、更新、隐私及开发文档的可访问文本。没有安装客户端、连接企业账号、执行桌面任务或验证供应商 SLA。本文使用 `OFFICIAL_CLAIM` 表示产品自述，`DESIGN` 表示本项目设计，`UNKNOWN` 表示尚无证据。需求定义以 [PRD](</Users/liuhaoxian/Downloads/我的/AI项目/AI中台/design/PRD.md>) 为准。
+调研日期：2026-11-06。证据来自官方产品、更新、隐私及开发文档的可访问文本。没有安装客户端、连接企业账号、执行桌面任务或验证供应商 SLA。本文使用 `OFFICIAL_CLAIM` 表示产品自述，`DESIGN` 表示本项目设计，`UNKNOWN` 表示尚无证据。需求定义以 [PRD](../design/PRD.md) 为准。
 
 ## 1. heyclicky 的产品机制与当前边界
 

@@ -12,7 +12,11 @@ const GROUP3_FILES = [
   "apps/web/src/features/assets/SkillDetailPage.tsx",
   "apps/web/src/features/assets/DependencyCheckPage.tsx",
   "apps/web/src/features/assets/AssetTransferPage.tsx",
-  "apps/web/src/features/model_gateway/ManagementPages.tsx",
+  "apps/web/src/features/model_gateway/management-shared.tsx",
+  "apps/web/src/features/model_gateway/ModelRegistrationPage.tsx",
+  "apps/web/src/features/model_gateway/ModelVerificationPage.tsx",
+  "apps/web/src/features/model_gateway/ModelEnablePage.tsx",
+  "apps/web/src/features/model_gateway/ModelLifecyclePages.tsx",
   "apps/web/src/features/model_gateway/ModelDirectoryPage.tsx",
   "apps/web/src/features/model_gateway/UsagePages.tsx",
   "apps/web/src/features/runtime/PendingItemsPage.tsx",
@@ -42,8 +46,8 @@ test("Step 4 Group 3: 开发工作台页面源码无失效样式类、内联样�
     );
     if (
       rel.endsWith("ApplicationPublishPage.tsx") ||
-      rel.endsWith("ManagementPages.tsx") ||
-      rel.endsWith("ModelDirectoryPage.tsx")
+      rel.includes("/features/model_gateway/Model") ||
+      rel.endsWith("management-shared.tsx")
     ) {
       assert.equal(
         source.includes("style={{"),

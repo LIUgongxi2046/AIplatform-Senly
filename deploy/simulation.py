@@ -150,7 +150,7 @@ from senly.fulfillment.service import Fulfillment, FulfillmentFailure
 from senly.governance.audit import AuditEventDraft, AuditStore
 from senly.identity.access_requests import AccessRequestService, install_access_requests
 from senly.identity.admin_rbac import GOVERNANCE_ADMIN_ACTIONS, AdminRbacService, install_admin_rbac
-from senly.identity.application import create_application
+from senly.app import create_platform_app
 from senly.identity.authorization import (
     authorize_transaction_resource,
     require_current_authorization,
@@ -383,7 +383,7 @@ from deploy.preview_login import (
     prepare_subjects,
 )
 from deploy.preview_organization import seed_preview_organization
-from deploy.real_model_adapter import (
+from senly.model_gateway.real_adapter import (
     RealModelConversationAdapter,
     RealModelSettings,
     build_default_test_model_resources,
@@ -944,7 +944,7 @@ def run(settings: SimulationSettings) -> None:
         configured.engine.dispose()
         transport = SimulatedStreamTransport(service.stream)
         service.stream = transport
-        app = create_application(
+        app = create_platform_app(
             environment.settings,
             environment.store,
             environment.http_client,

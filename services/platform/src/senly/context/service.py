@@ -650,13 +650,14 @@ class Context:
             target_name = self._target_name(connection, scope, body.target_ref)
             if target_name is None:
                 raise ContextFailure(404, "CONTEXT_TARGET_UNAVAILABLE", "目标窗口未登记或不在当前范围")
-            if not _window_title_matches_target(body.window_title, target_name):
+            if body.window_title is not None and not _window_title_matches_target(
+                body.window_title, target_name
+            ):
                 raise ContextFailure(
                     403,
                     "CONTEXT_CAPTURE_TARGET_MISMATCH",
                     "采集窗口标题与已授权目标窗口不匹配，已拒绝保存",
                 )
-            target_name = self._target_name(connection, scope, body.target_ref)
         image_data_url: str | None = None
         window_title = body.window_title or target_name
         if body.capture_ref is not None:
@@ -666,6 +667,12 @@ class Context:
                 or capture.target_ref != body.target_ref
             ):
                 raise ContextFailure(403, "CONTEXT_CAPTURE_SCOPE_MISMATCH", "截图与当前上下文授权不匹配")
+            if not _window_title_matches_target(capture.window_title, target_name):
+                raise ContextFailure(
+                    403,
+                    "CONTEXT_CAPTURE_TARGET_MISMATCH",
+                    "采集窗口标题与已授权目标窗口不匹配，已拒绝保存",
+                )
             image_data_url = capture.image_data_url
             window_title = capture.window_title
         if self.guidance_generator is None:

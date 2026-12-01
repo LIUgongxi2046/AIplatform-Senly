@@ -16,7 +16,10 @@ const GROUP4_FILES = [
   "apps/web/src/features/identity/IdentityManagementScreens.tsx",
   "apps/web/src/features/identity/AccessGovernancePages.tsx",
   "apps/web/src/features/identity/WorkspaceCollaborationPage.tsx",
-  "apps/web/src/features/desktop/TerminalGovernancePages.tsx",
+  "apps/web/src/features/desktop/terminal-shared.tsx",
+  "apps/web/src/features/desktop/TerminalFleetPages.tsx",
+  "apps/web/src/features/desktop/TerminalOperationsPages.tsx",
+  "apps/web/src/features/desktop/HeySenlyRecordsPages.tsx",
   "apps/web/src/features/opportunities/ReadinessPages.tsx",
   "apps/web/src/features/model_gateway/UsagePages.tsx",
 ];

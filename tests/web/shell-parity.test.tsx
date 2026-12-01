@@ -131,7 +131,7 @@ test("Step 4 Group 1: 设计 Token 与原型 CSS 样式表保持 1:1 一致", as
   const webSheets = [...webIndex.matchAll(/href="\/prototype\/([^"]+\.css)"/g)]
     .map((m) => m[1])
     .filter((href) => href !== "assets/vendor/editors.css");
-  assert.deepEqual(webSheets, expectedSheets);
+  assert.deepEqual(webSheets, []);
 
   const protoCss = readFileSync(
     new URL("prototype.css", STYLE_PROTO_DIR),

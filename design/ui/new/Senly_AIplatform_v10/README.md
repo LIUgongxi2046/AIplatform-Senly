@@ -4,12 +4,12 @@
 
 ## 打开
 
-- 下载 `Senly_AIplatform_v10_2026-11-08.html`，直接用浏览器打开。代码、样式、图标和IP已内嵌。
+- 下载上层目录的 `../Senly_AIplatform_v10_2026-11-08.html`，直接用浏览器打开。代码、样式、图标和IP已内嵌。
 - 源码包解压后打开 `index.html`；也可运行 `python3 -m http.server 4173 --bind 127.0.0.1` 后访问 `http://127.0.0.1:4173/`。
 
 第十稿使用独立工作记录键 `senly-html-v10-20261108`。各模块沿用原文件名以维持现有接口。当前页面、角色、对象地址与截图见[截图记录](../../../ui-v10-capture.json)，需求见[PRD V1.7.0](../../../PRD.md)，产品介绍见[HTML说明书](../../../../docs/Senly_产品功能说明书.html)。
 
-源码包内含 `baseline-evidence/v9/runtime` 的冻结运行基线，用于复现工具、评估和HeySenly的数据保持检查；无需另外下载旧稿。基线文件与原稿逐文件核对，当前应用入口仍为根目录 `index.html`。
+当前应用入口仍为根目录 `index.html`，历史版本基线记录与离线打包文件已随仓库清理移出源码树。
 
 ## 本轮范围
 
@@ -48,4 +48,4 @@ npm run build
 npm run test:portable
 ```
 
-构建输出 `dist/Senly_AIplatform_v10_2026-11-08.html`。2026-11-10的文档与截图检查使用真实Chromium页面，记录288个页面和7个补充场景。源码、单文件稿、截图及页面关系由[当前基线](../../../prd-prototype-baseline.json)和[逐页对应清单](../../../prd-prototype-map.csv)核查。真实音频、原生软件和外部系统按PRD相应验收条件验证。
+单文件构建产物对应 `../Senly_AIplatform_v10_2026-11-08.html`。2026-11-10的文档与截图检查使用真实Chromium页面，记录288个页面和7个补充场景。源码、单文件稿、截图及页面关系由[当前基线](../../../prd-prototype-baseline.json)和[逐页对应清单](../../../prd-prototype-map.csv)核查。真实音频、原生软件和外部系统按PRD相应验收条件验证。

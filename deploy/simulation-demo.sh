@@ -23,9 +23,17 @@ if (( ${#socket_dir} + 15 > 103 )); then
 fi
 run=$(mktemp -d "$PWD/.research_work/simulation-demo.XXXXXX")
 mkdir "$run/temp"
-db_port=55459
+db_port=${SENLY_DEMO_DB_PORT:-55459}
 api_port=$(env -i PATH="$PATH" .venv/bin/python -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')
-web_port=5199
+web_port=${SENLY_DEMO_WEB_PORT:-5199}
+web_host=${SENLY_DEMO_WEB_HOST:-localhost}
+bind_host=${SENLY_DEMO_BIND_HOST:-$web_host}
+for port_var in "$db_port" "$web_port"; do
+  if [[ ! "$port_var" =~ ^[1-9][0-9]*$ ]] || (( port_var < 1 || port_var > 65535 )); then
+    echo "SENLY_DEMO_DB_PORT 与 SENLY_DEMO_WEB_PORT 必须为 1-65535 的整数。" >&2
+    exit 1
+  fi
+done
 pgdata="$run/postgres"
 runtime_dir="$run/runtime"
 backend_origin="http://127.0.0.1:$api_port"
@@ -38,6 +46,7 @@ simulation_env=(
   "SENLY_IDENTITY_DATABASE_URL=postgresql+psycopg://senly_c08_identity@/senly_demo?host=$socket_dir&port=$db_port"
   "SENLY_C05_SIMULATION_OUTPUT=$runtime_dir" "SENLY_C05_WEB_BUILD=$web_build"
   "SENLY_C05_BACKEND_ORIGIN=$backend_origin"
+  "SENLY_DEMO_BIND_HOST=$bind_host"
 )
 platform_pid=
 pg_started=
@@ -65,7 +74,7 @@ pg_started=1
 "${simulation_env[@]}" .venv/bin/python -m alembic upgrade head > "$run/migrations.log" 2>&1
 "${simulation_env[@]}" .venv/bin/python -m deploy.database roles
 "${simulation_env[@]}" .venv/bin/python -m deploy.simulation --mode SIMULATED \
-  --port "$api_port" --web-origin "https://localhost:$web_port" --output "$runtime_dir" \
+  --port "$api_port" --web-origin "https://$web_host:$web_port" --output "$runtime_dir" \
   --preview-accounts --model-verification --demo-data > "$run/platform.log" 2>&1 &
 platform_pid=$!
 started_at=$SECONDS
@@ -88,5 +97,5 @@ done
 echo "本机账号文件 $runtime_dir/private/test-accounts.json"
 echo "模拟数据版本与对象编号 $runtime_dir/domain-fixture.json"
 printf '另一个终端在仓库根目录执行知识审核示例：.venv/bin/python -m deploy.knowledge_example %q\n' "$runtime_dir"
-echo "模拟平台入口 https://localhost:$web_port/#/L01"
-"${simulation_env[@]}" node tests/web/runtime-server.mjs
+echo "模拟平台入口 https://$web_host:$web_port/#/L01"
+"${simulation_env[@]}" node deploy/web-proxy.mjs

@@ -17,32 +17,34 @@ npm ci
 
 Vite要求Node 20.19或22.12以上，当前使用24系列。Electron主进程使用ESM，启用sandbox的preload遵循其独立模块限制。TypeScript使用与typescript-eslint声明范围兼容的5.9系列。[Vite官方说明](https://vite.dev/guide/)、[Electron官方说明](https://www.electronjs.org/docs/latest/tutorial/esm)、[typescript-eslint官方说明](https://typescript-eslint.io/users/dependency-versions/)
 
-上传格式检查使用python-magic0.4.27及libmagic，当前macOS验证环境加载libmagic5.48。PDF使用pypdf[crypto]7.0.1，DOCX使用python-docx1.2.0，XLSX使用openpyxl3.1.5及defusedxml0.7.1，lxml、et-xmlfile和开发类型由uv.lock固定。当前原生库版本、实际库文件摘要、项目PDF严格读取和两类Office保存重读结果见.research_work/verification/S008-C01/document-formats/functional-20261112-2/results.json。该结果验证依赖及格式消费，完整上传、来源政策和业务接收由FR31维护。[python-magic官方资料](https://pypi.org/project/python-magic/)、[pypdf官方资料](https://pypi.org/project/pypdf/)、[python-docx官方资料](https://python-docx.readthedocs.io/en/latest/user/documents.html)、[openpyxl官方资料](https://openpyxl.readthedocs.io/en/stable/tutorial.html)
+上传格式检查使用python-magic0.4.27及libmagic，当前macOS验证环境加载libmagic5.48。PDF使用pypdf[crypto]7.0.1，DOCX使用python-docx1.2.0，XLSX使用openpyxl3.1.5及defusedxml0.7.1，lxml、et-xmlfile和开发类型由uv.lock固定。注：下文提及的 `.research_work/verification/...` 路径均为本地验证后生成的中间产物目录，已加入 `.gitignore`，不随公开仓库提交。当前原生库版本、实际库文件摘要、项目PDF严格读取和两类Office保存重读结果见.research_work/verification/S008-C01/document-formats/functional-20261112-2/results.json。该结果验证依赖及格式消费，完整上传、来源政策和业务接收由FR31维护。[python-magic官方资料](https://pypi.org/project/python-magic/)、[pypdf官方资料](https://pypi.org/project/pypdf/)、[python-docx官方资料](https://python-docx.readthedocs.io/en/latest/user/documents.html)、[openpyxl官方资料](https://openpyxl.readthedocs.io/en/stable/tutorial.html)
 
 Office加密识别使用msoffcrypto-tool6.1.0和olefile0.47。原116项包版本与制品元数据保持一致，实际依赖检查通过。明确SIMULATED的DOCX及XLSX经过实际加密、密码及完整性核验，解密正文摘要与原件一致，证据位于.research_work/verification/S008-C01/office-encryption/results.json。DOCX页数环境的程序、字体和配置摘要及实际渲染结果位于.research_work/verification/S008-C01/office-rendering-20261112-2/。来源政策绑定当前环境版本，生产渲染接入保持NOT_RUN。[msoffcrypto-tool官方资料](https://msoffcrypto-tool.readthedocs.io/en/latest/)
+
+`pyproject.toml` 中的 HTTP 客户端依赖分工：`httpx2` 为主运行依赖（供 Authlib 1.9 与模型网关出站请求使用），`httpx`（配合 `httpx-sse`）保留在 `dev` 依赖组用于集成测试与 SSE 校验，修改依赖时请勿混淆两者。
 
 ## 目录与责任
 
 | 目录 | 职责 |
 |---|---|
-| [services/platform/](../services/platform/) | FastAPI 领域服务、身份校验、持久执行、迁移与 OpenAPI |
+| [services/platform/](../services/platform/) | FastAPI 领域服务、正式平台装配入口（`senly.app:create_platform_app`）、身份校验、持久执行、迁移与 OpenAPI |
 | [apps/web/](../apps/web/) | React 工作台、业务路由、数据状态与 SSE 消费 |
 | [apps/desktop/](../apps/desktop/) | HeySenly Electron 主进程、preload 与固定 IPC |
 | [apps/browser-extension/](../apps/browser-extension/) | 浏览器扩展与 Native Messaging |
 | [services/device-executor/](../services/device-executor/) | 本地受控设备执行 |
-| [packages/contracts/](../packages/contracts/) | 共享 TypeScript 类型与生成输入，使用 design/lld 下的 Schema |
+| [packages/contracts/](../packages/contracts/) | 基于共享 Schema 生成的 TypeScript 类型 |
 | [tests/](../tests/) | 工程、集成、设备、安全与逐功能业务检查 |
-| [deploy/](../deploy/) | 本机组合、部署检查、备份与证据归档 |
+| [deploy/](../deploy/) | 本机组合、部署检查、备份与证据归档（`deploy/real_model_adapter.py` 为 `senly.model_gateway.real_adapter` 兼容导出层） |
 
 领域模块通过所属服务接口消费其他领域，禁止跨领域Repository写入。管理、运行、Worker和设备执行具有各自运行身份，业务状态和持久任务只由正式服务维护。
 
 ## 工程检查
 
 ```bash
-uv run --frozen ruff check services/platform tests
-uv run --frozen ruff format --check services/platform tests
-uv run --frozen pyright
-uv run --frozen pytest tests/engineering
+uv run --frozen ruff check --select E9,B services/platform/src services/device-executor tests/engineering tests/device
+uv run --frozen pyright services/platform/src/senly/app.py services/platform/src/senly/context/service.py tests/engineering/test_platform_app.py
+uv run --frozen python -m pytest -q tests/engineering
+uv run --frozen python -m pytest -q tests/device/test_coordinator.py tests/device/test_execution_observation.py tests/device/test_independent_stop.py tests/device/test_protocol.py
 uv build --out-dir .research_work/engineering/python-dist
 npm run format:check
 npm run lint

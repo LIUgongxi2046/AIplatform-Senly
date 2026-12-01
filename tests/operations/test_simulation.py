@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -25,17 +26,13 @@ from deploy.simulation_cursor_keys import CursorConsumer, LEGACY_CURSOR_ORDER, r
 from tests.integration.cases.test_case_workbench import finance_profile
 
 
-_DEFAULT_LIBREOFFICE_CANDIDATE = Path(
-    "/Users/liuhaoxian/.cache/codex-runtimes/codex-primary-runtime/dependencies/"
-    "native/libreoffice-headless/libreoffice/LibreOfficeDev.app/Contents/MacOS/soffice"
-)
-
-
 def _resolve_office_render_assets(root: Path, environment: dict[str, str]) -> tuple[str, str]:
     executable = environment.get("SENLY_SIMULATED_DOCX_EXECUTABLE")
-    if not executable and _DEFAULT_LIBREOFFICE_CANDIDATE.is_file():
-        executable = str(_DEFAULT_LIBREOFFICE_CANDIDATE)
-        environment["SENLY_SIMULATED_DOCX_EXECUTABLE"] = executable
+    if not executable:
+        detected = shutil.which("soffice")
+        if detected and Path(detected).is_file():
+            executable = detected
+            environment["SENLY_SIMULATED_DOCX_EXECUTABLE"] = executable
     manifest = environment.get("SENLY_SIMULATED_DOCX_FONT_MANIFEST")
     default_manifest = (
         root / ".research_work/verification/S008-C01/office-rendering-20261112-2/fonts-manifest.json"

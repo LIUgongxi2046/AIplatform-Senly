@@ -1,0 +1,20 @@
+services:
+  senly-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: senly-demo:0.1.0
+    ports:
+      - "${SENLY_DEMO_WEB_PORT:-5199}:5199"
+    environment:
+      SENLY_DEMO_BIND_HOST: "0.0.0.0"
+      SENLY_DEMO_WEB_HOST: "localhost"
+      SENLY_DEMO_WEB_PORT: "5199"
+      SENLY_DEMO_SOCKET_DIR: "/var/run/senly-pg"
+      SENLY_DEMO_STARTUP_TIMEOUT_SECONDS: "${SENLY_DEMO_STARTUP_TIMEOUT_SECONDS:-600}"
+    volumes:
+      - senly_demo_work:/app/.research_work
+    restart: unless-stopped
+
+volumes:
+  senly_demo_work:

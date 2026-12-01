@@ -70,43 +70,43 @@ export const screens: ScreenModules = {
       default: module.CrossAppWorkPage,
     })),
   Y22: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./HeySenlyRecordsPages").then((module) => ({
       default: module.HeySenlyRecordsPage,
     })),
   Y23: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./HeySenlyRecordsPages").then((module) => ({
       default: module.HeySenlyRecordDetailPage,
     })),
   Z01: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./TerminalFleetPages").then((module) => ({
       default: module.TerminalDirectoryPage,
     })),
   Z02: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./TerminalFleetPages").then((module) => ({
       default: module.CompatibilityCertificationPage,
     })),
   Z03: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./TerminalFleetPages").then((module) => ({
       default: module.InstallUpdatePage,
     })),
   Z04: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./TerminalFleetPages").then((module) => ({
       default: module.TerminalDetailPage,
     })),
   Z05: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./TerminalOperationsPages").then((module) => ({
       default: module.TerminalRevokePage,
     })),
   Z06: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./TerminalOperationsPages").then((module) => ({
       default: module.TerminalDiagnosticsPage,
     })),
   Z07: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./TerminalOperationsPages").then((module) => ({
       default: module.TerminalUninstallPage,
     })),
   Z08: () =>
-    import("./TerminalGovernancePages").then((module) => ({
+    import("./TerminalOperationsPages").then((module) => ({
       default: module.TerminalCompatibilityMatrixPage,
     })),
 };

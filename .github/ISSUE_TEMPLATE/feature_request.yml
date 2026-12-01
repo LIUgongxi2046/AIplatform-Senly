@@ -1,0 +1,25 @@
+name: Feature or Connector Request / 功能与连接器建议
+description: 提出新功能建议、企业系统连接器需求或文档改进
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与需求背景
+      description: 描述希望解决的业务场景或工程痛点。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 预期涉及的模块（Web / FastAPI / CP01 / CP03 / HeySenly / 企业连接器）与交互方式。
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: 参与意愿
+      options:
+        - label: 我愿意协助提供接口样例或提交 PR

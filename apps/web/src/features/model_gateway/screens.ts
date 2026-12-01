@@ -4,28 +4,28 @@ import "./model-gateway.css";
 export const screens: ScreenModules = {
   M01: () => import("./ModelDirectoryPage"),
   M02: () =>
-    import("./ManagementPages").then((module) => ({
+    import("./ModelRegistrationPage").then((module) => ({
       default: module.ModelRegistrationPage,
     })),
   M03: () =>
-    import("./ManagementPages").then((module) => ({
+    import("./ModelVerificationPage").then((module) => ({
       default: module.ModelVerificationPage,
     })),
   M04: () => import("./ModelDetailPage"),
   M05: () =>
-    import("./ManagementPages").then((module) => ({
+    import("./ModelEnablePage").then((module) => ({
       default: module.ModelEnablePage,
     })),
   M06: () =>
-    import("./ManagementPages").then((module) => ({
+    import("./ModelLifecyclePages").then((module) => ({
       default: module.ModelExitPage,
     })),
   M07: () =>
-    import("./ManagementPages").then((module) => ({
+    import("./ModelLifecyclePages").then((module) => ({
       default: module.ModelDisablePage,
     })),
   M08: () =>
-    import("./ManagementPages").then((module) => ({
+    import("./ModelLifecyclePages").then((module) => ({
       default: module.CredentialRotationPage,
     })),
   U01: () =>

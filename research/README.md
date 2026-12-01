@@ -12,17 +12,16 @@
 | [公开资料下载目录](资料目录.md) | 每份资料的本地路径、来源、文件类型、页数与文本数量 | 查找下载资料 |
 | [机器可读目录](inventory.json) | URL、下载时间、SHA-256、commit、PDF 页数与文本检查结果 | 校验文件与追踪版本 |
 
-**已下载内容**
+**资料摘要与来源范围**
 
-共 71 份原始资料，约 62.9 MB；该数字不重复计算提取文本和元数据文件。其中六份 PDF 合计 165 页，分别为腾讯 ADP 产品简介、腾讯 ADP 英文入门指南、百度千帆 RAG 材料、用友 YonWork 产品折页、JDGenie 论文、MaxKB 历史产品介绍。
+公开仓库已移除第三方商业 PDF 与网页快照原文，仅保留开源组件文档与许可证快照（`research/library/opensource/`）以及完整的来源索引（[inventory.json](inventory.json)）。原始调研共统计 71 份公开资料，其中六份 PDF 合计 165 页，分别为腾讯 ADP 产品简介、腾讯 ADP 英文入门指南、百度千帆 RAG 材料、用友 YonWork 产品折页、JDGenie 论文、MaxKB 历史产品介绍。
 
 开源项目包括 Dify、Coze Studio、FastGPT、MaxKB、BISHENG、Astron Agent、RAGFlow、JoyAgent-JDGenie、Coze Loop、Langfuse。已保存 README、许可证和能够取得的部署／配置文档。保存的是调研文档与许可资料，源码、安装镜像、模型权重和企业业务数据不在本次下载范围。
 
 | 目录 | 内容 |
 |---|---|
-| research/library/pdf | 原始 PDF、逐页提取文本、来源与文件校验信息 |
-| research/library/web | 官方网页快照、正文文本、页面链接与来源信息 |
-| research/library/opensource | 固定 commit 的仓库文档与许可证 |
+| research/inventory.json | 全部调研资料的公开 URL、下载时间、SHA-256、commit 与文本校验摘要 |
+| research/library/opensource | 固定 commit 的开源仓库文档与许可证 |
 | research/scripts | 下载、校验与打包脚本 |
 | .research_work | 本地中间结果与依赖环境，已加入 .gitignore，未加入资料包 |
 

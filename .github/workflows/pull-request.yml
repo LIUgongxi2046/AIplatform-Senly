@@ -25,7 +25,7 @@ jobs:
           .research_work/credential-check/gitleaks git --redact=100 --max-archive-depth=2 --log-opts="$BASE_SHA..$HEAD_SHA"
   web:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
@@ -36,6 +36,34 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test --workspace @senly/web
       - run: npm run build
+      - run: node --check deploy/web-proxy.mjs tests/web/runtime-server.mjs
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: 安装系统依赖与固定版本 uv
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libmagic1
+          python3 -m pip install --break-system-packages uv==0.13.7
+      - name: 准备 Python 环境并执行工程与文档检查
+        run: |
+          mkdir -p .research_work/ci-temp
+          export TMPDIR="$PWD/.research_work/ci-temp"
+          uv python install 3.12.7
+          uv sync --frozen
+          uv run --frozen ruff check --select E9,B services/platform/src services/device-executor tests/engineering tests/device
+          uv run --frozen pyright services/platform/src/senly/app.py services/platform/src/senly/context/service.py services/platform/src/senly/tooling/transport.py services/platform/src/senly/tooling/seed.py services/platform/src/senly/cases/schemas.py services/platform/src/senly/cases/work_item_completions.py services/platform/src/senly/cases/notification_center.py tests/engineering/test_platform_app.py
+          uv run --frozen python -m pytest -q tests/engineering
+          uv run --frozen python -m pytest -q tests/device/test_coordinator.py tests/device/test_execution_observation.py tests/device/test_independent_stop.py tests/device/test_protocol.py
+          uv run --frozen python planning/validate_plan.py
+          uv run --frozen python design/validate_design_documents.py
+          bash -n deploy/simulation-demo.sh

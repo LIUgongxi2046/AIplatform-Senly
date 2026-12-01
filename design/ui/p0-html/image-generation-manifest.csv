@@ -1,3 +1,0 @@
-asset_id,generation_tool,prompt_summary,source_image_path,output_file_path
-ip-head,image_gen,保留用户指定图片左侧IP头部并去除全部文字和背景,assets/master/ip-head-source.png,assets/master/ip-head.png
-ip-welcome-master,image_gen,依据用户参考图提取同一精灵角色半身欢迎姿态，透明背景,assets/reference.png,assets/master/ip-welcome.png

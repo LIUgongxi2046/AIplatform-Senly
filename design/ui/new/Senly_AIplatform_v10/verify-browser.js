@@ -93,7 +93,7 @@ async (originalPage) => {
   await page.locator('dialog a[href="#I09"]').click();await page.waitForURL('**/#I09');
   interactions.push('全局搜索访问深层页面');
   await page.goto(base+'#K02');
-  await page.locator('#upload-file').setInputFiles('/Users/liuhaoxian/Downloads/我的/AI项目/AI中台/design/ui/design-system.md');
+  await page.locator('#upload-file').setInputFiles('design/ui/design-system.md');
   assert((await page.locator('#file-selection').innerText()).includes('design-system.md'),'资料文件选择');
   interactions.push('资料文件选择');
   await page.setViewportSize({width:390,height:844});await page.goto(base+'#H01');

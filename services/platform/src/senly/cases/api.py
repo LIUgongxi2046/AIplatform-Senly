@@ -1,31 +1,19 @@
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated, Any, Literal, Protocol
+from typing import Annotated, Any
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials
-from pydantic import (
-    AwareDatetime,
-    BaseModel,
-    ConfigDict,
-    Field,
-    JsonValue,
-    ValidationError,
-)
+from pydantic import BaseModel
 from sqlalchemy import MetaData, Table, insert, select, text, update
 from sqlalchemy.engine import Connection, RowMapping
 
 from senly.cases.completion import CompletionFacts, assert_can_complete
 from senly.cases.modes import (
     CASE_TYPES,
-    MODE_BY_CASE_TYPE,
-    CaseProfile,
-    DecisionRecord,
     FinanceDisposal,
-    FinanceDisposalItem,
     FinanceProfile,
     HrProfile,
     HrStage,
@@ -34,13 +22,46 @@ from senly.cases.modes import (
     ModeError,
     ProfileModel,
     ResourcePlanProfile,
-    delivery_next_status,
     next_status,
-    parse_profile,
     signatures_complete,
+)
+from senly.cases.notification_center import (
+    CaseNotificationCenter,
+    DeliveryUncertain,
+    NotificationTransport,
 )
 from senly.cases.notifications import CaseNotifications
 from senly.cases.reader import CaseReader
+from senly.cases.schemas import (
+    DELIVERY_TITLES,
+    EVENT_BY_OPERATION,
+    EVENT_TITLES,
+    BodyInput,
+    CaseAssignInput,
+    CaseOpenRequest,
+    CaseWorkbenchView,
+    CaseWorkItemSpec,
+    CountersignInput,
+    DecisionInput,
+    DisposalInput,
+    Mutation,
+    Mutator,
+    NotificationPage,
+    NotificationView,
+    ReceiptInput,
+    StageInput,
+    TimelineEntry,
+)
+from senly.cases.schemas import assign as _assign
+from senly.cases.schemas import case_view as _case_view
+from senly.cases.schemas import decision_record as _decision_record
+from senly.cases.schemas import handoff_view as _handoff_view
+from senly.cases.schemas import profile as _profile
+from senly.cases.schemas import project_state as _project_state
+from senly.cases.schemas import utc as _utc
+from senly.cases.schemas import validated as _validated
+from senly.cases.schemas import work_item_view as _work_item_view
+from senly.cases.work_item_completions import WorkItemCompletions
 from senly.contracts.case_models import (
     AcceptResourceInput,
     Authority,
@@ -60,266 +81,39 @@ from senly.identity.authorization import require_current_authorization
 from senly.identity.errors import IdentityFailure
 from senly.identity.models import AuthenticatedIdentity, TrustedExecutionContext
 from senly.identity.organizations import RetentionPolicySource
-from senly.runtime.cursors import CursorCodec
 
 type Authorize = Callable[
     [Request, UUID, str, HTTPAuthorizationCredentials | None],
     tuple[AuthenticatedIdentity, TrustedExecutionContext],
 ]
-EVENT_TITLES = {
-    "createCase": "新建事项",
-    "assignCase": "事项已分配",
-    "acceptCase": "事项已接收",
-    "returnCase": "事项已退回",
-    "decideCase": "事项处理决定已记录",
-    "disposeFinanceDifference": "财务差异处置已确认",
-    "recordHrStage": "人事服务进度已更新",
-    "recordCaseReceipt": "事项结果已接收",
-    "recordCountersign": "会签记录已保存",
-    "saveCaseBody": "事项正文已保存",
-    "completeCase": "事项已完成",
-    "reopenCase": "事项已重新开启",
-    "createWorkItem": "岗位任务已创建",
-    "completeWorkItem": "岗位任务已完成",
-}
-EVENT_BY_OPERATION = {
-    "createCase": "createCase",
-    "assignCase": "assignCase",
-    "acceptCase": "acceptCase",
-    "returnCase": "returnCase",
-    "decideCase": "decideCase",
-    "disposeFinanceDifference": "disposeFinanceDifference",
-    "recordHrStage": "recordHrStage",
-    "recordCaseReceipt": "recordCaseReceipt",
-    "recordCountersign": "recordCountersign",
-    "saveCaseBody": "saveCaseBody",
-    "completeCase": "completeCase",
-    "reopenCase": "reopenCase",
-}
-DELIVERY_TITLES = {
-    "Pending": "待送达",
-    "Delivered": "已送达",
-    "Received": "已阅读",
-    "Failed": "送达失败",
-    "Unknown": "送达结果未知",
-    "Cancelled": "已取消",
-}
 
-
-class CaseWorkItemSpec(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    owner_id: UUID
-    title: str = Field(min_length=1, max_length=200, pattern="\\S")
-    required: bool = True
-    deadline_at: AwareDatetime
-    predecessor_indexes: list[int] = []
-
-
-class CaseOpenRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    mode: Literal[
-        "reminder",
-        "investigation",
-        "resource_plan",
-        "multi_position",
-        "multi_organization",
-        "finance_discrepancy",
-        "hr_service",
-        "legal_material",
-    ]
-    title: str = Field(min_length=1, max_length=200, pattern="\\S")
-    business_key: str = Field(min_length=1, max_length=512, pattern="\\S")
-    owner_id: UUID
-    priority: str = Field(default="Medium", min_length=1, max_length=32)
-    deadline_at: AwareDatetime
-    receiver_role: str = Field(min_length=1, max_length=128)
-    source_refs: list[str] = Field(min_length=1)
-    source_case_ref: str | None = Field(default=None, max_length=256)
-    completion_rule_id: UUID | None = None
-    profile: CaseProfile
-    work_items: list[CaseWorkItemSpec] = []
-
-
-class CaseAssignInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    receiver_id: UUID
-    receiver_role: str = Field(min_length=1, max_length=128)
-    deadline_at: AwareDatetime
-    reason: str = Field(min_length=1, max_length=2000, pattern="\\S")
-
-
-class DecisionInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    decision: Literal["confirm", "return_materials", "hold"]
-    reason: str = Field(min_length=1, max_length=2000, pattern="\\S")
-    verified: bool
-    result_refs: list[str] = []
-    conclusion: str | None = Field(default=None, max_length=2000)
-    selected_plan: str | None = Field(default=None, max_length=200)
-    supplement_request: str | None = Field(default=None, max_length=2000)
-    quality_state: Literal["Pending", "Passed", "Failed"] | None = None
-
-
-class DisposalInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    explanation: str = Field(min_length=1, max_length=2000, pattern="\\S")
-    evidence_refs: list[str] = Field(min_length=1)
-    approval_ref: str = Field(min_length=1, max_length=256)
-    items: list[FinanceDisposalItem] = Field(min_length=1)
-    reason: str = Field(min_length=1, max_length=2000, pattern="\\S")
-
-
-class StageInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    stage: str = Field(min_length=1, max_length=128)
-    owner_id: UUID
-    result: str = Field(min_length=1, max_length=500)
-    deadline_at: AwareDatetime
-    process_ref: str | None = Field(default=None, max_length=256)
-    evidence_refs: list[str] = []
-
-
-class ReceiptInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    result_refs: list[str] = Field(min_length=1)
-    reason: str = Field(min_length=1, max_length=2000, pattern="\\S")
-
-
-class CountersignInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    role: str = Field(min_length=1, max_length=128)
-    material_version: str = Field(min_length=1, max_length=64)
-    decision: Literal["Approved", "Rejected", "Returned"]
-    evidence_refs: list[str] = Field(min_length=1)
-    reason: str = Field(min_length=1, max_length=2000, pattern="\\S")
-
-
-class BodyInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    body: str = Field(max_length=20000)
-    reason: str = Field(min_length=1, max_length=2000, pattern="\\S")
-
-
-class TimelineEntry(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    entry_id: UUID
-    at: AwareDatetime
-    kind: str
-    actor_id: UUID
-    title: str
-    detail: str
-    status: str
-
-
-class NotificationView(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    environment_id: UUID
-    organization_id: UUID
-    notification_id: UUID
-    version: str
-    created_at: AwareDatetime
-    updated_at: AwareDatetime
-    case_id: UUID
-    event_id: UUID
-    event_type: str
-    recipient_id: UUID
-    purpose: str
-    status: str
-    title: str
-    delivery_ref: str | None
-    receipt_ref: str | None
-
-
-class NotificationPage(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    items: list[NotificationView]
-    next_cursor: str | None
-    as_of: AwareDatetime
-
-
-class CaseWorkbenchView(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    case: CaseView
-    mode: str | None
-    profile: dict[str, Any] | None
-    work_items: list[WorkItemView]
-    handoffs: list[HandoffView]
-    notifications: list[NotificationView]
-    timeline: list[TimelineEntry]
-    allowed_actions: list[str]
-    can_read_work_items: bool
-    can_read_handoffs: bool
-
-
-@dataclass
-class Mutation:
-    status: str
-    profile: ProfileModel | None
-    title: str
-    detail: str
-    event_type: str
-    acceptance_ref: UUID | None = None
-    recipients: set[UUID] = field(default_factory=set[UUID])
-    evidence_refs: list[str] = field(default_factory=list[str])
-    source_ref: str | None = None
-    source_event_key: str | None = None
-
-
-type Mutator = Callable[[RowMapping, ProfileModel | None, datetime], Mutation]
-
-
-def _utc(value: datetime) -> datetime:
-    return value.astimezone(UTC)
-
-
-def _project_state(state: Any) -> dict[str, Any]:
-    return {name: state.get(name) for name in BusinessState.model_fields}
-
-
-def _case_view(row: Mapping[Any, Any], run_ids: list[UUID] | None = None) -> CaseView:
-    document: dict[str, Any] = {}
-    for name in CaseView.model_fields:
-        if name == "run_ids":
-            continue
-        value = row[name]
-        if isinstance(value, datetime):
-            value = _utc(value)
-        if name == "business_state":
-            value = _project_state(value)
-        document[name] = value
-    document["version"] = str(row["version"])
-    document["run_ids"] = run_ids or []
-    return CaseView.model_validate(document)
-
-
-def _profile(value: dict[str, Any] | None, case_type: str) -> ProfileModel | None:
-    if value is None:
-        return None
-    mode = MODE_BY_CASE_TYPE.get(case_type)
-    if mode is None:
-        return None
-    try:
-        return parse_profile(mode, value)
-    except ModeError as error:
-        raise IdentityFailure(409, error.code, str(error)) from error
-
-
-def _work_item_view(row: Mapping[Any, Any]) -> WorkItemView:
-    document = {
-        name: _utc(row[name]) if isinstance(row[name], datetime) else row[name]
-        for name in WorkItemView.model_fields
-    }
-    document["version"] = str(row["version"])
-    return WorkItemView.model_validate(document)
-
-
-def _handoff_view(row: Mapping[Any, Any]) -> HandoffView:
-    document = {
-        name: _utc(row[name]) if isinstance(row[name], datetime) else row[name]
-        for name in HandoffView.model_fields
-    }
-    document["version"] = str(row["version"])
-    return HandoffView.model_validate(document)
+__all__ = [
+    "Authorize",
+    "BodyInput",
+    "CaseAssignInput",
+    "CaseNotificationCenter",
+    "CaseOpenRequest",
+    "CaseWorkbench",
+    "CaseWorkbenchView",
+    "CaseWorkItemSpec",
+    "CountersignInput",
+    "DELIVERY_TITLES",
+    "DecisionInput",
+    "DeliveryUncertain",
+    "DisposalInput",
+    "EVENT_BY_OPERATION",
+    "EVENT_TITLES",
+    "Mutation",
+    "Mutator",
+    "NotificationPage",
+    "NotificationTransport",
+    "NotificationView",
+    "ReceiptInput",
+    "StageInput",
+    "TimelineEntry",
+    "WorkItemCompletions",
+    "install_case_api",
+]
 
 
 class CaseWorkbench:
@@ -1735,663 +1529,6 @@ class CaseWorkbench:
                 "set_config('senly.organization_id',:organization,true)"
             ),
             {"environment": str(environment_id), "organization": str(organization_id)},
-        )
-
-
-def _assign(target: object, name: str, value: Any) -> None:
-    setattr(target, name, value)
-
-
-def _validated[ModelT: BaseModel](model: type[ModelT], value: object) -> ModelT:
-    try:
-        return model.model_validate(value)
-    except ValidationError as error:
-        raise IdentityFailure(422, "CASE_INPUT_INVALID", "请求不符合当前事项输入要求") from error
-
-
-def _decision_record(request: DecisionInput, decision_ref: UUID, now: datetime) -> DecisionRecord:
-    return DecisionRecord(
-        decision=request.decision,
-        reason=request.reason,
-        verified=request.verified,
-        result_refs=request.result_refs,
-        decided_at=now,
-        decision_ref=decision_ref,
-    )
-
-
-class WorkItemCompletions:
-    def __init__(
-        self, reader: CaseReader, audit: AuditStore, policies: RetentionPolicySource
-    ) -> None:
-        self.reader = reader
-        self.audit = audit
-        self.policies = policies
-        self.notifications = CaseNotifications(reader.engine)
-        metadata = MetaData(schema="cases")
-        self.command = Table("command", metadata, autoload_with=reader.engine)
-        self.revision = Table("resource_revision", metadata, autoload_with=reader.engine)
-
-    def complete(
-        self,
-        item_id: UUID,
-        request: CompleteResourceInput,
-        key: str,
-        expected_version: str | None,
-        authenticated: AuthenticatedIdentity,
-        context: TrustedExecutionContext,
-    ) -> WorkItemView:
-        if expected_version is None:
-            raise IdentityFailure(428, "WORK_ITEM_VERSION_REQUIRED", "处理需要当前If-Match版本")
-        if not key.strip():
-            raise IdentityFailure(422, "IDEMPOTENCY_KEY_INVALID", "请求标识需要有效内容")
-        document = request.model_dump(mode="json")
-        digest = parameter_digest(
-            {"resource_id": str(item_id), "expected_version": expected_version, "input": document}
-        )
-        item = self.reader.tables["work-items"]
-        case_table = self.reader.tables["cases"]
-        with self.reader.engine.begin() as connection:
-            connection.execute(
-                text(
-                    "SELECT set_config('senly.environment_id',:environment,true),"
-                    "set_config('senly.organization_id',:organization,true)"
-                ),
-                {
-                    "environment": str(context.environment_id),
-                    "organization": str(context.organization_id),
-                },
-            )
-            require_current_authorization(
-                connection,
-                self.reader.store,
-                self.reader.authority,
-                context,
-                item_id,
-                "work_item.complete",
-                restricted_locks=True,
-                authenticated_identity=authenticated,
-            )
-            condition = (
-                (item.c.environment_id == context.environment_id)
-                & (item.c.organization_id == context.organization_id)
-                & (item.c.work_item_id == item_id)
-            )
-            current = (
-                connection.execute(select(item).where(condition).with_for_update())
-                .mappings()
-                .one_or_none()
-            )
-            if current is None:
-                raise IdentityFailure(404, "CASE_RESOURCE_UNAVAILABLE", "当前范围没有对应岗位任务")
-            prior = (
-                connection.execute(
-                    select(self.command).where(
-                        self.command.c.environment_id == context.environment_id,
-                        self.command.c.organization_id == context.organization_id,
-                        self.command.c.executor_id == context.executor_id,
-                        self.command.c.operation == "completeWorkItem",
-                        self.command.c.idempotency_key == key,
-                    )
-                )
-                .mappings()
-                .one_or_none()
-            )
-            if prior is not None:
-                if prior["parameter_hash"] != digest:
-                    raise IdentityFailure(409, "IDEMPOTENCY_CONFLICT", "原请求对应不同处理内容")
-                return _work_item_view(prior["response"])
-            if str(current["version"]) != expected_version:
-                raise IdentityFailure(409, "WORK_ITEM_VERSION_CONFLICT", "岗位任务版本已经变化")
-            if current["owner_id"] != context.executor_id:
-                raise IdentityFailure(
-                    403, "WORK_ITEM_RECEIVER_REQUIRED", "岗位任务需要当前责任人处理"
-                )
-            if current["status"] != "InProgress":
-                raise IdentityFailure(409, "WORK_ITEM_STATE_CONFLICT", "岗位任务尚未接收或已经结束")
-            now = datetime.now(UTC)
-            policy = self.policies.current(context)
-            if (
-                policy.environment_id != context.environment_id
-                or policy.organization_id != context.organization_id
-                or not policy.source_ref.strip()
-                or not policy.valid_from <= now < policy.valid_until
-            ):
-                raise IdentityFailure(503, "AUDIT_POLICY_UNAVAILABLE", "当前审计保留政策无效")
-            receipt_id = uuid4()
-            version = int(current["version"]) + 1
-            values = {
-                **{
-                    name: _utc(current[name])
-                    if isinstance(current[name], datetime)
-                    else current[name]
-                    for name in WorkItemView.model_fields
-                },
-                "version": str(version),
-                "updated_at": now,
-                "status": "Completed",
-                "result_ref": request.result_refs[0].root,
-            }
-            view = WorkItemView.model_validate(values)
-            payload = view.model_dump(mode="json")
-            connection.execute(
-                update(item)
-                .where(condition)
-                .values(
-                    version=version,
-                    updated_at=now,
-                    status="Completed",
-                    result_ref=request.result_refs[0].root,
-                    receipt_ref=receipt_id,
-                )
-            )
-            connection.execute(
-                insert(self.revision).values(
-                    environment_id=context.environment_id,
-                    organization_id=context.organization_id,
-                    case_id=current["case_id"],
-                    resource_kind="work_item",
-                    resource_id=item_id,
-                    version=version,
-                    payload={
-                        **payload,
-                        "completion": document,
-                        "receipt_ref": str(receipt_id),
-                    },
-                    actor_id=context.executor_id,
-                    recorded_at=now,
-                )
-            )
-            connection.execute(
-                insert(self.command).values(
-                    environment_id=context.environment_id,
-                    organization_id=context.organization_id,
-                    command_id=uuid4(),
-                    version=1,
-                    created_at=now,
-                    created_by=context.executor_id,
-                    updated_at=now,
-                    case_id=current["case_id"],
-                    executor_id=context.executor_id,
-                    operation="completeWorkItem",
-                    idempotency_key=key,
-                    parameter_hash=digest,
-                    resource_id=item_id,
-                    result_version=version,
-                    response=payload,
-                )
-            )
-            case = (
-                connection.execute(
-                    select(case_table).where(
-                        case_table.c.environment_id == context.environment_id,
-                        case_table.c.organization_id == context.organization_id,
-                        case_table.c.case_id == current["case_id"],
-                    )
-                )
-                .mappings()
-                .one()
-            )
-            evidence = dict.fromkeys(
-                [policy.source_ref, *(reference.root for reference in request.result_refs)]
-            )
-            self.audit.append(
-                connection,
-                context,
-                AuditEventDraft(
-                    event_id=receipt_id,
-                    resource_id=item_id,
-                    event_type="completeWorkItem",
-                    run_id=None,
-                    step_id=None,
-                    trace_id=None,
-                    span_id=None,
-                    parent_span_id=None,
-                    occurred_at=now,
-                    object_ref="urn:senly:cases:work-item:" + str(item_id),
-                    object_version=str(version),
-                    outcome=Outcome.Succeeded,
-                    evidence_refs=[EvidenceRef(root=root) for root in evidence],
-                    retention_policy_id=policy.retention_policy_id,
-                    correction_of=None,
-                    correction_reason=None,
-                    integrity_state=IntegrityState.Complete,
-                ),
-            )
-            self.notifications.enqueue_case(
-                connection,
-                context,
-                current["case_id"],
-                int(case["version"]),
-                {current["owner_id"], current["created_by"], case["owner_id"]},
-                receipt_id,
-                "completeWorkItem",
-                now,
-                source_ref="urn:senly:cases:work-item:"
-                + str(item_id)
-                + ":version:"
-                + str(version),
-                source_event_key="completeWorkItem:" + str(item_id) + ":" + str(version),
-            )
-            return view
-
-
-class DeliveryUncertain(Exception):
-    pass
-
-
-class NotificationTransport(Protocol):
-    def send(self, notification: NotificationView) -> str: ...
-
-
-class CaseNotificationCenter:
-    def __init__(
-        self,
-        reader: CaseReader,
-        cursors: CursorCodec,
-        audit: AuditStore,
-        policies: RetentionPolicySource,
-    ) -> None:
-        self.reader = reader
-        self.cursors = cursors
-        self.audit = audit
-        self.policies = policies
-        metadata = MetaData(schema="cases")
-        self.outbox = Table("notification_outbox", metadata, autoload_with=reader.engine)
-        self.events = Table("business_event", metadata, autoload_with=reader.engine)
-        self.command = Table("command", metadata, autoload_with=reader.engine)
-
-    def list(
-        self,
-        status: str | None,
-        limit: int,
-        cursor: str | None,
-        authenticated: AuthenticatedIdentity,
-        context: TrustedExecutionContext,
-    ) -> NotificationPage:
-        if not 1 <= limit <= 100:
-            raise IdentityFailure(422, "NOTIFICATION_LIMIT_INVALID", "列表数量超出允许范围")
-        filters: dict[str, JsonValue] = {"status": status} if status else {}
-        digest = parameter_digest(
-            {
-                "resource": "notifications",
-                "filters": filters,
-                "limit": limit,
-                "purpose": context.purpose,
-                "grant_id": str(context.grant_id),
-            }
-        )
-        page = None if cursor is None else self.cursors.decode_page(cursor, context, digest)
-        as_of = datetime.now(UTC) if page is None else page.as_of
-        with self.reader.engine.begin() as connection:
-            connection.execute(
-                text(
-                    "SELECT set_config('senly.environment_id',:environment,true),"
-                    "set_config('senly.organization_id',:organization,true)"
-                ),
-                {
-                    "environment": str(context.environment_id),
-                    "organization": str(context.organization_id),
-                },
-            )
-            require_current_authorization(
-                connection,
-                self.reader.store,
-                self.reader.authority,
-                context,
-                context.organization_id,
-                "notification.read",
-                restricted_locks=True,
-                authenticated_identity=authenticated,
-            )
-            statement = select(self.outbox).where(
-                self.outbox.c.environment_id == context.environment_id,
-                self.outbox.c.organization_id == context.organization_id,
-                self.outbox.c.recipient_id == context.executor_id,
-                self.outbox.c.created_at <= as_of,
-            )
-            if status:
-                if status not in DELIVERY_TITLES:
-                    raise IdentityFailure(422, "NOTIFICATION_STATUS_INVALID", "通知状态未登记")
-                statement = statement.where(self.outbox.c.status == status)
-            if page is not None:
-                statement = statement.where(
-                    self.outbox.c.created_at <= page.created_at,
-                    self.outbox.c.notification_id < page.run_id,
-                )
-            rows = (
-                connection.execute(
-                    statement.order_by(
-                        self.outbox.c.created_at.desc(), self.outbox.c.notification_id.desc()
-                    ).limit(limit + 1)
-                )
-                .mappings()
-                .all()
-            )
-            items = [self._view(connection, row) for row in rows[:limit]]
-            next_cursor = None
-            if len(rows) > limit:
-                last = rows[limit - 1]
-                next_cursor = self.cursors.page(
-                    context, digest, last["created_at"], last["notification_id"], as_of
-                )
-            return NotificationPage(items=items, next_cursor=next_cursor, as_of=as_of)
-
-    def get(
-        self,
-        notification_id: UUID,
-        authenticated: AuthenticatedIdentity,
-        context: TrustedExecutionContext,
-    ) -> NotificationView:
-        with self.reader.engine.begin() as connection:
-            self._scope(connection, context)
-            require_current_authorization(
-                connection,
-                self.reader.store,
-                self.reader.authority,
-                context,
-                context.organization_id,
-                "notification.read",
-                restricted_locks=True,
-                authenticated_identity=authenticated,
-            )
-            row = self._row(connection, context, notification_id)
-            if row is None or row["recipient_id"] != context.executor_id:
-                raise IdentityFailure(404, "NOTIFICATION_UNAVAILABLE", "当前范围没有对应通知")
-            return self._view(connection, row)
-
-    def acknowledge(
-        self,
-        notification_id: UUID,
-        key: str,
-        expected_version: str | None,
-        authenticated: AuthenticatedIdentity,
-        context: TrustedExecutionContext,
-    ) -> NotificationView:
-        if expected_version is None:
-            raise IdentityFailure(428, "NOTIFICATION_VERSION_REQUIRED", "处理需要当前If-Match版本")
-        if not key.strip() or len(key) > 128:
-            raise IdentityFailure(422, "IDEMPOTENCY_KEY_INVALID", "请求标识需要有效内容")
-        digest = parameter_digest(
-            {"resource_id": str(notification_id), "expected_version": expected_version}
-        )
-        with self.reader.engine.begin() as connection:
-            self._scope(connection, context)
-            require_current_authorization(
-                connection,
-                self.reader.store,
-                self.reader.authority,
-                context,
-                context.organization_id,
-                "notification.read",
-                restricted_locks=True,
-                authenticated_identity=authenticated,
-            )
-            row = self._row(connection, context, notification_id)
-            if row is None or row["recipient_id"] != context.executor_id:
-                raise IdentityFailure(404, "NOTIFICATION_UNAVAILABLE", "当前范围没有对应通知")
-            prior = (
-                connection.execute(
-                    select(self.command).where(
-                        self.command.c.environment_id == context.environment_id,
-                        self.command.c.organization_id == context.organization_id,
-                        self.command.c.executor_id == context.executor_id,
-                        self.command.c.operation == "readNotification",
-                        self.command.c.idempotency_key == key,
-                    )
-                )
-                .mappings()
-                .one_or_none()
-            )
-            if prior is not None:
-                if prior["parameter_hash"] != digest:
-                    raise IdentityFailure(409, "IDEMPOTENCY_CONFLICT", "原请求对应不同通知")
-                return NotificationView.model_validate(prior["response"])
-            if str(row["version"]) != expected_version:
-                raise IdentityFailure(409, "NOTIFICATION_VERSION_CONFLICT", "通知版本已经变化")
-            if row["status"] != "Delivered":
-                raise IdentityFailure(409, "NOTIFICATION_STATE_CONFLICT", "通知尚未送达")
-            now = datetime.now(UTC)
-            audit_id = uuid4()
-            receipt_ref = "urn:senly:audit:event:" + str(audit_id)
-            version = int(row["version"]) + 1
-            connection.execute(
-                update(self.outbox)
-                .where(
-                    self.outbox.c.environment_id == context.environment_id,
-                    self.outbox.c.organization_id == context.organization_id,
-                    self.outbox.c.notification_id == notification_id,
-                )
-                .values(version=version, updated_at=now, status="Received", receipt_ref=receipt_ref)
-            )
-            updated = {
-                **dict(row),
-                "version": version,
-                "updated_at": now,
-                "status": "Received",
-                "receipt_ref": receipt_ref,
-            }
-            view = self._view(connection, updated)
-            connection.execute(
-                insert(self.command).values(
-                    environment_id=context.environment_id,
-                    organization_id=context.organization_id,
-                    command_id=uuid4(),
-                    version=1,
-                    created_at=now,
-                    created_by=context.executor_id,
-                    updated_at=now,
-                    case_id=row["case_id"],
-                    executor_id=context.executor_id,
-                    operation="readNotification",
-                    idempotency_key=key,
-                    parameter_hash=digest,
-                    resource_id=notification_id,
-                    result_version=version,
-                    response=view.model_dump(mode="json"),
-                )
-            )
-            policy = self._policy(context, now)
-            self._audit(
-                connection,
-                context,
-                notification_id,
-                audit_id,
-                "readNotification",
-                version,
-                now,
-                policy,
-                [receipt_ref],
-            )
-            return view
-
-    def deliver(
-        self,
-        notification_id: UUID,
-        transport: NotificationTransport,
-        context: TrustedExecutionContext,
-    ) -> NotificationView:
-        with self.reader.engine.begin() as connection:
-            self._scope(connection, context)
-            row = self._row(connection, context, notification_id)
-            if row is None:
-                raise IdentityFailure(404, "NOTIFICATION_UNAVAILABLE", "当前范围没有对应通知")
-            view = self._view(connection, row)
-            if row["status"] != "Pending":
-                raise IdentityFailure(409, "NOTIFICATION_STATE_CONFLICT", "通知不在待送达状态")
-        try:
-            delivery_ref = transport.send(view)
-        except DeliveryUncertain as error:
-            self._finish_delivery(notification_id, "Unknown", None, context)
-            raise DeliveryUncertain("通知送达结果未知，只能查询原请求") from error
-        except Exception:
-            self._finish_delivery(notification_id, "Failed", None, context)
-            raise
-        return self._finish_delivery(notification_id, "Delivered", delivery_ref, context)
-
-    def delivery_state(
-        self, notification_id: UUID, context: TrustedExecutionContext
-    ) -> NotificationView:
-        with self.reader.engine.connect() as connection:
-            self._scope(connection, context)
-            row = self._row(connection, context, notification_id)
-            if row is None:
-                raise IdentityFailure(404, "NOTIFICATION_UNAVAILABLE", "当前范围没有对应通知")
-            return self._view(connection, row)
-
-    def _finish_delivery(
-        self,
-        notification_id: UUID,
-        status: str,
-        delivery_ref: str | None,
-        context: TrustedExecutionContext,
-    ) -> NotificationView:
-        with self.reader.engine.begin() as connection:
-            self._scope(connection, context)
-            row = self._row(connection, context, notification_id, lock=True)
-            if row is None:
-                raise IdentityFailure(404, "NOTIFICATION_UNAVAILABLE", "当前范围没有对应通知")
-            delivery_next_status(row["status"], status)
-            if status == "Delivered" and not delivery_ref:
-                raise ValueError("送达结果需要回执引用")
-            now = datetime.now(UTC)
-            version = int(row["version"]) + 1
-            connection.execute(
-                update(self.outbox)
-                .where(
-                    self.outbox.c.environment_id == context.environment_id,
-                    self.outbox.c.organization_id == context.organization_id,
-                    self.outbox.c.notification_id == notification_id,
-                )
-                .values(version=version, updated_at=now, status=status, delivery_ref=delivery_ref)
-            )
-            policy = self._policy(context, now)
-            audit_id = uuid4()
-            self._audit(
-                connection,
-                context,
-                notification_id,
-                audit_id,
-                "deliverNotification",
-                version,
-                now,
-                policy,
-                [delivery_ref] if delivery_ref else [],
-            )
-            return self._view(
-                connection,
-                {
-                    **dict(row),
-                    "version": version,
-                    "updated_at": now,
-                    "status": status,
-                    "delivery_ref": delivery_ref,
-                },
-            )
-
-    def _row(
-        self,
-        connection: Connection,
-        context: TrustedExecutionContext,
-        notification_id: UUID,
-        lock: bool = False,
-    ) -> RowMapping | None:
-        statement = select(self.outbox).where(
-            self.outbox.c.environment_id == context.environment_id,
-            self.outbox.c.organization_id == context.organization_id,
-            self.outbox.c.notification_id == notification_id,
-        )
-        if lock:
-            statement = statement.with_for_update()
-        return connection.execute(statement).mappings().one_or_none()
-
-    def _view(self, connection: Connection, row: Mapping[Any, Any]) -> NotificationView:
-        event_type = "caseEvent"
-        value = connection.scalar(
-            select(self.events.c.event_type).where(
-                self.events.c.environment_id == row["environment_id"],
-                self.events.c.organization_id == row["organization_id"],
-                self.events.c.event_id == row["event_id"],
-            )
-        )
-        if value is not None:
-            event_type = str(value)
-        return NotificationView(
-            environment_id=row["environment_id"],
-            organization_id=row["organization_id"],
-            notification_id=row["notification_id"],
-            version=str(row["version"]),
-            created_at=_utc(row["created_at"]),
-            updated_at=_utc(row["updated_at"]),
-            case_id=row["case_id"],
-            event_id=row["event_id"],
-            event_type=event_type,
-            recipient_id=row["recipient_id"],
-            purpose=row["purpose"],
-            status=row["status"],
-            title=EVENT_TITLES.get(event_type, "事项通知") + " · " + DELIVERY_TITLES[row["status"]],
-            delivery_ref=row["delivery_ref"],
-            receipt_ref=row["receipt_ref"],
-        )
-
-    def _policy(self, context: TrustedExecutionContext, now: datetime) -> Any:
-        policy = self.policies.current(context)
-        if (
-            policy.environment_id != context.environment_id
-            or policy.organization_id != context.organization_id
-            or not policy.source_ref.strip()
-            or not policy.valid_from <= now < policy.valid_until
-        ):
-            raise IdentityFailure(503, "AUDIT_POLICY_UNAVAILABLE", "当前审计保留政策无效")
-        return policy
-
-    def _audit(
-        self,
-        connection: Connection,
-        context: TrustedExecutionContext,
-        notification_id: UUID,
-        event_id: UUID,
-        operation: str,
-        version: int,
-        now: datetime,
-        policy: Any,
-        evidence: Sequence[str],
-    ) -> None:
-        roots = dict.fromkeys([policy.source_ref, *evidence])
-        self.audit.append(
-            connection,
-            context,
-            AuditEventDraft(
-                event_id=event_id,
-                resource_id=notification_id,
-                event_type=operation,
-                run_id=None,
-                step_id=None,
-                trace_id=None,
-                span_id=None,
-                parent_span_id=None,
-                occurred_at=now,
-                object_ref="urn:senly:cases:notification:" + str(notification_id),
-                object_version=str(version),
-                outcome=Outcome.Succeeded,
-                evidence_refs=[EvidenceRef(root=root) for root in roots],
-                retention_policy_id=policy.retention_policy_id,
-                correction_of=None,
-                correction_reason=None,
-                integrity_state=IntegrityState.Complete,
-            ),
-        )
-
-    def _scope(self, connection: Connection, context: TrustedExecutionContext) -> None:
-        connection.execute(
-            text(
-                "SELECT set_config('senly.environment_id',:environment,true),"
-                "set_config('senly.organization_id',:organization,true)"
-            ),
-            {
-                "environment": str(context.environment_id),
-                "organization": str(context.organization_id),
-            },
         )
 
 
