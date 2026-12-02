@@ -50,7 +50,7 @@ dev = [
   "types-Authlib>=1.8,<2",
   "httpx-sse==0.4.3",
   "pglast==8.7",
-  "types-openpyxl==3.1.5.20261017",
+  "types-openpyxl==3.1.5.20261122",
 ]
 
 [build-system]
