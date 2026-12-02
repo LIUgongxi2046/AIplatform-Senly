@@ -33,6 +33,8 @@ dependencies = [
   "msoffcrypto-tool==6.1.0",
   "langgraph==1.2.24",
   "langsmith==0.16.0",
+  "markdown-it-py>=3,<5",
+  "httpx==0.28.1",
 ]
 
 [dependency-groups]
@@ -44,11 +46,9 @@ dev = [
   "boto3-stubs-lite[s3]>=1.35,<2",
   "types-jsonschema>=4.23,<5",
   "datamodel-code-generator>=0.62,<1",
-  "markdown-it-py>=3,<5",
   "Flask>=3.1,<4",
   "types-Authlib>=1.8,<2",
   "httpx-sse==0.4.3",
-  "httpx==0.28.1",
   "pglast==8.7",
   "types-openpyxl==3.1.5.20261017",
 ]

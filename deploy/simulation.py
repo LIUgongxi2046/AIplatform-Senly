@@ -3,7 +3,6 @@ import asyncio
 import fcntl
 import hashlib
 import hmac
-import importlib
 import json
 import os
 import secrets
@@ -391,6 +390,7 @@ from senly.model_gateway.real_adapter import (
     seed_default_test_models,
 )
 from deploy.simulation_cursor_keys import CursorConsumer, restore_cursor_keys
+from deploy.simulation_fulfillment_support import SimulatedDocumentSource
 from deploy.simulation_model_verification import (
     SUBJECT as MODEL_VERIFICATION_SUBJECT,
 )
@@ -399,9 +399,7 @@ from deploy.simulation_model_verification import (
     register_verification_budget,
     verification_input,
 )
-from deploy.simulation_triggers import PluginBinding, TriggerConfiguration, TriggerCredentials
-from tests.acceptance.fulfillment_support import SimulatedDocumentSource
-from tests.acceptance.operations_support import (
+from deploy.simulation_operations_support import (
     CASE_IDS,
     SimulatedApprovalAuthority,
     SimulatedInventorySource,
@@ -409,6 +407,8 @@ from tests.acceptance.operations_support import (
     approval_payload,
     recommendation_patch,
 )
+from deploy.simulation_run_scenario import scenario as build_run_scenario
+from deploy.simulation_triggers import PluginBinding, TriggerConfiguration, TriggerCredentials
 
 
 class SimulationApprovalAuthority(SimulatedApprovalAuthority):
@@ -851,8 +851,7 @@ def run(settings: SimulationSettings) -> None:
         and checkpoint.content_configuration is None
     ):
         raise ValueError("恢复配置与原内容组合不一致")
-    module = importlib.import_module("tests.acceptance.S008-FR12.test_run_service")
-    scenario = cast(Scenario, module.scenario)
+    scenario = cast(Scenario, build_run_scenario)
     if checkpoint is None:
         signing_key = RSAKey.generate_key(2048, parameters={"kid": str(uuid4()), "alg": "RS256"})
         identity_context = identity_environment(

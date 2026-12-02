@@ -12,6 +12,10 @@ RUN ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci
 
 COPY packages/contracts packages/contracts
 COPY apps/web apps/web
+COPY design/lld design/lld
+COPY design/prd-prototype-map.csv design/prd-prototype-map.csv
+COPY design/ui/new/Senly_AIplatform_v10/tokens.json design/ui/new/Senly_AIplatform_v10/tokens.json
+COPY design/ui/new/Senly_AIplatform_v10/assets/vendor design/ui/new/Senly_AIplatform_v10/assets/vendor
 
 RUN npm run build --workspace @senly/web
 
@@ -30,6 +34,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
       curl \
       libmagic1 \
+      libstdc++6 \
       openssl \
     && rm -rf /var/lib/apt/lists/*
 

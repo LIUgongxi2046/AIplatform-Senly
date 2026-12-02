@@ -54,6 +54,11 @@ def main():
     args = parser.parse_args()
     private = args.runtime / "private"
     accounts = json.loads((private / "test-accounts.json").read_bytes())
+    state = json.loads((args.runtime / "joint-state.json").read_bytes())
+    origin = httpx.URL(state["web_origin"])
+    if origin.scheme != "https" or origin.host != "localhost" or origin.port is None:
+        raise ValueError("模拟平台入口地址无效，请核对本次运行目录")
+    base_url = str(origin).rstrip("/")
     tls = ssl.create_default_context(cafile=str(private / "localhost-cert.pem"))
     body = (Path(__file__).resolve().parents[1] / "LICENSE").read_text(encoding="utf-8")
     source = "https://www.apache.org/licenses/LICENSE-2.0.txt"
@@ -61,14 +66,19 @@ def main():
     today = datetime.now(UTC).date()
     key = "senly-license-demo/" + today.isoformat() + "/" + digest[:16]
     api = "/api/v1/knowledge"
+
     def check_origin(request):
-        if (request.url.scheme, request.url.host, request.url.port) != ("https", "localhost", 5199):
+        if (request.url.scheme, request.url.host, request.url.port) != (
+            origin.scheme,
+            origin.host,
+            origin.port,
+        ):
             raise ValueError("本机登录跳转到了其他服务，请核对本次运行目录")
 
     with ExitStack() as clients:
         def client():
             return clients.enter_context(httpx.Client(
-                base_url="https://localhost:5199", verify=tls, trust_env=False, timeout=30,
+                base_url=base_url, verify=tls, trust_env=False, timeout=30,
                 event_hooks={"request": [check_origin]},
             ))
 

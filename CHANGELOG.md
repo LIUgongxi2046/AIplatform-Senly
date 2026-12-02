@@ -23,6 +23,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - 更新 `CONTRIBUTING.md` 与 `docs/engineering.md`，区分外部贡献者最小检查流程与内部协作规范。
 - 模块化整理超长核心文件并保持对外导出兼容：`services/platform/src/senly/tooling/service.py`（分离出 `transport.py`、`seed.py`）、`services/platform/src/senly/cases/api.py`（分离出 `schemas.py`、`work_item_completions.py`、`notification_center.py`）、`apps/web/src/features/model_gateway/ManagementPages.tsx`（分离出 `management-shared.tsx` 与 4 个页面模块并更新 `screens.ts`）以及 `apps/web/src/features/desktop/TerminalGovernancePages.tsx`（分离出 `terminal-shared.tsx`、`TerminalFleetPages.tsx`、`TerminalOperationsPages.tsx`、`HeySenlyRecordsPages.tsx` 并更新 `screens.ts`）。
 
+### Fixed
+
+- 修复 `Dockerfile` 的 `web-builder` 阶段缺少复制 Vite 构建所需的 `design/lld`、`design/prd-prototype-map.csv`、`design/ui/new/Senly_AIplatform_v10/tokens.json` 与 `assets/vendor`，并在 `runtime` 阶段补充 `libstdc++6`。
+- 将运行时直接依赖的 `markdown-it-py` 与 `httpx` 从开发依赖组移入 `pyproject.toml` 的 `[project].dependencies` 并同步 `uv.lock`，确保容器 `uv sync --frozen --no-dev` 可正常启动。
+- 将 `deploy/simulation.py` 依赖的 `tests/acceptance/` 模拟支持模块（`SimulatedDocumentSource`、运营数据源及 `RunService` 场景构建）分离到 `deploy/simulation_fulfillment_support.py`、`deploy/simulation_operations_support.py` 与 `deploy/simulation_run_scenario.py`（保留 `tests/acceptance/` 兼容导出），使容器镜像无需携带测试目录或 `pytest` 即可正常启动。
+- 同步修正 `docker-compose.yml` 自定义 `SENLY_DEMO_WEB_PORT` 的容器端口映射与环境变量一致性，以及 `deploy/knowledge_example.py` 从 `joint-state.json` 动态读取 `web_origin` 端口。
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

@@ -61,7 +61,7 @@ jobs:
           uv python install 3.12.7
           uv sync --frozen
           uv run --frozen ruff check --select E9,B services/platform/src services/device-executor tests/engineering tests/device
-          uv run --frozen pyright services/platform/src/senly/app.py services/platform/src/senly/context/service.py services/platform/src/senly/tooling/transport.py services/platform/src/senly/tooling/seed.py services/platform/src/senly/cases/schemas.py services/platform/src/senly/cases/work_item_completions.py services/platform/src/senly/cases/notification_center.py tests/engineering/test_platform_app.py
+          uv run --frozen pyright services/platform/src/senly/app.py services/platform/src/senly/context/service.py services/platform/src/senly/tooling/transport.py services/platform/src/senly/tooling/seed.py services/platform/src/senly/cases/schemas.py services/platform/src/senly/cases/work_item_completions.py services/platform/src/senly/cases/notification_center.py deploy/simulation_fulfillment_support.py deploy/simulation_operations_support.py deploy/simulation_run_scenario.py tests/engineering/test_platform_app.py tests/engineering/test_docker_packaging.py
           uv run --frozen python -m pytest -q tests/engineering
           uv run --frozen python -m pytest -q tests/device/test_coordinator.py tests/device/test_execution_observation.py tests/device/test_independent_stop.py tests/device/test_protocol.py
           uv run --frozen python planning/validate_plan.py
