@@ -1,0 +1,801 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:senly:lld:governance-upgrade:1.8.0",
+  "title": "Senly V1.8.0 治理升级增量共享类型",
+  "$defs": {
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,8})?$"
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "IdentifierCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "NonEmptyText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "HarnessProfileStatus": {
+      "enum": ["Draft", "Validating", "ReviewPending", "Published", "Canary", "Active", "Disabled"]
+    },
+    "OfflineGateStatus": {
+      "enum": ["Pending", "Passed", "Failed"]
+    },
+    "HookMountPoint": {
+      "enum": ["InputAdmission", "BeforeModelSend", "PreToolUse", "BeforeLocalInput", "PostToolUse", "BeforeAdoption"]
+    },
+    "HookDecision": {
+      "enum": ["Allow", "Ask", "Deny"]
+    },
+    "HookAstComparator": {
+      "enum": ["eq", "ne", "gt", "gte", "lt", "lte", "in", "contains"]
+    },
+    "HookAstScalar": {
+      "type": ["string", "number", "boolean", "null"]
+    },
+    "HookAstNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "children"],
+          "properties": {
+            "op": { "enum": ["all", "any"] },
+            "children": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": { "$ref": "#/$defs/HookAstNode" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "child"],
+          "properties": {
+            "op": { "const": "not" },
+            "child": { "$ref": "#/$defs/HookAstNode" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "field", "comparator", "value"],
+          "properties": {
+            "op": { "const": "cmp" },
+            "field": {
+              "type": "string",
+              "pattern": "^(plugin|budget|tool|params|store|device|session|proposal|source|output|unit|approval|schema)\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$"
+            },
+            "comparator": { "$ref": "#/$defs/HookAstComparator" },
+            "value": {
+              "oneOf": [
+                { "$ref": "#/$defs/HookAstScalar" },
+                { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/HookAstScalar" } }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "HarnessProfileRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id", "environment_id", "organization_id", "code", "name", "revision", "version",
+        "status", "offline_gate_status", "canary_pct", "max_turns", "max_tool_calls", "max_wall_sec",
+        "no_progress_limit", "context_token_budget", "sandbox_profile_id", "hook_policy_ids",
+        "bound_application_count", "created_by", "created_at", "updated_at"
+      ],
+      "properties": {
+        "profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "code": { "$ref": "#/$defs/IdentifierCode" },
+        "name": { "$ref": "#/$defs/NonEmptyText" },
+        "revision": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "status": { "$ref": "#/$defs/HarnessProfileStatus" },
+        "offline_gate_status": { "$ref": "#/$defs/OfflineGateStatus" },
+        "canary_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "max_turns": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "max_tool_calls": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "max_wall_sec": { "type": "integer", "minimum": 10, "maximum": 3600 },
+        "no_progress_limit": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "context_token_budget": { "type": "integer", "minimum": 1000, "maximum": 2000000 },
+        "sandbox_profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "hook_policy_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+        },
+        "bound_application_count": { "type": "integer", "minimum": 0 },
+        "created_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "created_at": { "$ref": "#/$defs/Timestamp" },
+        "updated_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "HarnessProfilePatchInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 2,
+      "required": ["expected_version"],
+      "properties": {
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "canary_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "max_turns": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "max_tool_calls": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "max_wall_sec": { "type": "integer", "minimum": 10, "maximum": 3600 },
+        "no_progress_limit": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "context_token_budget": { "type": "integer", "minimum": 1000, "maximum": 2000000 },
+        "sandbox_profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      }
+    },
+    "HookPolicyDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id", "environment_id", "organization_id", "code", "name", "mount_point",
+        "priority", "scope", "mandatory", "decision", "ast", "enabled", "version", "updated_at"
+      ],
+      "properties": {
+        "policy_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "code": { "$ref": "#/$defs/IdentifierCode" },
+        "name": { "$ref": "#/$defs/NonEmptyText" },
+        "mount_point": { "$ref": "#/$defs/HookMountPoint" },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "scope": { "enum": ["ENTERPRISE_MANDATORY", "ORG_POLICY", "APP_TEMPLATE"] },
+        "mandatory": { "type": "boolean" },
+        "decision": { "$ref": "#/$defs/HookDecision" },
+        "ast": { "$ref": "#/$defs/HookAstNode" },
+        "enabled": { "type": "boolean" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "updated_at": { "$ref": "#/$defs/Timestamp" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "scope": { "const": "ENTERPRISE_MANDATORY" } } },
+          "then": { "properties": { "mandatory": { "const": true } } }
+        }
+      ]
+    },
+    "HookDecisionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id", "environment_id", "organization_id", "run_id", "step_id",
+        "mount_point", "policy_id", "policy_version", "decision", "reason_code",
+        "audit_event_id", "latency_ms", "recorded_at"
+      ],
+      "properties": {
+        "record_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "mount_point": { "$ref": "#/$defs/HookMountPoint" },
+        "policy_id": { "type": ["string", "null"], "format": "uuid" },
+        "policy_version": { "type": ["string", "null"], "pattern": "^[1-9][0-9]*$" },
+        "decision": { "$ref": "#/$defs/HookDecision" },
+        "reason_code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "audit_event_id": { "type": ["string", "null"], "format": "uuid" },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "recorded_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "SandboxProfileDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sandbox_profile_id", "environment_id", "code", "runtime_kind", "image_digest", "cpu_millicores", "memory_mib", "network_policy", "timeout_sec", "enabled"],
+      "properties": {
+        "sandbox_profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "code": { "$ref": "#/$defs/IdentifierCode" },
+        "runtime_kind": { "enum": ["OSS07_GVISOR_PY312", "OSS07_GVISOR_DOC", "OSS07_GVISOR_NODE"] },
+        "image_digest": { "$ref": "#/$defs/Sha256Hex" },
+        "cpu_millicores": { "type": "integer", "minimum": 250, "maximum": 16000 },
+        "memory_mib": { "type": "integer", "minimum": 256, "maximum": 65536 },
+        "network_policy": { "enum": ["EGRESS_DENY", "ALLOWLIST_ONLY"] },
+        "timeout_sec": { "type": "integer", "minimum": 10, "maximum": 1800 },
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "SandboxExecutionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job_id", "environment_id", "organization_id", "sandbox_profile_id", "run_id", "step_id", "exit_code", "cleanup_status", "started_at", "finished_at"],
+      "properties": {
+        "job_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "sandbox_profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "exit_code": { "type": ["integer", "null"] },
+        "cleanup_status": { "enum": ["Pending", "Cleaned", "CleanupFailed"] },
+        "started_at": { "$ref": "#/$defs/Timestamp" },
+        "finished_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "TrajectoryStepObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_index", "step_id", "node_name", "mount_point", "hook_decision", "observation_digest", "summary"],
+      "properties": {
+        "step_index": { "type": "integer", "minimum": 1 },
+        "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "node_name": { "$ref": "#/$defs/NonEmptyText" },
+        "mount_point": { "oneOf": [{ "$ref": "#/$defs/HookMountPoint" }, { "type": "null" }] },
+        "hook_decision": { "$ref": "#/$defs/HookDecision" },
+        "observation_digest": { "$ref": "#/$defs/Sha256Hex" },
+        "summary": { "$ref": "#/$defs/NonEmptyText" }
+      }
+    },
+    "TrajectorySnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_id", "environment_id", "organization_id", "run_id", "profile_id", "profile_revision", "final_status", "total_tokens", "snapshot_checksum", "steps", "recorded_at"],
+      "properties": {
+        "snapshot_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "profile_revision": { "type": "string", "minLength": 1 },
+        "final_status": { "enum": ["Succeeded", "Failed", "Rejected", "Expired", "Cancelled"] },
+        "total_tokens": { "type": "integer", "minimum": 0 },
+        "snapshot_checksum": { "$ref": "#/$defs/Sha256Hex" },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/TrajectoryStepObservation" } },
+        "recorded_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "TrajectoryReplayRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_id", "target_profile_id", "fix_tool_observations"],
+      "properties": {
+        "snapshot_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "target_profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "fix_tool_observations": { "type": "boolean" }
+      }
+    },
+    "TrajectoryReplayDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["replay_id", "snapshot_id", "base_profile_id", "target_profile_id", "external_write_count", "token_delta", "step_diffs", "completed_at"],
+      "properties": {
+        "replay_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "snapshot_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "base_profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "target_profile_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "external_write_count": { "const": 0 },
+        "token_delta": { "type": "integer" },
+        "step_diffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step_index", "diff_kind", "base_summary", "replay_summary"],
+            "properties": {
+              "step_index": { "type": "integer", "minimum": 1 },
+              "diff_kind": { "enum": ["MATCHED", "CHANGED", "BLOCKED"] },
+              "base_summary": { "$ref": "#/$defs/NonEmptyText" },
+              "replay_summary": { "$ref": "#/$defs/NonEmptyText" }
+            }
+          }
+        },
+        "completed_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "OnlineEvalRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule_id", "environment_id", "organization_id", "application_id", "sample_rate_pct", "daily_token_budget", "used_tokens_today", "enabled", "version"],
+      "properties": {
+        "rule_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "application_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "sample_rate_pct": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "daily_token_budget": { "type": "integer", "minimum": 1000 },
+        "used_tokens_today": { "type": "integer", "minimum": 0 },
+        "enabled": { "type": "boolean" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "GoldenSampleCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_id", "environment_id", "organization_id", "source_run_id", "score", "sanitized_confirmed", "sanitized_input_preview", "expected_behavior", "target_dataset_id", "target_draft_revision", "status", "version"],
+      "properties": {
+        "candidate_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "source_run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "score": { "$ref": "#/$defs/DecimalString" },
+        "sanitized_confirmed": { "const": true },
+        "sanitized_input_preview": { "$ref": "#/$defs/NonEmptyText" },
+        "expected_behavior": { "$ref": "#/$defs/NonEmptyText" },
+        "target_dataset_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "target_draft_revision": { "type": ["string", "null"] },
+        "status": { "enum": ["SanitizedCandidate", "ApprovedForDataset", "Rejected"] },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "CandidateReviewInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_version", "decision", "expected_behavior"],
+      "properties": {
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "decision": { "enum": ["ApprovedForDataset", "Rejected"] },
+        "expected_behavior": { "$ref": "#/$defs/NonEmptyText" }
+      }
+    },
+    "PropertyDataType": {
+      "enum": ["uuid", "string", "integer", "decimal", "boolean", "date", "datetime", "json_object", "legacy_text"]
+    },
+    "SensitivityLevel": {
+      "enum": ["PUBLIC", "ORG_SCOPED", "CONFIDENTIAL"]
+    },
+    "StrongTypedProperty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field_name", "data_type", "unit", "is_primary_key", "is_temporal", "sensitivity_level", "source_column"],
+      "properties": {
+        "field_name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "data_type": { "$ref": "#/$defs/PropertyDataType" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "is_primary_key": { "type": "boolean" },
+        "is_temporal": { "type": "boolean" },
+        "sensitivity_level": { "$ref": "#/$defs/SensitivityLevel" },
+        "source_column": { "$ref": "#/$defs/NonEmptyText" }
+      }
+    },
+    "ObjectTypeDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_type_id", "environment_id", "organization_id", "code", "name", "mode", "revision", "version", "implements_interfaces", "properties", "status"],
+      "properties": {
+        "object_type_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "code": { "$ref": "#/$defs/IdentifierCode" },
+        "name": { "$ref": "#/$defs/NonEmptyText" },
+        "mode": { "enum": ["StrongTyped", "LegacyTextReadonly"] },
+        "revision": { "type": "string", "minLength": 1 },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "implements_interfaces": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/IdentifierCode" } },
+        "properties": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/StrongTypedProperty" } },
+        "status": { "enum": ["Draft", "Published", "Disabled"] }
+      }
+    },
+    "LinkTypeDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["link_type_id", "environment_id", "organization_id", "code", "source_object_type_id", "target_object_type_id", "cardinality", "version", "status"],
+      "properties": {
+        "link_type_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "code": { "$ref": "#/$defs/IdentifierCode" },
+        "source_object_type_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "target_object_type_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "cardinality": { "enum": ["ONE_TO_ONE", "ONE_TO_MANY", "MANY_TO_ONE", "MANY_TO_MANY"] },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "status": { "enum": ["Draft", "Published", "Disabled"] }
+      }
+    },
+    "InterfaceDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interface_id", "environment_id", "code", "name", "required_fields", "version"],
+      "properties": {
+        "interface_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "code": { "$ref": "#/$defs/IdentifierCode" },
+        "name": { "$ref": "#/$defs/NonEmptyText" },
+        "required_fields": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/StrongTypedProperty" } },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "ActionTypeDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_type_id", "environment_id", "organization_id", "code", "target_object_type_id", "input_schema", "requires_approval", "version", "status"],
+      "properties": {
+        "action_type_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "code": { "$ref": "#/$defs/IdentifierCode" },
+        "target_object_type_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "input_schema": { "type": "object" },
+        "requires_approval": { "type": "boolean" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "status": { "enum": ["Draft", "Published", "Disabled"] }
+      }
+    },
+    "OntologyPack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pack_id", "version", "schema_standard", "contains_credentials", "object_types", "link_types", "interfaces", "action_types", "package_digest"],
+      "properties": {
+        "pack_id": { "$ref": "#/$defs/IdentifierCode" },
+        "version": { "type": "string", "minLength": 1 },
+        "schema_standard": { "const": "senly-ontology-v2" },
+        "contains_credentials": { "const": false },
+        "object_types": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ObjectTypeDefinition" } },
+        "link_types": { "type": "array", "items": { "$ref": "#/$defs/LinkTypeDefinition" } },
+        "interfaces": { "type": "array", "items": { "$ref": "#/$defs/InterfaceDefinition" } },
+        "action_types": { "type": "array", "items": { "$ref": "#/$defs/ActionTypeDefinition" } },
+        "package_digest": { "$ref": "#/$defs/Sha256Hex" }
+      }
+    },
+    "SecurityMarkingRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["marking_id", "environment_id", "organization_id", "target_scope", "target_ref", "allowed_roles", "deny_policy", "version"],
+      "properties": {
+        "marking_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "target_scope": { "enum": ["OBJECT", "PROPERTY", "LINK"] },
+        "target_ref": { "$ref": "#/$defs/NonEmptyText" },
+        "allowed_roles": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/IdentifierCode" } },
+        "deny_policy": { "enum": ["REDACT_FIELD", "DENY_403_TRUNCATE"] },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "SecuritySimulationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["persona_code", "object_type_id"],
+      "properties": {
+        "persona_code": { "$ref": "#/$defs/IdentifierCode" },
+        "object_type_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }
+      }
+    },
+    "SecuritySimulationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["persona_code", "object_type_id", "visible_fields", "redacted_fields", "cross_link_allowed", "denial_code"],
+      "properties": {
+        "persona_code": { "$ref": "#/$defs/IdentifierCode" },
+        "object_type_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "visible_fields": { "type": "array", "items": { "type": "string" } },
+        "redacted_fields": { "type": "array", "items": { "type": "string" } },
+        "cross_link_allowed": { "type": "boolean" },
+        "denial_code": { "type": ["string", "null"] }
+      }
+    },
+    "LineageEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edge_id", "environment_id", "organization_id", "upstream_kind", "upstream_id", "upstream_revision", "downstream_kind", "downstream_id", "downstream_revision", "revalidation_state"],
+      "properties": {
+        "edge_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "upstream_kind": { "enum": ["SOURCE", "PRODUCT", "ONTOLOGY", "RULE", "PLUGIN"] },
+        "upstream_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "upstream_revision": { "type": "string", "minLength": 1 },
+        "downstream_kind": { "enum": ["PRODUCT", "ONTOLOGY", "PLUGIN", "SKILL", "WORKFLOW", "APPLICATION"] },
+        "downstream_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "downstream_revision": { "type": "string", "minLength": 1 },
+        "revalidation_state": { "enum": ["VALID", "REVALIDATION_REQUIRED"] }
+      }
+    },
+    "ActionProposalState": {
+      "enum": ["Staged", "RuleValidated", "ApprovalPending", "Approved", "Dispatching", "Verified", "Unknown", "Rejected", "Failed", "Expired"]
+    },
+    "ActionProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id", "environment_id", "organization_id", "run_id", "step_id",
+        "action_type_ref", "target_object_id", "staged_source_version", "current_source_version",
+        "business_key", "params_digest", "parameters", "precheck_status", "state",
+        "approver_id", "wait_id", "cp03_action_id", "source_receipt_ref", "version", "created_at", "updated_at"
+      ],
+      "properties": {
+        "proposal_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "run_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "step_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "action_type_ref": { "$ref": "#/$defs/IdentifierCode" },
+        "target_object_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "staged_source_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "current_source_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "business_key": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "params_digest": { "$ref": "#/$defs/Sha256Hex" },
+        "parameters": { "type": "object" },
+        "precheck_status": { "enum": ["Passed", "Failed"] },
+        "state": { "$ref": "#/$defs/ActionProposalState" },
+        "approver_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "wait_id": { "type": ["string", "null"], "format": "uuid" },
+        "cp03_action_id": { "type": ["string", "null"], "format": "uuid" },
+        "source_receipt_ref": { "type": ["string", "null"] },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "created_at": { "$ref": "#/$defs/Timestamp" },
+        "updated_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "ActionProposalDecisionInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_version", "decision", "reason"],
+      "properties": {
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "decision": { "enum": ["Approved", "Rejected"] },
+        "reason": { "type": ["string", "null"], "maxLength": 2000 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "decision": { "const": "Rejected" } } },
+          "then": { "properties": { "reason": { "type": "string", "minLength": 1, "pattern": "\\S" } } }
+        }
+      ]
+    },
+    "QueryOntologyGraphInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_type_ref", "filters", "property_fields", "as_of"],
+      "properties": {
+        "object_type_ref": { "$ref": "#/$defs/IdentifierCode" },
+        "filters": { "type": "object", "maxProperties": 20 },
+        "property_fields": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" } },
+        "as_of": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "QueryOntologyGraphOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_type_ref", "records", "redacted_fields", "evidence_state"],
+      "properties": {
+        "object_type_ref": { "$ref": "#/$defs/IdentifierCode" },
+        "records": { "type": "array", "items": { "type": "object" } },
+        "redacted_fields": { "type": "array", "items": { "type": "string" } },
+        "evidence_state": { "enum": ["COMPLETE", "PARTIAL_REDACTED", "EMPTY"] }
+      }
+    },
+    "TraverseOntologyLinksInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_object_id", "start_version", "link_type_refs", "max_depth"],
+      "properties": {
+        "start_object_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "start_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "link_type_refs": { "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": { "$ref": "#/$defs/IdentifierCode" } },
+        "max_depth": { "type": "integer", "minimum": 1, "maximum": 4 }
+      }
+    },
+    "TraverseOntologyLinksOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paths", "truncated_reasons", "evidence_state"],
+      "properties": {
+        "paths": { "type": "array", "items": { "type": "object" } },
+        "truncated_reasons": { "type": "array", "items": { "type": "string" } },
+        "evidence_state": { "enum": ["COMPLETE", "SCOPE_TRUNCATED", "EMPTY"] }
+      }
+    },
+    "StageOntologyActionInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_type_ref", "target_object_id", "expected_version", "parameters", "reason"],
+      "properties": {
+        "action_type_ref": { "$ref": "#/$defs/IdentifierCode" },
+        "target_object_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "parameters": { "type": "object" },
+        "reason": { "$ref": "#/$defs/NonEmptyText" }
+      }
+    },
+    "StageOntologyActionOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposal_id", "state", "staged_source_version", "business_key"],
+      "properties": {
+        "proposal_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "state": { "$ref": "#/$defs/ActionProposalState" },
+        "staged_source_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "business_key": { "type": "string", "minLength": 1 }
+      }
+    },
+    "PluginPackageStatus": {
+      "enum": ["Draft", "Scanning", "ScanFailed", "ReviewPending", "Published", "Revoked"]
+    },
+    "PluginInstallationState": {
+      "enum": ["Installing", "Active", "DriftBlocked", "EmergencyDisabled", "Uninstalled"]
+    },
+    "PluginManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plugin_code", "version", "entrypoint", "skill_refs", "mcp_tool_refs", "context_profile_ref", "ontology_deps", "outbound_allowlist", "rfc8785_digest"],
+      "properties": {
+        "plugin_code": { "$ref": "#/$defs/IdentifierCode" },
+        "version": { "type": "string", "minLength": 1 },
+        "entrypoint": { "const": "SKILL.md" },
+        "skill_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/IdentifierCode" } },
+        "mcp_tool_refs": { "type": "array", "items": { "$ref": "#/$defs/IdentifierCode" } },
+        "context_profile_ref": { "$ref": "#/$defs/IdentifierCode" },
+        "ontology_deps": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "outbound_allowlist": { "type": "array", "items": { "type": "string", "format": "uri" } },
+        "rfc8785_digest": { "$ref": "#/$defs/Sha256Hex" }
+      }
+    },
+    "PluginPackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plugin_id", "environment_id", "organization_id", "category", "name", "status", "visibility_scope", "manifest", "signature", "submitted_by", "reviewed_by", "version"],
+      "properties": {
+        "plugin_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "category": { "enum": ["StarterPack", "OrgPrivate", "PendingReview"] },
+        "name": { "$ref": "#/$defs/NonEmptyText" },
+        "status": { "$ref": "#/$defs/PluginPackageStatus" },
+        "visibility_scope": { "enum": ["PLATFORM_ALL", "ORG_ONLY", "ROLE_SCOPED"] },
+        "manifest": { "$ref": "#/$defs/PluginManifest" },
+        "signature": { "type": "string", "minLength": 1 },
+        "submitted_by": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "reviewed_by": { "type": ["string", "null"], "format": "uuid" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "PluginScanIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issue_id", "plugin_id", "rule_code", "severity", "target_path", "detail", "fixed"],
+      "properties": {
+        "issue_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "plugin_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "rule_code": { "enum": ["SCHEMA_STRICT_OBJECT", "TOOL_DESC_INJECTION", "FORBIDDEN_SHELL_SQL_HTTP", "ALLOWLIST_VIOLATION", "ENTRYPOINT_SKILL_MD"] },
+        "severity": { "enum": ["BLOCKING", "PASS"] },
+        "target_path": { "$ref": "#/$defs/NonEmptyText" },
+        "detail": { "$ref": "#/$defs/NonEmptyText" },
+        "fixed": { "type": "boolean" }
+      }
+    },
+    "PluginInstallation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["installation_id", "environment_id", "organization_id", "plugin_id", "plugin_version", "canary_pct", "state", "rollback_version", "credential_binding_id", "version"],
+      "properties": {
+        "installation_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "plugin_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "plugin_version": { "type": "string", "minLength": 1 },
+        "canary_pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "state": { "$ref": "#/$defs/PluginInstallationState" },
+        "rollback_version": { "type": ["string", "null"] },
+        "credential_binding_id": { "type": ["string", "null"], "format": "uuid" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" }
+      }
+    },
+    "PluginInstallRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plugin_id", "target_organization_id", "canary_pct"],
+      "properties": {
+        "plugin_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "target_organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "canary_pct": { "type": "integer", "minimum": 5, "maximum": 100 }
+      }
+    },
+    "EmergencyDisableRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_version", "scope", "reason"],
+      "properties": {
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "scope": { "enum": ["GLOBAL", "ORGANIZATION"] },
+        "reason": { "$ref": "#/$defs/NonEmptyText" }
+      }
+    },
+    "McpDriftRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["drift_id", "environment_id", "organization_id", "installation_id", "mcp_service_id", "mcp_service_name", "drift_kind", "baseline_digest", "remote_digest", "diffs", "status", "detected_at"],
+      "properties": {
+        "drift_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "installation_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "mcp_service_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "mcp_service_name": { "$ref": "#/$defs/NonEmptyText" },
+        "drift_kind": { "enum": ["TOOL_ADDED_REMOVED", "SCHEMA_CHANGED", "DESCRIPTION_TAMPERED", "DISCOVERY_UNAVAILABLE"] },
+        "baseline_digest": { "$ref": "#/$defs/Sha256Hex" },
+        "remote_digest": { "$ref": "#/$defs/Sha256Hex" },
+        "diffs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["change_type", "path", "detail"],
+            "properties": {
+              "change_type": { "enum": ["add", "del", "mod"] },
+              "path": { "$ref": "#/$defs/NonEmptyText" },
+              "detail": { "$ref": "#/$defs/NonEmptyText" }
+            }
+          }
+        },
+        "status": { "enum": ["DriftBlocked", "Active", "EmergencyDisabled"] },
+        "detected_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "McpDriftDecisionInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_version", "decision", "reason"],
+      "properties": {
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "decision": { "enum": ["APPROVE_BASELINE", "REVOKE_SERVICE"] },
+        "reason": { "$ref": "#/$defs/NonEmptyText" }
+      }
+    },
+    "CredentialBrokerBindingInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_version", "plugin_id", "token_endpoint", "delegated_scopes", "client_id", "client_secret"],
+      "properties": {
+        "expected_version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "plugin_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "token_endpoint": { "type": "string", "format": "uri" },
+        "delegated_scopes": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "client_id": { "$ref": "#/$defs/IdentifierCode" },
+        "client_secret": { "type": "string", "minLength": 8, "maxLength": 512 }
+      }
+    },
+    "CredentialBrokerBindingView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["binding_id", "environment_id", "organization_id", "plugin_id", "token_endpoint", "delegated_scopes", "client_id", "secret_mask", "kms_key_ref", "version", "updated_at"],
+      "properties": {
+        "binding_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "environment_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "plugin_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "token_endpoint": { "type": "string", "format": "uri" },
+        "delegated_scopes": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "client_id": { "$ref": "#/$defs/IdentifierCode" },
+        "secret_mask": { "type": "string", "pattern": "^sec_•+[A-Za-z0-9*]{4}$" },
+        "kms_key_ref": { "$ref": "#/$defs/NonEmptyText" },
+        "version": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/Version" },
+        "updated_at": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "PluginMetricSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plugin_id", "call_count", "p95_ms", "error_rate_pct", "hook_deny_rate_pct", "oauth_failures", "circuit_state"],
+      "properties": {
+        "plugin_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "call_count": { "type": "integer", "minimum": 0 },
+        "p95_ms": { "type": "integer", "minimum": 0 },
+        "error_rate_pct": { "$ref": "#/$defs/DecimalString" },
+        "hook_deny_rate_pct": { "$ref": "#/$defs/DecimalString" },
+        "oauth_failures": { "type": "integer", "minimum": 0 },
+        "circuit_state": { "enum": ["Closed", "HalfOpen", "Open", "EmergencyDisabled"] }
+      }
+    }
+  }
+}

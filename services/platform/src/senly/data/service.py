@@ -66,6 +66,7 @@ from senly.data.models import (
 from senly.governance.audit import AuditEventDraft, AuditStore
 from senly.identity.models import TrustedExecutionContext
 from senly.identity.organizations import RetentionPolicySource
+from senly.ontology.governance_store import mark_dependency_revalidation
 
 PrincipalName = Callable[[UUID], str | None]
 
@@ -677,6 +678,8 @@ class DataOnboarding:
                     version=version,
                 )
             )
+            if any(row[name] != getattr(body, name) for name in ("kind", "api_id", "scope", "license")):
+                mark_dependency_revalidation(connection, context, "SOURCE", row["resource_id"])
             self._audit(
                 connection,
                 context,

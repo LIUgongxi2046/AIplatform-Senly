@@ -22,6 +22,7 @@ import {
 import type { ViewContext } from "./context";
 import { screens, screenById } from "./catalog";
 import { parseRoute } from "./routes";
+import { governanceNav, governanceRoutes } from "./governance-routes";
 import { SectionRoute } from "./section-route";
 import { ApiClient, ApiError } from "../lib/api";
 import { useNotificationDelivery } from "./useNotificationDelivery";
@@ -439,10 +440,22 @@ export const screensWithOwnSecondaryNav = new Set([
 ]);
 
 class ErrorBoundary extends Component<
-  { children: ReactNode },
-  { error: unknown }
+  { children: ReactNode; resetKey?: string | undefined },
+  { error: unknown; prevResetKey?: string | undefined }
 > {
-  state: { error: unknown } = { error: null };
+  state: { error: unknown; prevResetKey?: string | undefined } = {
+    error: null,
+    prevResetKey: undefined,
+  };
+  static getDerivedStateFromProps(
+    props: { resetKey?: string | undefined },
+    state: { error: unknown; prevResetKey?: string | undefined },
+  ) {
+    if (props.resetKey !== state.prevResetKey) {
+      return { error: null, prevResetKey: props.resetKey };
+    }
+    return null;
+  }
   static getDerivedStateFromError(error: unknown) {
     return { error };
   }
@@ -468,12 +481,14 @@ function Workspace({
   location: Location;
 }) {
   const navigate = useNavigate();
-  const route = useMemo(
-    () => location.pathname === "/" || screenById.has(location.pathname.slice(1))
-      ? parseRoute(`#${location.pathname}${location.search}`)
-      : parseRoute("#/L06"),
-    [location.pathname, location.search],
-  );
+  const route = useMemo(() => {
+    const normalizedPath = location.pathname.startsWith("/")
+      ? location.pathname
+      : `/${location.pathname}`;
+    return normalizedPath === "/" || screenById.has(normalizedPath.slice(1))
+      ? parseRoute(`#${normalizedPath}${location.search}`)
+      : parseRoute("#/L06");
+  }, [location.pathname, location.search]);
   const screen = screenById.get(route.screen_id);
   const publicPage = ["L01", "L06"].includes(route.screen_id);
   const accountPage = ["X01", "X04"].includes(route.screen_id);
@@ -504,14 +519,40 @@ function Workspace({
       ? previous
       : "employee";
   });
+  const lastAutoRouteRef = useRef<string>("");
   useEffect(() => {
     if (!headerProfile || headerProfile.allowed_workbenches.length === 0) return;
-    if (!headerProfile.allowed_workbenches.includes(role)) {
+    const principal = session.data?.principal.principal_id ?? "";
+    const savedPrincipal = window.sessionStorage.getItem("senly.workbench.principal");
+    let currentRole = role;
+    if (principal && savedPrincipal !== principal) {
+      window.sessionStorage.setItem("senly.workbench.principal", principal);
+      window.sessionStorage.setItem("senly.workbench", headerProfile.default_workbench);
+      if (currentRole !== headerProfile.default_workbench) {
+        setRole(headerProfile.default_workbench);
+      }
+      currentRole = headerProfile.default_workbench;
+    } else if (!headerProfile.allowed_workbenches.includes(currentRole)) {
       const next = headerProfile.default_workbench;
       window.sessionStorage.setItem("senly.workbench", next);
       setRole(next);
+      currentRole = next;
     }
-  }, [headerProfile, role]);
+    const routeCheckKey = `${principal}:${route.screen_id}`;
+    if (lastAutoRouteRef.current !== routeCheckKey) {
+      lastAutoRouteRef.current = routeCheckKey;
+      const targetGov = governanceRoutes[route.screen_id];
+      if (targetGov && !discoverable(route.screen_id, currentRole)) {
+        const preferred = (["governance", "developer", "employee"] as const).find(
+          (wb) => headerProfile.allowed_workbenches.includes(wb) && discoverable(route.screen_id, wb),
+        );
+        if (preferred && preferred !== currentRole) {
+          window.sessionStorage.setItem("senly.workbench", preferred);
+          setRole(preferred);
+        }
+      }
+    }
+  }, [headerProfile, role, route.screen_id, session.data?.principal.principal_id]);
   const autoBindingRef = useRef(false);
   useEffect(() => {
     if (!signedIn) {
@@ -730,23 +771,59 @@ function Workspace({
   routeSearch.delete("return");
   routeSearch.sort();
   const queryScope = routeSearch.toString();
-  const context =
-    storedContext &&
+  const currentScope = session.data?.current_scope ?? null;
+  const scopeSource: "SESSION" | "RUN" = run_id ? "RUN" : "SESSION";
+  const accessScopeKey =
     !standalonePage &&
     !session.isError &&
     session.data &&
-    storedContext.principal_id === session.data.principal.principal_id &&
-    storedContext.policy_version === session.data.policy_version &&
-    sameSessionScope(storedContext, session.data) &&
     !requiresSelection &&
     (!run_id || runContext.run !== null) &&
+    organizations.includes(organization_id) &&
+    environments.includes(environment_id)
+      ? [
+          session.data.principal.principal_id,
+          session.data.policy_version,
+          organization_id,
+          environment_id,
+          currentScope?.scope_id ?? "",
+          currentScope?.scope_version ?? "",
+          currentScope?.membership_id ?? "",
+          currentScope?.position_id ?? "",
+          currentScope?.purpose ?? "",
+          scopeSource,
+          route.params.get("session") ?? "",
+        ].join("|")
+      : "";
+  const storedSameAccess =
+    Boolean(accessScopeKey) &&
+    Boolean(storedContext) &&
+    Boolean(session.data) &&
+    storedContext!.principal_id === session.data!.principal.principal_id &&
+    storedContext!.policy_version === session.data!.policy_version &&
+    sameSessionScope(storedContext!, session.data!) &&
+    storedContext!.scope_source === scopeSource &&
+    storedContext!.session_id === (route.params.get("session") ?? null) &&
+    storedContext!.organization_id === organization_id &&
+    storedContext!.environment_id === environment_id;
+  const context =
+    storedContext &&
+    storedSameAccess &&
+    screen &&
     storedContext.screen_id === route.screen_id &&
     storedContext.route_search === queryScope &&
     storedContext.object_id === objectIdentity(route.screen_id, route.params) &&
-    storedContext.organization_id === organization_id &&
-    storedContext.environment_id === environment_id
+    storedContext.object_version === route.params.get("version")
       ? storedContext
-      : null;
+      : storedContext && storedSameAccess && screen
+        ? {
+            ...storedContext,
+            screen_id: screen.screen_id,
+            route_search: queryScope,
+            object_id: objectIdentity(screen.screen_id, route.params),
+            object_version: route.params.get("version"),
+          }
+        : null;
   useLayoutEffect(() => {
     if (
       !session.data ||
@@ -786,6 +863,7 @@ function Workspace({
     runContext.run,
     session.isError,
     standalonePage,
+    role,
   ]);
   useEffect(() => {
     const scope = session.data?.current_scope;
@@ -806,6 +884,11 @@ function Workspace({
     route.screen_id === "F08" && route.params.has("project");
   const Page = pageComponent(loader);
   const workbench = role;
+  const governancePage = governanceRoutes[route.screen_id];
+  const governanceDenied = governancePage !== undefined &&
+    (!allowedWorkbenches.includes(workbench) || !discoverable(route.screen_id, workbench));
+  const governanceEntries =
+    !governancePage || governanceDenied ? [] : governanceNav(route.screen_id, workbench);
   const visibleScreens = screens.filter(
     (item) =>
       discoverable(item.screen_id, workbench) &&
@@ -839,6 +922,7 @@ function Workspace({
           role={workbench}
           allowedWorkbenches={allowedWorkbenches}
           onRoleChange={(next) => {
+            if (governancePage && next !== workbench) contextStore.replace(null, null);
             window.sessionStorage.setItem("senly.workbench", next);
             setRole(next);
           }}
@@ -938,7 +1022,7 @@ function Workspace({
                 title={
                   route.screen_id === "L06" ? "页面未找到" : screen.page_name
                 }
-                breadcrumb={crumbs(route.screen_id, workbench)}
+                breadcrumb={crumbs(route.screen_id, workbench, route.params)}
               />
             )}
           {!projectTriggers &&
@@ -949,6 +1033,16 @@ function Workspace({
                 params={route.params}
               />
             )}
+          {context && governanceEntries.length > 0 && (
+            <nav className="section-nav persistent-secondary nav7-secondary" aria-label="治理功能">
+              {governanceEntries.map(({ id, label }) => (
+                <Link key={id} to={`/${id}`} aria-current={id === route.screen_id ? "page" : undefined}
+                  className={id === route.screen_id ? "section-link selected" : "section-link"}>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          )}
           {route.screen_id === "L01" && <LoginPage />}
           {showPublicTerms && <PublicTermsPage />}
           {route.screen_id === "L06" && <MissingPage />}
@@ -1009,9 +1103,12 @@ function Workspace({
           {context &&
             route.screen_id !== "L02" &&
             screen?.primary_fr !== "FR16" && (
-              <ErrorBoundary key={`${context.request_epoch}`}>
+              <ErrorBoundary
+                key={accessScopeKey}
+                resetKey={`${route.screen_id}:${queryScope}`}
+              >
                 <Suspense fallback={<StatusPanel state="loading" />}>
-                  {selection ? (
+                  {governanceDenied ? <StatusPanel state="denied" /> : selection ? (
                     <StatusPanel state="selection">
                       <p>打开「{screen?.page_name}」需要选择相应记录。</p>
                       <Link className="button" to={`/${selection.list}`}>{selection.label}</Link>
@@ -1049,11 +1146,21 @@ function Workspace({
                     />
                   ) : ["G01", "G02"].includes(route.screen_id) ? (
                     <IdentityDirectoryPage
-                      key={context.request_epoch}
+                      key={`${accessScopeKey}:${route.screen_id}`}
                       context={context}
                       api={api}
                       params={route.params}
                       workbench={workbench}
+                      navigation={{
+                        breadcrumb: crumbs(route.screen_id, workbench, route.params),
+                        secondary: (
+                          <SecondaryNav
+                            role={workbench}
+                            currentId={route.screen_id}
+                            params={route.params}
+                          />
+                        ),
+                      }}
                     />
                   ) : route.screen_id === "G03" ? (
                     <IdentityDetailPage
@@ -1116,7 +1223,7 @@ function Workspace({
                     />
                   ) : route.screen_id === "C10" ? (
                     <CasesDirectoryPage
-                      key={context.request_epoch}
+                      key={accessScopeKey}
                       context={context}
                       api={api}
                       params={route.params}
@@ -1124,7 +1231,7 @@ function Workspace({
                     />
                   ) : route.screen_id === "C11" ? (
                     <CaseInvestigationPage
-                      key={context.request_epoch}
+                      key={accessScopeKey}
                       context={context}
                       api={api}
                       params={route.params}
@@ -1132,7 +1239,7 @@ function Workspace({
                     />
                   ) : route.screen_id === "C12" ? (
                     <HandoffCreationPage
-                      key={context.request_epoch}
+                      key={accessScopeKey}
                       context={context}
                       api={api}
                       params={route.params}
@@ -1140,7 +1247,7 @@ function Workspace({
                     />
                   ) : route.screen_id === "C13" ? (
                     <HandoffReceiptPage
-                      key={context.request_epoch}
+                      key={accessScopeKey}
                       context={context}
                       api={api}
                       params={route.params}
@@ -1270,7 +1377,7 @@ function NavigationGuard({
     navigate(`${admitted.pathname}${admitted.search}`, { replace: true });
   return (
     <>
-      <Workspace api={api} modules={modules} location={admitted} />
+      <Workspace api={api} modules={modules} location={dirty ? admitted : location} />
       {dirty && changed && (
         <Dialog title="处理未保存编辑" close={keep}>
           <div className="form-actions">

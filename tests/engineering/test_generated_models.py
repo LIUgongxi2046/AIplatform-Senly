@@ -39,6 +39,7 @@ def declarations(source: str) -> dict[str, str]:
         ("personal", "personal_models.py", "Senly个人计划记忆与提醒类型"),
         ("quality", "quality_models.py", "Senly评估验收与移交类型"),
         ("governance", "governance_models.py", "Senly审计事件告警与费用更正类型"),
+        ("governance-upgrade-v1.8.0", "governance_upgrade_models.py", None),
         ("value", "value_models.py", "Senly采用价值与支持类型"),
         ("identity", "identity_models.py", "Senly身份组织授权与凭证管理类型"),
         ("metering", "metering_models.py", "Senly预算调用与账单计量类型"),
@@ -46,7 +47,7 @@ def declarations(source: str) -> dict[str, str]:
     ],
 )
 def test_ac_c02_python_models_match_canonical_schema_generator(
-    schema_name: str, module_name: str, root_name: str
+    schema_name: str, module_name: str, root_name: str | None
 ) -> None:
     bundled = subprocess.run(
         ["node", "packages/contracts/scripts/preview.mjs", schema_name, "schema"],
@@ -79,7 +80,8 @@ def test_ac_c02_python_models_match_canonical_schema_generator(
     expected = declarations(generated.stdout)
     source = ROOT / "services/platform/src/senly/contracts" / module_name
     current = declarations(source.read_text())
-    expected.pop(root_name)
+    if root_name is not None:
+        expected.pop(root_name)
     assert current.keys() == expected.keys()
     for name, body in current.items():
         assert body == expected[name], name

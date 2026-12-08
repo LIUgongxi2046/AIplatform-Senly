@@ -7,6 +7,7 @@ export { Icon, IpArt } from "./Icon";
 export { ModuleIcon, iconUrl, ICON_BASE_PATH } from "./icons";
 export type { ModuleIconProps } from "./icons";
 export { ActionButton, ActionLink, PrimaryAction } from "./Actions";
+export { ScreenLink } from "./ScreenLink";
 export { PageHead } from "./PageHead";
 export { SectionNav } from "./SectionNav";
 export { Toolbar } from "./Toolbar";

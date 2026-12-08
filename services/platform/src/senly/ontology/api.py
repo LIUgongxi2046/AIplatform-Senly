@@ -510,3 +510,13 @@ def install_ontology(
         return view
 
     application.include_router(router)
+
+    from senly.ontology.governance_api import governance_routes
+
+    def authorize_governance(
+        request: Request, credentials: HTTPAuthorizationCredentials | None,
+        resource: UUID, action: str,
+    ) -> TrustedExecutionContext:
+        return context_for(request, credentials, None, resource, action)[1]
+
+    application.include_router(governance_routes(engine, authorize_governance))

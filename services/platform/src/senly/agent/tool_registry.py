@@ -31,7 +31,12 @@ class AgentToolPublication(BaseModel):
 
 _EXPLORE_TOOLS = frozenset({
     "retrieve_knowledge", "read_reference", "query_metric", "query_business_object",
+    "query_ontology_graph", "traverse_ontology_links",
 })
+_ONTOLOGY_UPGRADE_TOOLS = frozenset({
+    "query_ontology_graph", "traverse_ontology_links", "stage_ontology_action",
+})
+_BASELINE_CATALOG_DIGEST = "3f0ea2f52ccb1b169f7ab442a3808509fc65c7bcae208e0762b62d2d6cb1a6f6"
 
 
 class ToolRegistry:
@@ -41,6 +46,16 @@ class ToolRegistry:
         catalog.verify_schemas(self.schemas)
         self.catalog_digest = parameter_digest(catalog.model_dump(mode="json"))
         self._tools = {tool.tool_id: tool for tool in catalog.tools}
+        self._tool_ids_by_digest = {self.catalog_digest: frozenset(self._tools)}
+        if _ONTOLOGY_UPGRADE_TOOLS <= self._tools.keys():
+            baseline_tools = tuple(
+                tool for tool in catalog.tools if tool.tool_id not in _ONTOLOGY_UPGRADE_TOOLS
+            )
+            baseline = catalog.model_copy(update={"tools": baseline_tools})
+            if parameter_digest(baseline.model_dump(mode="json")) == _BASELINE_CATALOG_DIGEST:
+                self._tool_ids_by_digest[_BASELINE_CATALOG_DIGEST] = frozenset(
+                    tool.tool_id for tool in baseline_tools
+                )
 
     def bind(self, role: AgentRole, tool_ids: tuple[str, ...]) -> AgentToolPublication:
         publication = AgentToolPublication(
@@ -51,11 +66,12 @@ class ToolRegistry:
         return publication
 
     def resolve(self, publication: AgentToolPublication, tool_id: str) -> ToolDefinition:
-        if publication.catalog_digest != self.catalog_digest:
+        allowed = self._tool_ids_by_digest.get(publication.catalog_digest)
+        if allowed is None:
             raise PermissionError("当前工具目录与发布版本不一致")
-        tool = self._tools.get(tool_id)
-        if tool is None or tool_id not in publication.tool_ids:
+        if tool_id not in allowed or tool_id not in publication.tool_ids:
             raise PermissionError("当前步骤未发布该工具")
+        tool = self._tools[tool_id]
         if (
             publication.role is AgentRole.PLAN
             or (
@@ -68,15 +84,13 @@ class ToolRegistry:
         return tool
 
     def validate_input(self, tool: ToolDefinition, payload: JsonValue) -> None:
-        self.schemas.validate(tool.input_schema, payload)
+        reference = self.schemas.definition_reference(tool.input_schema)
+        self.schemas.validate_reference(reference, payload)
 
     def accepts_input(self, tool: ToolDefinition, payload: JsonValue) -> bool:
-        reference = f"{self.schema_id}#/$defs/{tool.input_schema}"
+        reference = self.schemas.definition_reference(tool.input_schema)
         return self.schemas.is_valid_reference(reference, payload)
 
     def validate_result(self, tool: ToolDefinition, payload: JsonValue) -> None:
-        reference = tool.result_schema
-        if reference in self.schemas.definition_names:
-            self.schemas.validate(reference, payload)
-        else:
-            self.schemas.validate_reference(reference, payload)
+        reference = self.schemas.definition_reference(tool.result_schema)
+        self.schemas.validate_reference(reference, payload)

@@ -16,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
+from ssl import create_default_context
 from threading import Event, RLock
 from typing import Annotated, Any, Literal, Protocol, Self, TypedDict, cast
 from uuid import UUID, uuid4, uuid5
@@ -24,6 +25,7 @@ import uvicorn
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.x509.oid import NameOID
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials
@@ -39,7 +41,9 @@ from senly.adoption.service import seed_reference_data as seed_adoption_data
 from senly.agent.questions import AgentQuestions, QuestionBinding
 from senly.agent.skills import SkillResolver
 from senly.agent.tool_registry import AgentRole, ToolRegistry
+from senly.app import create_platform_app
 from senly.assets.api import install_assets
+from senly.assets.definitions import DefinitionService, package_file
 from senly.assets.errors import AssetFailure
 from senly.assets.revisions import AssetService
 from senly.cases.api import (
@@ -76,6 +80,7 @@ from senly.content.simulation import (
 from senly.content.uploads import ContentActor, UploadService
 from senly.context.api import install_context
 from senly.context.service import Context
+from senly.context.service import seed_reference_data as seed_context_reference
 from senly.contracts.capability_models import ModelVerificationInputDefinition
 from senly.contracts.case_models import (
     AcceptResourceInput,
@@ -94,6 +99,10 @@ from senly.contracts.core_models import (
     WaitDecisionResult,
 )
 from senly.contracts.governance_models import EvidenceRef, IntegrityState, Outcome
+from senly.contracts.governance_upgrade_models import (
+    PluginInstallRequest,
+    SecurityMarkingRule,
+)
 from senly.contracts.identity_models import (
     AllowedClientId,
     AuthorizationResourceKind,
@@ -147,9 +156,16 @@ from senly.fulfillment.runtime_receipts import (
 )
 from senly.fulfillment.service import Fulfillment, FulfillmentFailure
 from senly.governance.audit import AuditEventDraft, AuditStore
+from senly.harness.api import harness_routes
+from senly.harness.evaluation import OnlineEvaluationWorker
+from senly.harness.isolation import SimulatedIsolation, SimulatedSandboxJobs
+from senly.harness.ledger import HookLedger
+from senly.harness.releases import ProfileReleases
+from senly.harness.runtime import RuntimeHarness
+from senly.harness.store import HarnessStore, profiles, sandboxes, scoped_transaction
+from senly.harness.store import hooks as harness_hooks
 from senly.identity.access_requests import AccessRequestService, install_access_requests
 from senly.identity.admin_rbac import GOVERNANCE_ADMIN_ACTIONS, AdminRbacService, install_admin_rbac
-from senly.app import create_platform_app
 from senly.identity.authorization import (
     authorize_transaction_resource,
     require_current_authorization,
@@ -228,6 +244,13 @@ from senly.model_gateway.export_worker import (
 from senly.model_gateway.export_worker import ModelExportWorker, simulated_export_manifest
 from senly.model_gateway.management import install_model_management
 from senly.model_gateway.provider import ProviderEndpoint, ProviderInvocation, ProviderReply
+from senly.model_gateway.real_adapter import (
+    RealModelConversationAdapter,
+    RealModelSettings,
+    build_default_test_model_resources,
+    load_default_test_model_configs,
+    seed_default_test_models,
+)
 from senly.model_gateway.registry import ModelRegistry
 from senly.model_gateway.runtime_authority import ModelExportRunAuthority
 from senly.model_gateway.simulation import (
@@ -245,6 +268,8 @@ from senly.model_gateway.verification_run_authority import (
 )
 from senly.model_gateway.verification_worker import VERIFICATION_RESULT_SCHEMA
 from senly.ontology.api import install_ontology
+from senly.ontology.governance import OntologyGovernance
+from senly.ontology.graph import OntologyGraph, SourceObjectInput
 from senly.ontology.models import (
     ObjectCreateInput,
     ObjectKind,
@@ -256,7 +281,9 @@ from senly.ontology.models import (
 )
 from senly.ontology.rule_validation import RuleValidationScheduler
 from senly.ontology.rule_validation_worker import VERIFY_ACTION, RuleValidationWorker
+from senly.ontology.security_markings import SecurityMarkings
 from senly.ontology.service import OntologyService
+from senly.ontology.starter_pack import inventory_exception_pack
 from senly.operations.api import install_operations
 from senly.operations.models import (
     AnalysisIssueView,
@@ -297,6 +324,17 @@ from senly.pharmacy.models import (
     TaskCreateInput,
     TaskView,
 )
+from senly.plugins.api import plugin_routes
+from senly.plugins.credentials import CredentialBindings, CredentialInput, OAuthBroker, SecretVault
+from senly.plugins.drift import McpDrifts
+from senly.plugins.installations import PluginInstallations
+from senly.plugins.packages import (
+    ManifestInput,
+    PackageActor,
+    PackageMaterials,
+    PluginPackages,
+)
+from senly.plugins.runtime import PluginRuntimeGate
 from senly.quality.api import install_evaluations
 from senly.quality.evaluation import EvaluationService
 from senly.quality.worker import EvaluationWorker
@@ -348,6 +386,7 @@ from senly.suppliers.service import seed_reference_data as seed_suppliers_data
 from senly.support.api import install_support
 from senly.support.models import TicketView
 from senly.support.service import seed_reference_data as seed_support_tickets
+from senly.tooling import store as tooling_store
 from senly.tooling.access_grant_api import authorize_browser_access_grant, install_access_grants
 from senly.tooling.access_grant_authority import AccessGrantAuthority, SourceAccess
 from senly.tooling.access_grant_consumer import AccessGrantConsumer
@@ -358,7 +397,8 @@ from senly.tooling.access_grant_verification import (
 from senly.tooling.access_grant_worker import AccessGrantVerificationWorker
 from senly.tooling.access_grants import AccessGrantService
 from senly.tooling.api import install_tooling
-from senly.tooling.models import ToolCallInput, ToolMode
+from senly.tooling.models import McpScope, McpServiceInput, McpTransport, ToolCallInput, ToolMode
+from senly.tooling.seed import seed_reference_data as seed_tooling_reference
 from senly.training.api import install_training
 from senly.training.service import TrainingFailure
 from senly.training.service import seed_reference_data as seed_training_courses
@@ -369,6 +409,7 @@ from starlette.testclient import TestClient
 from starlette.types import Lifespan
 from uvicorn.protocols.http.h11_impl import H11Protocol, RequestResponseCycle
 
+from deploy.demo_seed import DemoSeedContext, seed_rich_demo_data
 from deploy.preview_login import (
     ACCOUNTS,
     ADMIN,
@@ -382,13 +423,6 @@ from deploy.preview_login import (
     prepare_subjects,
 )
 from deploy.preview_organization import seed_preview_organization
-from senly.model_gateway.real_adapter import (
-    RealModelConversationAdapter,
-    RealModelSettings,
-    build_default_test_model_resources,
-    load_default_test_model_configs,
-    seed_default_test_models,
-)
 from deploy.simulation_cursor_keys import CursorConsumer, restore_cursor_keys
 from deploy.simulation_fulfillment_support import SimulatedDocumentSource
 from deploy.simulation_model_verification import (
@@ -505,6 +539,9 @@ class SimulationSettings(BaseModel):
     policy_validity_seconds: int = Field(default=3600, gt=0)
     worker_token_lifetime_seconds: int = Field(default=300, ge=3, le=300)
     access_grant_verifier_subject: Annotated[str, Field(min_length=1, max_length=256)] | None = None
+    ontology_dispatch_worker_subject: (
+        Annotated[str, Field(min_length=1, max_length=256)] | None
+    ) = None
     rule_validation_worker_subject: (
         Annotated[str, Field(min_length=1, max_length=256)] | None
     ) = None
@@ -516,6 +553,9 @@ class SimulationSettings(BaseModel):
     demo_data: bool = False
     tool_read_endpoint: tuple[str, ...] = ()
     tool_mcp_endpoint: tuple[str, ...] = ()
+    plugin_idp_endpoint: tuple[str, ...] = ()
+    external_ca_file: Path | None = None
+    plugin_idp_secret_file: Path | None = None
     upload_docx_executable: Path | None = None
     upload_font_manifest: Path | None = None
 
@@ -839,8 +879,11 @@ def run(settings: SimulationSettings) -> None:
     )
     if checkpoint is not None and {
         "preview_accounts": False, "model_verification": False, "demo_data": False,
-        "evaluation_worker_subject": None, **checkpoint.configuration,
-        **({"evaluation_worker_subject": settings.evaluation_worker_subject} if enable_preview_evaluation else {}),
+        "evaluation_worker_subject": None, "ontology_dispatch_worker_subject": None,
+        "external_ca_file": None, "plugin_idp_secret_file": None,
+        **checkpoint.configuration,
+        **({"evaluation_worker_subject": settings.evaluation_worker_subject}
+           if enable_preview_evaluation else {}),
     } != (
         settings.model_dump(mode="json", exclude={"resume"})
     ):
@@ -1264,7 +1307,10 @@ def run(settings: SimulationSettings) -> None:
                 identity_store.put_identity(worker_record.model_copy(update={
                     "subject": settings.evaluation_worker_subject,
                     "principal": PrincipalView(
-                        principal_id=preview_evaluation_id if enable_preview_evaluation else uuid4(), kind=Kind.SERVICE,
+                        principal_id=(
+                            preview_evaluation_id if enable_preview_evaluation else uuid4()
+                        ),
+                        kind=Kind.SERVICE,
                         display_name="SIMULATED质量评估服务", status="Active",
                     ),
                     "memberships": (membership.model_copy(update={"membership_id": uuid4()}),),
@@ -1273,9 +1319,51 @@ def run(settings: SimulationSettings) -> None:
                     "delegations": (),
                 }))
             elif (evaluation_record is None or evaluation_record.principal.kind is not Kind.SERVICE
-                  or (enable_preview_evaluation and evaluation_record.principal.principal_id != preview_evaluation_id)
+                  or (enable_preview_evaluation
+                      and evaluation_record.principal.principal_id != preview_evaluation_id)
                   or not evaluation_record.enabled):
                 raise ValueError("原评估服务身份不可使用")
+        if settings.ontology_dispatch_worker_subject is not None:
+            dispatch_record = identity_store.read_identity(
+                environment.settings.issuer, settings.ontology_dispatch_worker_subject,
+            )
+            dispatch_worker_id = uuid5(
+                organization_id, settings.ontology_dispatch_worker_subject,
+            )
+            if checkpoint is None and dispatch_record is None:
+                ownership = worker_record.service_ownership
+                if ownership is None:
+                    raise ValueError("写回服务缺少当前环境的责任归属")
+                identity_store.put_identity(worker_record.model_copy(update={
+                    "subject": settings.ontology_dispatch_worker_subject,
+                    "principal": PrincipalView(
+                        principal_id=dispatch_worker_id, kind=Kind.SERVICE,
+                        display_name="SIMULATED本体动作写回服务", status="Active",
+                    ),
+                    "memberships": (membership.model_copy(update={"membership_id": uuid4()}),),
+                    "service_ownership": ownership.model_copy(update={"approval_ref": uuid4()}),
+                    "grants": (
+                        ResourceGrant(
+                            environment_id=environment_id,
+                            organization_id=organization_id,
+                            resource_id=organization_id,
+                            action="ontology.dispatch",
+                            purpose=create_request.purpose,
+                            grant_id=uuid4(),
+                            approval_ref=uuid4(),
+                            valid_from=datetime.now(UTC) - timedelta(minutes=1),
+                            valid_until=policy_expiry,
+                            revoked_at=None,
+                        ),
+                    ),
+                    "delegations": (),
+                }))
+            elif (
+                dispatch_record is None
+                or dispatch_record.principal.kind is not Kind.SERVICE
+                or not dispatch_record.enabled
+            ):
+                raise ValueError("原本体写回服务身份不可使用")
         worker_token: SecretStr | None = None
         worker_renew_at = datetime.min.replace(tzinfo=UTC)
         worker_token_generation = 0
@@ -1374,16 +1462,23 @@ def run(settings: SimulationSettings) -> None:
                 identity.read_current(authenticated, include_grants=False)
                 return None
             with identity_store.transaction() as connection:
-                selected = identity_store.read_scope_in_transaction(connection, authenticated.session_digest)
+                selected = identity_store.read_scope_in_transaction(
+                    connection, authenticated.session_digest,
+                )
                 now = datetime.now(UTC)
                 record = identity.validate_current(
                     authenticated,
                     lambda issuer, subject: identity_store.read_identity_in_transaction(
-                        connection, issuer, subject, restricted_locks=True, include_grants=selected is not None,
+                        connection, issuer, subject, restricted_locks=True,
+                        include_grants=selected is not None,
                         scope_grant_at=(selected, now) if selected is not None else None,
                     ),
-                    lambda issuer, token: identity_store.is_token_revoked_in_transaction(connection, issuer, token),
-                    lambda digest: identity_store.read_session_in_transaction(connection, digest, restricted_locks=True),
+                    lambda issuer, token: identity_store.is_token_revoked_in_transaction(
+                        connection, issuer, token,
+                    ),
+                    lambda digest: identity_store.read_session_in_transaction(
+                        connection, digest, restricted_locks=True,
+                    ),
                 )
                 return selected if scope_is_current(selected, record, now) else None
 
@@ -1649,7 +1744,8 @@ def run(settings: SimulationSettings) -> None:
             def read_grant(issuer: str, subject: str) -> IdentityRecord | None:
                 return identity_store.read_identity(issuer, subject, grant_for=access)
             record = identity.validate_current(
-                authenticated, read_grant, identity_store.is_token_revoked, identity_store.read_session,
+                authenticated, read_grant, identity_store.is_token_revoked,
+                identity_store.read_session,
             )
             return identity.check_authorization(record, access, read_grant)
 
@@ -2317,6 +2413,12 @@ def run(settings: SimulationSettings) -> None:
         ontology_engine = create_engine(
             service.engine.url.set(username="senly_ontology"), hide_parameters=True
         )
+        harness_engine = create_engine(
+            service.engine.url.set(username="senly_harness"), hide_parameters=True,
+        )
+        plugins_engine = create_engine(
+            service.engine.url.set(username="senly_plugins"), hide_parameters=True,
+        )
         support_engine = create_engine(
             service.engine.url.set(username="senly_support"), hide_parameters=True
         )
@@ -2364,6 +2466,8 @@ def run(settings: SimulationSettings) -> None:
             ("semantics", semantics_engine),
             ("training", training_engine),
             ("ontology", ontology_engine),
+            ("harness", harness_engine),
+            ("plugins", plugins_engine),
             ("support", support_engine),
             ("acceptance", acceptance_engine),
             ("pharmacy", pharmacy_engine),
@@ -2423,7 +2527,9 @@ def run(settings: SimulationSettings) -> None:
             del resource
             return authorize(request, organization_id, action)
 
-        def grant_conversation_resources(principal_id: UUID, permissions: list[tuple[UUID, str]]) -> None:
+        def grant_conversation_resources(
+            principal_id: UUID, permissions: list[tuple[UUID, str]],
+        ) -> None:
             with identity_store.transaction() as conn:
                 record = identity_store.read_principal_in_transaction(
                     conn, environment_id, principal_id, restricted_locks=True,
@@ -2431,7 +2537,8 @@ def run(settings: SimulationSettings) -> None:
                 if record is None:
                     raise LookupError("当前环境没有对应的会话发起人")
                 existing = {(item.resource_id, item.action) for item in record.grants
-                            if item.organization_id == organization_id and item.purpose == create_request.purpose}
+                            if item.organization_id == organization_id
+                            and item.purpose == create_request.purpose}
                 missing = set(permissions) - existing
                 if not missing:
                     return
@@ -2559,7 +2666,8 @@ def run(settings: SimulationSettings) -> None:
             display_name=opportunity_display_name,
             principal_name=principal_display_names.get,
             readiness_reader=readiness_service.read_snapshot,
-            readiness_match=(readiness_service.belongs_to_opportunity if settings.preview_accounts else None),
+            readiness_match=(readiness_service.belongs_to_opportunity
+                             if settings.preview_accounts else None),
             ensure_tables=False,
         )
 
@@ -2730,7 +2838,7 @@ def run(settings: SimulationSettings) -> None:
             assets_collection_authority,
             cursor_codec(CursorConsumer.ASSETS),
             authorize_in_transaction=asset_http_transaction_authority,
-            on_asset_registered=(grant_registered_asset_read if settings.preview_accounts else None),
+            on_asset_registered=grant_registered_asset_read if settings.preview_accounts else None,
         )
         schema_debug = SchemaDebug(service)
 
@@ -3373,7 +3481,8 @@ def run(settings: SimulationSettings) -> None:
                         "SELECT run_id, wait_id FROM runtime.wait "
                         "WHERE environment_id=:env AND organization_id=:org "
                         "AND document->>'source_ref'=:source_ref "
-                        "ORDER BY (document->>'created_at') DESC NULLS LAST, version DESC, wait_id DESC LIMIT 1"
+                        "ORDER BY (document->>'created_at') DESC NULLS LAST, "
+                        "version DESC, wait_id DESC LIMIT 1"
                     ),
                     {
                         "env": env_id,
@@ -3649,7 +3758,8 @@ def run(settings: SimulationSettings) -> None:
             "data_table.write",
             "data_recovery.read",
             "data_recovery.write",
-            "data_product.read", "data_product.create", "data_product.update_draft", "data_product.sync",
+            "data_product.read", "data_product.create",
+            "data_product.update_draft", "data_product.sync",
         )
         semantics_service = install_semantics(
             app,
@@ -3737,12 +3847,23 @@ def run(settings: SimulationSettings) -> None:
             request: Request, resource: UUID, action: str,
             credentials: HTTPAuthorizationCredentials | None,
         ) -> tuple[AuthenticatedIdentity, TrustedExecutionContext]:
-            authenticated, context = preview_governance_authorize(
-                request, resource, action, credentials
-            )
+            if action in {
+                "ontology.source.synchronize", "action.stage", "source_connection.read",
+                "tool.invoke", "action.read",
+            }:
+                authenticated, context = case_authorize(request, resource, action, credentials)
+                if (
+                    request.method not in {"GET", "HEAD", "OPTIONS"}
+                    and authenticated.transport == "SESSION"
+                ):
+                    identity.verify_cookie_write(request, authenticated)
+            else:
+                authenticated, context = preview_governance_authorize(
+                    request, resource, action, credentials
+                )
             if (
                 not settings.preview_accounts
-                and request.method in {"POST", "PATCH"}
+                and request.method not in {"GET", "HEAD", "OPTIONS"}
                 and authenticated.transport == "SESSION"
             ):
                 identity.verify_cookie_write(request, authenticated)
@@ -3774,13 +3895,13 @@ def run(settings: SimulationSettings) -> None:
             "business_object.validate",
             "business_object.publish",
             "business_object.disable",
+            "object.read",
             "business_rule.read",
             "business_rule.create",
             "business_rule.update_draft",
             "business_rule.validate",
             "business_rule.publish",
         )
-
         def draft_support_reply_cb(
             context: TrustedExecutionContext, ticket: TicketView
         ) -> dict[str, Any]:
@@ -3962,7 +4083,8 @@ def run(settings: SimulationSettings) -> None:
             pharmacist_uuid = UUID(task.pharmacist_id)
             task_uuid = UUID(task.task_id)
             material_uuid = UUID(material.material_id)
-            for principal_target in sorted({context.initiator_id, context.executor_id, pharmacist_uuid}):
+            principals = {context.initiator_id, context.executor_id, pharmacist_uuid}
+            for principal_target in sorted(principals):
                 grant_for_principal(principal_target, task_uuid, ("pharmacy_task.read",))
                 grant_for_principal(
                     principal_target,
@@ -4419,7 +4541,9 @@ def run(settings: SimulationSettings) -> None:
                 or use_case.definition.acceptance_scope_ref is None
                 or use_case.status not in {"Admitted", "Piloting", "Operating"}
             ):
-                raise AdoptionFailure(409, "ADOPTION_SCOPE_UNAVAILABLE", "采用范围缺少获准用例及验收依据")
+                raise AdoptionFailure(
+                    409, "ADOPTION_SCOPE_UNAVAILABLE", "采用范围缺少获准用例及验收依据",
+                )
             current = readiness_service.get_readiness(
                 read_context("readiness.read"), use_case.readiness_ref
             )
@@ -4430,7 +4554,9 @@ def run(settings: SimulationSettings) -> None:
                 use_case.definition.acceptance_scope_ref,
             )
             if handover_id is None:
-                raise AdoptionFailure(409, "ADOPTION_HANDOVER_REQUIRED", "当前范围缺少独立运营接收回执")
+                raise AdoptionFailure(
+                    409, "ADOPTION_HANDOVER_REQUIRED", "当前范围缺少独立运营接收回执",
+                )
             return handover_id
 
         install_adoption(
@@ -4864,7 +4990,8 @@ def run(settings: SimulationSettings) -> None:
             on_approval_created=on_inventory_approval_created,
             approval_runtime_link=approval_runtime_link,
             metric_explainer=(None if real_conversation_adapter is None else explain_metric_cb),
-            metric_definitions=(read_simulated_metric_definitions if settings.preview_accounts else None),
+            metric_definitions=(read_simulated_metric_definitions
+                                if settings.preview_accounts else None),
             on_issue_created=on_analysis_issue_created,
         )
         operations_service_ref.append(operations_service)
@@ -5224,6 +5351,11 @@ def run(settings: SimulationSettings) -> None:
             grant_verification,
         )
         access_grant_consumer = AccessGrantConsumer(access_grants)
+        external_tls = (
+            create_default_context(cafile=str(settings.external_ca_file))
+            if settings.external_ca_file is not None
+            else create_default_context()
+        )
         tooling_service = install_tooling(
             app,
             engine=tooling_engine,
@@ -5235,9 +5367,297 @@ def run(settings: SimulationSettings) -> None:
             grant_consumer=access_grant_consumer,
             approved_external_read_urls=settings.tool_read_endpoint,
             approved_external_mcp_urls=settings.tool_mcp_endpoint,
+            external_ssl_context=external_tls,
         )
 
+        developer_governance_actions = (
+            "harness.read", "harness.profile.write", "harness.hook.manage",
+            "harness.eval.manage", "plugin.market.read", "plugin.package.create",
+            "plugin.package.inspect", "plugin.package.scan", "plugin.installation.read",
+            "plugin.mcp.read", "plugin.credential.read",
+        )
+        reviewer_governance_actions = (
+            "harness.hook.mandatory.manage", "harness.sandbox.reclaim", "harness.eval.review",
+            "harness.profile.publish", "harness.profile.bind", "plugin.package.approve",
+            "plugin.installation.write", "plugin.disable.global", "plugin.disable.organization",
+            "plugin.mcp.review", "plugin.credential.write", "plugin.credential.test",
+            "ontology.lineage.revalidate",
+        )
+
+        def upgrade_authorize(
+            request: Request, resource: UUID, action: str,
+            credentials: HTTPAuthorizationCredentials | None,
+        ) -> tuple[AuthenticatedIdentity, TrustedExecutionContext]:
+            authenticated, context = preview_governance_authorize(
+                request, resource, action, credentials,
+            )
+            if authenticated.transport == "SESSION" and request.method not in {
+                "GET", "HEAD", "OPTIONS",
+            }:
+                identity.verify_cookie_write(request, authenticated)
+            return authenticated, context
+
+        def harness_authorize(request: Request, key: UUID, action: str) -> TrustedExecutionContext:
+            return upgrade_authorize(request, key, action, None)[1]
+
+        def plugin_authorize(
+            request: Request, credentials: HTTPAuthorizationCredentials | None,
+            key: UUID, action: str,
+        ) -> PackageActor:
+            authenticated, context = upgrade_authorize(request, key, action, credentials)
+            current = identity.read_current(authenticated)
+            active_actions = {
+                grant.action for grant in current.grants
+                if (grant.environment_id, grant.organization_id) == (
+                    context.environment_id, context.organization_id,
+                ) and grant.revoked_at is None
+                and grant.valid_from <= context.checked_at < grant.valid_until
+            }
+            positions = frozenset(
+                item.position_id for item in current.memberships
+                if (item.environment_id, item.organization_id) == (
+                    context.environment_id, context.organization_id,
+                ) and item.valid_from <= context.checked_at
+                and (item.valid_until is None or context.checked_at < item.valid_until)
+            )
+            if authenticated.transport == "SESSION":
+                positions = frozenset({current_scope(request).position_id})
+            return PackageActor(
+                context=context, position_ids=positions,
+                can_develop="plugin.package.create" in active_actions,
+                can_review="plugin.package.approve" in active_actions,
+            )
+
+        plugin_key_path = private / "plugin-signing-key"
+        plugin_vault_path = private / "plugin-vault-key"
+        if not settings.resume:
+            write_private(plugin_key_path, Ed25519PrivateKey.generate().private_bytes_raw())
+            write_private(plugin_vault_path, os.urandom(32))
+        definitions = DefinitionService(assets, model_schemas)
+
+        def resolve_plugin_materials(
+            context: TrustedExecutionContext, revision_id: UUID, manifest: ManifestInput,
+        ) -> PackageMaterials:
+            with scoped_transaction(assets_engine, context) as connection:
+                access = asset_transaction_authority(
+                    connection, context, revision_id, "asset_revision.read",
+                )
+            published = assets.read_published(access, revision_id, "SKILL")
+            file = definitions.skill_file(
+                access, published.revision.asset_id, published.revision.revision,
+                manifest.entrypoint,
+            )
+            names = {item.root for item in manifest.mcp_tool_refs}
+            declarations = []
+            if names:
+                gateway = app.state.mcp_gateway
+                for registered in gateway.list_services(context):
+                    if (
+                        registered.status != "Active"
+                        or registered.endpoint not in settings.tool_mcp_endpoint
+                    ):
+                        continue
+                    discovered = asyncio.run(gateway.discover_snapshot(
+                        context, registered.service_id, {},
+                    ))
+                    declarations.extend(tool for tool in discovered.tools if tool.name in names)
+                if len(declarations) != len(names) or {tool.name for tool in declarations} != names:
+                    raise IdentityFailure(
+                        422, "PLUGIN_MCP_REFERENCE_UNAVAILABLE",
+                        "插件工具需要唯一的已登记 MCP 能力",
+                    )
+            return PackageMaterials(
+                file.content if file is not None else None, tuple(declarations),
+            )
+
+        def harness_can_read_evaluation(
+            request: Request, context: TrustedExecutionContext,
+            evaluation_id: UUID, application_id: UUID,
+        ) -> bool:
+            authenticated = wire_authenticated.get()
+            if authenticated is None:
+                authorization = request.headers.get("Authorization", "")
+                scheme, _, token = authorization.partition(" ")
+                credentials = (
+                    HTTPAuthorizationCredentials(scheme=scheme, credentials=token)
+                    if scheme and token else None
+                )
+                authenticated = identity.authenticate(request, credentials)
+            current = identity.read_current(authenticated)
+            for resource, action in (
+                (evaluation_id, "evaluation.read"),
+                (application_id, "application.read"),
+            ):
+                decision = identity.check_authorization(
+                    current,
+                    AccessRequest(
+                        environment_id=context.environment_id,
+                        organization_id=context.organization_id,
+                        resource_id=resource,
+                        action=action,
+                        purpose=context.purpose,
+                        delegation_id=context.delegation_id,
+                    ),
+                    identity.store.read_identity,
+                )
+                if not isinstance(decision, TrustedExecutionContext):
+                    if settings.preview_accounts:
+                        fallback = identity.check_authorization(
+                            current,
+                            AccessRequest(
+                                environment_id=context.environment_id,
+                                organization_id=context.organization_id,
+                                resource_id=context.organization_id,
+                                action=action,
+                                purpose=context.purpose,
+                                delegation_id=context.delegation_id,
+                            ),
+                            identity.store.read_identity,
+                        )
+                        if isinstance(fallback, TrustedExecutionContext):
+                            continue
+                    return False
+            return True
+
+        harness_store = HarnessStore(harness_engine)
+        service.harness = RuntimeHarness(
+            service.stream, HookLedger(AuditStore(identity_schemas)),
+            audit_policy.retention_policy_id,
+        )
+        sandbox_root = settings.output / "harness-sandboxes"
+        sandbox_root.mkdir(mode=0o700, exist_ok=settings.resume)
+        app.include_router(harness_routes(
+            harness_store, harness_authorize,
+            sandbox_executor=SimulatedSandboxJobs(
+                harness_engine, SimulatedIsolation(sandbox_root),
+                mode="SIMULATED",
+            ),
+            review_assets=assets,
+            can_read_evaluation=harness_can_read_evaluation,
+        ))
+        packages = PluginPackages(
+            plugins_engine, Ed25519PrivateKey.from_private_bytes(read_private(plugin_key_path)),
+            resolve_plugin_materials, frozenset(settings.tool_mcp_endpoint),
+        )
+        installations = PluginInstallations(
+            packages, AuditStore(identity_schemas),
+            lambda _connection, _context: audit_policy.retention_policy_id,
+        )
+
+        def pin_positions(context: TrustedExecutionContext) -> frozenset[UUID]:
+            authenticated = wire_authenticated.get()
+            if authenticated is None or authenticated.principal_id != context.executor_id:
+                raise PermissionError("插件准入需要可信的当前执行身份")
+            record = identity.read_current(authenticated, include_grants=False)
+            return frozenset(
+                member.position_id for member in record.memberships
+                if (member.environment_id, member.organization_id) == (
+                    context.environment_id, context.organization_id,
+                ) and member.valid_from <= context.checked_at
+                and (member.valid_until is None or context.checked_at < member.valid_until)
+            )
+
+        service.plugins = PluginRuntimeGate(installations, pin_positions)
+        credential_bindings = CredentialBindings(
+            packages, SecretVault(read_private(plugin_vault_path)), "SIMULATED-PLUGIN-KEY",
+            frozenset(settings.plugin_idp_endpoint),
+        )
+        broker = OAuthBroker(frozenset(settings.plugin_idp_endpoint), external_tls)
+        mcp_drifts = McpDrifts(installations)
+        mcp_gateway = app.state.mcp_gateway
+
+        async def employee_assertion(context: TrustedExecutionContext) -> SecretStr:
+            authenticated = wire_authenticated.get()
+            if authenticated is None or authenticated.principal_id != context.initiator_id:
+                raise IdentityFailure(403, "OBO_DELEGATION_DENIED", "员工委托身份不可用")
+            record = identity.read_current(authenticated, include_grants=False)
+            current = identity.authorize(authenticated, AccessRequest(
+                environment_id=context.environment_id, organization_id=context.organization_id,
+                resource_id=context.resource_id, action=context.action, purpose=context.purpose,
+            ))
+            if record.principal.kind != Kind.EMPLOYEE or current.executor_id != context.executor_id:
+                raise IdentityFailure(403, "OBO_DELEGATION_DENIED", "员工委托权限已变化")
+            return SecretStr(environment.token(
+                sub=authenticated.subject,
+                exp=(datetime.now(UTC) + timedelta(seconds=30)).timestamp(),
+            ))
+
+        async def test_plugin_credential(
+            actor: PackageActor, plugin_id: UUID, audience: str, scope: str,
+        ) -> None:
+            if audience not in settings.tool_mcp_endpoint:
+                raise IdentityFailure(422, "PLUGIN_AUDIENCE_NOT_ALLOWED", "测试目标必须为获准端点")
+            service_id = mcp_drifts.approved_destination(actor.context, plugin_id, audience)
+            binding, secret = credential_bindings.read_for_execution(
+                tooling_engine, actor.context, plugin_id,
+            )
+
+            async def verify_connection(token: SecretStr) -> None:
+                await mcp_gateway.test_delegated_connection(actor.context, service_id, token)
+
+            await broker.execute(
+                binding, secret, audience, frozenset({scope}),
+                lambda: employee_assertion(actor.context), verify_connection,
+            )
+
+        async def governed_mcp_call(context, service_id, endpoint, mode, send):
+            stored = mcp_drifts.baseline(context, service_id)
+            if stored is None:
+                return None
+            installation_id = stored["installation_id"]
+            with scoped_transaction(plugins_engine, context) as connection:
+                current = installations.require_active(connection, context, installation_id)
+            await mcp_drifts.verify_remote(
+                context, service_id, lambda: mcp_gateway.discover_snapshot(context, service_id, {}),
+                block_call=True,
+            )
+            binding, secret = credential_bindings.read_for_execution(
+                tooling_engine, context, current.plugin_id,
+            )
+
+            async def final_dispatch(token: SecretStr):
+                with installations.hold_outbound(context, installation_id, current.version):
+                    return await send(token)
+
+            delegated_scope = "mcp.write" if mode.value == "Write" else "mcp.read"
+            return await broker.execute(
+                binding, secret, endpoint, frozenset({delegated_scope}),
+                lambda: employee_assertion(context), final_dispatch,
+            )
+
+        def resolve_plugin_organization_name(context: TrustedExecutionContext) -> str | None:
+            with identity_store.transaction() as connection:
+                payload = connection.scalar(
+                    select(directory.resource.c.payload).where(
+                        directory.resource.c.environment_id == context.environment_id,
+                        directory.resource.c.organization_id == context.organization_id,
+                        directory.resource.c.resource_kind == "organizations",
+                        directory.resource.c.resource_id == context.organization_id,
+                    )
+                )
+            if isinstance(payload, dict):
+                definition = payload.get("definition")
+                if isinstance(definition, dict):
+                    name = definition.get("name")
+                    if isinstance(name, str) and name.strip():
+                        return name.strip()
+            return None
+
+        mcp_gateway.governed_call = governed_mcp_call
+        app.include_router(plugin_routes(
+            plugin_authorize, packages, installations, credential_bindings,
+            gateway=mcp_gateway, test_credential=test_plugin_credential,
+            resolve_organization_name=resolve_plugin_organization_name,
+        ))
+
+        from senly.ontology.dispatch import OntologyDispatch
         from starlette.responses import Response as StarletteResponse
+
+        ontology_dispatch = OntologyDispatch(service, tooling_service)
+        app.state.ontology_dispatch = ontology_dispatch
+        app.state.ontology_dispatch_background = (
+            settings.ontology_dispatch_worker_subject is not None
+        )
 
         def grant_for_subject(
             subject: str, resource_id: UUID, actions: tuple[str, ...],
@@ -5404,7 +5824,8 @@ def run(settings: SimulationSettings) -> None:
                     update(identity_store.principal)
                     .where(
                         identity_store.principal.c.environment_id == environment_id,
-                        identity_store.principal.c.principal_id == worker_rec.principal.principal_id,
+                        identity_store.principal.c.principal_id
+                        == worker_rec.principal.principal_id,
                     )
                     .values(
                         policy_version=int(worker_rec.policy_version) + 1,
@@ -5585,7 +6006,8 @@ def run(settings: SimulationSettings) -> None:
                     delegate_evaluation_for_worker(authenticated.subject, eval_id, run_id)
                 elif (
                     path == "/api/v1/runs"
-                    or (path.endswith("/debug-runs") and payload.get("execution_state") != "Running")
+                    or (path.endswith("/debug-runs")
+                        and payload.get("execution_state") != "Running")
                 ) and payload.get("run_id"):
                     run_uuid = UUID(payload["run_id"])
                     permissions = [
@@ -6919,7 +7341,9 @@ def run(settings: SimulationSettings) -> None:
                 key + ":validate", revision["version"],
             )
             if validation.status_code != 200 or not validation.json()["passed"]:
-                raise RuntimeError(f"SIMULATED资产校验未通过: {validation.status_code} {validation.text}")
+                raise RuntimeError(
+                    f"SIMULATED资产校验未通过: {validation.status_code} {validation.text}"
+                )
             evaluation_ref = validation.json()["validation_id"]
             submitted = seed_post(
                 path + "/submit",
@@ -6954,7 +7378,9 @@ def run(settings: SimulationSettings) -> None:
 
         app.state.publish_simulated_asset = publish_simulated_asset
 
-        def prepare_project_agent_skills(budget_id: UUID) -> dict[str, str | int]:
+        def prepare_project_agent_skills(
+            budget_id: UUID, *, inventory_starter: bool = False,
+        ) -> dict[str, str | int]:
             actor = environment.identity
             role = uuid5(organization_id, "SIMULATED-agent-skill-role")
             actor = actor.model_copy(update={
@@ -6968,24 +7394,41 @@ def run(settings: SimulationSettings) -> None:
             environment.identity = actor
             common = {"purpose": create_request.purpose, "allowed_roles": [str(role)],
                       "budget_scope_id": str(budget_id)}
-            profile = publish_simulated_asset({
-                "kind": "CONTEXT_PROFILE", "schema_version": "1.0.0", "content": {
-                    **common,
-                    **{name: str(uuid5(role, name)) for name in (
-                        "access_scope_ref", "source_use_policy_ref", "freshness_policy_ref",
-                        "retention_policy_id", "citation_policy_ref", "sensitive_policy_ref",
-                        "task_state_policy_ref",
-                    )},
-                    "resource_versions": [], "memory_policy_ref": None,
-                    "max_context_tokens": 32000, "output_reserved_tokens": 4000,
-                },
-            }, "SIMULATED-agent-context", [])
+            definition = {
+                **common,
+                **{name: str(uuid5(role, name)) for name in (
+                    "access_scope_ref", "source_use_policy_ref", "freshness_policy_ref",
+                    "retention_policy_id", "citation_policy_ref", "sensitive_policy_ref",
+                    "task_state_policy_ref",
+                )},
+                "resource_versions": [], "memory_policy_ref": None,
+                "max_context_tokens": 32000, "output_reserved_tokens": 4000,
+            }
+            if inventory_starter:
+                select_seed_scope()
+                context_key = "SIMULATED-inventory-context"
+                response = seed_post("/api/v1/context-profiles", {
+                    "name": "SIMULATED 库存异常处置上下文",
+                    "owner_id": str(actor.principal.principal_id), "revision": "1",
+                    "definition": definition, "import_ref": None,
+                }, context_key)
+                response.raise_for_status()
+                profile = publish_simulated_revision(response.json(), context_key, [])
+            else:
+                profile = publish_simulated_asset({
+                    "kind": "CONTEXT_PROFILE", "schema_version": "1.0.0", "content": definition,
+                }, "SIMULATED-agent-context", [])
             profile_id = UUID(profile["asset_id"])
             grant(profile_id, "context_profile.read")
             grant(profile_id, "asset_revision.read")
             select_seed_scope()
+            skill_key = "SIMULATED-agent-skill"
+            skill_name = "SIMULATED 日报核查"
+            if inventory_starter:
+                skill_key = "SIMULATED-inventory-governance-skill"
+                skill_name = "SIMULATED 库存异常处置"
             created = seed_post("/api/v1/skills", {
-                "name": "SIMULATED 日报核查", "owner_id": str(actor.principal.principal_id),
+                "name": skill_name, "owner_id": str(actor.principal.principal_id),
                 "revision": "1", "import_ref": None, "definition": {
                     **common,
                     **{name: str(uuid5(role, name)) for name in (
@@ -6998,13 +7441,32 @@ def run(settings: SimulationSettings) -> None:
                     ], "tool_versions": [], "model_versions": [], "knowledge_manifest": None,
                     "supporting_files": [], "business_evidence_refs": [], "sample_refs": [],
                 },
-            }, "SIMULATED-agent-skill")
+            }, skill_key)
             created.raise_for_status()
             skill = created.json()
             skill_id = UUID(skill["skill_id"])
             grant(skill_id, "skill.read")
             grant(skill_id, "asset_revision.read")
-            published = publish_simulated_revision(skill, "SIMULATED-agent-skill", [
+            if inventory_starter and skill["status"] == "Draft":
+                grant(skill_id, "skill.update")
+                authenticated = identity.authenticate_session_reference(
+                    SecretStr(active_browser["current"].record.session_digest),
+                )
+                access = identity.authorize(authenticated, AccessRequest(
+                    environment_id=environment_id, organization_id=organization_id,
+                    resource_id=skill_id, action="skill.update", purpose=create_request.purpose,
+                ))
+                starter_file = (
+                    schema_root.parents[1]
+                    / "services/platform/src/senly/plugins/starter_pack/SKILL.md"
+                )
+                definitions.save_package_files(
+                    access, skill_id, [package_file(
+                        path="SKILL.md", resource_id=skill_id, resource_version=skill["revision"],
+                        media_type="text/markdown", content=starter_file.read_text(),
+                    )], None, None, expected_revision=skill["revision"],
+                )
+            published = publish_simulated_revision(skill, skill_key, [
                 {"resource_id": str(profile_id), "version": profile["revision"]},
             ])
             return {
@@ -7012,6 +7474,901 @@ def run(settings: SimulationSettings) -> None:
                 "skill_version": published["revision"], "profile_id": str(profile_id),
                 "profile_version": profile["revision"],
             }
+
+        def seed_governance_starter() -> dict[str, str]:
+            ensure_grants(
+                organization_id,
+                developer_governance_actions + (
+                    "mcp.read", "mcp.write", "mcp.invoke",
+                    "project.create", "asset_content.create", "asset_revision.create",
+                    "application.create", "ontology.role.store-operator",
+                    "ontology.role.finance-auditor",
+                ),
+            )
+            authenticated = identity.authenticate_session_reference(
+                SecretStr(active_browser["current"].record.session_digest),
+            )
+
+            def gov_ctx(resource_id: UUID, action: str) -> TrustedExecutionContext:
+                return identity.authorize(authenticated, AccessRequest(
+                    environment_id=environment_id, organization_id=organization_id,
+                    resource_id=resource_id, action=action, purpose=create_request.purpose,
+                ))
+
+            super_record = identity_store.read_identity(environment.settings.issuer, SUPER)
+            if super_record is None:
+                raise ValueError("治理启动模板需要超级管理员预览身份")
+
+            def super_ctx(resource_id: UUID, action: str) -> TrustedExecutionContext:
+                return identity.authorize_record(
+                    super_record,
+                    AccessRequest(
+                        environment_id=environment_id, organization_id=organization_id,
+                        resource_id=resource_id, action=action, purpose=create_request.purpose,
+                    ),
+                    identity_store.read_identity,
+                )
+
+            def reload_super() -> None:
+                nonlocal super_record
+                refreshed = identity_store.read_identity(environment.settings.issuer, SUPER)
+                if refreshed is not None:
+                    super_record = refreshed
+
+            context = gov_ctx(organization_id, "business_object.publish")
+            with scoped_transaction(data_engine, context) as connection:
+                inv_source_id = connection.execute(text("""
+                    SELECT resource_id FROM data.source_connection
+                    WHERE source_id='SRC-INV' AND status='NORMAL' AND validation_state='PASSED'
+                """)).scalar_one()
+            pack = inventory_exception_pack()
+            imported = OntologyGovernance(ontology_engine).import_pack(
+                context, pack, {"inventory": inv_source_id},
+            )
+            if len(imported) != (
+                len(pack.object_types) + len(pack.link_types)
+                + len(pack.interfaces) + len(pack.action_types)
+            ):
+                raise ValueError("库存异常本体包回读不完整")
+
+            logical_key = uuid5(organization_id, "inventory-exception-governance")
+            stock_batch_def = next(
+                item for item in imported if getattr(item, "code", None) == "StockBatch"
+            )
+            store_a_id = uuid5(logical_key, "store-a")
+            store_b_id = uuid5(logical_key, "store-b")
+            store_a_batch_id = uuid5(logical_key, "batch-store-a")
+            store_b_batch_id = uuid5(logical_key, "batch-store-b")
+            markings_service = SecurityMarkings(
+                ontology_engine, OntologyGovernance(ontology_engine),
+            )
+            markings_service.save(
+                context,
+                SecurityMarkingRule.model_validate({
+                    "marking_id": uuid5(logical_key, "marking-unit-cost"),
+                    "environment_id": environment_id,
+                    "organization_id": organization_id,
+                    "target_scope": "PROPERTY",
+                    "target_ref": "StockBatch.unit_cost",
+                    "allowed_roles": ["finance-auditor"],
+                    "deny_policy": "REDACT_FIELD",
+                    "version": "1",
+                }),
+                None,
+            )
+            markings_service.save(
+                context,
+                SecurityMarkingRule.model_validate({
+                    "marking_id": uuid5(logical_key, "marking-available-qty"),
+                    "environment_id": environment_id,
+                    "organization_id": organization_id,
+                    "target_scope": "PROPERTY",
+                    "target_ref": "StockBatch.available_qty",
+                    "allowed_roles": ["store-operator", "finance-auditor"],
+                    "deny_policy": "REDACT_FIELD",
+                    "version": "1",
+                }),
+                None,
+            )
+            grant(inv_source_id, "ontology.source.synchronize")
+            sync_ctx = gov_ctx(inv_source_id, "ontology.source.synchronize")
+            ontology_graph = OntologyGraph(ontology_engine)
+            sample_time = datetime.now(UTC) - timedelta(minutes=5)
+            ontology_graph.synchronize(
+                sync_ctx, inv_source_id, store_a_batch_id,
+                SourceObjectInput(
+                    object_type_id=stock_batch_def.object_type_id,
+                    source_version="1",
+                    store_scope_id=store_a_id,
+                    legal_scope_id=None,
+                    properties={
+                        "batch_id": str(store_a_batch_id),
+                        "product_code": "RX-AMOX-500",
+                        "expires_on": "2027-06-30",
+                        "available_qty": "120",
+                        "unit_cost": "18.50",
+                    },
+                    valid_from=sample_time,
+                ),
+            )
+            ontology_graph.synchronize(
+                sync_ctx, inv_source_id, store_b_batch_id,
+                SourceObjectInput(
+                    object_type_id=stock_batch_def.object_type_id,
+                    source_version="1",
+                    store_scope_id=store_b_id,
+                    legal_scope_id=None,
+                    properties={
+                        "batch_id": str(store_b_batch_id),
+                        "product_code": "RX-CEF-250",
+                        "expires_on": "2027-07-15",
+                        "available_qty": "65",
+                        "unit_cost": "24.00",
+                    },
+                    valid_from=sample_time,
+                ),
+            )
+            grant_subject_resources(BUSINESS, [
+                (organization_id, "ontology.role.store-operator"),
+                (store_a_id, "ontology.store.read"),
+            ])
+            grant_subject_resources(ADMIN, [
+                (organization_id, "ontology.role.finance-auditor"),
+                (store_a_id, "ontology.store.read"),
+                (store_b_id, "ontology.store.read"),
+            ])
+            grant_subject_resources(SUPER, [
+                (organization_id, "ontology.role.finance-auditor"),
+                (store_a_id, "ontology.store.read"),
+                (store_b_id, "ontology.store.read"),
+                (inv_source_id, "ontology.source.synchronize"),
+            ])
+            reload_super()
+
+            sandbox_id = uuid5(logical_key, "sandbox")
+            profile_id = uuid5(logical_key, "profile/v1")
+            mandatory_hook_id = uuid5(logical_key, "hook/mandatory-shadow-export")
+            with scoped_transaction(harness_engine, context) as connection:
+                executor_file = (
+                    schema_root.parents[1]
+                    / "services/platform/src/senly/harness/isolation_job.py"
+                )
+                connection.execute(sandboxes.insert().values(
+                    environment_id=environment_id, sandbox_profile_id=sandbox_id,
+                    code="inventory-exception", runtime_kind="OSS07_GVISOR_PY312",
+                    image_digest=hashlib.sha256(executor_file.read_bytes()).hexdigest(),
+                    cpu_millicores=1000, memory_mib=512, network_policy="EGRESS_DENY",
+                    timeout_sec=60,
+                ))
+                connection.execute(profiles.insert().values(
+                    environment_id=environment_id, organization_id=organization_id,
+                    profile_id=profile_id, code="inventory-exception",
+                    name="SIMULATED 库存异常处置", revision="v1", status="Draft",
+                    offline_gate_status="Pending", canary_pct=0, max_turns=6,
+                    max_tool_calls=12, max_wall_sec=300, no_progress_limit=2,
+                    context_token_budget=32000, sandbox_profile_id=sandbox_id,
+                    created_by=context.executor_id,
+                ))
+                connection.execute(harness_hooks.insert().values(
+                    environment_id=environment_id,
+                    organization_id=organization_id,
+                    policy_id=mandatory_hook_id,
+                    code="mandatory-deny-shadow-export",
+                    name="企业强制拦截未登记导出工具",
+                    mount_point="PreToolUse",
+                    priority=10,
+                    scope="ENTERPRISE_MANDATORY",
+                    mandatory=True,
+                    decision="Deny",
+                    ast_json={
+                        "op": "cmp",
+                        "field": "tool.name",
+                        "comparator": "eq",
+                        "value": "inventory_shadow_export",
+                    },
+                    enabled=True,
+                    version=1,
+                    updated_at=datetime.now(UTC),
+                ))
+
+            if worker_record.service_ownership is None:
+                raise ValueError("库存异常处置需要当前模拟预算")
+            budget_scope_id = worker_record.service_ownership.budget_scope_id
+            skill = prepare_project_agent_skills(budget_scope_id, inventory_starter=True)
+
+            owner = str(environment.identity.principal.principal_id)
+            eval_source_authority = SimulatedSourceAuthority(
+                source_id=uuid5(logical_key, "eval-source"),
+                source_version="SIMULATED-INV-EVAL-v1",
+                license_ref=uuid5(logical_key, "eval-license"),
+                retention_policy_id=audit_policy.retention_policy_id,
+                acl_version=1,
+                purpose=create_request.purpose,
+                max_bytes=100_000,
+                max_pages=10,
+            )
+            eval_policy_id = uuid5(logical_key, "eval-source-policy")
+            eval_worker_subject = settings.evaluation_worker_subject
+            if eval_worker_subject is not None:
+                eval_worker_rec = identity_store.read_identity(
+                    environment.settings.issuer, eval_worker_subject,
+                )
+                if eval_worker_rec is None:
+                    raise ValueError("库存异常应用发布缺少评估服务身份")
+            else:
+                eval_worker_rec = worker_record
+            for source_principal_id in (
+                environment.identity.principal.principal_id,
+                super_record.principal.principal_id,
+                eval_worker_rec.principal.principal_id,
+            ):
+                register_simulated_source(
+                    policy_engine,
+                    environment_id=environment_id,
+                    organization_id=organization_id,
+                    principal_id=source_principal_id,
+                    authority=eval_source_authority,
+                    policy_id=eval_policy_id,
+                    policy_version=1,
+                )
+
+            project_resp = seed_post("/api/v1/projects", {
+                "name": "SIMULATED 库存异常处置项目",
+                "owner_id": owner,
+                "definition": {
+                    "purpose": create_request.purpose,
+                    "scope_ref": str(uuid5(logical_key, "project-scope")),
+                    "processing_region": "SIMULATED-ENV01",
+                    "budget_scope_id": str(budget_scope_id),
+                    "service_objective_ref": str(uuid5(logical_key, "project-objective")),
+                    "onboarding_ref": None,
+                    "business_domain_label": "门店运营",
+                    "development_team": "SIMULATED 治理团队",
+                    "description": "V1.8.0 库存异常处置入门组合正式发布项目",
+                },
+            }, "SIMULATED-inventory-project")
+            project_resp.raise_for_status()
+            inventory_project_id = UUID(project_resp.json()["project_id"])
+            grant(inventory_project_id, "project.read")
+
+            input_schema_resp = seed_post("/api/v1/asset-contents", {
+                "kind": "APPLICATION_SCHEMA",
+                "schema_version": "1.0.0",
+                "content": {"schema": {
+                    "type": "object",
+                    "required": ["batch_id"],
+                    "additionalProperties": False,
+                    "properties": {"batch_id": {"type": "string", "minLength": 1}},
+                }},
+            }, "SIMULATED-inventory-input-schema")
+            input_schema_resp.raise_for_status()
+            input_schema_ref = UUID(input_schema_resp.json()["content_id"])
+            grant(input_schema_ref, "asset_content.read")
+
+            output_schema_resp = seed_post("/api/v1/asset-contents", {
+                "kind": "APPLICATION_SCHEMA",
+                "schema_version": "1.0.0",
+                "content": {"schema": {
+                    "type": "object",
+                    "required": ["batch_id"],
+                    "properties": {"batch_id": {"type": "string"}},
+                }},
+            }, "SIMULATED-inventory-output-schema")
+            output_schema_resp.raise_for_status()
+            output_schema_ref = UUID(output_schema_resp.json()["content_id"])
+            grant(output_schema_ref, "asset_content.read")
+
+            app_resp = seed_post("/api/v1/applications", {
+                "project_id": str(inventory_project_id),
+                "name": "SIMULATED 库存异常处置",
+                "owner_id": owner,
+                "definition": {
+                    "kind": "Workflow",
+                    "purpose": create_request.purpose,
+                    "dependency_versions": [
+                        {"resource_id": str(skill["skill_id"]),
+                         "version": str(skill["skill_version"])},
+                    ],
+                    "required_permissions": ["context_profile.read"],
+                    "channel_config_refs": [],
+                    "processing_region": "SIMULATED-ENV01",
+                    "input_schema_ref": str(input_schema_ref),
+                    "output_schema_ref": str(output_schema_ref),
+                    "configuration_revision_id": str(uuid5(logical_key, "app-config-rev")),
+                    "budget_scope_id": str(budget_scope_id),
+                    "service_objective_ref": str(uuid5(logical_key, "app-objective")),
+                    "sdk_compatibility_ref": str(uuid5(logical_key, "app-sdk")),
+                },
+            }, "SIMULATED-inventory-application")
+            app_resp.raise_for_status()
+            inventory_app_id = UUID(app_resp.json()["application_id"])
+            grant(inventory_app_id, "application.read")
+            grant(inventory_app_id, "application.update_draft")
+            grant(inventory_app_id, "application.submit")
+            grant(inventory_app_id, "application.publish")
+
+            wf_client = TestClient(app, base_url=web_origin)
+            try:
+                wf_resp = wf_client.put(
+                    f"/api/v1/applications/{inventory_app_id}/workflow",
+                    json={
+                        "nodes": [
+                            {
+                                "id": "start",
+                                "kind": "start",
+                                "title": "接收异常批次",
+                                "x": 0,
+                                "y": 0,
+                            },
+                            {
+                                "id": "end",
+                                "kind": "end",
+                                "title": "确认批次处置",
+                                "x": 200,
+                                "y": 0,
+                                "configuration": {"输出变量": "batch_id={{start.batch_id}}"},
+                            },
+                        ],
+                        "edges": [
+                            {
+                                "id": "link",
+                                "source_id": "start",
+                                "target_id": "end",
+                                "condition": "完成",
+                            },
+                        ],
+                        "variables": [
+                            {
+                                "name": "batch_id",
+                                "scope": "INPUT",
+                                "type": "string",
+                                "required": True,
+                                "purpose": "异常库存批次编号",
+                            },
+                        ],
+                    },
+                    headers={
+                        "Authorization": "Bearer " + environment.token(),
+                        "If-Match": '"1"',
+                        "Idempotency-Key": "SIMULATED-inventory-workflow",
+                    },
+                )
+            finally:
+                wf_client.close()
+            wf_resp.raise_for_status()
+            candidate_revision = int(wf_resp.json()["application_revision"])
+
+            eval_source_meta = {
+                "source_ref": str(eval_source_authority.source_id),
+                "source_version": eval_source_authority.source_version,
+                "license_ref": str(eval_source_authority.license_ref),
+            }
+            eval_scope_ref = str(uuid5(logical_key, "eval-actor-scope"))
+            eval_policy_meta = {
+                "project_id": str(inventory_project_id),
+                "purpose": "INDEPENDENT_ACCEPTANCE",
+                "retention_policy_id": str(audit_policy.retention_policy_id),
+                "scope_ref": eval_scope_ref,
+                "purpose_approval_ref": str(uuid5(logical_key, "eval-purpose-approval")),
+                "source_time_partition_ref": str(uuid5(logical_key, "eval-time-part")),
+                "leakage_check_ref": str(uuid5(logical_key, "eval-leakage")),
+            }
+            sample_batches = [
+                (True, "核查门店A临期批次", str(store_a_batch_id)),
+                (True, "核查门店B临期批次", str(store_b_batch_id)),
+            ]
+            eval_samples: list[dict[str, Any]] = []
+            for idx, (required_flag, prompt_text, batch_val) in enumerate(sample_batches):
+                sample_input_resp = seed_post("/api/v1/asset-contents", {
+                    "kind": "EVALUATION_SAMPLE_INPUT",
+                    "schema_version": "1.0.0",
+                    "content": {
+                        "kind": "EVALUATION_SAMPLE_INPUT",
+                        "project_id": str(inventory_project_id),
+                        "retention_policy_id": str(audit_policy.retention_policy_id),
+                        **eval_source_meta,
+                        "input": {
+                            "text": prompt_text,
+                            "resource_ids": [],
+                            "variables": {"batch_id": batch_val},
+                        },
+                    },
+                }, f"SIMULATED-inventory-sample-in-{idx}")
+                sample_input_resp.raise_for_status()
+                sample_in_id = UUID(sample_input_resp.json()["content_id"])
+                grant(sample_in_id, "asset_content.read")
+                eval_samples.append({
+                    "environment_id": str(environment_id),
+                    "organization_id": str(organization_id),
+                    "sample_id": str(uuid5(logical_key, f"sample-{idx}")),
+                    **eval_source_meta,
+                    "input_ref": str(sample_in_id),
+                    "expected_evidence_ids": [],
+                    "expected_business_rule": prompt_text,
+                    "actor_scope": eval_scope_ref,
+                    "risk_class": "SIMULATED NORMAL",
+                    "annotator_id": owner,
+                    "reviewer_id": str(super_record.principal.principal_id),
+                    "evaluation_version": str(uuid5(logical_key, f"eval-ver-{idx}")),
+                    "required": required_flag,
+                    "source_run_id": None,
+                })
+
+            sample_set_rev = publish_simulated_asset({
+                "kind": "EVALUATION_SAMPLE_SET",
+                "schema_version": "1.0.0",
+                "content": {
+                    "kind": "EVALUATION_SAMPLE_SET",
+                    **eval_policy_meta,
+                    "samples": eval_samples,
+                },
+            }, "SIMULATED-inventory-sample-set", [])
+
+            dataset_rev = publish_simulated_asset({
+                "kind": "EVALUATION_DATASET",
+                "schema_version": "1.0.0",
+                "content": {
+                    "kind": "EVALUATION_DATASET",
+                    "name": "SIMULATED 库存异常独立验收评估集",
+                    **eval_policy_meta,
+                    "source_set_ref": sample_set_rev["asset_revision_id"],
+                    "passing_threshold": 1,
+                    "threshold_basis_ref": str(uuid5(logical_key, "eval-threshold-basis")),
+                },
+            }, "SIMULATED-inventory-dataset", [
+                {"resource_id": sample_set_rev["asset_id"], "version": "1"},
+            ])
+
+            rule_rev = publish_simulated_asset({
+                "kind": "EVALUATION_WORKFLOW_RULE",
+                "schema_version": "1.0.0",
+                "content": {
+                    "kind": "EVALUATION_WORKFLOW_RULE",
+                    "project_id": str(inventory_project_id),
+                    "expectations": [
+                        {
+                            "sample_id": item["sample_id"],
+                            "output": {"batch_id": sample_batches[idx][2]},
+                        }
+                        for idx, item in enumerate(eval_samples)
+                    ],
+                },
+            }, "SIMULATED-inventory-eval-rule", [])
+
+            evaluator_rev = publish_simulated_asset({
+                "kind": "EVALUATOR",
+                "schema_version": "1.0.0",
+                "content": {
+                    "kind": "EVALUATOR",
+                    "name": "SIMULATED 库存批次规则评估器",
+                    "project_id": str(inventory_project_id),
+                    "evaluator_kind": "RULE",
+                    "rule_version_ref": rule_rev["asset_revision_id"],
+                    "code_source_ref": None,
+                    "model_configuration_ref": None,
+                    "prompt_version": None,
+                    "input_schema_ref": "urn:senly:lld:shared:1.0.0#/$defs/RunInput",
+                    "output_schema_ref": (
+                        "urn:senly:lld:quality:1.0.0#/$defs/EvaluationSampleResult"
+                    ),
+                    "scope_ref": eval_scope_ref,
+                    "budget_scope_id": str(budget_scope_id),
+                    "service_objective_ref": str(uuid5(logical_key, "eval-obj")),
+                },
+            }, "SIMULATED-inventory-evaluator", [])
+
+            submit_resp = seed_post(
+                f"/api/v1/applications/{inventory_app_id}/submit",
+                {
+                    "revision": str(candidate_revision),
+                    "reason": "提交库存异常处置应用进入独立评估",
+                    "evaluation_ref": None,
+                    "dependency_versions": [
+                        {"resource_id": str(skill["skill_id"]),
+                         "version": str(skill["skill_version"])},
+                    ],
+                },
+                "SIMULATED-inventory-app-submit",
+                str(candidate_revision),
+            )
+            submit_resp.raise_for_status()
+            manifest_id = UUID(submit_resp.json()["evaluation_manifest_id"])
+            grant(manifest_id, "evaluation.run")
+
+            eval_resp = seed_post("/api/v1/evaluations", {
+                "manifest_id": str(manifest_id),
+                "dataset_version": dataset_rev["asset_revision_id"],
+                "evaluator_version": evaluator_rev["asset_revision_id"],
+            }, "SIMULATED-inventory-app-eval")
+            eval_resp.raise_for_status()
+            inventory_evaluation_id = UUID(eval_resp.json()["evaluation_id"])
+            eval_run_id = UUID(eval_resp.json()["run_id"])
+            delegate_evaluation_for_worker(
+                environment.identity.subject, inventory_evaluation_id, eval_run_id,
+            )
+
+            eval_worker = EvaluationWorker(
+                EvaluationService(
+                    service,
+                    AssetService(service.engine, model_schemas, asset_transaction_authority),
+                    timedelta(hours=1),
+                ),
+                identity,
+            )
+            eval_token = SecretStr(environment.token(sub=eval_worker_rec.subject))
+            eval_auth = identity.authenticate_service_token(eval_token)
+            wire_token = wire_authenticated.set(eval_auth)
+            try:
+                if not eval_worker.dispatch_once(eval_auth, uuid4()):
+                    raise RuntimeError("库存异常应用离线评估执行未就绪")
+            finally:
+                wire_authenticated.reset(wire_token)
+
+            eval_client = TestClient(app, base_url=web_origin)
+            try:
+                owner_headers = {"Authorization": "Bearer " + environment.token()}
+                eval_view_resp = eval_client.get(
+                    f"/api/v1/evaluations/{inventory_evaluation_id}", headers=owner_headers,
+                )
+                eval_view_resp.raise_for_status()
+                eval_view = eval_view_resp.json()
+                if eval_view["state"] != "Completed" or eval_view["verdict"] != "Passed":
+                    raise RuntimeError("库存异常应用独立评估未通过: " + json.dumps(eval_view))
+                result_snapshot_ref = eval_view["result_snapshot_ref"]
+
+                super_permissions: list[tuple[UUID, str]] = [
+                    (inventory_project_id, "project.read"),
+                    (inventory_app_id, "application.read"),
+                    (inventory_app_id, "application.review"),
+                    (inventory_app_id, "application.publish"),
+                    (inventory_evaluation_id, "evaluation.read"),
+                    (UUID(str(skill["skill_id"])), "asset_revision.read"),
+                    (UUID(str(skill["skill_revision_id"])), "asset_revision.read"),
+                    (UUID(str(skill["profile_id"])), "asset_revision.read"),
+                    (input_schema_ref, "asset_content.read"),
+                    (output_schema_ref, "asset_content.read"),
+                    (UUID(str(sample_set_rev["asset_id"])), "asset_revision.read"),
+                    (UUID(str(sample_set_rev["asset_revision_id"])), "asset_revision.read"),
+                    (UUID(str(sample_set_rev["content_ref"])), "asset_content.read"),
+                    (UUID(str(dataset_rev["asset_id"])), "asset_revision.read"),
+                    (UUID(str(dataset_rev["asset_revision_id"])), "asset_revision.read"),
+                    (UUID(str(dataset_rev["content_ref"])), "asset_content.read"),
+                    (UUID(str(rule_rev["asset_id"])), "asset_revision.read"),
+                    (UUID(str(rule_rev["asset_revision_id"])), "asset_revision.read"),
+                    (UUID(str(rule_rev["content_ref"])), "asset_content.read"),
+                    (UUID(str(evaluator_rev["asset_id"])), "asset_revision.read"),
+                    (UUID(str(evaluator_rev["asset_revision_id"])), "asset_revision.read"),
+                    (UUID(str(evaluator_rev["content_ref"])), "asset_content.read"),
+                ]
+                for sample_item in eval_samples:
+                    super_permissions.append(
+                        (UUID(str(sample_item["input_ref"])), "asset_content.read")
+                    )
+                wf_revision_ref = wf_resp.json().get("workflow_revision_ref")
+                if wf_revision_ref is not None:
+                    super_permissions.append((UUID(str(wf_revision_ref)), "asset_revision.read"))
+                super_permissions.append((manifest_id, "evaluation.run"))
+                grant_subject_resources(SUPER, super_permissions)
+                reload_super()
+
+                review_resp = eval_client.post(
+                    f"/api/v1/applications/{inventory_app_id}/review",
+                    json={
+                        "revision": str(candidate_revision),
+                        "decision": "APPROVE",
+                        "reason": "独立签核库存异常处置标准应用",
+                        "evaluation_ref": str(inventory_evaluation_id),
+                        "evidence_refs": [str(result_snapshot_ref)],
+                    },
+                    headers={
+                        "Authorization": "Bearer " + environment.token(sub=SUPER),
+                        "If-Match": f'"{candidate_revision}"',
+                        "Idempotency-Key": "SIMULATED-inventory-app-review",
+                    },
+                )
+                if not review_resp.is_success:
+                    raise RuntimeError(
+                        f"库存异常应用签核失败 {review_resp.status_code}: {review_resp.text}"
+                    )
+                approved_app = review_resp.json()
+
+                publish_app_resp = eval_client.post(
+                    f"/api/v1/applications/{inventory_app_id}/publish",
+                    json={
+                        "application_id": str(inventory_app_id),
+                        "revision": str(candidate_revision),
+                        "evaluation_id": str(inventory_evaluation_id),
+                        "review_ref": approved_app["review_ref"],
+                        "dependency_versions": approved_app["definition"]["dependency_versions"],
+                        "reason": "正式发布库存异常处置标准应用",
+                    },
+                    headers={
+                        "Authorization": "Bearer " + environment.token(),
+                        "If-Match": f'"{candidate_revision}"',
+                        "Idempotency-Key": "SIMULATED-inventory-app-publish",
+                    },
+                )
+                publish_app_resp.raise_for_status()
+                published_app = publish_app_resp.json()
+                if (
+                    published_app["status"] != "Published"
+                    or published_app["release_pointer"] is None
+                    or published_app["release_pointer"]["status"] != "ACTIVE"
+                ):
+                    raise RuntimeError("库存异常处置应用发布指针未激活")
+            finally:
+                eval_client.close()
+
+            business_permissions: list[tuple[UUID, str]] = [
+                (organization_id, "project.read"),
+                (inventory_project_id, "project.read"),
+                (organization_id, "application.read"),
+                (inventory_app_id, "application.read"),
+                (inventory_app_id, "application.run"),
+                (inventory_app_id, "run.create"),
+                (inventory_app_id, "run.read"),
+                (inventory_app_id, "result.read"),
+                (organization_id, "object.read"),
+                (organization_id, "mcp.read"),
+                (organization_id, "mcp.invoke"),
+                (UUID(str(skill["skill_id"])), "asset_revision.read"),
+                (UUID(str(skill["skill_revision_id"])), "asset_revision.read"),
+                (UUID(str(skill["profile_id"])), "asset_revision.read"),
+                (input_schema_ref, "asset_content.read"),
+                (output_schema_ref, "asset_content.read"),
+            ]
+            if wf_revision_ref is not None:
+                business_permissions.append((UUID(str(wf_revision_ref)), "asset_revision.read"))
+            grant_subject_resources(BUSINESS, business_permissions)
+            grant_for_subject(
+                SUPER,
+                organization_id,
+                developer_governance_actions
+                + reviewer_governance_actions
+                + (
+                    "ontology.interface.manage",
+                    "object.read",
+                    "business_object.read",
+                    "business_object.publish",
+                    "mcp.read",
+                    "mcp.write",
+                    "mcp.invoke",
+                    "application.run",
+                ),
+            )
+            grant_subject_resources(SUPER, [
+                (profile_id, "harness.profile.publish"),
+                (profile_id, "harness.profile.bind"),
+                (inventory_app_id, "harness.profile.bind"),
+                (inventory_app_id, "wait.decide"),
+            ])
+            grant_subject_resources(ADMIN, [
+                (inventory_app_id, "application.read"),
+                (inventory_app_id, "wait.decide"),
+            ])
+            reload_super()
+
+            grant(profile_id, "harness.profile.write")
+            profile_releases = ProfileReleases(harness_store)
+            validated_profile = profile_releases.validate(
+                gov_ctx(profile_id, "harness.profile.write"),
+                profile_id, "1", inventory_evaluation_id,
+            )
+            published_profile = profile_releases.publish(
+                super_ctx(profile_id, "harness.profile.publish"),
+                profile_id, validated_profile.version,
+            )
+            bound_profile = profile_releases.bind(
+                super_ctx(inventory_app_id, "harness.profile.bind"),
+                profile_id, published_profile.version, inventory_app_id, canary=False,
+            )
+            if (bound_profile.status.value, bound_profile.offline_gate_status.value) != (
+                "Active", "Passed",
+            ):
+                raise RuntimeError("库存异常 Harness 配置未处于 Active/Passed 状态")
+
+            mcp_service_id: str | None = None
+            if settings.tool_mcp_endpoint:
+                mcp_service = mcp_gateway.save_service(
+                    gov_ctx(organization_id, "mcp.write"),
+                    McpServiceInput(
+                        name="SIMULATED 医药仓储 MCP 服务",
+                        protocol_version="2026-07-28",
+                        transport=McpTransport.STREAMABLE_HTTP,
+                        endpoint=settings.tool_mcp_endpoint[0],
+                        command=None,
+                        credential_ref="SIMULATED-INVENTORY-MCP",
+                        scope=McpScope.CONFIRM_WRITE,
+                        test_role="运营主管",
+                        supported_versions=["2026-07-28"],
+                    ),
+                    "SIMULATED-inventory-mcp-service",
+                    environment.identity.principal.display_name,
+                )
+                mcp_service_id = str(mcp_service.service_id)
+                manifest_mcp_refs = ["inventory_hold", "inventory_status"]
+                manifest_allowlist = [settings.tool_mcp_endpoint[0]]
+            else:
+                manifest_mcp_refs = []
+                manifest_allowlist = []
+
+            asset_revision = UUID(str(skill["skill_revision_id"]))
+            grant(asset_revision, "asset_revision.read")
+            select_seed_scope()
+            created = seed_post("/api/v1/plugins/packages", {
+                "asset_revision_id": str(asset_revision), "name": "SIMULATED 库存异常处置",
+                "category": "StarterPack", "visibility_scope": "ORG_ONLY", "position_ids": [],
+                "manifest": {
+                    "plugin_code": "inventory-exception", "version": pack.version,
+                    "entrypoint": "SKILL.md", "skill_refs": [skill["skill_id"]],
+                    "context_profile_ref": skill["profile_id"],
+                    "mcp_tool_refs": manifest_mcp_refs,
+                    "ontology_deps": [f"{pack.pack_id}@{pack.version}"],
+                    "outbound_allowlist": manifest_allowlist,
+                },
+            }, "SIMULATED-inventory-plugin")
+            if not created.is_success:
+                raise RuntimeError(f"插件包创建失败 {created.status_code}: {created.text}")
+            plugin = created.json()
+            plugin_id = UUID(plugin["plugin_id"])
+            scanned = seed_post(
+                f"/api/v1/plugins/packages/{plugin_id}/scan", {},
+                "SIMULATED-inventory-plugin-scan", plugin["version"],
+            )
+            if not scanned.is_success:
+                raise RuntimeError(f"插件包扫描失败 {scanned.status_code}: {scanned.text}")
+            grant_for_subject(SUPER, asset_revision, ("asset_revision.read",))
+            grant_for_subject(SUPER, UUID(str(skill["profile_id"])), ("asset_revision.read",))
+            grant_for_subject(SUPER, plugin_id, ("plugin.package.approve",))
+            client = TestClient(app, base_url=web_origin)
+            try:
+                published = client.post(
+                    f"/api/v1/plugins/packages/{plugin_id}/approve", headers={
+                        "Authorization": "Bearer " + environment.token(sub=SUPER),
+                        "If-Match": '"' + scanned.json()["package"]["version"] + '"',
+                        "Idempotency-Key": "SIMULATED-inventory-plugin-approve",
+                    },
+                )
+                published.raise_for_status()
+            finally:
+                client.close()
+            if published.json()["status"] != "Published":
+                raise ValueError("库存异常插件审核尚未通过")
+
+            installation_id: str | None = None
+            if mcp_service_id is not None:
+                mcp_uuid = UUID(mcp_service_id)
+                grant_subject_resources(SUPER, [
+                    (organization_id, "mcp.read"),
+                    (organization_id, "mcp.write"),
+                    (plugin_id, "plugin.installation.write"),
+                    (plugin_id, "plugin.credential.write"),
+                    (plugin_id, "plugin.credential.test"),
+                ])
+                reload_super()
+                installed = installations.install(
+                    super_ctx(plugin_id, "plugin.installation.write"),
+                    PluginInstallRequest(
+                        plugin_id=plugin_id,
+                        target_organization_id=organization_id,
+                        canary_pct=100,
+                    ),
+                    frozenset(),
+                )
+                installation_id = str(installed.installation_id)
+                grant_for_subject(SUPER, installed.installation_id, ("plugin.mcp.review",))
+                reload_super()
+                remote_snapshot = asyncio.run(
+                    mcp_gateway.discover_snapshot(
+                        super_ctx(organization_id, "mcp.read"), mcp_uuid, {},
+                    )
+                )
+                mcp_drifts.set_initial_baseline(
+                    super_ctx(installed.installation_id, "plugin.mcp.review"),
+                    installed.installation_id,
+                    mcp_uuid,
+                    remote_snapshot,
+                )
+                asyncio.run(
+                    mcp_gateway.discover(gov_ctx(organization_id, "mcp.write"), mcp_uuid, {})
+                )
+                with tooling_engine.begin() as tool_conn:
+                    set_scope(tool_conn, RunScope(environment_id, organization_id, UUID(int=0)))
+                    tool_now = datetime.now(UTC)
+                    for t_id, t_name, t_op, t_mode in (
+                        ("TOOL-INV-STATUS", "查询库存批次状态", "inventory_status", "Read"),
+                        ("TOOL-INV-HOLD", "库存批次冻结建单", "inventory_hold", "Write"),
+                    ):
+                        tool_conn.execute(tooling_store.tool.insert().values(
+                            environment_id=str(environment_id),
+                            organization_id=str(organization_id),
+                            tool_id=t_id,
+                            revision=1,
+                            created_at=tool_now,
+                            created_by=owner,
+                            updated_at=tool_now,
+                            name=t_name,
+                            category="库存异常",
+                            system_name="WMS",
+                            protocol="MCP",
+                            operation=t_op,
+                            mode=t_mode,
+                            tool_version="1",
+                            status="Enabled",
+                            scope="当前组织",
+                            resource_scope="库存批次",
+                            credential_ref="SIMULATED-INVENTORY-MCP",
+                            owner_name=environment.identity.principal.display_name,
+                            api_id=None,
+                            mcp_service_id=mcp_service_id,
+                            endpoint=None,
+                            input_schema={"type": "object"},
+                            output_schema={"type": "object"},
+                            policy={
+                                "write_mode": (
+                                    "confirm_and_approval" if t_mode == "Write" else "read_only"
+                                ),
+                                "resource_scope": "库存批次",
+                                "credential_ref": "SIMULATED-INVENTORY-MCP",
+                                "approval_required": t_mode == "Write",
+                                "idempotency_key_field": "business_key",
+                                "result_query": "按业务唯一键只读核查",
+                                "postcondition": "源系统返回唯一单据编号",
+                                "parameter_consistency": "来源版本 + 产物版本 + 参数摘要",
+                            },
+                            verification_state="Passed",
+                        ))
+                        tool_conn.execute(tooling_store.tool_version.insert().values(
+                            environment_id=str(environment_id),
+                            organization_id=str(organization_id),
+                            tool_id=t_id,
+                            tool_version="1",
+                            registered_at=tool_now,
+                            actor=environment.identity.principal.display_name,
+                            change_note="SIMULATED Starter Pack MCP 工具登记",
+                            status="Enabled",
+                        ))
+                if settings.plugin_idp_endpoint and settings.plugin_idp_secret_file is not None:
+                    idp_secret_raw = json.loads(settings.plugin_idp_secret_file.read_bytes())
+                    credential_bindings.save(
+                        super_ctx(plugin_id, "plugin.credential.write"),
+                        CredentialInput.model_validate({
+                            "expected_version": "1",
+                            "plugin_id": plugin_id,
+                            "token_endpoint": settings.plugin_idp_endpoint[0],
+                            "delegated_scopes": ["mcp.read", "mcp.write"],
+                            "client_id": idp_secret_raw["client_id"],
+                            "client_secret": idp_secret_raw["client_secret"],
+                        }),
+                        "1",
+                    )
+
+            fixture: dict[str, str] = {
+                "ontology_pack_id": pack.pack_id,
+                "ontology_pack_version": pack.version,
+                "ontology_source_id": str(inv_source_id),
+                "stock_batch_type_id": str(stock_batch_def.object_type_id),
+                "store_a_id": str(store_a_id),
+                "store_b_id": str(store_b_id),
+                "store_a_batch_id": str(store_a_batch_id),
+                "store_b_batch_id": str(store_b_batch_id),
+                "inventory_project_id": str(inventory_project_id),
+                "inventory_application_id": str(inventory_app_id),
+                "inventory_manifest_id": str(manifest_id),
+                "inventory_dataset_version": str(dataset_rev["asset_revision_id"]),
+                "inventory_evaluator_version": str(evaluator_rev["asset_revision_id"]),
+                "inventory_evaluation_id": str(inventory_evaluation_id),
+                "harness_profile_id": str(profile_id),
+                "harness_profile_revision": bound_profile.revision,
+                "mandatory_hook_id": str(mandatory_hook_id),
+                "plugin_id": str(plugin_id),
+                "plugin_version": plugin["manifest"]["version"],
+            }
+            if mcp_service_id is not None:
+                fixture["mcp_service_id"] = mcp_service_id
+            if installation_id is not None:
+                fixture["plugin_installation_id"] = installation_id
+            return fixture
 
         def register_model_input_source(
             content_value: dict[str, Any], authority: SimulatedSourceAuthority,
@@ -7360,6 +8717,7 @@ def run(settings: SimulationSettings) -> None:
                     (seed_data_reference, data_engine),
                     (seed_acceptance_data, acceptance_engine),
                     (seed_adoption_data, adoption_engine),
+                    (seed_context_reference, context_engine),
                 ):
                     seed_reference(
                         domain_engine,
@@ -7539,11 +8897,11 @@ def run(settings: SimulationSettings) -> None:
         delivery_worker_executor = ThreadPoolExecutor(max_workers=1)
         delivery_worker_future: Future[None] | None = None
         service_worker_stop = Event()
-        service_worker_executor = ThreadPoolExecutor(max_workers=4)
+        service_worker_executor = ThreadPoolExecutor(max_workers=7)
         service_workers: list[Future[None]] = []
 
         def run_service_worker(
-            subject: str, process: Callable[[AuthenticatedIdentity], bool],
+            subject: str, process: Callable[[AuthenticatedIdentity, SecretStr], bool],
         ) -> None:
             token: SecretStr | None = None
             renew_at = datetime.min.replace(tzinfo=UTC)
@@ -7559,7 +8917,7 @@ def run(settings: SimulationSettings) -> None:
                     authenticated = identity.authenticate_service_token(token)
                     marker = wire_authenticated.set(authenticated)
                     try:
-                        processed = process(authenticated)
+                        processed = process(authenticated, token)
                     finally:
                         wire_authenticated.reset(marker)
                     if not processed:
@@ -7571,7 +8929,7 @@ def run(settings: SimulationSettings) -> None:
         def run_access_grant_worker(
             subject: str, action: str, process: Callable[[SourceAccess], bool],
         ) -> None:
-            def authorized(authenticated: AuthenticatedIdentity) -> bool:
+            def authorized(authenticated: AuthenticatedIdentity, _token: SecretStr) -> bool:
                 context = identity.authorize(authenticated, AccessRequest(
                     environment_id=environment_id, organization_id=organization_id,
                     resource_id=organization_id, action=action, purpose=create_request.purpose,
@@ -8676,6 +10034,112 @@ def run(settings: SimulationSettings) -> None:
                             (UUID(seeded["project_id"]), "project.read"),
                             (UUID(seeded["application_id"]), "application.read"),
                         ])
+                        seed_tooling_reference(
+                            tooling_engine,
+                            environment_id,
+                            organization_id,
+                            actor_id=environment.identity.principal.principal_id,
+                            audit=AuditStore(identity_schemas),
+                            policies=policies,
+                        )
+                        seeded.update(seed_governance_starter())
+                        preview_principal_map: dict[str, UUID] = {}
+                        for acct_name in ACCOUNTS:
+                            subj_name = preview_subjects.get(acct_name, acct_name)
+                            rec = identity_store.read_identity(
+                                environment.identity.issuer, subj_name
+                            )
+                            if rec is not None:
+                                preview_principal_map[acct_name] = rec.principal.principal_id
+                        executor_file = (
+                            schema_root.parents[1]
+                            / "services/platform/src/senly/harness/isolation_job.py"
+                        )
+                        demo_budget_id = (
+                            worker_record.service_ownership.budget_scope_id
+                            if worker_record.service_ownership is not None
+                            else uuid5(organization_id, "demo-budget-fallback")
+                        )
+                        seed_rich_demo_data(
+                            DemoSeedContext(
+                                environment_id=environment_id,
+                                organization_id=organization_id,
+                                primary_actor_id=environment.identity.principal.principal_id,
+                                primary_actor_name=environment.identity.principal.display_name,
+                                primary_subject=environment.identity.subject,
+                                purpose=create_request.purpose,
+                                issuer=environment.settings.issuer,
+                                retention_policy_id=audit_policy.retention_policy_id,
+                                data_policy_ref=model_references.data_policy_ref,
+                                budget_scope_id=demo_budget_id,
+                                pricing_version=model_references.pricing_version,
+                                engines={
+                                    "acceptance": acceptance_engine,
+                                    "adoption": adoption_engine,
+                                    "assets": assets_engine,
+                                    "cases": case_engine,
+                                    "catalog": catalog_engine,
+                                    "context": context_engine,
+                                    "conversation": conversation_engine,
+                                    "data": data_engine,
+                                    "desktop": desktop_engine,
+                                    "followup": followup_engine,
+                                    "fulfillment": fulfillment_engine,
+                                    "harness": harness_engine,
+                                    "identity": identity_store.engine,
+                                    "integration": service.engine,
+                                    "knowledge": knowledge_engine,
+                                    "membership": membership_engine,
+                                    "model_gateway": model_engine,
+                                    "ontology": ontology_engine,
+                                    "operations": operations_engine,
+                                    "opportunities": opportunities_engine,
+                                    "personal": personal_engine,
+                                    "pharmacy": pharmacy_engine,
+                                    "plugins": plugins_engine,
+                                    "readiness": readiness_engine,
+                                    "recall": recall_engine,
+                                    "replenishment": replenishment_engine,
+                                    "runtime": service.engine,
+                                    "semantics": semantics_engine,
+                                    "suppliers": suppliers_engine,
+                                    "support": support_engine,
+                                    "tooling": tooling_engine,
+                                    "training": training_engine,
+                                },
+                                preview_principals=preview_principal_map,
+                                preview_names=dict(DISPLAY_NAMES),
+                                grant_org_actions=lambda s, acts: grant_for_subject(
+                                    s, organization_id, tuple(acts)
+                                ),
+                                grant_resources=lambda s, perms: grant_subject_resources(
+                                    s, list(perms)
+                                ),
+                                plugin_signing_key=packages.key,
+                                plugin_vault=credential_bindings.vault,
+                                plugin_kms_key_ref=credential_bindings.key_ref,
+                                mcp_endpoints=settings.tool_mcp_endpoint,
+                                idp_endpoints=settings.plugin_idp_endpoint,
+                                idp_secret_file=settings.plugin_idp_secret_file,
+                                mcp_gateway=mcp_gateway,
+                                gov_authorize=lambda rid, act: identity.authorize(
+                                    identity.authenticate_session_reference(
+                                        SecretStr(active_browser["current"].record.session_digest)
+                                    ),
+                                    AccessRequest(
+                                        environment_id=environment_id,
+                                        organization_id=organization_id,
+                                        resource_id=rid,
+                                        action=act,
+                                        purpose=create_request.purpose,
+                                    ),
+                                ),
+                                harness_executor_digest=hashlib.sha256(
+                                    executor_file.read_bytes()
+                                ).hexdigest(),
+                                output_dir=settings.output,
+                            )
+                        )
                     write_private(
                         private / "test-accounts.json",
                         json.dumps(preview_passwords, indent=2).encode(),
@@ -8773,7 +10237,8 @@ def run(settings: SimulationSettings) -> None:
                 "data_lineage.read", "data_lineage.export",
                 "data_table.read", "data_table.write",
                 "data_recovery.read", "data_recovery.write",
-                "data_product.read", "data_product.create", "data_product.update_draft", "data_product.sync",
+                "data_product.read", "data_product.create",
+                "data_product.update_draft", "data_product.sync",
                 "business_object.update_draft", "business_object.disable",
                 "business_rule.update_draft",
                 "acceptance.read", "acceptance.create", "acceptance.review",
@@ -8791,6 +10256,14 @@ def run(settings: SimulationSettings) -> None:
                 save_checkpoint()
             ensure_grant(organization_id, "usage.read")
             if settings.preview_accounts:
+                ensure_grants(
+                    organization_id, developer_governance_actions + reviewer_governance_actions,
+                )
+                grant_for_subject(DEVELOPMENT, organization_id, developer_governance_actions)
+                grant_for_subject(BUSINESS, organization_id, ("plugin.market.read",))
+                grant_for_subject(
+                    DEVELOPMENT, organization_id, ("ontology.interface.manage", "object.read"),
+                )
                 now_preview = datetime.now(UTC)
                 for subj_key in (BUSINESS, DEVELOPMENT):
                     rec = identity_store.read_identity(
@@ -9011,12 +10484,16 @@ def run(settings: SimulationSettings) -> None:
                     "seed-ontology-inventory-rule-publish",
                     expected_version=validated_rule.version,
                 )
-            if real_conversation_adapter is not None and real_conversation_adapter.model_id is not None:
+            if (
+                real_conversation_adapter is not None
+                and real_conversation_adapter.model_id is not None
+            ):
                 if settings.preview_accounts:
                     real_conversation_adapter.restore_conversation_read_access()
                     for subject in (environment.identity.subject, SUPER):
                         grant_for_subject(
-                            subject, current_model["model_id"], ("usage.read",), preserve_revocation=True,
+                            subject, current_model["model_id"], ("usage.read",),
+                            preserve_revocation=True,
                         )
                 ensure_grant(real_conversation_adapter.model_id, "model.read")
                 ensure_grant(real_conversation_adapter.model_id, "model.call")
@@ -9275,6 +10752,16 @@ def run(settings: SimulationSettings) -> None:
                     cast(UUID, existing_hf["sender_id"]),
                     cast(UUID, existing_hf["receiver_id"]),
                 )
+            governance_worker_grants = []
+            if settings.demo_data:
+                governance_worker_grants.append("harness.eval.consume")
+            if settings.tool_mcp_endpoint:
+                governance_worker_grants.append("plugin.mcp.monitor")
+            if governance_worker_grants:
+                grant_for_subject(
+                    worker_record.subject, organization_id, tuple(governance_worker_grants),
+                    preserve_revocation=True,
+                )
             export_worker = export_worker_executor.submit(run_export_worker)
             model_worker_future = model_worker_executor.submit(run_model_export_worker)
             notification_worker_future = notification_worker_executor.submit(
@@ -9292,6 +10779,37 @@ def run(settings: SimulationSettings) -> None:
                 service_workers.append(service_worker_executor.submit(
                     run_access_grant_worker, settings.access_grant_consumer_subject,
                     "access_grant.consume", access_grant_consumer.run_once,
+                ))
+            if settings.demo_data:
+                online_evaluation = OnlineEvaluationWorker(harness_engine)
+                service_workers.append(service_worker_executor.submit(
+                    run_access_grant_worker, worker_record.subject, "harness.eval.consume",
+                    lambda access: online_evaluation.run_once(access.context),
+                ))
+            if settings.tool_mcp_endpoint:
+                next_discovery = datetime.min.replace(tzinfo=UTC)
+
+                def monitor_mcp(access: SourceAccess) -> bool:
+                    nonlocal next_discovery
+                    if datetime.now(UTC) < next_discovery:
+                        return False
+
+                    async def discover_active_services() -> None:
+                        context = access.context
+                        for service_id in mcp_drifts.active_services(context):
+                            await mcp_drifts.verify_remote(
+                                context, service_id, lambda key=service_id:
+                                mcp_gateway.discover_snapshot(context, key, {}),
+                                block_call=False,
+                            )
+
+                    asyncio.run(discover_active_services())
+                    next_discovery = datetime.now(UTC) + timedelta(seconds=30)
+                    return True
+
+                service_workers.append(service_worker_executor.submit(
+                    run_access_grant_worker, worker_record.subject,
+                    "plugin.mcp.monitor", monitor_mcp,
                 ))
             if settings.rule_validation_worker_subject is not None:
                 rule_worker = RuleValidationWorker(
@@ -9315,9 +10833,29 @@ def run(settings: SimulationSettings) -> None:
                 evaluation_owner = uuid4()
                 service_workers.append(service_worker_executor.submit(
                     run_service_worker, settings.evaluation_worker_subject,
-                    lambda authenticated: evaluation_worker.dispatch_once(
+                    lambda authenticated, _token: evaluation_worker.dispatch_once(
                         authenticated, evaluation_owner,
                     ),
+                ))
+            if settings.ontology_dispatch_worker_subject is not None:
+                def dispatch_ontology(
+                    authenticated: AuthenticatedIdentity, token: SecretStr,
+                ) -> bool:
+                    def allowed(resource: UUID, action: str) -> TrustedExecutionContext:
+                        return identity.authorize(authenticated, AccessRequest(
+                            environment_id=environment_id, organization_id=organization_id,
+                            resource_id=resource, action=action, purpose=create_request.purpose,
+                        ))
+
+                    worker = allowed(organization_id, "ontology.dispatch")
+                    return asyncio.run(ontology_dispatch.dispatch_pending(
+                        worker, lambda resource: allowed(resource, "tool.invoke"),
+                        {"Authorization": f"Bearer {token.get_secret_value()}"},
+                    ))
+
+                service_workers.append(service_worker_executor.submit(
+                    run_service_worker, settings.ontology_dispatch_worker_subject,
+                    dispatch_ontology,
                 ))
             server.run()
         finally:
@@ -9333,6 +10871,7 @@ def main() -> None:
     parser.add_argument("--policy-validity-seconds", type=int, default=3600)
     parser.add_argument("--worker-token-lifetime-seconds", type=int, default=300)
     parser.add_argument("--access-grant-verifier-subject")
+    parser.add_argument("--ontology-dispatch-worker-subject")
     parser.add_argument("--rule-validation-worker-subject")
     parser.add_argument("--evaluation-worker-subject")
     parser.add_argument("--access-grant-consumer-subject")
@@ -9342,6 +10881,9 @@ def main() -> None:
     parser.add_argument("--demo-data", action="store_true")
     parser.add_argument("--tool-read-endpoint", action="append", default=[])
     parser.add_argument("--tool-mcp-endpoint", action="append", default=[])
+    parser.add_argument("--plugin-idp-endpoint", action="append", default=[])
+    parser.add_argument("--external-ca-file", type=Path)
+    parser.add_argument("--plugin-idp-secret-file", type=Path)
     parser.add_argument("--upload-docx-executable", type=Path)
     parser.add_argument("--upload-font-manifest", type=Path)
     arguments = parser.parse_args()

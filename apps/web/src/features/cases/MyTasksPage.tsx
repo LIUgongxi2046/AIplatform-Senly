@@ -8,6 +8,7 @@ import { resourceKey } from "../../app/context";
 import { ApiError } from "../../lib/api";
 import { validator } from "../../lib/schema";
 import { ErrorPanel } from "../../components/States";
+import { ProposalTaskLinks } from "../ontology/ActionProposalsPage";
 import {
   ActionLink,
   EmptyState,
@@ -516,6 +517,8 @@ export function MyTasksPage({ context, api }: ScreenProps) {
       <p className="caption">
         统一汇总供应链库存审批与药事处方复核生成的业务待办、工作项及跨岗交接单；所有领取、交接、签收与结案均实时持久化至服务端。
       </p>
+
+      <ProposalTaskLinks api={api} context={context} />
 
       <Metrics
         items={[

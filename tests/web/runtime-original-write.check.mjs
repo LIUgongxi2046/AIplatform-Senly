@@ -601,6 +601,24 @@ test("FR12 L17 查询、回读并核验原写入", async (t) => {
   );
 });
 
+test("FR12 L17 撤权后显示核查权限提示并隐藏原请求", async (t) => {
+  const { origin, control, context, page, originalWrite } = await openRuntimeSession(t);
+  const write = await originalWrite();
+  const previousCount = (await control("original_write_query_count")).count;
+  await page.goto(`${origin}/${write.detail}`);
+  await page.locator(".recovery-layout").getByText(write.source_ref, { exact: true }).waitFor();
+  await page.getByRole("textbox", { name: "处理依据", exact: true }).fill("核验原请求的访问范围");
+  await control("revoke_original_write", { text: write.wait_id });
+  const response = page.waitForResponse(request =>
+    request.url().endsWith(write.lookup) && request.request().method() === "POST");
+  await page.getByRole("button", { name: "查询原请求回执", exact: true }).click();
+  assert.equal((await response).status(), 403);
+  await page.getByRole("alert").filter({ hasText: "当前没有原请求核查权限" }).waitFor();
+  await page.getByText(write.source_ref, { exact: true }).waitFor({ state: "hidden" });
+  assert.equal((await context.request.get(`${origin}${write.lookup}`)).status(), 403);
+  assert.equal((await control("original_write_query_count")).count, previousCount);
+});
+
 test("FR13 R07 读取和刷新原 Run 的审计证据", async (t) => {
   const { origin, control, page, originalWrite } = await openRuntimeSession(t);
   const write = await originalWrite();

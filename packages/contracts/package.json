@@ -65,6 +65,10 @@
       "types": "./src/governance.ts",
       "import": "./dist/governance.js"
     },
+    "./governance-upgrade-v1.8.0": {
+      "types": "./src/governance-upgrade-v1.8.0.ts",
+      "import": "./dist/governance-upgrade-v1.8.0.js"
+    },
     "./identity": {
       "types": "./src/identity.ts",
       "import": "./dist/identity.js"

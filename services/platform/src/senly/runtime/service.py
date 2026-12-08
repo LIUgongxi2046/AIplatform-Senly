@@ -1,7 +1,7 @@
 import hashlib
 import json
-from collections.abc import Callable
-from contextlib import nullcontext
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from functools import cache
@@ -15,18 +15,24 @@ from sqlalchemy.engine import Connection, RowMapping
 
 from senly.content.run_originals import RunOriginalPolicy, RunOriginals
 from senly.contracts.core_models import Kind1, WaitDecision1, WaitDecisionInput, WaitDecisionResult
+from senly.contracts.governance_upgrade_models import HookDecision, HookMountPoint
 from senly.contracts.models import (
     Authority,
     BusinessState,
     CreateRunRequest,
     ErrorEnvelope,
     OriginalWriteView,
+    RecoveryAction,
     RunSnapshot,
     RunState,
     RunView,
 )
-from senly.contracts.runtime_models import WaitResult
+from senly.contracts.runtime_models import Kind as WaitKind
+from senly.contracts.runtime_models import Question, QuestionType, RunWaitStatus, WaitResult
+from senly.harness.hooks import Facts
+from senly.harness.runtime import ProfilePin, RuntimeHarness
 from senly.identity.models import TrustedExecutionContext
+from senly.plugins.runtime import PluginRuntimeGate
 from senly.quality.receipts import verify_evaluation_completion
 
 from .admission import (
@@ -154,6 +160,8 @@ class RunService:
         self.mode = mode
         self.effects = effects
         self.originals = originals
+        self.harness: RuntimeHarness | None = None
+        self.plugins: PluginRuntimeGate | None = None
 
     def _scope(self, context: TrustedExecutionContext, run_id: UUID, action: str) -> RunScope:
         if context.resource_id != run_id or context.action != action:
@@ -416,7 +424,9 @@ class RunService:
                     request.manifest_id,
                 ):
                     raise PermissionError("关联继续执行需要原任务固定的应用及发布版本")
-                expected_admission = original["admission"]
+                expected_admission = original["admission"].copy()
+                expected_admission.pop("harness_profile", None)
+                expected_admission.pop("plugin_pins", None)
                 if published_continuation is not None:
                     expected_admission = published_continuation.admission(expected_admission)
                 if expected_admission != admission_document:
@@ -441,10 +451,14 @@ class RunService:
                     ).scalars()
                 )
                 completed_keys.update(self._verified_late_effects(connection, original_scope))
+            entry_step_id = None
             for node in nodes:
                 node_key = node["node_key"]
                 if node["dependencies"] and node_key not in completed_keys:
                     continue
+                step_id = uuid4()
+                if entry_step_id is None and node_key not in completed_keys:
+                    entry_step_id = step_id
                 connection.execute(
                     text(
                         "INSERT INTO runtime.step(environment_id,organization_id,run_id,step_id,"
@@ -454,11 +468,18 @@ class RunService:
                     ),
                     {
                         **scope.parameters(),
-                        "step_id": uuid4(),
+                        "step_id": step_id,
                         "node_key": node_key,
                         "status": "Skipped" if node_key in completed_keys else "Ready",
                     },
                 )
+            if self.plugins is not None:
+                pins = self.plugins.pin(context, request.application_id, run_id)
+                if pins:
+                    admission_document = admission_document | {
+                        "plugin_pins": [pin.model_dump(mode="json") for pin in pins],
+                    }
+                    self._save_governance_admission(connection, scope, admission_document)
             self.stream.initialize(connection, scope)
             self.stream.publish(connection, scope, "run.snapshot")
             for step_id in connection.execute(
@@ -469,7 +490,153 @@ class RunService:
                 scope.parameters(),
             ).scalars():
                 self._publish_step(connection, scope, step_id)
+            if self.harness is not None and entry_step_id is not None:
+                pin = self.harness.pin(connection, context, request.application_id, run_id)
+                if pin is not None:
+                    admission_document = admission_document | {
+                        "harness_profile": pin.model_dump(mode="json"),
+                    }
+                    self._save_governance_admission(connection, scope, admission_document)
+                    verdict = self.harness.record(
+                        connection, scope, context, pin, entry_step_id,
+                        HookMountPoint.InputAdmission, {"session": {"valid": True}},
+                    )
+                    run = self.stream.locked_run(connection, scope)
+                    if verdict.decision is HookDecision.Deny:
+                        self._set_state(connection, scope, run, "Rejected")
+                    elif verdict.decision is HookDecision.Ask:
+                        self._set_state(connection, scope, run, "Running")
+                        self._harness_admission_wait(
+                            connection, scope, entry_step_id, verdict.record_id, context,
+                        )
             return self.stream.snapshot(connection, scope).run
+
+    @staticmethod
+    def _save_governance_admission(
+        connection: Connection, scope: RunScope, admission: dict[str, Any],
+    ) -> None:
+        connection.execute(
+            text("""
+                UPDATE runtime.run SET admission=:admission
+                WHERE (environment_id,organization_id,run_id) =
+                    (:environment_id,:organization_id,:run_id)
+            """).bindparams(bindparam("admission", type_=JSONB)),
+            {**scope.parameters(), "admission": admission},
+        )
+
+    def check_plugin_run(
+        self, context: TrustedExecutionContext, scope: RunScope,
+        *, connection: Connection | None = None,
+    ) -> None:
+        if self.plugins is None:
+            return
+        if (context.environment_id, context.organization_id) != (
+            scope.environment_id, scope.organization_id,
+        ):
+            raise PermissionError("插件运行主体与原范围不一致")
+        with self.engine.begin() if connection is None else nullcontext(connection) as active:
+            run = self.stream.locked_run(active, scope)
+            self.plugins.check(context, scope.run_id, run["admission"].get("plugin_pins", []))
+
+    @contextmanager
+    def plugin_outbound(self, context: TrustedExecutionContext, scope: RunScope) -> Iterator[None]:
+        if self.plugins is None:
+            yield
+            return
+        if (context.environment_id, context.organization_id) != (
+            scope.environment_id, scope.organization_id,
+        ):
+            raise PermissionError("插件运行主体与原范围不一致")
+        with self.engine.begin() as connection:
+            run = self.stream.locked_run(connection, scope)
+            pins = run["admission"].get("plugin_pins", [])
+        with self.plugins.outbound(context, scope.run_id, pins):
+            yield
+
+    def _harness_admission_wait(
+        self, connection: Connection, scope: RunScope, step_id: UUID, record_id: UUID,
+        context: TrustedExecutionContext,
+    ) -> None:
+        run = self.stream.locked_run(connection, scope)
+        wait_id = uuid5(record_id, "harness-admission")
+        parameter_hash = request_digest({
+            "record_id": str(record_id), "request_hash": run["request_hash"],
+        })
+        wait = WaitResult(
+            **scope.parameters(), schema_version="1.0.0", step_id=step_id, wait_id=wait_id,
+            version="1", kind=WaitKind.HUMAN, status=RunWaitStatus.Pending, object_id=scope.run_id,
+            object_version=str(run["version"]), parameter_hash=parameter_hash,
+            responsible_principal_id=context.initiator_id, responsible_role=None,
+            expires_at=run["deadline_at"], wake_condition_ref="harness-admission",
+            question=Question(
+                question_type=QuestionType.CONFIRM_ACTION, prompt_text="确认本次任务准入",
+                object_ref=scope.run_id, parameter_hash=parameter_hash,
+                expires_at=run["deadline_at"],
+            ), answer_schema=None, source_ref=None, decision_ref=None, resolution_ref=None,
+            evidence_refs=[],
+        )
+        self._validate_wait(scope, step_id, wait)
+        self._store_wait(connection, scope, run, wait)
+        connection.execute(text("""
+            UPDATE runtime.step SET status='Waiting',version=version+1
+            WHERE (environment_id,organization_id,run_id,step_id) =
+                (:environment_id,:organization_id,:run_id,:step_id)
+        """), {**scope.parameters(), "step_id": step_id})
+        self._publish_step(connection, scope, step_id)
+        self._set_state(connection, scope, run, "WaitingHuman")
+
+    def guard_harness_step(
+        self, connection: Connection, context: TrustedExecutionContext, lease: JobLease,
+        point: HookMountPoint, facts: Facts,
+    ) -> tuple[JobLease, RunView | None]:
+        if self.harness is None:
+            return lease, None
+        scope = RunScope(lease.environment_id, lease.organization_id, lease.run_id)
+        run = self.stream.locked_run(connection, scope)
+        pinned = run["admission"].get("harness_profile")
+        if pinned is None:
+            return lease, None
+        self.verify_lease_in_transaction(connection, lease, lease.run_version)
+        result = self.harness.record(
+            connection, scope, context, ProfilePin.model_validate(pinned),
+            lease.step_id, point, facts,
+        )
+        current = self.stream.locked_run(connection, scope)
+        lease = lease.model_copy(update={"run_version": current["version"]})
+        if result.decision is HookDecision.Allow:
+            return lease, None
+        if result.decision is HookDecision.Deny:
+            self.reject_leased_run_in_transaction(connection, lease, lease.run_version)
+            return lease, self.stream.snapshot(connection, scope).run
+        parameter_hash = request_digest({
+            "point": point.value, "facts": facts, "policy_id": str(result.policy_id),
+            "policy_version": result.policy_version,
+        })
+        wait_id = uuid5(lease.step_id, f"harness/{parameter_hash}")
+        previous = connection.execute(text("""
+            SELECT status FROM runtime.wait
+            WHERE (environment_id,organization_id,run_id,step_id,wait_id) =
+                (:environment_id,:organization_id,:run_id,:step_id,:wait_id)
+        """), {**scope.parameters(), "step_id": lease.step_id, "wait_id": wait_id}
+        ).scalar_one_or_none()
+        if previous == "Resolved":
+            return lease, None
+        wait = WaitResult(
+            **scope.parameters(), schema_version="1.0.0", step_id=lease.step_id, wait_id=wait_id,
+            version="1", kind=WaitKind.HUMAN, status=RunWaitStatus.Pending, object_id=scope.run_id,
+            object_version=str(lease.run_version), parameter_hash=parameter_hash,
+            responsible_principal_id=context.initiator_id, responsible_role=None,
+            expires_at=current["deadline_at"], wake_condition_ref="harness-step",
+            question=Question(
+                question_type=QuestionType.CONFIRM_ACTION, prompt_text="确认当前受控步骤",
+                object_ref=scope.run_id, parameter_hash=parameter_hash,
+                expires_at=current["deadline_at"],
+            ), answer_schema=None, source_ref=None, decision_ref=None, resolution_ref=None,
+            evidence_refs=[],
+        )
+        return lease, self.persist_waits_in_transaction(
+            connection, lease, (wait,), lease.run_version,
+        )
 
     def start_schema_debug_in_transaction(
         self, connection: Connection, context: TrustedExecutionContext, request: CreateRunRequest,
@@ -1123,6 +1290,8 @@ class RunService:
             for step_id in cancelled_steps:
                 self._publish_step(connection, scope, step_id)
             MessageWriter(self.stream).interrupt(connection, scope)
+            if self.harness is not None:
+                self.harness.terminal(connection, scope, run, target)
         self.stream.publish(
             connection, scope, "run.finished" if target in TERMINAL_STATES else "run.state_changed"
         )
@@ -1991,6 +2160,7 @@ class RunService:
         resume_debug: (
             Callable[[Connection, RunScope, dict[str, Any], WaitResult], None] | None
         ) = None,
+        decision_reason: str | None = None,
     ) -> WaitDecisionResult:
         if context.resource_id != wait_id or context.action != "wait.decide":
             raise PermissionError("当前执行上下文没有等待决定权限")
@@ -2036,13 +2206,16 @@ class RunService:
             ):
                 raise PermissionError("当前员工不是等待责任人")
             admission = run["admission"]
+            harness_wait = document.wake_condition_ref in {"harness-admission", "harness-step"}
+            if harness_wait and not isinstance(decision.decision, WaitDecision1):
+                raise ValueError("Hook 人工等待需要批准或拒绝决定")
             published = "published_workflow" in admission
             workflow: dict[str, Any] = (
                 admission.get("schema_debug") or admission.get("evaluation_sample")
                 or admission.get("published_workflow") or {}
             )
             resume = workflow.get("workflow", {}).get("resume")
-            if resume is not None:
+            if resume is not None and not harness_wait:
                 if (
                     authorize_debug is None or (resume_debug is None and not published)
                     or run["purpose"] != context.purpose
@@ -2050,7 +2223,10 @@ class RunService:
                 ):
                     raise PermissionError("当前工作流缺少有效的决定与恢复授权")
                 authorize_debug(connection, scope, resume)
-            digest = request_digest(decision.model_dump(mode="json"))
+            digest_input = decision.model_dump(mode="json")
+            if decision_reason is not None:
+                digest_input["reason"] = decision_reason
+            digest = request_digest(digest_input)
             command_values = {
                 **scope.parameters(),
                 "principal": context.executor_id,
@@ -2163,11 +2339,27 @@ class RunService:
                     },
                 },
             )
-            self._complete_wait_gate(connection, scope, row["step_id"], run["admission"], rejected)
+            from senly.ontology.proposals import approve_proposal
+
+            proposal_state = approve_proposal(
+                connection, self, context, scope, document, decision, decision_reason,
+            )
+            if proposal_state != "Failed" and not harness_wait:
+                self._complete_wait_gate(
+                    connection, scope, row["step_id"], run["admission"], rejected,
+                )
+            elif run["status"] == "WaitingHuman":
+                self._set_state(connection, scope, run, "Running")
             self._schedule(connection, scope, run["admission"])
-            self._publish_step(connection, scope, row["step_id"])
+            drift = ErrorEnvelope(
+                code="ONTOLOGY_VERSION_CONFLICT", request_id=uuid4(),
+                message="源对象版本已更新，写回已阻断", recovery_action=RecoveryAction.READ_CURRENT,
+                retryable=False, related_refs=[str(wait_id)],
+            ) if proposal_state == "Failed" else None
+            self._publish_step(connection, scope, row["step_id"], drift)
             self._settle(connection, scope, rejected=rejected)
-            if resume is not None and not rejected and not published and resume_debug is not None:
+            if (resume is not None and not harness_wait and not rejected
+                    and not published and resume_debug is not None):
                 original = self.stream.locked_run(connection, scope)
                 resume_debug(connection, scope, original, WaitResult.model_validate(updated))
             return WaitDecisionResult(decision_id=decision_ref, version=str(row["version"] + 1))

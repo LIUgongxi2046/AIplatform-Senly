@@ -70,6 +70,9 @@ const SenlyNavigationV7=(()=>{
   function ownerCall(method,id){for(const owner of [typeof SenlySceneGovernanceV7!=='undefined'?SenlySceneGovernanceV7:null,typeof SenlyKnowledgeV7!=='undefined'?SenlyKnowledgeV7:null,typeof SenlyDeveloperV7!=='undefined'?SenlyDeveloperV7:null,SenlyWorkspaceV7]){if(typeof owner?.[method]!=='function')continue;const value=owner[method](id);if(value!==null&&value!==undefined)return value;}return null;}
   function label(id){return groups().flatMap(group=>group[1]).find(item=>item[0]===id)?.[1]||byId[id]?.name||id;}
   function activeNav(id=active.screen_id){
+    if (typeof SenlyGovernanceV11 !== 'undefined' && SenlyGovernanceV11.screens[id]) {
+      return activeNav(SenlyGovernanceV11.parentFor(id,role()));
+    }
     if(/^H/.test(id))return 'H01';
     if(role()==='employee'&&(/^R0[2-6]$/.test(id)||id==='U04'))return 'H01';
     if(['Y22','Y23'].includes(id))return 'Y22';if(/^Y/.test(id))return 'Y01';
@@ -85,6 +88,7 @@ const SenlyNavigationV7=(()=>{
   }
   function discoverable(page,who=role()){
     const id=typeof page==='string'?page:page.screen_id;
+    if (typeof SenlyGovernanceV11 !== 'undefined' && SenlyGovernanceV11.screens[id]) return SenlyGovernanceV11.allowed(id,who);
     if(['M09','M10','M11'].includes(id))return false;
     if(['Y22','Y23','K20','K21','U08','U09','H03'].includes(id))return who==='governance';
     if(id==='H02')return who!=='developer';

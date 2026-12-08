@@ -34,11 +34,8 @@ class ToolCatalog(BaseModel):
         return self
 
     def verify_schemas(self, registry: SchemaRegistry) -> None:
+        schemas = registry.for_resource(self.schema_id)
         for tool in self.tools:
-            registry.require_schema_references(
-                [
-                    self.schema_id + "#/$defs/" + tool.input_schema,
-                    self.schema_id + "#/$defs/" + tool.output_schema,
-                ]
+            schemas.require_schema_references(
+                [tool.input_schema, tool.output_schema, tool.result_schema]
             )
-            registry.require_schema_references([tool.result_schema])

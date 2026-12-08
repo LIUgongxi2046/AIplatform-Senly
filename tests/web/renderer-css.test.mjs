@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile, readdir } from "node:fs/promises";
+import { basename } from "node:path";
 
 const prototypeDir = new URL(
   "../../design/ui/new/Senly_AIplatform_v10/",
@@ -12,7 +13,7 @@ const stylesDir = new URL(
 );
 
 function importsOf(css) {
-  return [...css.matchAll(/@import\s+["']\.\/([^"']+)["']\s*;/g)].map(
+  return [...css.matchAll(/@import\s+["']([^"']+)["']\s*;/g)].map(
     (match) => match[1],
   );
 }
@@ -50,6 +51,7 @@ test("AC-WEB-RENDERER styles/prototype 按原型 link 顺序导入并保持规�
     "navigation-v7.css",
     "workspace-shell-v9.css",
     "layout-v9.css",
+    "governance-upgrade-v11.css",
   ]);
 
   // editors.css 是第三方编辑器样式，不在本目录维护。
@@ -57,18 +59,24 @@ test("AC-WEB-RENDERER styles/prototype 按原型 link 顺序导入并保持规�
     (link) => link !== "assets/vendor/editors.css",
   );
   const imported = importsOf(prototypeCss);
-  assert.deepEqual(imported, expected);
+  assert.deepEqual(imported.map((path) => basename(path)), expected);
+  const localStyles = imported.filter((path) => path.startsWith("./"));
 
   const directory = await readdir(stylesDir);
   assert.deepEqual(
     directory.filter((name) => name.endsWith(".css")).sort(),
-    [...expected, "prototype.css"].sort(),
+    [...localStyles.map((path) => basename(path)), "prototype.css"].sort(),
   );
 
-  for (const name of imported) {
+  for (const path of imported) {
+    const name = basename(path);
+    const deployed = new URL(path, stylesDir);
+    if (name === "governance-upgrade-v11.css") {
+      assert.equal(deployed.href, new URL(name, prototypeDir).href);
+    }
     const [source, copied] = await Promise.all([
       readFile(new URL(name, prototypeDir), "utf8"),
-      readFile(new URL(name, stylesDir), "utf8"),
+      readFile(deployed, "utf8"),
     ]);
     assert.equal(copied, source, `${name} 内容与原型不一致`);
     assert.ok(source.length > 0, `${name} 内容为空`);

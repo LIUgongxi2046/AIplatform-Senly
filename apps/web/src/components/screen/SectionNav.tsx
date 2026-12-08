@@ -1,4 +1,5 @@
 import type { SectionItem } from "./types";
+import { ScreenLink } from "./ScreenLink";
 import {useSectionHref} from "../../app/section-route";
 
 /**
@@ -19,15 +20,16 @@ export function SectionNav({
   return (
     <nav className="section-nav" aria-label={label}>
       {items.map((item) => (
-        <a
+        <ScreenLink
           key={item.id}
           className={
             item.id === currentId ? "section-link selected" : "section-link"
           }
           href={scopedHref(item.href ?? `#${item.id}`)}
+          aria-current={item.id === currentId ? "page" : undefined}
         >
           {item.label}
-        </a>
+        </ScreenLink>
       ))}
     </nav>
   );

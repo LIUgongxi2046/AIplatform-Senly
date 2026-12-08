@@ -128,7 +128,12 @@ export function createContextStore(client: QueryClient = queryClient) {
     ) {
       const previous = store.getState();
       const old = previous.context;
-      const sameAccess = !!context && !!old && !!session && previous.session === session &&
+      const sameSessionIdentity =
+        !!previous.session &&
+        !!session &&
+        previous.session.principal.principal_id === session.principal.principal_id &&
+        previous.session.policy_version === session.policy_version;
+      const sameAccess = !!context && !!old && sameSessionIdentity &&
         old.principal_id === context.principal_id && old.policy_version === context.policy_version &&
         old.organization_id === context.organization_id && old.environment_id === context.environment_id &&
         old.scope_source === context.scope_source && old.session_id === context.session_id &&

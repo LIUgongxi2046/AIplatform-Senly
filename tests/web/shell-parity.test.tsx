@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
+import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import Papa from "papaparse";
@@ -122,7 +123,7 @@ test("Step 4 Group 1: 设计 Token 与原型 CSS 样式表保持 1:1 一致", as
   const expectedSheets = [...protoIndex.matchAll(/href="([^"]+\.css)"/g)]
     .map((m) => m[1])
     .filter((href) => href !== "assets/vendor/editors.css");
-  assert.equal(expectedSheets.length, 21);
+  assert.equal(expectedSheets.length, 22);
 
   const webIndex = readFileSync(
     new URL("../../apps/web/index.html", import.meta.url),
@@ -138,17 +139,23 @@ test("Step 4 Group 1: 设计 Token 与原型 CSS 样式表保持 1:1 一致", as
     "utf8",
   );
   const importedSheets = [
-    ...protoCss.matchAll(/@import\s+"\.\/([^"]+\.css)";/g),
+    ...protoCss.matchAll(/@import\s+"([^"]+\.css)";/g),
   ].map((m) => m[1]);
-  assert.deepEqual(importedSheets, expectedSheets);
+  assert.deepEqual(importedSheets.map((path) => basename(path)), expectedSheets);
 
-  for (const name of expectedSheets) {
+  for (const path of importedSheets) {
+    const name = basename(path);
     const srcHash = sha256(new URL(name, PROTO_DIR));
+    const deployed = new URL(path, STYLE_PROTO_DIR);
     assert.equal(
-      sha256(new URL(name, STYLE_PROTO_DIR)),
+      sha256(deployed),
       srcHash,
       `apps/web/src/styles/prototype/${name} 与原型不一致`,
     );
+    if (name === "governance-upgrade-v11.css") {
+      assert.equal(deployed.href, new URL(name, PROTO_DIR).href);
+      continue;
+    }
     assert.equal(
       sha256(new URL(name, PUBLIC_PROTO_DIR)),
       srcHash,

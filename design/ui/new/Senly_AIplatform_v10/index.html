@@ -62,6 +62,8 @@
   <script src="scene-governance-v7.js" defer></script>
   <script src="navigation-v7.js" defer></script>
   <script src="workspace-shell-v9.js" defer></script>
+  <link rel="stylesheet" href="governance-upgrade-v11.css">
+  <script src="governance-upgrade-v11.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -78,6 +80,17 @@
     <main id="content" tabindex="-1"></main>
   </div>
   <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <template id="state-picker"><label class="gov-state-bar">
+        <span class="caption">SIMULATED</span>
+        <select id="state-mode" class="gov-state-select" aria-label="原型状态预览">
+          <option value="normal">正常态</option>
+          <option value="loading">加载态</option>
+          <option value="empty">空状态</option>
+          <option value="error">上游异常</option>
+          <option value="forbidden">403 无权限</option>
+          <option value="conflict">409 版本冲突</option>
+        </select>
+      </label></template>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

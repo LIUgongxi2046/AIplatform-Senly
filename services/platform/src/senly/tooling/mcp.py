@@ -1,13 +1,18 @@
 import json
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
+from time import perf_counter_ns
 from typing import Any, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, select
+from pydantic import SecretStr
+from sqlalchemy import delete, func, or_, select
 
 from senly.contracts.governance_models import Outcome
 from senly.contracts.signing import parameter_digest
+from senly.harness.privacy import sanitize
 from senly.identity.models import TrustedExecutionContext
+from senly.plugins.security import DiscoverySnapshot, ToolDeclaration
 from senly.tooling import store
 from senly.tooling.models import (
     CallOutcome,
@@ -36,6 +41,12 @@ from senly.tooling.service import (
 PROTOCOL_VERSIONS = ("2026-07-28", "2025-11-25")
 MCP_WRITE_SCOPE_DENIED = "MCP_WRITE_SCOPE_DENIED"
 MCP_WRITE_SCOPE_MESSAGE = "当前 MCP 服务只允许读取，不能执行写入工具"
+
+type DelegatedSend = Callable[[SecretStr], Awaitable[dict[str, Any]]]
+type GovernedCall = Callable[
+    [TrustedExecutionContext, UUID, str, ToolMode, DelegatedSend],
+    Awaitable[dict[str, Any] | None],
+]
 
 
 def _as_object(value: Any) -> dict[str, Any] | None:
@@ -72,6 +83,10 @@ class McpGateway:
     def __init__(self, tooling: Tooling) -> None:
         self.tooling = tooling
         self.engine = tooling.engine
+        self.review_discovery: Callable[
+            [TrustedExecutionContext, UUID, DiscoverySnapshot], bool
+        ] | None = None
+        self.governed_call: GovernedCall | None = None
 
     def _service_row(
         self, context: TrustedExecutionContext, service_id: UUID
@@ -346,20 +361,30 @@ class McpGateway:
         endpoint: str,
         message: dict[str, Any],
         headers: dict[str, str],
+        *,
+        delegated_token: SecretStr | None = None,
     ) -> dict[str, Any]:
         try:
-            _, payload = await self.tooling.transport.request(
-                "POST", endpoint, headers, message, mcp=True
+            kwargs = {} if delegated_token is None else {"delegated_token": delegated_token}
+            status, payload = await self.tooling.transport.request(
+                "POST", endpoint, headers, message, mcp=True, **kwargs,
             )
         except TransportTimeout as error:
             raise ToolingFailure(503, "MCP_SERVER_TIMEOUT", "MCP 服务请求超时") from error
         except TransportUnavailable as error:
             raise ToolingFailure(503, "MCP_SERVER_UNAVAILABLE", "MCP 服务不可用") from error
+        if delegated_token is not None:
+            if not 200 <= status < 300:
+                raise ToolingFailure(502, "MCP_DELEGATED_CALL_REJECTED", "MCP 服务拒绝委托请求")
+            if delegated_token.get_secret_value() in json.dumps(payload, ensure_ascii=False):
+                raise ToolingFailure(502, "MCP_SECRET_ECHO_BLOCKED", "工具响应含受保护的委托凭据")
+            payload = cast(dict[str, Any], sanitize(payload))
         if "error" in payload:
             error = payload["error"]
             raise ToolingFailure(
                 502,
                 "MCP_SERVER_ERROR",
+                "MCP 服务拒绝当前调用" if delegated_token is not None else
                 "MCP 服务返回错误：" + str(error.get("message", "未知错误")),
             )
         result = _as_object(payload.get("result"))
@@ -367,15 +392,40 @@ class McpGateway:
             raise ToolingFailure(502, "MCP_INVALID_RESPONSE", "MCP 服务响应缺少 result")
         return result
 
-    async def discover(
+    async def _list_capabilities(
+        self, endpoint: str, version: str, headers: dict[str, str], family: str,
+    ) -> list[dict[str, Any]]:
+        method = f"{family}/list"
+        cursors: set[str] = set()
+        params: dict[str, Any] = {}
+        entries: list[dict[str, Any]] = []
+        for _ in range(100):
+            result = await self._send(
+                endpoint, self._rpc(method, params, version, "LIST-" + uuid4().hex[:12]),
+                self._headers(version, method, "", headers),
+            )
+            page = _as_list(result.get(family))
+            if page is None or any(_as_object(item) is None for item in page):
+                raise ToolingFailure(502, "MCP_INVALID_RESPONSE", "MCP 能力清单格式无效")
+            entries.extend(cast(list[dict[str, Any]], page))
+            cursor = result.get("nextCursor")
+            if cursor is None:
+                return entries
+            if not isinstance(cursor, str) or not cursor or cursor in cursors:
+                raise ToolingFailure(502, "MCP_INVALID_CURSOR", "MCP 分页游标无效")
+            cursors.add(cursor)
+            params = {"cursor": cursor}
+        raise ToolingFailure(502, "MCP_DISCOVERY_LIMIT", "MCP 能力发现超过页数上限")
+
+    async def _discovery_metadata(
         self,
         context: TrustedExecutionContext,
         service_id: UUID,
         headers: dict[str, str],
-    ) -> McpDiscoveryView:
-        if context.action != "mcp.write":
-            raise ToolingFailure(403, "MCP_SCOPE_DENIED", "当前请求超出授权动作")
+    ) -> tuple[Any, dict[str, Any], dict[str, list[dict[str, Any]]]]:
         row = self._service_row(context, service_id)
+        if row["status"] != "Active":
+            raise ToolingFailure(403, "MCP_SERVICE_REVOKED", "当前 MCP 服务不可使用")
         if McpTransport(row["transport"]) is McpTransport.STDIO:
             raise ToolingFailure(
                 501,
@@ -423,27 +473,79 @@ class McpGateway:
                 self._headers(version, "initialize", "", headers),
             )
             server_info = dict(initialized)
-        tools = await self._send(
-            endpoint,
-            self._rpc("tools/list", {}, version, "LIST-" + uuid4().hex[:12]),
-            self._headers(version, "tools/list", "", headers),
+        entries = {
+            family: await self._list_capabilities(endpoint, version, headers, family)
+            for family in ("tools", "resources", "prompts")
+        }
+        return row, server_info, entries
+
+    @staticmethod
+    def _snapshot(endpoint: str, entries: dict[str, list[dict[str, Any]]]) -> DiscoverySnapshot:
+        return DiscoverySnapshot(
+            tools=tuple(ToolDeclaration(
+                name=item["name"], description=item.get("description", ""),
+                input_schema=item["inputSchema"], output_schema=item.get("outputSchema"),
+                endpoint=endpoint,
+            ) for item in entries["tools"]),
+            resources={item["uri"]: item for item in entries["resources"]},
+            prompts={item["name"]: item for item in entries["prompts"]},
         )
-        resources = await self._send(
-            endpoint,
-            self._rpc("resources/list", {}, version, "LIST-" + uuid4().hex[:12]),
-            self._headers(version, "resources/list", "", headers),
+
+    async def discover_snapshot(
+        self, context: TrustedExecutionContext, service_id: UUID, headers: dict[str, str],
+    ) -> DiscoverySnapshot:
+        row, _, entries = await self._discovery_metadata(context, service_id, headers)
+        return self._snapshot(row["endpoint"], entries)
+
+    async def test_delegated_connection(
+        self, context: TrustedExecutionContext, service_id: UUID, token: SecretStr,
+    ) -> None:
+        row = self._service_row(context, service_id)
+        version, endpoint = row["protocol_version"], row["endpoint"]
+        method = "tools/list"
+        result = await self._send(
+            endpoint, self._rpc(method, {}, version, "CHECK-" + uuid4().hex[:12]),
+            self._headers(version, method, "", {}), delegated_token=token,
         )
-        prompts = await self._send(
-            endpoint,
-            self._rpc("prompts/list", {}, version, "LIST-" + uuid4().hex[:12]),
-            self._headers(version, "prompts/list", "", headers),
+        if not isinstance(result.get("tools"), list):
+            raise ToolingFailure(502, "MCP_INVALID_RESPONSE", "MCP 服务响应缺少工具列表")
+
+    def call_metrics(
+        self, context: TrustedExecutionContext, service_ids: tuple[UUID, ...],
+    ) -> tuple[int, float | None, float | None]:
+        relation = store.call_record
+        tools = store.tool
+        environment = str(context.environment_id)
+        organization = str(context.organization_id)
+        registered_tools = select(tools.c.tool_id).where(
+            tools.c.environment_id == environment, tools.c.organization_id == organization,
+            tools.c.mcp_service_id.in_([str(key) for key in service_ids]),
         )
+        with self.engine.begin() as connection:
+            self.tooling.scope(connection, context)
+            count, errors, p95 = connection.execute(select(
+                func.count(), func.count().filter(relation.c.outcome == CallOutcome.FAILED.value),
+                func.percentile_cont(0.95).within_group(relation.c.duration_ms),
+            ).where(
+                relation.c.environment_id == environment,
+                relation.c.organization_id == organization,
+                relation.c.kind == "MCP", or_(relation.c.tool_id.in_(registered_tools),
+                    relation.c.tool_id.in_(["MCP-" + key.hex[:8] for key in service_ids])),
+            )).one()
+        return count, p95, errors / count if count else None
+
+    async def discover(
+        self, context: TrustedExecutionContext, service_id: UUID, headers: dict[str, str],
+    ) -> McpDiscoveryView:
+        if context.action != "mcp.write":
+            raise ToolingFailure(403, "MCP_SCOPE_DENIED", "当前请求超出授权动作")
+        row, server_info, entries = await self._discovery_metadata(context, service_id, headers)
+        endpoint, version = row["endpoint"], row["protocol_version"]
+        if self.review_discovery is not None:
+            self.review_discovery(context, service_id, self._snapshot(endpoint, entries))
         discovered_at = datetime.now(UTC)
         capabilities: list[dict[str, Any]] = []
-        for item in tools.get("tools", []):
-            entry = _as_object(item)
-            if entry is None:
-                continue
+        for entry in entries["tools"]:
             capabilities.append(
                 {
                     "kind": CapabilityKind.TOOL.value,
@@ -458,10 +560,7 @@ class McpGateway:
                     "content": None,
                 }
             )
-        for item in resources.get("resources", []):
-            entry = _as_object(item)
-            if entry is None:
-                continue
+        for entry in entries["resources"]:
             capabilities.append(
                 {
                     "kind": CapabilityKind.RESOURCE.value,
@@ -476,10 +575,7 @@ class McpGateway:
                     "content": None,
                 }
             )
-        for item in prompts.get("prompts", []):
-            entry = _as_object(item)
-            if entry is None:
-                continue
+        for entry in entries["prompts"]:
             name = str(entry.get("name"))
             prompt_arguments = _as_list(entry.get("arguments"))
             arguments = (
@@ -636,6 +732,8 @@ class McpGateway:
         if context.action not in {"mcp.invoke", "mcp.write"}:
             raise ToolingFailure(403, "MCP_SCOPE_DENIED", "当前请求超出授权动作")
         service_row = self._service_row(context, service_id)
+        if service_row["status"] != "Active":
+            raise ToolingFailure(403, "MCP_SERVICE_REVOKED", "当前 MCP 服务不可使用")
         if uri.startswith("store://"):
             parts = uri.split("/")
             if len(parts) < 3:
@@ -759,11 +857,20 @@ class McpGateway:
                 True,
                 now,
             )
-        response = await self._send(
-            service_row["endpoint"],
-            message,
-            self._headers(version, "tools/call", body.tool, headers),
-        )
+        endpoint = service_row["endpoint"]
+        outbound_headers = self._headers(version, "tools/call", body.tool, headers)
+        started = perf_counter_ns()
+
+        async def send_with_delegation(token: SecretStr) -> dict[str, Any]:
+            return await self._send(endpoint, message, outbound_headers, delegated_token=token)
+
+        response = None
+        if self.governed_call is not None:
+            response = await self.governed_call(
+                context, service_id, endpoint, tool_mode, send_with_delegation,
+            )
+        if response is None:
+            response = await self._send(endpoint, message, outbound_headers)
         is_error = bool(response.get("isError", False))
         decision = Decision.ALLOW
         reason = "本次确认与参数版本一致" if body.consent else "只读工具允许调用"
@@ -799,6 +906,7 @@ class McpGateway:
             is_error=is_error,
             actor_name=actor_name,
             created_at=now,
+            duration_ms=(perf_counter_ns() - started) // 1_000_000,
         )
         return self._call_view(
             context,
@@ -851,6 +959,7 @@ class McpGateway:
         is_error: bool,
         actor_name: str,
         created_at: datetime,
+        duration_ms: int | None = None,
     ) -> None:
         with self.engine.begin() as connection:
             self.tooling.scope(connection, context)
@@ -892,7 +1001,7 @@ class McpGateway:
                     actor_name=actor_name,
                     created_at=created_at,
                     executed_at=created_at,
-                    duration_ms=None,
+                    duration_ms=duration_ms,
                 )
             )
             self.tooling.write_audit(

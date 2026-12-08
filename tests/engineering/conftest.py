@@ -22,6 +22,11 @@ ARTIFACTS = (
     ("personal", "JSON_SCHEMA", "design/lld/personal.schema.json"),
     ("quality", "JSON_SCHEMA", "design/lld/quality.schema.json"),
     ("governance", "JSON_SCHEMA", "design/lld/governance.schema.json"),
+    (
+        "governance-upgrade-v1.8.0",
+        "JSON_SCHEMA",
+        "design/lld/governance-upgrade-v1.8.0.schema.json",
+    ),
     ("value", "JSON_SCHEMA", "design/lld/value.schema.json"),
     ("identity", "JSON_SCHEMA", "design/lld/identity.schema.json"),
     ("metering", "JSON_SCHEMA", "design/lld/metering.schema.json"),

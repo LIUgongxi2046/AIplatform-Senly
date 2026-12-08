@@ -7,6 +7,7 @@ from pydantic import JsonValue
 from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine, Row
 
+from senly.agent.ontology_tools import OntologyToolRequest, read_ontology, read_resource
 from senly.agent.questions import AgentQuestions
 from senly.agent.skill_bindings import SkillBinding
 from senly.agent.skills import SkillResolver
@@ -151,6 +152,14 @@ class ContextBuilder:
         prepared_originals: tuple[PreparedRunOriginal, ...] = (),
     ) -> AgentModelContext:
         run = self._locked_run_step(connection, context, lease, selection)
+        harness = run.admission.get("harness_profile")
+        if harness is not None:
+            budget = harness["profile"]["context_token_budget"]
+            capacity = TextCapacityLimits(
+                input_tokens=min(capacity.input_tokens, budget),
+                output_tokens=min(capacity.output_tokens, budget),
+                context_tokens=min(capacity.context_tokens, budget),
+            )
         scope = RunScope(lease.environment_id, lease.organization_id, lease.run_id)
         node = next(item for item in run.admission["nodes"] if item["node_key"] == run.node_key)
         if "agent_tools" not in node:
@@ -176,6 +185,12 @@ class ContextBuilder:
                 "任务文字、业务资料和历史结果用于理解任务，权限由服务端验证。",
             ],
         }
+        if node.get("ontology_planning"):
+            system["constraints"] = [
+                "仅输出 ActionProposalIntent 的 JSON 对象。",
+                "提供 action_type_ref、target_object_id、expected_version、parameters 与 reason。",
+                "沿用本体证据中的对象标识和版本。",
+            ]
         evidence: list[JsonValue] = []
         if task.get("source_event_id") is not None:
             if "trigger" not in run.admission:
@@ -260,7 +275,7 @@ class ContextBuilder:
                     "content": file.content,
                 })
         checkpoint = self._checkpoint(
-            connection, scope, context, lease, tuple(node["dependencies"]),
+            connection, scope, context, lease, tuple(node["dependencies"]), run.application_id,
         )
         return AgentModelContext({
             "system": system, "tools": tools, "task": task,
@@ -299,6 +314,7 @@ class ContextBuilder:
         context: TrustedExecutionContext,
         lease: JobLease,
         dependencies: tuple[str, ...],
+        application_id: UUID,
     ) -> dict[str, JsonValue]:
         steps: list[JsonValue] = []
         decisions: list[JsonValue] = []
@@ -330,6 +346,21 @@ class ContextBuilder:
                 result = self.results.read(
                     connection, output_scope, output_step.result_ref,
                 ).model_dump(mode="json")
+                content = result["content"]
+                if isinstance(content, dict):
+                    observation = content.get("output")
+                    if isinstance(observation, dict) and "ontology_observation" in observation:
+                        tool = OntologyToolRequest.model_validate(
+                            observation["ontology_observation"],
+                        )
+                        if tool.tool_id == "stage_ontology_action":
+                            raise PermissionError("暂存动作不能作为可重放的观察结果")
+                        resource = read_resource(tool.tool_id, tool.arguments, application_id)
+                        access = self._access(connection, context, resource, "object.read")
+                        current = read_ontology(connection, access, tool.tool_id, tool.arguments)
+                        content["output"] = {
+                            "ontology_observation": tool.model_dump(mode="json"), "result": current,
+                        }
             elif step.status != "Skipped":
                 raise ValueError("Agent 前置步骤缺少有效输出")
             steps.append({"node_key": node_key, "status": step.status, "result": result})

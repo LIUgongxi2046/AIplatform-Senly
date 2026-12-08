@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from ssl import SSLContext
 from typing import Any, cast
 from urllib.parse import quote
 
@@ -6,6 +7,7 @@ import httpx2 as httpx
 from fastapi import FastAPI
 from jsonschema.protocols import Validator as JsonSchemaValidator
 from jsonschema.validators import validator_for
+from pydantic import SecretStr
 
 from senly.tooling.models import ToolFieldView
 
@@ -66,10 +68,12 @@ class ApplicationTransport:
         application: FastAPI,
         approved_external_read_urls: Sequence[str] = (),
         approved_external_mcp_urls: Sequence[str] = (),
+        ssl_context: SSLContext | None = None,
     ) -> None:
         self.application = application
         self.approved_external_read_urls = self._approved_urls(approved_external_read_urls)
         self.approved_external_mcp_urls = self._approved_urls(approved_external_mcp_urls)
+        self.ssl_context = ssl_context
 
     @staticmethod
     def _approved_urls(raw_urls: Sequence[str]) -> frozenset[httpx.URL]:
@@ -107,17 +111,23 @@ class ApplicationTransport:
         json_body: dict[str, Any] | None,
         *,
         mcp: bool = False,
+        delegated_token: SecretStr | None = None,
     ) -> tuple[int, dict[str, Any]]:
         destination = self.require_destination(method, url, mcp=mcp)
         if destination.is_absolute_url:
             outbound_headers = {"Accept": "application/json"}
+            if delegated_token is not None:
+                outbound_headers["Authorization"] = "Bearer " + delegated_token.get_secret_value()
             if mcp:
                 outbound_headers.update({
                     key: value for key, value in headers.items()
                     if key in {"MCP-Protocol-Version", "Mcp-Method", "Mcp-Name"}
                 })
+            transport_kwargs: dict[str, Any] = {"retries": 0, "trust_env": False}
+            if self.ssl_context is not None:
+                transport_kwargs["verify"] = self.ssl_context
             async with httpx.AsyncClient(
-                transport=httpx.AsyncHTTPTransport(retries=0, trust_env=False),
+                transport=httpx.AsyncHTTPTransport(**transport_kwargs),
                 timeout=10.0,
                 follow_redirects=False,
                 trust_env=False,
@@ -131,6 +141,8 @@ class ApplicationTransport:
                 except httpx.HTTPError as error:
                     raise TransportUnavailable("上游请求无法建立") from error
         else:
+            if delegated_token is not None:
+                raise ToolingFailure(403, "OBO_DELEGATION_DENIED", "委托令牌需要获准的外部端点")
             transport = httpx.ASGITransport(app=self.application)
             async with httpx.AsyncClient(
                 transport=transport,

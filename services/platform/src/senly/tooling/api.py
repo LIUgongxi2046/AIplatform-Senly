@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from ssl import SSLContext
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -70,6 +71,7 @@ def install_tooling(
     grant_consumer: AccessGrantConsumer | None = None,
     approved_external_read_urls: tuple[str, ...] = (),
     approved_external_mcp_urls: tuple[str, ...] = (),
+    external_ssl_context: SSLContext | None = None,
 ) -> Tooling:
     if not isinstance(engine, Engine):
         raise TypeError("tooling 需要 SQLAlchemy Engine")
@@ -80,11 +82,15 @@ def install_tooling(
         audit,
         policies,
         openapi_provider or (lambda: application.openapi()),
-        ApplicationTransport(application, approved_external_read_urls, approved_external_mcp_urls),
+        ApplicationTransport(
+            application, approved_external_read_urls, approved_external_mcp_urls,
+            ssl_context=external_ssl_context,
+        ),
         mode,
         grant_consumer,
     )
     gateway = McpGateway(tooling)
+    application.state.mcp_gateway = gateway
     router = APIRouter()
 
     def name_of(identity: AuthenticatedIdentity) -> str:

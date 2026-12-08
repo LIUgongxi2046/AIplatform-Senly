@@ -299,7 +299,9 @@ function OriginalWriteForm({
     void query();
   }
 
-  if (error instanceof ApiError && [401, 403].includes(error.status))
+  if (error instanceof ApiError && error.status === 403)
+    return <ErrorPanel error={error} title="当前没有原请求核查权限" />;
+  if (error instanceof ApiError && error.status === 401)
     return <ErrorPanel error={error} />;
 
   return (
@@ -484,7 +486,11 @@ function OriginalWrite({
     [api, run, wait, items],
   );
   if (data.status === "loading") return <StatusPanel state="loading" />;
-  if (data.status === "error") return <ErrorPanel error={data.error} />;
+  if (data.status === "error") {
+    if (data.error instanceof ApiError && data.error.status === 403)
+      return <ErrorPanel error={data.error} title="当前没有原请求核查权限" />;
+    return <ErrorPanel error={data.error} />;
+  }
   return (
     <OriginalWriteForm
       api={api}

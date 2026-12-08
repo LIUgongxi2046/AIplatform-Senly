@@ -6,6 +6,7 @@ from senly.contracts.capability_models import ModelStatus
 from senly.contracts.catalog_models import CatalogPublishInput
 from senly.identity.models import TrustedExecutionContext
 from senly.model_gateway.cp01 import ModelGateway
+from senly.ontology.governance_store import lock_graph, release_blocked
 from senly.quality.evaluation import EvaluationService
 from senly.runtime.results import RunScope, set_scope
 from senly.runtime.service import request_digest
@@ -104,6 +105,9 @@ class ApplicationReleases:
 
             candidate_id = None
             if replay is None:
+                lock_graph(connection, context)
+                if release_blocked(connection, context, "APPLICATION", application_id):
+                    raise CatalogFailure(409, "REVALIDATION_REQUIRED", "应用上游变更需要通过复验")
                 locked = connection.execute(text("""
                     SELECT manifest_id FROM catalog.lock_application_review_candidate(
                         :application_id,:revision,:purpose)

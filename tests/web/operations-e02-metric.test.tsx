@@ -34,7 +34,7 @@ test("E02 读取指标定义并展示公式、版本与数据依据", async () =
   const issue = screen.getByRole("link", { name: "登记经营问题" });
   assert.match(
     issue.getAttribute("href") ?? "",
-    /#E03\?query=78000000-0000-4000-8000-000000000001&metric=net_sales/,
+    /^\/E03\?query=78000000-0000-4000-8000-000000000001&metric=net_sales$/,
   );
 });
 

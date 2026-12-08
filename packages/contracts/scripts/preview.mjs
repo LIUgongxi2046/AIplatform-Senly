@@ -23,6 +23,7 @@ for (const name of [
   "personal",
   "quality",
   "governance",
+  "governance-upgrade-v1.8.0",
   "value",
   "identity",
   "metering",

@@ -64,6 +64,7 @@ def asset_client(environment: IdentityEnvironment, asset_engine: Engine) -> Iter
         "personal",
         "quality",
         "governance",
+        "governance-upgrade-v1.8.0",
         "value",
         "identity",
         "metering",

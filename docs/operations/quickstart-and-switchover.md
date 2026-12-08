@@ -1,6 +1,6 @@
 # Senly / HeySenly 一键启动与企业生产切换清单
 
-本文档提供当前 SIMULATED 环境的本地一键启动说明，以及面向 ENV01—ENV06 企业真实环境切换时的核查清单。项目环境变量模板位于 [环境变量示例](../../.env.example)。
+本文档提供当前 SIMULATED 环境的本地一键启动说明，以及面向 ENV01—ENV09 企业真实环境切换时的核查清单。项目环境变量模板位于 [环境变量示例](../../.env.example)。
 
 ## 1. 运行环境前提
 
@@ -15,7 +15,7 @@
 
 执行 `bash deploy/simulation-demo.sh` 可从空库复建模拟账号、运行与业务数据。入口使用本机 PostgreSQL Unix socket、后端回环地址和 HTTPS 端口 5199（支持通过 `SENLY_DEMO_DB_PORT`、`SENLY_DEMO_WEB_PORT`、`SENLY_DEMO_WEB_HOST`、`SENLY_DEMO_BIND_HOST` 与 `SENLY_DEMO_SOCKET_DIR` 覆盖）。脚本只向子进程传递本次配置，并禁用供应商模型配置读取。生成的账号文件、数据目录与证书保存在 `.research_work/simulation-demo.*`。后台就绪默认等待 600 秒，可通过 `SENLY_DEMO_STARTUP_TIMEOUT_SECONDS` 设置。
 
-依赖安装、Web 构建及知识审核示例见[仓库首页](../../README.md#运行模拟平台)。需要逐项配置服务时按以下步骤操作。
+依赖安装、Web 构建及知识审核示例见[仓库首页](../../README.md#快速体验模拟平台)。需要逐项配置服务时按以下步骤操作。
 
 以下命令均在项目根目录执行，临时缓存写入 `.research_work/`。
 
@@ -31,6 +31,31 @@ test -e .env || cp .env.example .env
 ```
 
 按需在 `.env` 中填入本机数据库路径及受控后端模型凭证（仅限后端读取，禁止写入前端构建物）。
+
+### 2.1.1 V1.8.0 库存异常处置 Starter Pack
+
+在仓库根目录运行以下命令，启动独立的 `SIMULATED` 实例。终端输出本机 URL 及私有账号文件位置。
+
+```bash
+npm run build --workspace @senly/web
+bash deploy/simulation-demo.sh
+```
+
+该命令自动执行以下动作：
+1. 创建独立 PostgreSQL 18 实例并迁移至 `0149_governance_wiring`（按最小权限顺序建立运行角色）。
+2. 启动 `deploy/simulated_external_services.py` 提供本机 TLS Ed25519 OAuth 2.1 OBO IdP 与 JSON-RPC 2.0 Streamable HTTP MCP 服务端，并向 `deploy/simulation.py` 传入 `--tool-mcp-endpoint`、`--plugin-idp-endpoint`、`--external-ca-file`、`--plugin-idp-secret-file`、`--evaluation-worker-subject` 与 `--ontology-dispatch-worker-subject`。
+3. 导入库存异常本体包 `starter-pharma-inventory`（`1.0.0`）与 Store A/B `StockBatch` 样本数据、创建并经离线评估和独立审核发布 `"SIMULATED 库存异常处置"` 应用、绑定 Harness `v1`（`Active/Passed`）与 `ENTERPRISE_MANDATORY` `PreToolUse` Hook、发布插件 `1.0.0/Published` 并建立生效安装与 OAuth 2.1 OBO 凭据绑定，版本及对象编号写入运行目录的 `domain-fixture.json`。
+
+使用本次生成的账号登录并选择已授权组织和岗位：可在 N17—N20 查看库存异常本体包（7 种对象、6 种关系、1 个接口及 1 种动作）、安全标记、血缘图谱与动作提案，在 J09—J13 查看 Harness 修订、Hook 与双闭环评估，在 T15—T19 查看已发布插件、生效安装、MCP 基线与委托凭据，在 W02 发起员工运行测试。账号文件位于启动输出所列的私有目录。
+
+在另一个终端设置本次启动输出的 `runtime` 目录，通过同源 HTTPS 入口验证三域官方入口与 V10 30 任务垂直样板（或使用 `.research_work/verification/S009-V07/run_v10_isolated.sh` 隔离运行）：
+
+```bash
+export SENLY_V10_RUNTIME_OUTPUT="$PWD/.research_work/simulation-demo.<启动编号>/runtime"
+.venv/bin/python -m pytest -q tests/acceptance/V10-governance-upgrade/test_official_entrypoint.py tests/acceptance/V10-governance-upgrade/test_v10_vertical_slice.py
+```
+
+当前 `SIMULATED` 接收证据（V10 37/37、官方治理浏览器 16/16、安全 Suite 112/112 及三域 UX/安全复验）见 [S009-V07 独立验证](../verification/S009-V07.md) 与 [S010-V02 安全验证](../verification/S010-V02.md)。生产 `ENV01—ENV09` 和 `visual_validation` 保持 `NOT_RUN`。
 
 ### 2.2 从零初始化 PostgreSQL 18 空库并迁移
 
@@ -106,13 +131,20 @@ npm --prefix apps/desktop run start
 npm --prefix apps/desktop run typecheck && npm --prefix apps/desktop run build
 npm --prefix apps/web run typecheck && npm --prefix apps/web run build && npm --prefix apps/web test
 
+# V1.8.0 三域治理专项（隔离 PostgreSQL 18）与原型集成核验
+.venv/bin/python -m pytest -q tests/acceptance/S008-FR40 tests/acceptance/S008-FR41
+SENLY_FR42_BROWSER=1 .venv/bin/python -m pytest -q tests/acceptance/S008-FR42
+node design/ui/new/Senly_AIplatform_v10/tests/governance-v11-integration.cjs
+
 # 规划与追溯核验
 .venv/bin/python planning/validate_plan.py
 ```
 
+若需一键串联隔离库复验安全基线与 FR40—FR42，或启动隔离 V10 与官方治理浏览器（`official-governance.browser.mjs`）巡检，可参见 `.research_work/verification/S010-V02-ux/run_s010_pg.sh` 与 `.research_work/verification/S009-V07/` 下的隔离脚本。
+
 ---
 
-## 3. ENV01—ENV06 企业生产切换清单
+## 3. ENV01—ENV09 企业生产切换清单
 
 以下全部企业生产切换条件当前均保持 **NOT_RUN**，须由对应企业负责人按顺序提供正式凭据、网络可达性与书面签收后再行切换，禁止绕过安全边界或复用 SIMULATED 测试数据。
 
@@ -123,7 +155,10 @@ npm --prefix apps/web run typecheck && npm --prefix apps/web run build && npm --
 | `ENV03` | CP01 模型服务、预算与定价目录 | 1. 由企业安全与预算负责人批准正式模型端点、版本、处理区域及定价目录版本；<br>2. 仅通过受控环境变量/秘密引用向后端注入 `SENLY_REAL_MODEL_API_KEY`，核验模型网关调用凭证不出现在前端响应、Bundle 与普通日志；<br>3. 核对 Token 计量账单、预算预占与独立财务核对流程。 | NOT_RUN |
 | `ENV04` | 企业知识资料与解析制品 | 1. 确认各类文档、制度与培训资料的商用许可、敏感分类与保留/删除期限；<br>2. 验证来源撤权与删除向知识索引、个人记忆及成果引用的即时传播；<br>3. 接入获准 MinerU 制品或复杂文档解析环境并固定解析器版本。 | NOT_RUN |
 | `ENV05` | 受控终端与软件兼容矩阵 | 1. 固定企业目标 OS、浏览器、VDI 与安全软件兼容矩阵（Windows/macOS）；<br>2. 使用企业代码签名证书签发 HeySenly 桌面端安装包与浏览器扩展，登记设备准入校验与受控更新通道；<br>3. 在获准受控终端完成锁屏、换班、多显示器 DPI 与独立停止信号实机验收。 | NOT_RUN |
-| `ENV06` | 业务验收、观测阈值与运营值班 | 1. 锁定全量 39 项功能生产验收任务集、专业复核阈值（药师、财务、质检、法务）与运营接收账号；<br>2. 配置 OpenTelemetry 导出端点、采样白名单、告警阈值与值班备岗机制；<br>3. 开启观察窗口收集完整采用与财务价值基线（S009-V06）。 | NOT_RUN |
+| `ENV06` | 业务验收、观测阈值与运营值班 | 1. 锁定全量 42 项功能（基线 39 项 + FR40—FR42）生产验收任务集、专业复核阈值（药师、财务、质检、法务）与运营接收账号；<br>2. 配置 OpenTelemetry 导出端点、采样白名单、告警阈值与值班备岗机制；<br>3. 开启观察窗口收集完整采用与财务价值基线（S009-V06）。 | NOT_RUN |
+| `ENV07` | 外部 OAuth 2.1 / OIDC OBO 身份提供方 | 1. 对接生产外部 OAuth 2.1 / OIDC On-Behalf-Of IdP 端点并完成客户端登记与 Scope 矩阵核对；<br>2. 验证实时撤权同步、委托换票延迟与凭据零明文保存证据（对应 `S008-FR42`）。 | NOT_RUN |
+| `ENV08` | 外部 MCP 服务端与漂移防线 | 1. 锁定生产外部 MCP 服务端清单、Streamable HTTP 协议版本、外联域名白名单及能力漂移重审责任人；<br>2. 完成生产基线快照采集与 `DriftBlocked` / 停用广播演练证据（对应 `S008-FR42`）。 | NOT_RUN |
+| `ENV09` | 生产隔离宿主与行业真实样本 | 1. 提供生产 Linux gVisor/`runsc` 隔离宿主节点与认证镜像摘要清单（对应 `S008-C09` / `S008-FR40`）；<br>2. 在独立压测环境完成 `NFR18—NFR21` 生产压测与行业 Starter Pack 真实样本闭环（对应 `S009-V07`）。 | NOT_RUN |
 
 ## 4. FR16 停用守卫与回滚约束
 

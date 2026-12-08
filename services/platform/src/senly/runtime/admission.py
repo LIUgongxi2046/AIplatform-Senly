@@ -50,6 +50,7 @@ class NodeDefinition:
     agent_tools: AgentToolPublication | None = None
     agent_skills: tuple[SkillBinding, ...] = ()
     human_approval: HumanApprovalPublication | None = None
+    ontology_planning: bool = False
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,11 @@ class Admission:
         ):
             raise ValueError("已发布触发器必须绑定无前置依赖的节点")
         for node in self.nodes:
+            if node.ontology_planning and (
+                node.agent_tools is None or node.agent_tools.role is not AgentRole.PLAN
+                or node.agent_tools.tool_ids
+            ):
+                raise ValueError("本体规划步骤需要零工具的 Plan 发布角色")
             if (node.queue == APPROVAL_QUEUE) != (node.human_approval is not None):
                 raise ValueError("人工确认队列只接收已发布的人工确认步骤")
             if node.human_approval is not None and (
@@ -115,6 +121,7 @@ class Admission:
                     "queue": node.queue,
                     "complete_when_wait_resolved": node.complete_when_wait_resolved,
                     **({"action": node.action.document()} if node.action is not None else {}),
+                    **({"ontology_planning": True} if node.ontology_planning else {}),
                     **(
                         {"human_approval": node.human_approval.model_dump(mode="json")}
                         if node.human_approval is not None else {}

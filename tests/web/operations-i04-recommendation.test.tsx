@@ -89,6 +89,6 @@ test("I04 已确认建议为只读并保留申请入口", async () => {
   );
   assert.equal(document.querySelector("#review-form"), null);
   const approve = screen.getByRole("link", { name: "确认建议" });
-  assert.match(approve.getAttribute("href") ?? "", /#I05\?recommendation=/);
+  assert.match(approve.getAttribute("href") ?? "", /^\/I05\?recommendation=/);
   assert.ok(screen.getByText("已确认"));
 });

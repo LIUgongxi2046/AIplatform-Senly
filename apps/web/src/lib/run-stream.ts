@@ -55,7 +55,7 @@ export async function rebuildSnapshot(
   snapshot: RunSnapshot,
   context: ViewContext,
   run_id: string,
-  read: ResourceReader,
+  read: ResourceReader | null,
   signal: AbortSignal,
 ): Promise<RunProjection> {
   checked(sharedValidator<RunSnapshot>("RunSnapshot"), snapshot);
@@ -64,8 +64,8 @@ export async function rebuildSnapshot(
   for (const pointer of snapshot.resources) {
     const key = `${pointer.resource_type}:${pointer.object_id}`;
     if (resources.has(key)) throw new Error("快照资源重复");
-    const value = await read(pointer, signal);
-    verifyResource(pointer, value);
+    const value = read ? await read(pointer, signal) : { pointer, content: null };
+    if (read) verifyResource(pointer, value);
     resources.set(key, value);
   }
   signal.throwIfAborted();
@@ -114,7 +114,7 @@ export class RunStream {
     private readonly api: ApiClient,
     private readonly context: ViewContext,
     private readonly run_id: string,
-    private readonly read: ResourceReader,
+    private readonly read: ResourceReader | null,
     private readonly publish: (
       projection: RunProjection | null,
       state: StreamState,
@@ -279,7 +279,7 @@ export class RunStream {
     };
     if (BigInt(event.aggregate_version) < BigInt(next.aggregate_version))
       throw new Error("Run版本次序无效");
-    if (data.kind === "delta") {
+    if (data.kind === "delta" && this.read) {
       const key = `message:${data.message_id}`;
       const resource = next.resources.get(key);
       if (
@@ -320,14 +320,17 @@ export class RunStream {
         version: data.version,
         result_ref: data.result_ref,
       };
-      const value = await this.read(pointer, this.abort.signal);
-      verifyResource(pointer, value);
+      const value = this.read
+        ? await this.read(pointer, this.abort.signal)
+        : { pointer, content: null };
+      if (this.read) verifyResource(pointer, value);
       if (
+        this.read &&
         event.event_type === "message.completed" &&
         value.message?.result.status !== "Completed"
       )
         throw new Error("消息完成事件缺少完成状态");
-      if (data.resource_type === "step") {
+      if (this.read && data.resource_type === "step") {
         const step = checked(
           runtimeValidator<StepResult>("StepResult"),
           value.content,

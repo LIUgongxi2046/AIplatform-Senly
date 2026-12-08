@@ -5,6 +5,7 @@ import {
   Icon,
   Panel,
   Pill,
+  ScreenLink,
   StatusPanel,
 } from "../../components/screen";
 import { ErrorPanel } from "../../components/States";
@@ -171,7 +172,7 @@ export default function WorkbenchPage({
       {summary.status === "error" && <ErrorPanel error={summary.error} onRead={summary.reload} />}
       {summary.status === "ready" && (
         <div className="metric-grid">
-          <a
+          <ScreenLink
             className="metric work7-metric"
             href="#H02"
             aria-label="查看当前范围任务明细"
@@ -185,8 +186,8 @@ export default function WorkbenchPage({
             </div>
             <div className="metric-number">{String(summary.data.total)}</div>
             <small>查看统计明细与分布</small>
-          </a>
-          <a
+          </ScreenLink>
+          <ScreenLink
             className="metric work7-metric"
             href="#H02"
             aria-label="查看待我处理明细"
@@ -202,8 +203,8 @@ export default function WorkbenchPage({
               {String(summary.data.pending_waits)}
             </div>
             <small>运行待办与业务确认</small>
-          </a>
-          <a
+          </ScreenLink>
+          <ScreenLink
             className="metric work7-metric"
             href="#H02"
             aria-label="查看运行中任务明细"
@@ -219,8 +220,8 @@ export default function WorkbenchPage({
               {String(summary.data.states.Running ?? 0)}
             </div>
             <small>持续执行中任务</small>
-          </a>
-          <a
+          </ScreenLink>
+          <ScreenLink
             className="metric work7-metric"
             href="#H02"
             aria-label="查看已完成任务明细"
@@ -236,12 +237,12 @@ export default function WorkbenchPage({
               {String(summary.data.states.Succeeded ?? 0)}
             </div>
             <small>四项状态已完整留痕</small>
-          </a>
+          </ScreenLink>
         </div>
       )}
       <div className="quick-grid experience-quick section-space">
         {quickItems.map((item) => (
-          <a key={item.id} className="quick" href={`#${item.id}`}>
+          <ScreenLink key={item.id} className="quick" href={`#${item.id}`}>
             <span className="icon-tile">
               <Icon name={item.icon} />
             </span>
@@ -249,7 +250,7 @@ export default function WorkbenchPage({
               {item.title}
               <small>{item.subtitle}</small>
             </span>
-          </a>
+          </ScreenLink>
         ))}
       </div>
       <div className="grid-two section-space">

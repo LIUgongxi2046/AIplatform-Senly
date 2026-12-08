@@ -1,12 +1,14 @@
 # 开发记录索引
 
-[S010-V02 安全验证](../verification/S010-V02.md)关联 [C01 依赖](S008-C01.md)、[FR09 工具出站](S008-FR09.md)和 [FR14 管理权限](S008-FR14.md)的当前修复及回归证据。
+[S010-V02 安全验证](../verification/S010-V02.md)关联 [C01 依赖](S008-C01.md)、[FR09 工具出站](S008-FR09.md)和 [FR14 管理权限](S008-FR14.md)，以及 2026-12-08 V1.8.0 治理与体验优化安全加固（`S010-UX01`—`S010-UX04`）所涉 [FR40](S008-FR40.md)、[FR41](S008-FR41.md) 与 [FR42](S008-FR42.md) 的当前修复与回归证据。
 
 接口、数据、运维与交接入口见[文档目录](../README.md)。知识审核、Run 恢复、模型用量和身份控制的调用顺序见[集成指南](../api-integration.md)，其中的范围与版本通过本页对应主记录追溯。
 
 模拟数据复建、生成的本机账号和模型凭据隔离见 [S008-C08](S008-C08.md#可复建的模拟体验数据)。
 
-任务状态唯一来源：[实施任务](../../planning/implementation-tasks.md)。开发约束：[AGENTS.md](../../AGENTS.md)。需求与验收：[验收映射](../../planning/验收映射.md)。当前上下文：[完成目标](../../planning/完成目标.md)、[LLD索引](../../design/LLD索引.md)、[TRB评审](../../design/TRB评审报告.md)。
+V1.8.0 库存异常 Starter Pack 的一键启动、三域回读、员工发布入口接收条件、2026-12-08 治理体验优化及 S010 安全复验回执见 [S009-V07](../verification/S009-V07.md)、[S010-V02](../verification/S010-V02.md) 及 [启动手册](../operations/quickstart-and-switchover.md)。FR12 L17 撤权行为关联 [FR12](S008-FR12.md)，三域交付分别关联 [C09](S008-C09.md)、[FR40](S008-FR40.md)、[FR41](S008-FR41.md) 和 [FR42](S008-FR42.md)。
+
+任务状态唯一来源：[实施任务](../../planning/implementation-tasks.md)。开发约束：[AGENTS.md](../../AGENTS.md)。需求与验收：[验收映射](../../planning/验收映射.md)。当前上下文：[完成目标](../../planning/完成目标.md)、[LLD索引](../../design/LLD索引.md)、[TRB评审](../../design/TRB评审报告.md)、[V1.2.0联合TRB评审](../../design/TRB评审报告-V1.2.0-治理升级.md)。
 
 开发接收责任和两个工作目录的使用范围见实施任务第3.1及7.1节。各记录的证据从其实际执行目录读取。全部 47 项 S008 主记录已于 2026-11-27 补齐，新增并归档 [FR16](S008-FR16.md)、[FR17](S008-FR17.md)、[FR25](S008-FR25.md)、[FR34](S008-FR34.md)、[FR35](S008-FR35.md)、[FR36](S008-FR36.md)、[FR37](S008-FR37.md) 与 [FR39](S008-FR39.md)，阶段四最终回归与空库验证证据位于 `.research_work/verification/phase4-step5-20261127/`，本地启动与生产切换说明见 [一键启动与企业生产切换清单](../operations/quickstart-and-switchover.md)。
 
@@ -54,7 +56,7 @@ D11 结构化产物的刷新、运行切换、进入 R09 回读原输入和正�
 
 [S008-C04身份记录](S008-C04.md)维护后台服务令牌验证、持久Session引用、当前服务主体及SIMULATED身份材料恢复，[S008-C02类型记录](S008-C02.md)维护NotificationConsumptionInput与Result，[S008-C03持久任务记录](S008-C03.md)维护原来源与消费Job关联及未知结果保护。当前后台实际执行及完整进程恢复证据由FR38和C08接收。
 
-下表登记47项S008的唯一记录路径。需要接收主记录的在途功能见实施任务第3.2节，检查与组件依据分别见第3.3、7.4节及验收映射第6节。
+下表登记51项S008的唯一记录路径（47项基线主记录及4项V1.8.0治理升级主记录均已建立并归档）。需要接收主记录的在途功能见实施任务第3.2节，检查与组件依据分别见第3.3、7.4、7.5节及验收映射第6、7节。
 
 | task_id | 业务与检索关键词 | 需求或验收 | development_record | 关联记录 |
 |---|---|---|---|---|
@@ -105,8 +107,12 @@ D11 结构化产物的刷新、运行切换、进入 R09 回读原输入和正�
 | S008-FR37 | device_actions、停止、接管 | FR37 / AX-FR37 | docs/development/S008-FR37.md | S008-FR35,S008-FR09 |
 | S008-FR38 | personal、计划、Memory、提醒 | FR38 / AX-FR38 | docs/development/S008-FR38.md | S008-FR12,S008-FR31 |
 | S008-FR39 | fleet、安装、签名、认证 | FR39 / AX-FR39 | docs/development/S008-FR39.md | S008-C07,S008-FR14 |
+| S008-C09 | 治理升级Schema、0145—0149迁移、0142只读视图、tool-catalog扩展、RLS角色、14页路由外壳 | AC-C09 | docs/development/S008-C09.md | S008-C02,S008-C03,S008-C04,S008-C05,S008-C06 |
+| S008-FR40 | harness、HarnessProfile、6挂载点AST Hook、OSS07沙箱台账、轨迹回放、双闭环评估、离线评估检索与直接绑定、EVALUATION_SCOPE_DENIED、J09—J13 | FR40 / AX-FR40 | docs/development/S008-FR40.md | S008-C09,S008-FR07,S008-FR11,S008-FR12,S008-FR13 |
+| S008-FR41 | ontology、强类型对象关系接口、OntologyPack、安全标记下推、血缘阻断、ActionProposal暂存写回、业务后果摘要、递归字段脱敏、N17—N20 | FR41 / AX-FR41 | docs/development/S008-FR41.md | S008-C09,S008-FR09,S008-FR10,S008-FR28,S008-FR29 |
+| S008-FR42 | plugins、PluginPackage签名扫描、Schema与SKILL.md注入扫描、私有市场灰度、组织级停用影响、安装级McpGateway漂移防线、OAuth委托代理、全域停用、T15—T19 | FR42 / AX-FR42 | docs/development/S008-FR42.md | S008-C09,S008-FR09,S008-FR11,S008-FR14,S008-FR31 |
 
-已经建立的主记录可直接读取[S008-C01工程记录](S008-C01.md)、[S008-C02类型记录](S008-C02.md)、[S008-C03持久执行记录](S008-C03.md)、[S008-C04身份记录](S008-C04.md)、[S008-C05交互记录](S008-C05.md)、[S008-C07原生记录](S008-C07.md)、[S008-C08工程验证记录](S008-C08.md)、[S008-FR07模型与预算记录](S008-FR07.md)、[S008-FR12运行记录](S008-FR12.md)、[S008-FR14身份管理记录](S008-FR14.md)、[S008-FR26机会记录](S008-FR26.md)及[S008-FR31资产记录](S008-FR31.md)。
+已经建立的主记录可直接读取[S008-C01工程记录](S008-C01.md)、[S008-C02类型记录](S008-C02.md)、[S008-C03持久执行记录](S008-C03.md)、[S008-C04身份记录](S008-C04.md)、[S008-C05交互记录](S008-C05.md)、[S008-C07原生记录](S008-C07.md)、[S008-C08工程验证记录](S008-C08.md)、[S008-C09治理升级工程记录](S008-C09.md)、[S008-FR07模型与预算记录](S008-FR07.md)、[S008-FR12运行记录](S008-FR12.md)、[S008-FR14身份管理记录](S008-FR14.md)、[S008-FR26机会记录](S008-FR26.md)及[S008-FR31资产记录](S008-FR31.md)。
 
 [S008-FR28 同步记录](S008-FR28.md)维护核验检查点、批次及定向重放的业务证据。
 
@@ -118,4 +124,6 @@ D11 结构化产物的刷新、运行切换、进入 R09 回读原输入和正�
 
 每份主记录必须写明：检索结果、需求与验收ID、当前有效实现及identifier、前置产物版本、实际修改文件、数据及权限范围、真实验证命令和证据、未完成项、当前阻塞、关联消费者及下一项工作。正文不复制任务状态权威，不保留撤销方案，不保存秘密或敏感原文。
 
-ENV01—ENV06信息记录位于计划分配的docs/readiness/；独立验证记录位于docs/verification/。这些目录的正文在实际准备或验证启动时创建，任务完成前必须核验引用可读取。维护知识和运行说明时链接当前记录，避免复制另一份不同步的实现说明。
+ENV01—ENV09信息记录位于计划分配的docs/readiness/；独立验证记录（含V01—V07）位于docs/verification/。这些目录的正文在实际准备或验证启动时创建，任务完成前必须核验引用可读取。维护知识和运行说明时链接当前记录，避免复制另一份不同步的实现说明。
+
+[S009-V07 治理升级独立验证](../verification/S009-V07.md)关联 C09 和 FR40—FR42 的迁移、域内检查、正式入口准入及回归证据。30 条 V10 用例见[库存异常处置验收用例](../../tests/acceptance/V10-governance-upgrade/cases.md)，接收状态以[实施任务](../../planning/implementation-tasks.md)为准。

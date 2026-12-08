@@ -842,13 +842,18 @@ class AdminRbacService:
         allowed: list[WorkbenchName] = _ordered_workbenches(wbs)
         if not allowed:
             allowed = ["employee"]
+        default_workbench: WorkbenchName = (
+            "governance"
+            if "governance" in allowed and any(role.code == "super" for role in roles)
+            else allowed[0]
+        )
         return SessionWorkbenchProfile(
             principal_id=principal.principal_id,
             subject=subject,
             display_name=principal.display_name,
             roles=roles,
             allowed_workbenches=allowed,
-            default_workbench=allowed[0],
+            default_workbench=default_workbench,
             is_multi_role=len(allowed) > 1,
         )
 

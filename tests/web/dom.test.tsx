@@ -189,10 +189,21 @@ test("AC-C05 角色侧栏使用批准入口，路由保留原对象与多值参�
     { header: true, skipEmptyLines: true },
   );
   assert.deepEqual(csv.errors, []);
-  const registered = new Set(csv.data.map((page) => page.screen_id));
-  assert.equal(registered.size, 288);
+  const upgradeCsv = Papa.parse<{ screen_id: string }>(
+    await readFile(
+      new URL("../../design/prd-prototype-map-v1.8.0.csv", import.meta.url),
+      "utf8",
+    ),
+    { header: true, skipEmptyLines: true },
+  );
+  assert.deepEqual(upgradeCsv.errors, []);
+  const registered = new Set([
+    ...csv.data.map((page) => page.screen_id),
+    ...upgradeCsv.data.map((page) => page.screen_id),
+  ]);
+  assert.equal(registered.size, 302);
   const roleEntries = [
-    ["employee", ["H01", "A01", "K01", "B01"]],
+    ["employee", ["H01", "A01", "K01", "B01", "T15", "N20"]],
     [
       "developer",
       [
@@ -209,6 +220,9 @@ test("AC-C05 角色侧栏使用批准入口，路由保留原对象与多值参�
         "J01",
         "R01",
         "V01",
+        "J09",
+        "N17",
+        "T15",
       ],
     ],
     [
@@ -230,6 +244,9 @@ test("AC-C05 角色侧栏使用批准入口，路由保留原对象与多值参�
         "G01",
         "Z01",
         "X01",
+        "J09",
+        "N17",
+        "T15",
       ],
     ],
   ] as const;

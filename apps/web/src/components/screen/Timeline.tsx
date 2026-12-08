@@ -1,4 +1,5 @@
 import type { PhaseState } from "./types";
+import { ScreenLink } from "./ScreenLink";
 
 /**
  * 执行时间线，对应原型 `timeline()`（app.js:96）。
@@ -27,9 +28,9 @@ export function Timeline({
               </div>
               <p>{phase.description}</p>
               {href ? (
-                <a className="text-button" href={href}>
+                <ScreenLink className="text-button" href={href}>
                   {recordLabel}
-                </a>
+                </ScreenLink>
               ) : null}
             </div>
           </li>

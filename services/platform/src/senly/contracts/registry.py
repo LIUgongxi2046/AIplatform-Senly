@@ -103,9 +103,12 @@ class SchemaRegistry:
     def require_schema_references(self, references: Iterable[str]) -> None:
         resolver = self._resources.resolver(self._uri)
         for reference in references:
-            if reference in self.definition_names:
-                reference = self._uri + "#/$defs/" + reference
-            resolver.lookup(reference)
+            resolver.lookup(self.definition_reference(reference))
+
+    def definition_reference(self, name: str) -> str:
+        if name in self.definition_names:
+            return self._uri + "#/$defs/" + name
+        return name
 
     def validate(self, name: str, payload: JsonValue) -> None:
         self.require_definitions([name])

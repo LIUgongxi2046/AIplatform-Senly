@@ -65,6 +65,7 @@ for (const [name, rootName] of [
   ["personal", "Senly"],
   ["quality", "Senly"],
   ["governance", "Senly"],
+  ["governance-upgrade-v1.8.0", null],
   ["value", "Senly"],
   ["identity", "Senly"],
   ["metering", "Senly"],

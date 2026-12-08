@@ -27,7 +27,7 @@ test("L11 过期审批显示原因并重新发起审批", async () => {
   assert.match(
     retry?.getAttribute("href") ?? "",
     new RegExp(
-      `#I05\\?recommendation=${RECOMMENDATION_ID}&case=${CASE_ID}`,
+      `^/I05\\?recommendation=${RECOMMENDATION_ID}&case=${CASE_ID}`,
     ),
   );
   fireEvent.click(screen.getByRole("button", { name: "保存处理记录" }));
@@ -52,7 +52,7 @@ test("L11 有效审批返回审批详情入口", async () => {
   const { screen, waitFor } = await import("@testing-library/react");
   await waitFor(() => assert.ok(screen.getByText("当前审批有效")));
   const detail = screen.getAllByRole("link", { name: "查看审批详情" })[0];
-  assert.match(detail?.getAttribute("href") ?? "", /#I06\?approval=/);
+  assert.match(detail?.getAttribute("href") ?? "", /^\/I06\?approval=/);
   assert.ok(screen.queryByRole("link", { name: "重新发起审批" }) === null);
 });
 

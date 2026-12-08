@@ -293,7 +293,7 @@ test("AC-C05 R01与R02正常应用入口读取SIMULATED接口后只显示一份�
   const sidebar = screen.getByRole("complementary", { name: "主导航" });
   assert.deepEqual(
     [...sidebar.querySelectorAll("nav a")].map((link) => link.textContent),
-    ["业务工作台", "智能体中心", "知识空间", "我的需求"],
+    ["业务工作台", "智能体中心", "知识空间", "我的需求", "插件市场", "提案审批"],
   );
   assert.ok(requests.includes("/api/v1/runs"));
   const content = view.container.querySelector("#content");
@@ -367,6 +367,9 @@ test("AC-C05 R01与R02正常应用入口读取SIMULATED接口后只显示一份�
       "测试与评估",
       "运行记录",
       "运行观测",
+      "Harness 治理",
+      "企业本体治理",
+      "插件与 MCP 网关",
     ],
   );
   fireEvent.change(screen.getByRole("combobox", { name: "工作台" }), {
@@ -391,6 +394,9 @@ test("AC-C05 R01与R02正常应用入口读取SIMULATED接口后只显示一份�
       "组织与权限",
       "终端管理",
       "平台设置",
+      "Harness 治理",
+      "企业本体治理",
+      "插件与 MCP 网关",
     ],
   );
   fireEvent.change(screen.getByRole("combobox", { name: "工作台" }), {

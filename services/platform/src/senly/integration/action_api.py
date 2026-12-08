@@ -62,6 +62,12 @@ def read_action(
 ) -> ActionResult:
     if (context.resource_id, context.action) != (action_id, "action.read"):
         raise PermissionError("当前身份没有原动作读取权限")
+    return read_action_facts(connection, context, action_id)
+
+
+def read_action_facts(
+    connection: Connection, context: TrustedExecutionContext, action_id: UUID,
+) -> ActionResult:
     record = connection.execute(READ_ACTION, {
         "environment_id": context.environment_id, "organization_id": context.organization_id,
         "action_id": action_id, "schema_id": ACTION_RESULT,

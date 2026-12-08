@@ -11,6 +11,8 @@ from sqlalchemy.engine import Connection
 from senly.contracts.core_models import ControlledResult
 from senly.contracts.registry import SchemaRegistry
 
+HOOK_AUDIT_SCHEMA = "urn:senly:lld:governance-upgrade:1.8.0#/$defs/HookDecisionRecord"
+
 
 @dataclass(frozen=True)
 class RunScope:
@@ -62,7 +64,10 @@ class ResultStore:
         for key, value in scope.parameters().items():
             if key in content and content[key] != str(value):
                 raise ValueError("结果与当前Run范围不一致")
-        for key in ("message_id", "step_id", "reference_id", "action_id"):
+        keys = ("message_id", "step_id", "reference_id", "action_id")
+        if schema_id == HOOK_AUDIT_SCHEMA:
+            keys = ("record_id",)
+        for key in keys:
             if key in content and content[key] != str(object_id):
                 raise ValueError("结果对象与当前资源不一致")
         for key in ("version", "message_version"):
@@ -93,6 +98,8 @@ class ResultStore:
         content: JsonValue,
     ) -> ControlledResult:
         self._validate(scope, object_id, version, schema_id, schema_version, content)
+        if schema_id == HOOK_AUDIT_SCHEMA and resource_type != "audit":
+            raise ValueError("Hook 裁决需要审计资源类型")
         if version <= 0 or resource_type not in {
             "step",
             "step_output",

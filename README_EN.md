@@ -23,9 +23,11 @@ flowchart TB
     Gateway --> Runtime["Durable Runtime Engine (Run / Step / Job / SSE)"]
     Gateway --> CP01["CP01 Model Gateway & Token Metering"]
     Gateway --> CP03["CP03 Tool Approval & MCP Gateway"]
+    Gateway --> Gov["V1.8.0 Governance (Harness / Ontology / Plugin Gateway)"]
     Identity --> PG["PostgreSQL 18 (RLS + pgvector)"]
     Knowledge --> S3["S3-Compatible Object Storage"]
     Runtime --> PG
+    Gov --> PG
 ```
 
 ## Key Capabilities & Previews
@@ -34,6 +36,10 @@ flowchart TB
 - **Knowledge Governance & Traceable Citations**: Format verification, independent review/publish workflow, and revocation propagation across retrieval indexes and personal artifacts.
 - **CP01 Model Gateway & Metering**: Centralized model invocation proxy, native usage capture, budget reservation, and independent reconciliation.
 - **CP03 Tool & MCP Gateway**: Allow / Ask / Deny policy enforcement, parameter digest verification, idempotency keys, and original receipt reconciliation.
+- **V1.8.0 Three-Domain Governance Upgrade (Harness / Ontology / Plugin Gateway)**:
+  - **Harness Engineering Governance (`J09—J13`)**: Six-mountpoint AST hook policies, isolated sandbox ledgers, trajectory replay, dual-loop evaluations, plus `J09` searchable offline evaluation picker (`GET /api/v1/harness/offline-evaluations`), direct binding target inspection, and caller-scoped validation checks.
+  - **Strong-Typed Business Ontology & Action Proposals (`N17—N20`)**: Typed object/link/interface pack import, security markings, lineage blocking, and `ActionProposal` review with business consequence summaries, action-specific approvals, recursive field redaction, and `Unknown`-state read-only reconciliation.
+  - **Private Plugin Market & MCP Drift Defense (`T15—T19`)**: Plugin signature and schema/`SKILL.md` prompt-injection scanning, OAuth 2.1 OBO credential broker isolation, org-level emergency disable impact counts, and installation-scoped MCP drift inspection and diff review.
 - **HeySenly Desktop Assistant**: Scoped window capture, dictation, browser extension native messaging bridge, and independent local stop control.
 
 | Business Workbench (`H01`) | Workflow Studio (`F02`) |
@@ -79,15 +85,15 @@ bash deploy/simulation-demo.sh
 
 Configurable demo environment variables: `SENLY_DEMO_WEB_PORT` (default `5199`), `SENLY_DEMO_DB_PORT` (default `55459`), `SENLY_DEMO_WEB_HOST`, `SENLY_DEMO_BIND_HOST`, and `SENLY_DEMO_SOCKET_DIR` (useful if a deep checkout path exceeds the 103-byte Unix socket limit).
 
-When `ready_at` appears, open `https://localhost:5199/#/L01` and sign in using credentials generated in `test-accounts.json`.
+When `ready_at` appears (database migrated to `0149_governance_wiring` with the **V1.8.0 Inventory Anomaly Starter Pack**, local TLS Ed25519 OAuth 2.1 OBO IdP, and Streamable HTTP MCP mock services), open `https://localhost:5199/#/L01` and sign in using credentials generated in `test-accounts.json`.
 
 | Demo Account | Accessible Areas |
 |---|---|
-| `senly.employee` | Business Workbench, training courses, and enterprise knowledge |
-| `senly.developer` | Developer Workbench, sample projects, and workflow drafts |
-| `senly.governance` | Governance Workbench, knowledge review, and inventory exceptions |
+| `senly.employee` | Business Workbench, training courses, enterprise knowledge, and published inventory anomaly app (`W02`) |
+| `senly.developer` | Developer Workbench, sample projects, workflow drafts, and Harness offline evaluation gates |
+| `senly.governance` | Governance Workbench, knowledge review, inventory exceptions, Harness (`J09—J13`), Ontology (`N17—N20`), and Plugin Gateway (`T15—T19`) |
 
-Press `Ctrl+C` to stop services; runtime artifacts are stored under `.research_work/`. For multi-terminal manual launch, HeySenly desktop pairing, and production switchover checklists, see [Quickstart & Switchover](docs/operations/quickstart-and-switchover.md).
+Press `Ctrl+C` to stop services; runtime artifacts are stored under `.research_work/`. For multi-terminal manual launch, Starter Pack verification, HeySenly desktop pairing, and production switchover checklists, see [Quickstart & Switchover](docs/operations/quickstart-and-switchover.md#211-v180-库存异常处置-starter-pack), [S009-V07 Verification](docs/verification/S009-V07.md), and [S010-V02 Security Verification](docs/verification/S010-V02.md).
 
 ## Repository Layout
 
@@ -98,14 +104,15 @@ Press `Ctrl+C` to stop services; runtime artifacts are stored under `.research_w
 | [apps/desktop/](apps/desktop/) · [apps/browser-extension/](apps/browser-extension/) · [services/device-executor/](services/device-executor/) | HeySenly Electron shell, browser extension, and local device executor |
 | [packages/contracts/](packages/contracts/) | Generated TypeScript interfaces from shared JSON Schemas |
 | [deploy/](deploy/) · [tests/](tests/) | Demo/deployment scripts, engineering, security, and acceptance tests |
-| [design/](design/) · [planning/](planning/) | Preserved [PRD](design/PRD.md), architecture & detailed designs ([HLD](design/HLD.md), [LLD Index](design/LLD索引.md)), interactive UI prototype (`design/ui/new/Senly_AIplatform_v10/`), product specification (`docs/Senly_产品功能说明书.html`), and planning specs |
+| [design/](design/) · [planning/](planning/) | Preserved [PRD](design/PRD.md), [V1.8.0 Governance Upgrade PRD](design/PRD-V1.8.0-治理升级.md), architecture & detailed designs ([HLD](design/HLD.md), [V1.2.0 Governance HLD](design/HLD-V1.2.0-治理升级.md), [LLD Index](design/LLD索引.md)), interactive UI prototype (`design/ui/new/Senly_AIplatform_v10/`), product specification (`docs/Senly_产品功能说明书.html`), and planning specs |
 
 ## Roadmap
 
 | Milestone | Status | Scope |
 |---|---|---|
-| `v0.1.0` (Current) | Completed (SIMULATED) | Full domain services, 288-screen UI, HeySenly desktop shell, Docker demo, public PR CI |
-| `v0.2.0` (In Progress) | Core Decoupling & Modularization Done | `senly.app:create_platform_app` factory, `real_adapter` packaged under `senly`, Web CSS deduplication, pure-Python device tests in CI, and modularization of oversized `tooling`, `cases`, `model_gateway`, and `desktop` governance modules |
+| `v0.1.0` (Baseline) | Completed (SIMULATED) | Full domain services, 288-screen UI, HeySenly desktop shell, Docker demo, public PR CI |
+| `v0.2.0` (Modularization) | Core Decoupling & Modularization Done | `senly.app:create_platform_app` factory, `real_adapter` packaged under `senly`, Web CSS deduplication, pure-Python device tests in CI, and modularization of oversized `tooling`, `cases`, `model_gateway`, and `desktop` governance modules |
+| `V1.8.0` (Current Governance Upgrade) | SIMULATED Closed-Loop, UX & Security Hardening Done | Added 14 governance screens on top of the 288 baseline screens (302 total, 42 FRs) with migrations `0145—0149`; completed 4 UX optimizations (`J09`, `N20`, `T17`, `T18`) and `S010-UX01`—`S010-UX04` remediations; V10 vertical slice 37/37, web unit tests 358/358, security suite 112/112, and domain suites passed; production `ENV01—ENV09` and `visual_validation` remain `NOT_RUN`, and standalone `FR16` remains `INACTIVE` (authoritative task state in [implementation-tasks.md](planning/implementation-tasks.md)) |
 | Community | Welcome | Production connectors (ERP / POS / WMS / CRM / OIDC), translations, and deployment guides |
 
 ## Contributing & License

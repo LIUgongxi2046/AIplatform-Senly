@@ -9,6 +9,7 @@ import catalog from "../../../../design/lld/catalog.schema.json";
 import identity from "../../../../design/lld/identity.schema.json";
 import capabilities from "../../../../design/lld/capabilities.schema.json";
 import governance from "../../../../design/lld/governance.schema.json";
+import governanceUpgrade from "../../../../design/lld/governance-upgrade-v1.8.0.schema.json";
 import metering from "../../../../design/lld/metering.schema.json";
 import knowledge from "../../../../design/lld/knowledge.schema.json";
 import data from "../../../../design/lld/data.schema.json";
@@ -35,6 +36,7 @@ for (const schema of [
   identity,
   capabilities,
   governance,
+  governanceUpgrade,
   metering,
   knowledge,
   data,
@@ -56,6 +58,15 @@ export function validator<T>(
   if (!validators.has(reference))
     validators.set(reference, ajv.compile({ $ref: reference }));
   return validators.get(reference)! as ValidateFunction<T>;
+}
+
+export function arrayValidator<T>(schema_id: string, definitions: readonly string[]): ValidateFunction<T[]> {
+  const references = definitions.map((name) => ({ $ref: `${schema_id}#/$defs/${name}` }));
+  const key = JSON.stringify(references);
+  if (!validators.has(key)) {
+    validators.set(key, ajv.compile({ type: "array", items: { anyOf: references } }));
+  }
+  return validators.get(key)! as ValidateFunction<T[]>;
 }
 
 export function checked<T>(validate: ValidateFunction<T>, value: unknown): T {

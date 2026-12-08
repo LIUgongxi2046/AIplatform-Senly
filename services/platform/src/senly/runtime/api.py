@@ -222,6 +222,7 @@ def install_runtime(
             schema_debug=schema_debug,
             published_workflow_assets=published_workflow_assets,
             on_wait_decided=on_wait_decided,
+            application=application,
         )
     )
 
@@ -240,6 +241,7 @@ def build_router(
     schema_debug: SchemaDebug | None = None,
     published_workflow_assets: PublishedWorkflowAssets | None = None,
     on_wait_decided: OnWaitDecided | None = None,
+    application: FastAPI | None = None,
 ) -> APIRouter:
     if source_authorities and direct_decision is None:
         raise ValueError("来源授权需要当前直接权限判定入口")
@@ -502,7 +504,9 @@ def build_router(
                 set_scope(connection, scope)
                 access.revalidate(connection)
                 view = service.stream.read_view(connection, scope)
-            items.append(view.model_copy(update={"cursor": cursors.encode(current, run_id, UUID(view.cursor))}))
+            items.append(view.model_copy(update={
+                "cursor": cursors.encode(current, run_id, UUID(view.cursor)),
+            }))
         next_cursor = None
         if len(rows) > limit:
             last = rows[limit - 1]
@@ -1263,6 +1267,12 @@ def build_router(
         body: WaitDecisionInput,
         key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=128)],
     ) -> WaitDecisionResult:
+        return decide_registered_wait(request, wait_id, body, key)
+
+    def decide_registered_wait(
+        request: Request, wait_id: UUID, body: WaitDecisionInput, key: str,
+        *, reason: str | None = None,
+    ) -> WaitDecisionResult:
         source = (
             published_authority.authorize_wait(request, wait_id) if published_authority else None
         )
@@ -1272,7 +1282,9 @@ def build_router(
         revalidate_decider = source.revalidate if source else revalidate_contexts(request, context)
         debug_service = schema_debug or published_executor
         if debug_service is None:
-            result = service.decide_wait(context, wait_id, body, key, revalidate=revalidate_decider)
+            result = service.decide_wait(
+                context, wait_id, body, key, revalidate=revalidate_decider, decision_reason=reason,
+            )
             if on_wait_decided is not None:
                 on_wait_decided(request, context, wait_id, body, result)
             return result
@@ -1337,7 +1349,7 @@ def build_router(
 
         result = service.decide_wait(
             context, wait_id, body, key, revalidate=revalidate_decider,
-            authorize_debug=authorize_debug, resume_debug=resume_debug,
+            authorize_debug=authorize_debug, resume_debug=resume_debug, decision_reason=reason,
         )
         if continuation is not None:
             fixed, actor, binding = proof, model_context, model_identity
@@ -1359,6 +1371,9 @@ def build_router(
         if on_wait_decided is not None:
             on_wait_decided(request, context, wait_id, body, result)
         return result
+
+    if application is not None:
+        application.state.decide_registered_wait = decide_registered_wait
 
     @router.get("/results/{result_ref}", operation_id="readResult")
     def read_result(request: Request, result_ref: UUID) -> ControlledResult:

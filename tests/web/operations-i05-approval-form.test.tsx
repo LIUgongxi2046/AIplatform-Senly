@@ -97,6 +97,6 @@ test("I05 未确认建议不展示提交表单", async () => {
     screen
       .getByRole("link", { name: "返回确认处置建议" })
       .getAttribute("href") ?? "",
-    new RegExp(`#I04\\?recommendation=${RECOMMENDATION_ID}`),
+    new RegExp(`^/I04\\?recommendation=${RECOMMENDATION_ID}`),
   );
 });

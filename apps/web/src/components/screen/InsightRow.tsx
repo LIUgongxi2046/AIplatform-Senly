@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { ScreenLink } from "./ScreenLink";
 
 /** 重点关注条目，对应原型 `reportPage()` 的 `.insight-row`（app.js:82）。 */
 export function InsightRow({
@@ -22,9 +23,9 @@ export function InsightRow({
         <h3>{label}</h3>
         <p>{text}</p>
         {link ? (
-          <a className="text-button" href={link}>
+          <ScreenLink className="text-button" href={link}>
             查看记录 →
-          </a>
+          </ScreenLink>
         ) : null}
       </div>
     </div>

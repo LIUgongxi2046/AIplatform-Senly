@@ -1,22 +1,22 @@
 # Senly / HeySenly 实施任务
 
-日期2026-11-19（Asia/Shanghai），模式 REPLAN。任务状态唯一来源为本项目目录中的第2节。依据 PRD V1.7.0、HLD 与四份 LLD V1.1.0、TRB 条件 C01—C07。第3节登记两个工作目录、开发暂停决定、恢复条件与功能队列，第7节指定资源责任和证据接收方式。
+日期2026-12-04（Asia/Shanghai），模式 INCREMENTAL_UPGRADE / CONTINUOUS_DELIVERY。任务状态唯一来源为本项目目录中的第2节。依据 PRD V1.7.0 + V1.8.0治理升级增量、HLD V1.1.0/V1.2.0、四份 LLD V1.1.0/V1.2.0 与 TRB 条件 C01—C10。第3节登记工作目录、开发阶段收口与治理升级批次顺序，第7节指定资源责任、并行写入边界和证据接收方式。
 
 2026-11-11当前用户授权全部使用模拟接口和模拟数据。本轮开发与S009测试的环境范围为SIMULATED，包含ENV01—ENV06的身份、存储、模型、业务接口、资料、设备状态和接收角色。全部任务、需求、页面及异常流程继续保留。模拟服务通过正式接口进入业务流程，保存可重新读取的记录，支持配置版本、失败、取消、未知、重复请求、撤权及恢复。外部接口使用独立模拟适配器，环境配置明确选择模拟能力；错误正常报告。任务验收注明SIMULATED范围，生产环境的账号、许可、签名、真实调用和业务接收证据单独保留NOT_RUN。生产资料缺失不阻止本轮开发与测试。S009继续等待S008开发完成后启动。
 
 ## 1. 输入、状态与共用工单字段
 
-完成开发同时满足高保真原型1:1还原及完整业务真实可用，精确定义引用[完成目标第3节](完成目标.md)。逐页原型还原、正式接口实际消费、持久重读、模型/工具实际调用及后续业务接收共同构成完成条件。SIMULATED检查按其环境接收，缺少对应真实接入证据的能力继续待验收。全部47项S008保留原DoD、当前适用BDD及页面，S009按完整开发交付启动条件执行。
+完成开发同时满足高保真原型1:1还原及完整业务真实可用，精确定义引用[完成目标第3节](完成目标.md)。逐页原型还原、正式接口实际消费、持久重读、模型/工具实际调用及后续业务接收共同构成完成条件。SIMULATED检查按其环境接收，缺少对应真实接入证据的能力继续待验收。全部51项S008（47项基线与4项V1.8.0治理升级）保留原DoD、当前适用BDD及页面，S009按完整开发交付启动条件执行。
 
-必读`@AGENTS.md`、`@planning/完成目标.md`、`@planning/验收映射.md`、`@design/PRD.md`、`@design/HLD.md`、`@design/LLD-DATA.md`、`@design/LLD-BACK.md`、`@design/LLD-AGENT.md`、`@design/LLD-FRONT.md`、`@design/lld/shared.schema.json`、`@design/TRB评审报告.md`及`@docs/development/index.md`。各工单补充章节、对象和前置产物；这些实际路径共同构成每项工单的必需上下文，不能仅阅读任务标题后编码。
+必读`@AGENTS.md`、`@planning/完成目标.md`、`@planning/验收映射.md`、`@design/PRD.md`、`@design/PRD-V1.8.0-治理升级.md`、`@design/HLD.md`、`@design/HLD-V1.2.0-治理升级.md`、`@design/LLD-DATA.md`、`@design/LLD-BACK.md`、`@design/LLD-AGENT.md`、`@design/LLD-FRONT.md`、`@design/LLD-DATA-V1.2.0-治理升级.md`、`@design/LLD-BACK-V1.2.0-治理升级.md`、`@design/LLD-AGENT-V1.2.0-治理升级.md`、`@design/LLD-FRONT-V1.2.0-治理升级.md`、`@design/lld/shared.schema.json`、`@design/lld/governance-upgrade-v1.8.0.schema.json`、`@design/TRB评审报告.md`、`@design/TRB评审报告-V1.2.0-治理升级.md`及`@docs/development/index.md`。各工单补充章节、对象和前置产物；这些实际路径共同构成每项工单的必需上下文，不能仅阅读任务标题后编码。
 
-前端必读`@design/prd-prototype-map.csv`、`@design/ui/new/Senly_AIplatform_v10/index.html`、`@design/ui/new/Senly_AIplatform_v10/tokens.json`、`@design/ui/new/Senly_AIplatform_v10/design-system.md`、`@design/ui/new/Senly_AIplatform_v10/workspace-shell-v9.css`、`@design/ui/new/Senly_AIplatform_v10/layout-v9.css`及CSV登记的source_files。原型参考图位于`design/assets/ui-v10/`，按本功能关联行的screenshot定位，工单另给一个代表路径。基础视口1440×1000、助手420×720；验证600/760/960/1100/1280px适用断点、键盘和缩放。当前禁止主动视觉操作，原图比较保持NOT_RUN，源码和行为检查正常执行。
+前端必读`@design/prd-prototype-map.csv`、`@design/prd-prototype-map-v1.8.0.csv`、`@design/ui/new/Senly_AIplatform_v10/index.html`、`@design/ui/new/Senly_AIplatform_v10/tokens.json`、`@design/ui/new/Senly_AIplatform_v10/design-system.md`、`@design/ui/new/Senly_AIplatform_v10/workspace-shell-v9.css`、`@design/ui/new/Senly_AIplatform_v10/layout-v9.css`、`@design/ui/new/Senly_AIplatform_v10/governance-upgrade-v11-spec.md`、`@design/ui/new/Senly_AIplatform_v10/governance-upgrade-v11.js`、`@design/ui/new/Senly_AIplatform_v10/governance-upgrade-v11.css`及CSV登记的source_files。基础288页原型参考图位于`design/assets/ui-v10/`，按本功能关联行的screenshot定位，工单另给一个代表路径；V1.8.0新增14页按`prd-prototype-map-v1.8.0.csv`登记的Senly v10源码、DOM与规范核验，visual_validation保持NOT_RUN。基础视口1440×1000、助手420×720；验证600/760/960/1100/1280px适用断点、键盘和缩放。当前禁止主动视觉操作，原图比较保持NOT_RUN，源码和行为检查正常执行。
 
 | 共用字段 | 每项工单的明确规则 |
 |---|---|
 | 需求来源 | 当前用户规划要求；PRD对应FR、WP、全部BDD和AC；HLD/LLD及TRB当前条件 |
 | acceptance_ids | 功能任务使用AX-FRxx，精确成员由验收映射表登记；共享任务使用AC-Cxx；企业准备使用AC-ENVxx；独立验证使用AC-Vxx |
-| 相关开发记录 | 47项 S008 各有唯一指定路径。已有交接按开发记录索引查询，已开始但尚缺同名主记录的功能由第3.2节接收原产物。 |
+| 相关开发记录 | 51项 S008 各有唯一指定路径。已有交接按开发记录索引查询，V1.8.0新增4项工单在实施开始时创建同名主记录。 |
 | depends_on | 总表列出必须先完成独立交付检查并达到ACCEPTED的前置任务；组合验收及生产观察另列。已开始的局部工作保留，完整接收等待必要产物；必要产物分别登记SATISFIED/PENDING，不根据局部通过提升整个前置任务状态 |
 | 运行与发布前置 | ENV列仅限制相应真实调用、数据、设备或发布；不能一律阻止内部实现。缺少必要业务语义时仅暂停依赖该语义的实现 |
 | 状态 | 任务状态以第2节总表为唯一来源；验收及工程产物按实际证据登记。每个步骤后维护实际结果，不能由父任务标题推断完成 |
@@ -43,6 +43,7 @@
 | S008-C06 | Agent治理与隔离执行基础 | S008-C03,S008-FR07 | ENV03,ENV04,ENV06 | 12 | 18 | IMPLEMENTED | docs/development/S008-C06.md |
 | S008-C07 | Electron、扩展与本地执行协议基础 | S008-C02,S008-C04 | ENV05 | 18 | 28 | ACCEPTED | docs/development/S008-C07.md |
 | S008-C08 | CI、真实证据采集及部署基础 | S008-C01 | ENV01 | 8 | 12 | ACCEPTED | docs/development/S008-C08.md |
+| S008-C09 | V1.8.0治理升级共享底座（Schema、0145—0149迁移、工具目录与14页正式路由） | S008-C02,S008-C03,S008-C04,S008-C05,S008-C06 | ENV01,ENV09 | 10 | 16 | IMPLEMENTED | docs/development/S008-C09.md |
 
 ### 2.2 功能工单
 
@@ -89,6 +90,9 @@
 | S008-FR37 | FR37 | WP08 | device_actions | S008-FR35,S008-FR09,S008-C06 | ENV02,ENV05,ENV06 | 24 | 36 | IMPLEMENTED | docs/development/S008-FR37.md |
 | S008-FR38 | FR38 | WP08 | personal | S008-FR12,S008-FR31,S008-FR30,S008-C06,S008-FR34 | ENV01,ENV03,ENV04,ENV05,ENV06 | 22 | 32 | IMPLEMENTED | docs/development/S008-FR38.md |
 | S008-FR39 | FR39 | WP08 | fleet | S008-C07,S008-FR14,S008-C05,S008-C08 | ENV01,ENV05 | 20 | 30 | IMPLEMENTED | docs/development/S008-FR39.md |
+| S008-FR40 | FR40 | WP13 | harness | S008-C09,S008-FR07,S008-FR11,S008-FR12,S008-FR13,S008-FR14 | ENV01,ENV03,ENV06,ENV09 | 20 | 32 | IMPLEMENTED | docs/development/S008-FR40.md |
+| S008-FR41 | FR41 | WP13 | ontology | S008-C09,S008-FR09,S008-FR10,S008-FR28,S008-FR29 | ENV02,ENV06 | 22 | 34 | IMPLEMENTED | docs/development/S008-FR41.md |
+| S008-FR42 | FR42 | WP13 | plugins | S008-C09,S008-FR09,S008-FR11,S008-FR14,S008-FR31 | ENV01,ENV07,ENV08 | 22 | 34 | IMPLEMENTED | docs/development/S008-FR42.md |
 
 ### 2.3 企业准备任务
 
@@ -102,12 +106,15 @@
 | ENV04 | AC-ENV04 | HLD-U04 / TRB C04；安全及资料所有者 | 真实资料许可、用途、敏感分类、原文保存与删除策略、外部处理条件及MinerU制品许可；按资料类别确认 | NONE | TODO | docs/readiness/ENV04.md |
 | ENV05 | AC-ENV05 | HLD-U05 / TRB C05；终端负责人 | OS/浏览器/VDI/软件及安全产品矩阵、获准设备、系统API、签名设施、安装权限和支持责任 | NONE | TODO | docs/readiness/ENV05.md |
 | ENV06 | AC-ENV06 | HLD-U06 / TRB C06；业务、质量、财务及运维 | 全部启用领域的真实任务集合、专业阈值、资源和接收人、观察窗口、容量、成本和支持安排；执行前固定版本 | NONE | TODO | docs/readiness/ENV06.md |
+| ENV07 | AC-ENV07 | HLD-U07 / TRB C08；身份安全与CP26负责人 | 生产外部OAuth 2.1 / OIDC On-Behalf-Of IdP端点、客户端登记、Scope矩阵与实时撤权同步配置；连通与撤权阻断证据 | NONE | TODO | docs/readiness/ENV07.md |
+| ENV08 | AC-ENV08 | HLD-U08 / TRB C09；集成与安全审核团队 | 生产外部MCP服务端清单、协议版本、外联域名白名单及能力漂移重审责任人；基线快照与漂移告警演练证据 | NONE | TODO | docs/readiness/ENV08.md |
+| ENV09 | AC-ENV09 | HLD-U09 / TRB C10；运维、质量与领域团队 | 生产Linux gVisor/runsc隔离宿主节点、认证镜像摘要清单、NFR18—NFR21生产压测资源及行业StarterPack真实样本集 | NONE | TODO | docs/readiness/ENV09.md |
 
 ### 2.4 独立验证任务
 
-各验证任务按不可变 release_manifest 保存结果。表中列出专属输入。S009统一等待47项S008适用开发、集成检查和记录齐备，固定待测版本并结束对应写入。M4提供P0开发证据供全量测试接收。
+各验证任务按不可变 release_manifest 保存结果。表中列出专属输入。S009统一等待51项S008适用开发、集成检查和记录齐备，固定待测版本并结束对应写入。M4提供P0开发证据供全量测试接收；M-U3提供V1.8.0三域治理升级与V10垂直样板开发证据。
 
-完成依赖独立于开始验证的条件：V01—V04最终ACCEPTED要求ALL-S008当前适用实现与对应检查全部满足；ALL-S008精确指第2.1/2.2节47项任务。V05的发布完成依赖V01—V04当前manifest范围全部通过；V06依赖ALL-S008及V01—V05。允许按批次逐项验证，但不能使用一次局部检查关闭父任务。生产发布必须同时具备业务成功、安全、性能、恢复和运行支持证据。
+完成依赖独立于开始验证的条件：V01—V04及V07最终ACCEPTED要求ALL-S008当前适用实现与对应检查全部满足；ALL-S008精确指第2.1/2.2节51项任务。V05的发布完成依赖V01—V04与V07当前manifest范围全部通过；V06依赖ALL-S008及V01—V05、V07。允许按批次逐项验证，但不能使用一次局部检查关闭父任务。生产发布必须同时具备业务成功、安全、性能、恢复和运行支持证据。
 
 | task_id | acceptance_ids | depends_on | ENV | 人日下限 | 人日上限 | state | 修改范围与记录 |
 |---|---|---|---|---:|---:|---|---|
@@ -117,6 +124,7 @@
 | S011-V04 | AC-V04 | S008-C08,S008-FR12,S008-FR13,S008-FR28,S008-FR39 | ENV01,ENV02,ENV03,ENV04,ENV05 | 12 | 20 | TODO | deploy/、tests/recovery/、docs/verification/S011-V04.md |
 | S011-V05 | AC-V05 | S010-V02,S009-V03,S011-V04,S008-FR32,S008-FR39 | ENV01,ENV05,ENV06 | 10 | 16 | TODO | deploy/、docs/operations/、docs/verification/S011-V05.md |
 | S009-V06 | AC-V06 | S009-V01,S011-V05,S008-FR11,S008-FR31,S008-FR32,S008-FR33 | ENV01,ENV02,ENV03,ENV04,ENV05,ENV06 | 15 | 25 | TODO | docs/acceptance/、docs/operations/、docs/verification/S009-V06.md |
+| S009-V07 | AC-V07 | S008-C09,S008-FR40,S008-FR41,S008-FR42 | ENV01,ENV02,ENV03,ENV06,ENV07,ENV08,ENV09 | 14 | 22 | IMPLEMENTED | tests/acceptance/V10-governance-upgrade/、docs/verification/S009-V07.md |
 
 ## 3. 依赖、批次与资源
 
@@ -138,6 +146,14 @@ flowchart TD
     FR12 --> FR34 --> FR35 --> FR36
     FR35 --> FR37
     FR34 --> FR38
+    C02 --> C09
+    C03 --> C09
+    C04 --> C09
+    C05 --> C09
+    C06 --> C09
+    C09 --> FR40 --> V07
+    C09 --> FR41 --> V07
+    C09 --> FR42 --> V07
 ```
 
 图表示主要产物关系，精确依赖以第2节task_id表为准。FR26可以创建机会并保存证据，其采用完整性检查须在FR27/FR33可用后验证；FR32可以实现固定验收机制，具体业务接收等待被验收任务真实完成。这些是验证前置，不形成反向代码依赖。
@@ -151,6 +167,10 @@ flowchart TD
 | M4 | 全部29项P0、FR32/33、FR16停用约束及V01—V06对应的P0开发证据 | 固定首周期集合、独立维护、值班与真实采用窗口，交接给全量独立验证 |
 | M5 | FR17—FR22，复用共享能力并执行各域全部BDD | 专业、采购、培训、客服、会员及质量负责人 |
 | M6 | FR23—FR25；全部活动功能复验和完整移交 | 历史数据、专业资格、真实基准及完整成本；FR16独立启用另行判定 |
+| M-U0 | V1.8.0/V1.2.0增量PRD、原型、HLD、四域LLD、TRB联合评审及S007工单规划定版（已完成至S007） | S006/S007；TRB-U01—U07闭环核查 |
+| M-U1 | S008-C09共享底座与0145—0147迁移；FR40/41/42内核能力与大药业库存异常StarterPack（V10垂直样板先行） | 架构、数据、后端、Agent；ENV01—03模拟适配 |
+| M-U2 | 三域完整治理服务（私有市场灰度、全链路血缘阻断、OSS07沙箱台账）及14个Senly v10新增页面1:1还原与浏览器联调 | Web前端、三域后端、设计保真核验 |
+| M-U3 | 轨迹回放与双闭环评估、S010安全对抗与S009-V07（V10 30任务+AC11—AC13+NFR18—21）收口，并保持39项基线0回归 | 质量、安全、运维、S009-V07与ENV07—ENV09 |
 
 人员容量建议为PROPOSED：架构1、后端3、数据2、Agent2、Web2、终端2、质量2、运维1，共15个技术岗位；业务产品负责人、安全及各领域专家按实际参与量另计。姓名和投入比例UNKNOWN。数据、原生支持、浏览器扩展、解析、专家复核与运营均已作为独立责任，不沿用原10人情境。
 
@@ -158,13 +178,13 @@ flowchart TD
 
 | 估算范围 | PROPOSED人日 | 说明 |
 |---|---:|---|
-| 共享工程8项 | 83—126 | 环境、类型、持久调度、身份、Web、Agent、端侧及证据基础 |
-| P0功能29项 | 448—686 | 含解析、CP11—CP17及FR34—FR39完整首周期能力 |
+| 共享工程9项 | 93—142 | 基线8项83—126 + V1.8.0共享底座S008-C09（10—16） |
+| P0功能32项 | 512—786 | 基线29项448—686 + V1.8.0三域治理FR40—42（64—100） |
 | P1功能6项 | 66—104 | 各领域独立来源、专业条件和业务接收 |
 | P2功能3项 | 42—64 | 补货业务、随访及处方材料；不含FR16独立服务启用 |
 | FR16停用约束 | 3—5 | 当前有效范围检查及入口归属 |
-| 独立验证6项 | 94—151 | 全部当前范围的业务、安全、容量、恢复、发布及移交 |
-| 当前工程与验证总计 | 736—1136 | 不含企业准备等待和观察窗口；实际排期按岗位容量与依赖计算 |
+| 独立验证7项 | 108—173 | 基线6项94—151 + V1.8.0三域与V10垂直样板S009-V07（14—22） |
+| 当前工程与验证总计 | 824—1274 | 其中V1.7.0基线736—1136 + V1.8.0治理升级88—138，不含企业准备等待和观察窗口 |
 
 估算基于当前设计和现有原型复用，尚无正式工程速度基线。范围、接口数量、设备组合、专业复核量或实际验证结果变化时，S007按未完成任务重新估算；不得通过删减功能或验收满足人日上限。
 
@@ -174,10 +194,10 @@ flowchart TD
 
 | 用途 | 目录与版本 | 续接时如何使用 |
 |---|---|---|
-| 任务表、主目录已有开发产物 | `<workspace-root>`，HEAD `2dd6473` 加未提交内容。Alembic 源码 head 为 `0142_data_product_revisions` | 工单接收条件以本文件为准。当前独立环境迁移及业务证据详见对应开发记录。 |
+| 任务表、主目录已有开发产物 | `<workspace-root>`，Alembic 源码 head 为 `0149_governance_wiring` | 工单接收条件以本文件为准。当前独立环境迁移及业务证据详见对应开发记录。 |
 | 已登记的开发与同源联调目录 | `<isolated-worktree-integration>`，相同 HEAD 加不同未提交内容。已验证迁移至0086，0087为模型复核草稿；下文11月18日晚的相对证据路径均从此目录读取 | 继续使用该目录保留的页面、服务、数据库和测试。迁移负责人核对两处 revision、父关系、表和消费字段后确定接收方案，分别检查空库、历史升级与原数据。禁止按编号直接合并或跨目录沿用通过结论 |
 
-第2节共59项。5项共享任务已接收（ACCEPTED：`S008-C01`、`S008-C03`、`S008-C04`、`S008-C07`、`S008-C08`），42项 S008 工程与功能工单已完成 SIMULATED 范围实现并进入待最终独立生产接收（IMPLEMENTED：`S008-C02`、`S008-C05`、`S008-C06` 与 `S008-FR01`—`S008-FR39`，其中 `S008-FR16` 独立预测服务保持 `INACTIVE`），11项待生产前置输入（TODO），`S010-V02` 正在验证（IN_PROGRESS），`BLOCKED` 为 0。范围完整保留288个独立页面、428条关联、128条业务 BDD、47条界面 BDD。
+第2节共67项（59项基线 + 8项V1.8.0治理升级新增）。5项共享任务已接收（ACCEPTED：`S008-C01`、`S008-C03`、`S008-C04`、`S008-C07`、`S008-C08`）。47项已实施（IMPLEMENTED：`S008-C02`、`S008-C05`、`S008-C06`、`S008-C09`、`S008-FR01`—`S008-FR42` 与 `S009-V07`）。`S008-FR16` 独立预测服务保持 `INACTIVE`。14项为 TODO（`ENV01`—`ENV09`、`S009-V01`、`S009-V03`、`S011-V04`、`S011-V05`、`S009-V06`）。`S010-V02` 为 IN_PROGRESS。`S008-FR40`、`S008-FR41`、`S008-FR42` 与 `S009-V07` 已完成第3轮 `SIMULATED` 官方入口及 V10 30 任务全链路闭环验收（37/37 通过）；`ENV01—ENV09` 生产接入与 `visual_validation` 保持 `NOT_RUN`。范围为302页（基础288 + 升级14）、428条基础关联及14页升级关联、140条业务 BDD（128 + 12）和53条界面 BDD（47 + 6）。
 
 ### 3.2 恢复后的功能顺序与开发记录
 
@@ -191,6 +211,8 @@ flowchart TD
 | 知识、经营与履约 | FR01接收原Run、附件和FR30转交；FR08接收FR15解析、索引与来源撤权；FR02—FR06使用指标来源、原审批及源交易。既有产物见 evidence-fr08、evidence-operations/current 和各开发记录 | 逐功能验证引用、建议进入原审批、同键唯一写入、Unknown查询、部分履约和差异处理，回读源结果，保留各自全部页面与BDD |
 | 语义、领域与终端 | FR10、FR17—FR20、FR28/29及FR32—FR35已有部分服务与页面；FR26评分依据由S002/S005复核，C02发布给消费者 | 每域分别核验授权来源、正式组合、受限角色读写、实际页面和下游接收。FR34/35保留设备与当前OS会话检查，FR32/33分别保留独立移交与采用观察 |
 | 全部后续批次 | 第2节保留其余工单和ENV准备任务。按M1—M6及精确依赖接续 | 保留各工单的数据、接口、业务Agent、页面与集成验收。必要输入缺失时记录受影响操作、责任人、恢复条件及首项检查，继续已有输入且具备接收人的工作 |
+| V1.8.0 M-U1 共享底座优先 | 先行执行 `S008-C09`（`governance-upgrade-v1.8.0.schema.json`、DTO生成、`tool-catalog.json` 11→14、`0145—0147` 迁移与 `0142` 只读兼容视图、引号 `If-Match` 中间件及14页路由外壳） | 交付空库与 `0144→0147` 升级、RLS受限角色及DTO编译证据后，并行解锁 `S008-FR40`、`S008-FR41`、`S008-FR42` |
+| V1.8.0 M-U1 垂直样板与 M-U2/M-U3 | 按目录隔离并行实施 `S008-FR40`、`S008-FR41`、`S008-FR42`：M-U1先打通大药业库存异常 `StarterPack` 垂直样板；M-U2完成14个Senly v10治理页面1:1还原与浏览器联调；M-U3完成双闭环评估与 `S009-V07`（V10 30任务）独立验收 | `UPG-T01—T11` 全数收敛，TRB `C08—C10` 闭环，39项既有基线回归0缺陷 |
 
 全部 47 项 S008 任务（含此前缺失的 FR16、FR17、FR25、FR34—FR37 与 FR39）已在 `docs/development/` 补齐独立主记录并同步更新至[开发记录索引](../docs/development/index.md)。在另一个工作目录保留的历史记录与当前主目录产物一并纳入后续 `S009`—`S011` 企业实测移交核对。
 
@@ -487,6 +509,15 @@ acceptance_ids：AC-C08。上下文：HLD第7/8节、各LLD验收编号、现有
 2. 定义开发、验证、生产环境身份及证据采集：代码/配置/数据摘要、真实命令、退出码、输出、时点和使用方检查。
 3. 建立服务健康、监测、备份和部署清单模板，真实环境依赖缺失立即报告。
 4. DoD：在获准开发环境实际运行一条完整工程检查链，产物与输入摘要可复核；部署、恢复和生产验收由V04/V05独立验证。
+
+### S008-C09 V1.8.0 治理升级共享底座
+
+acceptance_ids：AC-C09。上下文：HLD-V1.2.0全文、LLD-DATA-V1.2.0第2—6节（DATA-09—12）、LLD-BACK-V1.2.0第2/4节、LLD-AGENT-V1.2.0第3节、LLD-FRONT-V1.2.0第2节、governance-upgrade-v1.8.0.schema.json、prd-prototype-map-v1.8.0.csv及TRB评审报告-V1.2.0-治理升级.md（TRB-U01—U07）。允许修改design/lld/governance-upgrade-v1.8.0.schema.json、design/lld/tool-catalog.json（11→14工具扩展）、services/platform/src/senly/contracts/、packages/contracts/、services/platform/migrations/versions/0145—0147、services/platform/deploy/（RLS与受限角色grants）、apps/web/src/app/路由与SSE事件适配，以及新建tests/integration/storage/和tests/engineering/共享检查。
+
+1. Schema与工具目录：将governance-upgrade-v1.8.0.schema.json（59个`$defs`）注册至SchemaRegistry并生成Python Pydantic DTO与TypeScript类型；按TRB-U02扩展tool-catalog.json由11项至14项（`query_ontology_graph`、`traverse_ontology_links`采用`READ`，`stage_ontology_action`采用`PLATFORM_WRITE`），保留ToolRegistry中Plan零工具约束。
+2. 数据库迁移与兼容视图：`0144_approval_application_title` 后依次使用 `0145_harness_governance`、`0146_ontology_strong_typing`、`0147_plugin_mcp_gateway`、`0148_ontology_governance_runtime` 与 `0149_governance_wiring`。按 TRB-U01，`ontology.v_legacy_0142_object_readonly` 读取 `ontology.object_definition`，将 `environment_id` 和 `organization_id` 显式转为 UUID，绑定 `legacy_object_id`、`wait_id`、`audit_event_id`、`mcp_service_id`，复用 `assets.revision` 和 `runtime.outbox`。全部新增表启用 `ENABLE/FORCE ROW LEVEL SECURITY` 并为运行角色授予所需权限。
+3. 协议与正式路由：按 TRB-U04 新增 `/api/v1/harness/*`、`/api/v1/ontology/*`、`/api/v1/plugins/*`，保留 `/api/v1/objects`、`/rules`、`/tooling/*`、`/evaluations/*`。统一校验带双引号的整型 `If-Match` ETag（`^"[1-9][0-9]*"$`，缺失 428、冲突 409）。主应用注册 `J09—J13`、`N17—N20`、`T15—T19` 的 14 个 HashRouter 业务页面，使用 `StreamEvent(action.updated/audit.updated)` 刷新相关记录。N20 使用异步业务执行（TRB-U06）。
+4. DoD：空 PostgreSQL 18、0144 和 0142 升至 0149 通过，287 张基线表与旧对象只读回读通过，受限角色核验通过，Python 与 TypeScript 生成类型及 14 个页面验证通过。正式一键启动后按可信会话读回三域配置及版本，运行 `tests/engineering` 检查基线。
 
 ## 5. 功能工单实施步骤
 
@@ -884,6 +915,42 @@ acceptance_ids：AX-FR39。Read：PRD第8.39/13.2节、DATA device/client_releas
 4. Frontend：Z01—Z08及相关入口显示下载、安装、兼容、实际版本、撤权和支持；客户端安全停止后执行签名更新。
 5. Integration / DoD：真实获准OS/VDI组合完成安装、独立运行、更新、撤权及恢复，实际安装回执可核验；无法联系设备时保留离线状态，不宣称本地清理完成。
 
+### S008-FR40 企业 Harness 管理与双闭环评估
+
+acceptance_ids：AX-FR40。Read：PRD-V1.8.0第8.40节、WF21、BR31—BR34、E7—E8、AC11、NFR18、HLD-V1.2.0 ADR-011、DATA-09/12、BACK-10、AGENT-10—12、FRONT-11、TRB-U05及prd-prototype-map-v1.8.0.csv（`J09—J13`）与governance-upgrade-v11-spec.md。
+
+1. Data：实现 `harness_profile`、`harness_profile_binding`、`hook_policy`、`hook_decision_record`、`sandbox_execution_record`、`trajectory_snapshot`、`online_eval_rule`、`online_eval_task` 与 `golden_sample_candidate`（隶属 `0145_harness_governance`）；保存不可变摘要、`max_turns`/`max_tool_calls`/`max_wall_time`/无进展阈值、`daily_token_budget` 与脱敏标记 `sanitized_confirmed`，在途历史Run锁定启动时修订（BR31）。
+2. Backend：提供 `/api/v1/harness/profiles`、`/hooks`、`/sandboxes`、`/trajectories`、`/online-evals` 与 `/golden-candidates` 接口；实现支持局部 `Canary` 更新的 `HarnessProfilePatchInput`（`minProperties=2`，TRB-U05）与引号 `If-Match` 乐观锁（409保留本地编辑态）；离线回归门禁未通过禁止绑定发布，强制提交人不可自审（403）；在线评估仅通过 `runtime.outbox` 异步执行，超过rule每日Token硬上限自动暂停抽样，不改动原Run终态。
+3. Agent：在 `ContextBuilder`、`AgentStepExecutor` 与 `Verification` 注入6个确定性声明式JSON-AST Hook挂载点（`InputAdmission`、`BeforeModelSend`、`PreToolUse`、`BeforeLocalInput`、`PostToolUse`、`BeforeAdoption`），强制校验“企业强制底线 → 组织/应用策略 → 插件建议模板”裁决链（企业强制Deny不可覆盖，TRB-U05允许 `approval`/`schema` 前缀）；绑定OSS07（`gVisor/runsc`）配额与销毁清理回执；支持固定历史工具观察的确定性回放对比（`REPLAY` 态物理关闭写工具，`external_write_count=0`）。
+4. Frontend：依据Senly v10原型源码及 `governance-upgrade-v11-spec.md` 1:1构建 `J09—J13` 页面（`apps/web/src/features/harness/`）：`J09` 管理Profile草稿、不可变Published校验、灰度与一键回滚；`J10` 分6挂载点管理Hook策略与企业强制标识及拦截审计（绑定 `audit.updated`）；`J11` 展示OSS07镜像配额与回收台账；`J12` 步进查看轨迹时间线并触发回放Diff；`J13` 管理离线门禁、在线抽样规则与脱敏候选样本预览审批（按1440×1000及600/760/960/1100/1280px核验加载/空/409/403状态，visual_validation保持NOT_RUN）。
+5. Integration / DoD：端到端验证AX-FR40（`BDD-FR40-A/B/C/D/UI01/UI02`）、E7—E8、BR31—BR34、AC11与NFR18（Hook P95与100%审计持久化）：在途旧Run零漂移与回滚生效、企业强制Deny不可绕过、离线回归阻断发布、低分轨迹经敏感正则+结构字段脱敏并由质量负责人批复生成新数据集草稿后，才可完成本工单验收。
+
+2026-12-06 第3轮独立环境 `SIMULATED` 证据见 [S008-FR40 开发记录](../docs/development/S008-FR40.md)。已完成离线评估+独立审核+发布绑定、`ENTERPRISE_MANDATORY` `PreToolUse` Hook（`mandatory-deny-shadow-export`）、原 Run 消费固定修订与回滚核验，以及 V10-01..05 轨迹和异步评估回读。生产 `ENV01`/`ENV03`/`ENV06`/`ENV09` 与 `visual_validation` 为 `NOT_RUN`。
+
+### S008-FR41 企业本体 Ontology 治理升级与动作暂存写回
+
+acceptance_ids：AX-FR41。Read：PRD-V1.8.0第8.41节、WF22、BR35—BR38、E7/E11、AC12、NFR20、HLD-V1.2.0 ADR-012、DATA-10、BACK-13、AGENT-10、FRONT-12、TRB-U01/U02/U06及prd-prototype-map-v1.8.0.csv（`N17—N20`）与governance-upgrade-v11-spec.md。
+
+1. Data：实现 `strong_object_type`（含 `legacy_object_id` 对接 `0142` 兼容视图，TRB-U01）、`strong_link_type`、`ontology_interface`、`action_type_definition`、`security_marking`、`lineage_edge`、`action_proposal` 与 `ontology_pack_import`（隶属 `0146_ontology_strong_typing`）；强类型校验属性类型、单位、主键与时态字段，`lineage_edge` 检测有向环（409）。
+2. Backend：提供 `/api/v1/ontology/*`（对象/关系/接口建模、`OntologyPack` 导入导出与目标数据源映射、安全标记试算、`lineage_walk` 影响面分析与 `ActionProposal` 审批/写回查询）；保留 `0142` 只读兼容回读与既有 `/api/v1/objects` 路由（TRB-U04）；上游破坏性变更同事务标记全部直接与间接下游为 `REVALIDATION_REQUIRED` 并阻断新应用发布；审批提交 `Approved` 后复验 `current_ver==staged_ver`，经 `CP03` 与 `runtime.wait` 异步出站写回并通过 `action.updated` 推进至 `Verified`/`Unknown`（失配转 `Failed`，`Unknown` 仅支持只读 `query_action` 核查，严禁重发）。
+3. Agent：在 `ToolRegistry` 的 `_EXPLORE_TOOLS` 扩展两项只读工具 `query_ontology_graph` 与 `traverse_ontology_links`（`READ` 权限），并在执行器提供 `stage_ontology_action`（`PLATFORM_WRITE`，TRB-U02）；保持 `Plan` 零工具约束（`Plan` 仅输出结构化 `ActionProposalIntent`）；服务端在每次检索、多跳遍历与 `ContextBuilder` 装配阶段下推 `SecurityMarking` 规则（按组织/门店/密级执行属性脱敏或403截断，缺失证据返回 `INSUFFICIENT_ONTOLOGY_EVIDENCE`）。
+4. Frontend：依据Senly v10原型源码及 `governance-upgrade-v11-spec.md` 1:1构建 `N17—N20` 页面（`apps/web/src/features/ontology/`）：`N17` 提供强类型字段/单位/主键校验、`Interface` 绑定与 `OntologyPack` 导入环境映射（缺失映射弹出422模态阻断激活）；`N18` 提供安全标记规则矩阵与只读角色越权试算预览；`N19` 基于LogicFlow呈现5列血缘图谱与 `REVALIDATION_REQUIRED` 阻断；`N20` 提供 `ActionProposal` 队列、强制填因退回与生产异步回执追踪（协同 `W01` 待办覆盖，按1440×1000及600/760/960/1100/1280px核验，visual_validation保持NOT_RUN）。
+5. Integration / DoD：端到端验证AX-FR41（`BDD-FR41-A/B/C/D/UI01/UI02`）、E7/E11、BR35—BR38、AC12与NFR20：验证强类型校验与 `0142` 只读追溯、多跳越权与受限属性零泄露、血缘破坏性变更阻断下游发布、`ActionProposal` 源版本锁定与 `CP03` 写回（含版本失配拒绝与 `Unknown` 只读核查）。
+
+2026-12-06 第3轮 `SIMULATED` 证据位于 `.research_work/verification/S008-FR41/` 与 `.research_work/verification/S009-V07/logs/round3-v10.log`，命令、结果见 [S008-FR41 开发记录](../docs/development/S008-FR41.md)。已完成 `starter-pharma-inventory`、Store A/B 越权与字段脱敏、原审批、源版本冲突、CP03 写回与 `Unknown` 只读核查，以及 N17—N20 原型 DOM/行为验证。生产 `ENV02`/`ENV06` 与 `visual_validation` 为 `NOT_RUN`。
+
+### S008-FR42 企业 AI 插件管理、私有注册中心与 MCP 安全网关
+
+acceptance_ids：AX-FR42。Read：PRD-V1.8.0第8.42节、WF23、BR39—BR42、E7/E9/E10/E12、AC13、NFR19、HLD-V1.2.0 ADR-013、DATA-11、BACK-11/12、AGENT-09、FRONT-13/14、TRB-U03/U04及prd-prototype-map-v1.8.0.csv（`T15—T19`）与governance-upgrade-v11-spec.md。
+
+1. Data：实现 `plugin_package`（绑定 `assets.revision` 与RFC8785摘要签名）、`plugin_scan_report`、`plugin_installation`（关联组织/岗位/灰度与回滚指针）、`mcp_drift_record`（关联既有 `tooling.mcp_service.service_id`）、`credential_broker_binding`（`client_secret_cipher` 为 `bytea` 加密存储，响应仅保留 `secret_mask`）与 `emergency_disable_receipt`（关联 `audit_event_id`，隶属 `0147_plugin_mcp_gateway`）。
+2. Backend：提供 `/api/v1/plugins/*`（打包、静态扫描、独立审核上架、私有市场目录、组织/岗位安装灰度回滚、MCP漂移重审、OAuth委托绑定及全域紧急停用）；包裹复用既有 `senly.tooling.mcp.McpGateway`（TRB-U03）在每次发现同步与 `tools/call` 前比对规范化能力快照，检出增删/Schema/描述篡改立即写入 `McpDriftRecord` 并将安装置为 `DriftBlocked`（绝不自动更新基线）；服务端执行OAuth 2.1 OBO换票（3000ms超时、0重试、撤权即拒且令牌只存内存）；全域紧急停用同事务保存后经 `runtime.outbox` + `LISTEN/NOTIFY` 广播失效（NFR19 P95≤5s）。
+3. Agent：按运行清单固定绑定生效的 `PluginPackage` 与组织安装修订，在 `InputAdmission` 与 `PreToolUse` 消费插件启停与 `DriftBlocked` 状态（停用或漂移后100%拒发新步骤调用）；在工具清单校验中强制拒绝未声明 `additionalProperties=false` 或含任意shell/SQL/注入描述的插件工具，并禁止明文凭据进入模型输入、工具返回与轨迹快照。
+4. Frontend：依据Senly v10原型源码及 `governance-upgrade-v11-spec.md` 1:1构建 `T15—T19` 页面（`apps/web/src/features/plugins/`）：`T15` 展示按全集团/组织/岗位分级的私有插件市场（普通业务视角隐藏未审/已吊销插件安装操作）；`T16` 展示打包清单与静态扫描命中项（`ScanFailed` 禁用提交审核，`Published` 锁定只读）；`T17` 管理安装灰度、回滚及带二次确认与强制原因的全域紧急停用；`T18` 展示MCP基线与远端字段级Diff并联动吊销安装实例；`T19` 提供密钥只写不回显的委托凭据表单与调用观测面板（按1440×1000及600/760/960/1100/1280px核验，visual_validation保持NOT_RUN）。
+5. Integration / DoD：端到端验证AX-FR42（`BDD-FR42-A/B/C/D/UI01/UI02`）、E7/E9/E10/E12、BR39—BR42、AC13、NFR19与TRB `C08/C09`：扫描失败与自审403拒绝、组织隔离、MCP漂移100%阻断与管理员Diff重审、OAuth委托令牌零泄露及撤权401/403、全域紧急停用竞态后新步骤零越权出站与历史审计可读。
+
+2026-12-06 第3轮 `SIMULATED` 证据见 [S008-FR42 开发记录](../docs/development/S008-FR42.md)。已修复 `senly_tooling` 列授权角色顺序并接入本机 TLS Ed25519 OAuth 2.1 OBO IdP 与 Streamable HTTP MCP 服务端，通过官方入口插件安装回读、V10-16..20 漂移阻断重审、V10-26..30 全域停用广播阻断在途出站及明文凭据零外泄检查。生产 `ENV01`/`ENV07`/`ENV08` 与 `visual_validation` 为 `NOT_RUN`。
+
 ## 6. 独立验证工单与业务接收
 
 ### S009-V01 全部适用BDD与页面行为
@@ -924,6 +991,16 @@ Read：AC09/10全部子项、FR11/26/27/31/32/33、GOAL05/06/10及当前批次�
 
 DoD：两个团队的真实任务成功，运营实际接收，未通过项持续可见，业务价值结论具有分母、区间及归因限制。月度、四周基线及专业观察窗口未完成时相应检查继续NOT_RUN；文档交付不能代替使用结果。
 
+### S009-V07 V1.8.0 治理升级三域与 V10 垂直样板独立验收
+
+Read：PRD-V1.8.0第8.40—8.43节（`BDD-FR40—FR42`、`AC11—AC13`、`V10`、`BR31—BR42`、`E7—E12`、`NFR18—NFR21`）、V1.2.0四份LLD与TRB报告（`C08—C10`）、`S008-C09` 及 `S008-FR40—FR42` 开发记录。使用明确标识的 `SIMULATED` 身份、大药业库存异常 `StarterPack` 种子包（含6—8个强类型对象、关联 `PluginPackage` 与 `HarnessProfile`）、本地模拟OAuth 2.1 IdP、本地模拟MCP漂移服务及受限PostgreSQL 18角色执行全链路验证。
+
+DoD：`AX-FR40—AX-FR42`（12条业务BDD + 6条UI BDD）与14个新增治理页面全数通过；`V10` 垂直样板完成至少30个库存异常模拟任务（完整覆盖正常、越权、源版本冲突、MCP漂移、写回超时 `Unknown`、全域紧急停用竞态）；验证空库、`0144→0149` 和 `0142→0149` 升级及 `NFR18—NFR21`、`C08—C10` 闭环；同时回归核验基线39项FR、288页与 `FR16=INACTIVE` 零退化；生产 `ENV01—ENV09` 和 `visual_validation` 保持 `NOT_RUN`。
+
+2026-12-06 第3轮 `SIMULATED` 回执见 [S009-V07](../docs/verification/S009-V07.md) 与 `.research_work/verification/S009-V07/logs/round3-v10.{log,xml}`。隔离启动 `deploy/simulation-demo.sh` 串联执行 `test_official_entrypoint.py`（7/7）与 `test_v10_vertical_slice.py`（30/30），合计 37 项全部通过（退出码 `0`，耗时 `43.53s`），`V10_METRICS` 记录 `unauthorized_operations=0`、`duplicate_documents=0`、`plaintext_secret_leaks=0`、`mcp_call_ms=259.38`、`oauth_obo_ms=342.64`、`plugin_check_ms=99.34`、`circuit_propagation_ms=1074.64`。
+
+S009-V07 的 39 项基线关键回归全部通过，见 `round2-baseline-key-results.tsv`；FR12 L17 与 FR13 R07 共 4 项浏览器检查通过；FR16 保持 `INACTIVE`（两条 `409` 断言通过）。生产 `ENV01—ENV09` 与 `visual_validation` 保持 `NOT_RUN`。
+
 ## 7. 必要决定与工单责任
 
 | decision_id | 来源类型 / 当前状态 | 当前决定及影响 | 重新核验与责任 |
@@ -934,6 +1011,7 @@ DoD：两个团队的真实任务成功，运营实际接收，未通过项持�
 | PLAN-D04 | UNKNOWN / NEEDS_INPUT | 企业正式服务、终端、资料、质量及资源条件继承HLD-U01—U06 / TRB C01—C06 | ENV01—06逐条件提供证据，限制对应调用/验收/发布 |
 | PLAN-D05 | EXPLICIT / CONFIRMED，来源PRD D25 | FR16独立服务INACTIVE，FR23业务方案独立保留；WF16—18按候选领域准入 | 真实启用决定到达后补充必要任务和验收，不复用停用检查声明算法完成 |
 | PLAN-D06 | EXPLICIT / CONFIRMED | 2026-11-12用户授权按可用开发工具、模型及推理设置接手已有开发范围 | 接收者登记责任后继续已授权任务；协调负责人维护共享文件、调度、集成与验收，S009等待全部开发完成 |
+| PLAN-D07 | EXPLICIT / CONFIRMED | 2026-12-02确认 `UPG-D01—D05` 并按 `M-U0—M-U3` 增量升级：单一任务状态继续维护于本表，`M-U1` 先行打通 `S008-C09` 与大药业库存异常 `StarterPack` 垂直样板，`SIMULATED` 闭环验证后推进 `ENV07—ENV09` 生产准入 | `S008-C09` 完成后解锁 `FR40—FR42` 并行实现；保留全部39项基线FR与 `FR16=INACTIVE` 不变 |
 
 ### 7.1 资源责任与接收
 
@@ -1001,6 +1079,54 @@ C05共用编辑组件的独立交付检查限定为原型结构、实例生命�
 
 每项检查在开始时登记源码和测试、直接与间接依赖、构建输入、环境/数据身份、原证据与失效条件。共同依赖/Schema/构建检查由C02/C08唯一执行者提供同版本证据，功能负责人执行自身业务断言。版本、词典、模型、镜像、许可适用范围、配置、权限或实际消费者变化后复核影响并执行必要检查；S009独立执行要求持续保留。所有页面引用原CSV的完整关联集合，按1440×1000、420×720及适用断点核验，浏览器/字体/资源/缩放/DPR和内容状态在检查前固定，结构、行为与视觉分别登记，视觉为NOT_RUN。
 
+### 7.5 V1.8.0 治理升级工单映射、TRB 闭环与并行写入责任
+
+第1轮返工证据见 `.research_work/verification/V180-round1/commands.tsv`。正式入口准入 3/3 和三域版本回读通过，空库、0144、0142 升至 0149 及受限角色检查通过。Harness Starter Pack 配置为 `Draft / Pending`，正式员工入口的应用绑定、离线评估及完整库存异常任务链继续由 FR40—FR42 联调接收。生产 `ENV01—ENV09` 和 `visual_validation` 保持 `NOT_RUN`。
+
+| 工单 | 本轮证据与接收条件 |
+|---|---|
+| `S008-C09` | `migration-final-scope`、`official-entrypoint-complete`、`browser-complete-serial` 和 `engineering-current`。正式入口准入及版本回读已具备，仍需从发布应用接收配置消费的证据。 |
+| `S008-FR40` | `harness-runtime-current` 复核原 Run 准入、SSE 审计、终态轨迹和固定 Hook 回放。继续核验 `BeforeLocalInput`、正式应用完整挂载、固定 Golden Set 门禁、在线评估计量和新版数据集草稿。 |
+| `S008-FR41` | `browser-fr41-delivery` 与 `ax40-42-stable` 覆盖已登记页面和域内行为。继续核验数据产品依赖解除与发布 Agent 的 N20、W01、CP03 同一任务。 |
+| `S008-FR42` | `mcp-circuit-final` 核对受限角色的基线签核、停用互斥和域内写回。继续核验正式远端发现、CP03 委托出站、MCP 修订回滚、多实例零出站与 T19 剩余指标。 |
+
+下表将 `HLD-V1.2.0` 增量工作单元 `UPG-T01—T11` 与 `TRB V1.2.0` 发现问题 `TRB-U01—U07` 及准入条件 `C08—C10` 映射至本计划唯一工单与验证入口（任务状态唯一来源仍为第2节）。
+
+| 升级工作单元 | 所属批次与主责工单 | 核心增量产物与验收锚点 |
+|---|---|---|
+| `UPG-T01`（增量PRD/原型规格/HLD/LLD/TRB） | `M-U0` · S001—S007（已定版） | `PRD-V1.8.0`、14页Senly v10原型、`HLD-V1.2.0`、四域`LLD-V1.2.0`、`TRB-V1.2.0` |
+| `UPG-T02`（增量Schema与工具目录） | `M-U1` · `S008-C09` | `governance-upgrade-v1.8.0.schema.json`、Python/TS DTO、`tool-catalog.json` 11→14 |
+| `UPG-T03`（连续迁移 `0145—0147` 与RLS） | `M-U1` · `S008-C09` | `0145—0147` Alembic脚本、`v_legacy_0142_object_readonly`、受限角色grants |
+| `UPG-T04`（HarnessProfile与6挂载点Hook） | `M-U1` · `S008-FR40` | `harness` 服务、JSON-AST Hook引擎、`AuditStore` 审计与灰度回滚 |
+| `UPG-T05`（强类型本体与 `ActionProposal`） | `M-U1` · `S008-FR41` | `ontology` 强类型与 `OntologyPack`、安全标记下推、`stage_ontology_action` 与CP03写回 |
+| `UPG-T06`（Plugin签名、市场与MCP/OAuth网关） | `M-U1/M-U2` · `S008-FR42` | `plugins` 打包扫描、分级灰度、包裹 `McpGateway` 漂移阻断、OAuth OBO与紧急停用 |
+| `UPG-T07`（血缘影响阻断与OSS07沙箱台账） | `M-U2` · `S008-FR41`、`S008-FR40` | 递归CTE血缘图与 `REVALIDATION_REQUIRED` 阻断、OSS07镜像配额与销毁台账 |
+| `UPG-T08`（14页Senly v10 前端1:1还原） | `M-U2` · `S008-C09`、`S008-FR40—FR42` | `J09—J13`、`N17—N20`、`T15—T19` React实现、`If-Match` 409保留编辑与SSE流绑定 |
+| `UPG-T09`（轨迹确定性回放与双闭环评估） | `M-U3` · `S008-FR40` | `TrajectorySnapshot` `REPLAY` Diff、`OnlineEvalRule` 预算硬上限与脱敏审核入库 |
+| `UPG-T10`（大药业StarterPack V10 垂直样板） | `M-U1/M-U3` · `S009-V07` | 30任务库存异常闭环、6—8强类型对象与插件包导入复建、`NFR18—N21` 实测 |
+| `UPG-T11`（安全对抗、一键复建与文档收口） | `M-U3` · `S009-V07`、`S010-V02`、`S011-V04/V05` | `E7—E12` 与 `BR31—BR42` 越权对抗、空库与 `0144→0147` 复建及 `S012` 手册更新 |
+
+| 评审项 / 条件 | 责任工单 | 修复或准入产物与复验入口 | 当前处理阶段 |
+|---|---|---|---|
+| `TRB-U01` | `S008-C09`、`S008-FR41` | `v_legacy_0142_object_readonly`、`legacy_object_id` 与外键关联列，`pglast` 38条与 `CHECK-UPG01` | 设计已修复，待S008迁移验证 |
+| `TRB-U02` | `S008-C09`、`S008-FR41` | `READ` / `PLATFORM_WRITE` 枚举与 `Plan` 零工具约束，核查 `tool-catalog.json` 与 `tool_registry.py` | 设计已修复，待S008联调验证 |
+| `TRB-U03` | `S008-FR42` | 包裹复用既有 `senly.tooling.mcp.McpGateway` 与 `tooling.mcp_service` | 设计已修复，待S008网关验证 |
+| `TRB-U04` | `S008-C09`、`S008-FR40—FR42` | 既有路由与三域新增路由并存及双引号整型 `If-Match` 校验 | 设计已修复，待S008接口验证 |
+| `TRB-U05` | `S008-FR40` | `HookAstNode.field` 扩展与 `HarnessProfilePatchInput` 局部灰度更新 | 设计已修复，Schema校验通过，待后端实现 |
+| `TRB-U06` | `S008-C09`、`S008-FR41` | `N20` 生产异步 `CP03` 推进及 `action.updated`/`audit.updated` 绑定 | 设计已修复，待前后端联调验证 |
+| `TRB-U07` | `S007` 规划统筹 | 已更新 `LLD索引.md`、`完成目标.md`、`验收映射.md`、`docs/development/index.md`、`implementation-tasks.md` 与 `validate_plan.py` | **S007 已闭环合入** |
+| `C08 / HLD-U07` | `S008-FR42`、`ENV07` | `SIMULATED` OAuth 2.1 OBO换票与撤权阻断 + 生产IdP端点就绪 | `SIMULATED` 本机 TLS Ed25519 OAuth IdP、V10 官方入口出站消费与凭据零明文外泄已通过（`oauth_obo_ms=342.64`）。`ENV07=NOT_RUN`。 |
+| `C09 / HLD-U08` | `S008-FR42`、`ENV08` | 远端MCP能力漂移检测、`DriftBlocked` 与重审/吊销 + 生产MCP清单就绪 | `SIMULATED` 远端 Streamable HTTP MCP 发现、`DriftBlocked`、独立 Diff 重审/吊销与停用广播阻断已在 V10 全链路通过（`circuit_propagation_ms=1074.64`）。`ENV08=NOT_RUN`。 |
+| `C10 / HLD-U09` | `S008-C09`、`S009-V07`、`ENV09` | `0145—0149` 迁移、OSS07清理、30任务StarterPack与 `NFR18—21` + 生产隔离宿主 | `SIMULATED` 空库、`0142`、`0144` 升至 `0149`、官方入口 7/7 与 V10 30 任务 30/30 均通过（`round3-v10.log`）。`ENV09=NOT_RUN`。 |
+
+| 并行责任范围 | 唯一写入者与独占目录 | 前置条件与无冲突依据 |
+|---|---|---|
+| 共享底座优先阶段 | `S008-C09` 唯一写入 `governance-upgrade-v1.8.0.schema.json`、`tool-catalog.json`、`migrations/versions/0145—0147`、`senly/contracts/`、Web共享路由与SSE适配 | 先行顺序执行并完成空库与 `0144→0147` 升级及DTO编译核验后释放共享文件 |
+| 域1 Harness 并行线 | `S008-FR40` 独占 `services/platform/src/senly/harness/`、`apps/web/src/features/harness/`、`tests/acceptance/S008-FR40/` | `S008-C09` 完成后可与 `FR41`/`FR42` 并行开发，不直接修改公共迁移和基线路由 |
+| 域2 Ontology 并行线 | `S008-FR41` 独占 `services/platform/src/senly/ontology/`、`apps/web/src/features/ontology/`、`tests/acceptance/S008-FR41/` | 保持 `/api/v1/objects` 既有接口约定不变（仅在已定义 `/api/v1/ontology/*` 扩展）并保留基线测试绿灯 |
+| 域3 Plugin/MCP 并行线 | `S008-FR42` 独占 `services/platform/src/senly/plugins/`、`apps/web/src/features/plugins/`、`tests/acceptance/S008-FR42/` | 复用既有 `McpGateway` 公开接口而不破坏 `/api/v1/tooling/*` 既有行为 |
+| 独立垂直样板验收 | `S009-V07` 独占 `tests/acceptance/V10-governance-upgrade/` 与 `docs/verification/S009-V07.md` | 等待 `S008-C09`、`S008-FR40`、`S008-FR41`、`S008-FR42` 完成各自开发集成后启动 |
+
 ## 8. 验证命令、证据与续接
 
 下列命令按当前工程入口登记，只有实际执行的回执可以证明通过。各功能将原BDD ID绑定到测试名称或元数据；尚无测试目录的任务在实施时建立对应检查，所有运行产物进入项目专用目录。
@@ -1014,12 +1140,17 @@ C05共用编辑组件的独立交付检查限定为原型结构、实例生命�
 | CHECK-AGENT | `uv run pytest tests/evals`，使用登记的真实任务集合和模型Profile | 实际模型/工具调用、权限、预算、引用、节点终止及业务采用 |
 | CHECK-DEVICE | 使用C07主记录中的实际Electron、tests/device及tests/integration/native_execution入口，并执行ENV05对应原生验收 | 当前已登记固定IPC及本地服务检查；完整设备认证、授权、独立停止、目标变化、安装及升级分别由所属FR及V任务接收 |
 | CHECK-DESIGN | `uv run --frozen python design/validate_design_documents.py` | 使用当前锁定工程环境及正式SchemaRegistry；文档、Schema、来源和样本一致 |
+| CHECK-UPG01 | `uv run alembic upgrade head`、`uv run pytest tests/integration/storage -k "harness or ontology or plugin"`、`uv run --frozen python .research_work/check_lld_v12.py` | `S008-C09`：`0145—0147` 连续迁移、`0142` 只读视图、RLS权限、Schema与14→工具注册校验 |
+| CHECK-UPG02 | `uv run pytest tests/acceptance/S008-FR40`、`npm --prefix apps/web test -- harness` | `S008-FR40`：Profile灰度/回滚、6挂载点Hook、OSS07回收、轨迹回放与双闭环评估 |
+| CHECK-UPG03 | `uv run pytest tests/acceptance/S008-FR41`、`npm --prefix apps/web test -- ontology` | `S008-FR41`：强类型对象与StarterPack、安全标记下推、血缘阻断、`ActionProposal` 暂存写回 |
+| CHECK-UPG04 | `uv run pytest tests/acceptance/S008-FR42`、`npm --prefix apps/web test -- plugins` | `S008-FR42`：插件签名扫描、独立审核、组织灰度、MCP漂移阻断、OAuth OBO代理与紧急停用 |
+| CHECK-V10 | `uv run pytest tests/acceptance/V10-governance-upgrade` | `S009-V07`：大药业库存异常30任务垂直样板、`AC11—AC13`、`NFR18—NFR21` 与全量回归 |
 
 所有业务命令必须绑定task_id、acceptance_id、check_id、代码与环境身份、模型/数据/配置版本、实际开始结束时间、退出码、原始输出、后续消费者及证据路径。临时证据保存在`.research_work/verification/{task_id}/`，正式可分享证据只保留获准摘要和受控引用；敏感原文不提交仓库。开发记录保留可复现路径及摘要，不手写成功回执。
 
 本计划以Markdown为唯一状态来源，不维护第二份可独立修改的JSON状态。规划检查使用成熟Markdown解析器提取表格并校验唯一ID、完整范围及DAG；以后接入任务系统或需要JSON证据校验时，由该唯一来源导出符合S000 Schema的快照并使用validate_delivery.py，禁止把Markdown直接交给JSON校验器。
 
-remaining_task_ids 为第2节所有 state 不等于 ACCEPTED 的54项任务。S008-FR12 和 S008-FR13 已验证 R09、R05 和 R06 使用原模型 Span 回读执行尝试并返回原步骤。继续补齐非模型步骤、父子 Span 与关联告警。C02 的应用目录工作流和应用包已通过类型生成及正式接口检查，接收条件继续按 C02 工单核验。S008-FR38 继续验收个人任务、通知设置及相关页面。第3.2节保留完整运行验收。S009等待全部47项S008开发和集成完成，生产接入保持 NOT_RUN。
+remaining_task_ids 为第2节所有 state 不等于 ACCEPTED 的62项任务（54项基线待接收 + 8项V1.8.0治理升级新增）。S008-FR12 和 S008-FR13 已验证 R09、R05 和 R06 使用原模型 Span 回读执行尝试并返回原步骤。继续补齐非模型步骤、父子 Span 与关联告警。C02 的应用目录工作流和应用包已通过类型生成及正式接口检查，接收条件继续按 C02 工单核验。S008-FR38 继续验收个人任务、通知设置及相关页面。V1.8.0治理升级在 `S008-C09` 完成后并行推进 `S008-FR40`、`S008-FR41` 与 `S008-FR42`，并由 `S009-V07` 执行V10垂直样板独立验收。S009等待全部51项S008开发和集成完成，生产接入保持 NOT_RUN。
 
 任务开始、关键验证和结束时更新唯一开发记录及索引；索引只承担检索。每次续接重新读取当前文件、相关代码、实际环境和用户最新修改，不能根据历史聊天声明跳过验证。
 

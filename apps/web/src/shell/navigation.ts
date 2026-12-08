@@ -1,5 +1,6 @@
 import { screenById, screens } from "../app/catalog";
 import {evaluationOrigin, evaluationPage, modelTabs, projectPage} from "../app/routes";
+import { governanceRoutes } from "../app/governance-routes";
 
 export type Workbench = "employee" | "developer" | "governance";
 
@@ -24,6 +25,8 @@ const GROUPS: Record<Workbench, [string, [string, string][]][]> = {
       [
         ["K01", "知识空间"],
         ["B01", "我的需求"],
+        ["T15", "插件市场"],
+        ["N20", "提案审批"],
       ],
     ],
   ],
@@ -61,6 +64,14 @@ const GROUPS: Record<Workbench, [string, [string, string][]][]> = {
         ["V01", "运行观测"],
       ],
     ],
+    [
+      "AI 治理",
+      [
+        ["J09", "Harness 治理"],
+        ["N17", "企业本体治理"],
+        ["T15", "插件与 MCP 网关"],
+      ],
+    ],
   ],
   governance: [
     ["工作入口", [["H01", "管理工作台"]]],
@@ -92,6 +103,14 @@ const GROUPS: Record<Workbench, [string, [string, string][]][]> = {
         ["G01", "组织与权限"],
         ["Z01", "终端管理"],
         ["X01", "平台设置"],
+      ],
+    ],
+    [
+      "AI 治理",
+      [
+        ["J09", "Harness 治理"],
+        ["N17", "企业本体治理"],
+        ["T15", "插件与 MCP 网关"],
       ],
     ],
   ],
@@ -140,6 +159,7 @@ const EMPLOYEE_ALLOWED = new Set([
 ]);
 
 export function discoverable(id: string, who: Workbench): boolean {
+  if (governanceRoutes[id]) return governanceRoutes[id].parents[who] !== undefined;
   if (["L02", "M09", "M10", "M11"].includes(id)) return false;
   if (GOVERNANCE_ONLY.has(id)) return who === "governance";
   if (id === "H02") return who !== "developer";
@@ -184,10 +204,15 @@ function rootOf(id: string): string {
 }
 
 export function activeNav(id: string, who: Workbench, params?: URLSearchParams): string {
+  if (governanceRoutes[id]) {
+    if (/^J/.test(id)) return "J09";
+    if (/^N/.test(id)) return who === "employee" ? "N20" : "N17";
+    if (/^T/.test(id)) return "T15";
+  }
   if (params?.get("project") && projectPage(id))
     return evaluationPage(id) && evaluationOrigin(params) === "J01" ? "J01" : "D01";
-  if (id === "M12" && who === "governance") return "M12";
-  if (id === "T14" && who === "governance") return "T14";
+  if (who === "governance" && /^M/.test(id)) return "M12";
+  if (who === "governance" && ["T05", "T06", "T10", "T12", "T13", "T14"].includes(id)) return "T14";
   if (["T05", "T10"].includes(id)) return "T11";
   if (/^H/.test(id)) return "H01";
   if (who === "employee" && (/^R0[2-6]$/.test(id) || id === "U04"))
@@ -212,6 +237,18 @@ const SECONDARY: Record<string, NavEntry[]> = {
     { id: "B02", label: "提交需求" },
     { id: "B26", label: "待我验收" },
   ],
+  B28: [
+    { id: "B28", label: "场景建设" },
+    { id: "B03", label: "场景概览" },
+    { id: "B04", label: "证据资料" },
+    { id: "B05", label: "建设评审" },
+    { id: "B06", label: "建设计划" },
+    { id: "B07", label: "用例诊断" },
+    { id: "B08", label: "责任与资源" },
+    { id: "B09", label: "就绪评审" },
+    { id: "B11", label: "独立验收" },
+    { id: "B15", label: "业务价值" },
+  ],
   V01: [
     { id: "V01", label: "运行总览" },
     { id: "V02", label: "执行链路" },
@@ -223,6 +260,7 @@ const SECONDARY: Record<string, NavEntry[]> = {
     { id: "U03", label: "按员工" },
     { id: "U05", label: "预算控制" },
     { id: "U06", label: "账单核对" },
+    { id: "U07", label: "计量更正与复核" },
   ],
   G01: [
     { id: "G01", label: "权限总览" },
@@ -337,6 +375,9 @@ export function crumbs(
 ): { id: string; label: string }[] {
   if (id === "H01") return [];
   const home = { id: "H01", label: roleName(who) };
+  const parent = governanceRoutes[id]?.parents[who];
+  if (parent) return [...crumbs(parent, who),
+    { id, label: screenById.get(id)!.page_name }];
   if (params?.get("project") && projectPage(id) && activeNav(id, who, params) === "D01") {
     const ids = ["D01","D02"];
     if (evaluationPage(id) && id !== "J01") ids.push("J01");

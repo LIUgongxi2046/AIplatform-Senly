@@ -1,5 +1,6 @@
 import hashlib
 from collections.abc import Callable, Mapping
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from typing import Any, cast
 from uuid import UUID, uuid4
@@ -312,7 +313,8 @@ class AssetService:
             raise AssetFailure(404, "QUALITY_PROJECT_UNAVAILABLE", "当前用途没有对应评估项目")
 
     def register_content(
-        self, context: TrustedExecutionContext, body: AssetContentInput, key: str
+        self, context: TrustedExecutionContext, body: AssetContentInput, key: str,
+        *, connection: Connection | None = None,
     ) -> AssetContentView:
         require_authority(context, context.organization_id, "asset_content.create")
         if body.schema_version != "1.0.0" or body.kind not in self.kind_schemas:
@@ -346,7 +348,9 @@ class AssetService:
         encoded = rfc8785.dumps(body.content)
         if len(encoded) > 2 * 1024 * 1024:
             raise AssetFailure(413, "ASSET_CONTENT_TOO_LARGE", "资产正文超过当前接口容量")
-        with self.engine.begin() as connection:
+        if connection is not None and not connection.in_transaction():
+            raise ValueError("登记资产需要调用方当前事务")
+        with self.engine.begin() if connection is None else nullcontext(connection) as connection:
             self._scope(connection, context)
             if body.kind in QUALITY_KIND_SCHEMAS and body.content["project_id"] is not None:
                 self._require_quality_project(connection, context, UUID(body.content["project_id"]))
@@ -417,10 +421,13 @@ class AssetService:
         return self._view(row)
 
     def create(
-        self, context: TrustedExecutionContext, body: AssetRevisionCreateInput, key: str
+        self, context: TrustedExecutionContext, body: AssetRevisionCreateInput, key: str,
+        *, connection: Connection | None = None,
     ) -> AssetRevisionView:
         require_authority(context, context.organization_id, "asset_revision.create")
-        with self.engine.begin() as connection:
+        if connection is not None and not connection.in_transaction():
+            raise ValueError("创建修订需要调用方当前事务")
+        with self.engine.begin() if connection is None else nullcontext(connection) as connection:
             self._scope(connection, context)
             digest, original = self._command(
                 connection, context, "asset_revision.create", key, body.model_dump(mode="json")

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ScreenLink } from "./ScreenLink";
 import {useSectionHref} from "../../app/section-route";
 
 /** 原型 `link()`（app.js:11）。 */
@@ -13,9 +14,9 @@ export function ActionLink({
 }) {
   const scopedHref = useSectionHref();
   return (
-    <a className={kind} href={scopedHref(href)}>
+    <ScreenLink className={kind} href={scopedHref(href)}>
       {label}
-    </a>
+    </ScreenLink>
   );
 }
 
@@ -34,9 +35,9 @@ export function PrimaryAction({
 }) {
   if (href)
     return (
-      <a className="button primary" href={href}>
+      <ScreenLink className="button primary" href={href}>
         {label}
-      </a>
+      </ScreenLink>
     );
   return (
     <button

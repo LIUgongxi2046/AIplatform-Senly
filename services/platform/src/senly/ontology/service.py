@@ -27,6 +27,7 @@ from senly.identity.models import TrustedExecutionContext
 from senly.identity.organizations import RetentionPolicySource
 from senly.ontology import store
 from senly.ontology.action_dependencies import current_action_dependencies
+from senly.ontology.governance_store import mark_dependency_revalidation
 from senly.ontology.models import (
     KIND_LABELS,
     RELATION_LABELS,
@@ -1203,6 +1204,7 @@ class OntologyService:
                 )
                 .values(status=ObjectStatus.PUBLISHED.value, updated_at=datetime.now(UTC))
             )
+            mark_dependency_revalidation(connection, context, "RULE", UUID(rule_id))
             self._audit(
                 connection,
                 context,

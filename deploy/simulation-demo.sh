@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 export LC_ALL=C
 socket_dir=${SENLY_DEMO_SOCKET_DIR:-"$PWD/.s/simulation"}
 startup_timeout=${SENLY_DEMO_STARTUP_TIMEOUT_SECONDS:-600}
+policy_validity=${SENLY_DEMO_POLICY_VALIDITY_SECONDS:-28800}
 web_build="$PWD/apps/web/dist/app"
 test -f "$web_build/index.html" || {
   echo "请执行 npm run build --workspace @senly/web。" >&2
@@ -12,6 +13,10 @@ test -f "$web_build/index.html" || {
 }
 if [[ ! "$startup_timeout" =~ ^[1-9][0-9]*$ ]] || (( startup_timeout <= 0 )); then
   echo "SENLY_DEMO_STARTUP_TIMEOUT_SECONDS 必须为正整数。" >&2
+  exit 1
+fi
+if [[ ! "$policy_validity" =~ ^[1-9][0-9]*$ ]] || (( policy_validity <= 0 )); then
+  echo "SENLY_DEMO_POLICY_VALIDITY_SECONDS 必须为正整数。" >&2
   exit 1
 fi
 tokenizer_cache="$PWD/.research_work/tiktoken-cache"
@@ -48,12 +53,17 @@ simulation_env=(
   "SENLY_C05_BACKEND_ORIGIN=$backend_origin"
   "SENLY_DEMO_BIND_HOST=$bind_host"
 )
+external_pid=
 platform_pid=
 pg_started=
 shutdown() {
   if [[ -n "$platform_pid" ]]; then
     kill "$platform_pid" 2>/dev/null || true
     wait "$platform_pid" || true
+  fi
+  if [[ -n "$external_pid" ]]; then
+    kill "$external_pid" 2>/dev/null || true
+    wait "$external_pid" || true
   fi
   if [[ -n "$pg_started" ]]; then
     "${simulation_env[@]}" pg_ctl -D "$pgdata" -m fast -w stop
@@ -63,6 +73,25 @@ trap shutdown EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 chmod 700 "$socket_dir"
+external_dir="$run/external"
+"${simulation_env[@]}" .venv/bin/python -m deploy.simulated_external_services \
+  --output "$external_dir" > "$run/external.log" 2>&1 &
+external_pid=$!
+external_wait_started=$SECONDS
+while [[ ! -f "$external_dir/external-services.json" ]]; do
+  if ! kill -0 "$external_pid" 2>/dev/null; then
+    echo "模拟外部 IdP/MCP 服务启动失败，请查看 $run/external.log。" >&2
+    exit 1
+  fi
+  if (( SECONDS - external_wait_started >= 15 )); then
+    echo "等待模拟外部 IdP/MCP 服务就绪超时，请查看 $run/external.log。" >&2
+    exit 1
+  fi
+  sleep 0.2
+done
+idp_endpoint=$("${simulation_env[@]}" .venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["idp_endpoint"])' "$external_dir/external-services.json")
+mcp_endpoint=$("${simulation_env[@]}" .venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["mcp_endpoint"])' "$external_dir/external-services.json")
+external_ca_file=$("${simulation_env[@]}" .venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["ca_file"])' "$external_dir/external-services.json")
 "${simulation_env[@]}" .venv/bin/python -m deploy.tokenizer \
   --encoding cl100k_base --encoding o200k_base --output "$run/tokenizer.json"
 "${simulation_env[@]}" initdb -D "$pgdata" --username=senly_owner \
@@ -75,7 +104,15 @@ pg_started=1
 "${simulation_env[@]}" .venv/bin/python -m deploy.database roles
 "${simulation_env[@]}" .venv/bin/python -m deploy.simulation --mode SIMULATED \
   --port "$api_port" --web-origin "https://$web_host:$web_port" --output "$runtime_dir" \
-  --preview-accounts --model-verification --demo-data > "$run/platform.log" 2>&1 &
+  --policy-validity-seconds "$policy_validity" \
+  --preview-accounts --model-verification --demo-data \
+  --evaluation-worker-subject simulation-evaluation-worker \
+  --ontology-dispatch-worker-subject simulation-ontology-dispatch-worker \
+  --tool-mcp-endpoint "$mcp_endpoint" \
+  --plugin-idp-endpoint "$idp_endpoint" \
+  --external-ca-file "$external_ca_file" \
+  --plugin-idp-secret-file "$external_dir/private/idp-secret.json" \
+  > "$run/platform.log" 2>&1 &
 platform_pid=$!
 started_at=$SECONDS
 while true; do

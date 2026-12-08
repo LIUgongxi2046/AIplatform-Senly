@@ -72,12 +72,14 @@ for name in [
     assert all(line == line.rstrip() for line in content.splitlines()), name
 
 schemas = {}
-for name in ['shared.schema.json', 'sample.schema.json']:
+for name in ['shared.schema.json', 'sample.schema.json', 'governance-upgrade-v1.8.0.schema.json']:
     schemas[name] = json.loads((design / 'lld' / name).read_text())
     Draft202012Validator.check_schema(schemas[name])
 
 shared = schemas['shared.schema.json']
-SchemaRegistry(shared)
+governance_upgrade = schemas['governance-upgrade-v1.8.0.schema.json']
+registry = SchemaRegistry(shared, [governance_upgrade])
+assert len(registry.for_resource(governance_upgrade['$id']).definition_names) == 59
 definitions = shared['$defs']
 event_rules = definitions['StreamEvent']['allOf']
 resource_events = {}

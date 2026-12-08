@@ -1,4 +1,5 @@
 import type { ScreenModules } from "./SenlyApplication";
+import { governanceRoutes } from "./governance-routes";
 
 const featureModules = import.meta.glob<{ screens?: ScreenModules }>(
   "../features/*/screens.ts",
@@ -19,5 +20,11 @@ for (const [path, module] of Object.entries(featureModules)) {
       throw new Error(`页面 ${screen_id} 在多个功能目录重复登记`);
     }
     featureScreens[screen_id] = loader;
+  }
+}
+
+for (const id of Object.keys(governanceRoutes)) {
+  if (!featureScreens[id]) {
+    throw new Error(`治理页面 ${id} 缺少业务组件`);
   }
 }

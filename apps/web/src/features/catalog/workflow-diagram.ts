@@ -5,13 +5,15 @@ interface DiagramText {
   value: string;
 }
 
-export interface DiagramNode {
+type WorkflowProperties = { workflow: WorkflowNode };
+
+export interface DiagramNode<Properties = WorkflowProperties> {
   id: string;
   type: "rect" | "diamond";
   x: number;
   y: number;
   text: string | DiagramText;
-  properties: { workflow: WorkflowNode };
+  properties: Properties;
 }
 
 export interface DiagramEdge {
@@ -22,8 +24,8 @@ export interface DiagramEdge {
   text?: string | DiagramText;
 }
 
-interface DiagramData {
-  nodes: DiagramNode[];
+interface DiagramData<Properties = WorkflowProperties> {
+  nodes: DiagramNode<Properties>[];
   edges: DiagramEdge[];
 }
 
@@ -32,14 +34,14 @@ export interface DiagramHistory {
   redoAble: boolean;
 }
 
-export interface WorkflowDiagram {
+export interface WorkflowDiagram<Properties = WorkflowProperties> {
   graph: {
-    addNode(node: DiagramNode): void;
+    addNode(node: DiagramNode<Properties>): void;
     addEdge(edge: DiagramEdge): void;
     deleteNode(id: string): void;
     deleteEdge(id: string): void;
     updateText(id: string, title: string): void;
-    setProperties(id: string, properties: DiagramNode["properties"]): void;
+    setProperties(id: string, properties: Properties): void;
     updateEditConfig(options: { isSilentMode: boolean }): void;
     focusOn(options: { id: string }): void;
     fitView(horizontal: number, vertical: number): void;
@@ -47,17 +49,17 @@ export interface WorkflowDiagram {
     undo(): void;
     redo(): void;
   };
-  getValue(): DiagramData;
+  getValue(): DiagramData<Properties>;
   destroy(): void;
 }
 
 export interface PrototypeEditors {
-  diagram(
+  diagram<Properties = WorkflowProperties>(
     element: HTMLElement,
-    data: DiagramData,
-    select: (node: DiagramNode) => void,
+    data: DiagramData<Properties>,
+    select: (node: DiagramNode<Properties>) => void,
     update: (history: DiagramHistory) => void,
-  ): WorkflowDiagram;
+  ): WorkflowDiagram<Properties>;
   code(
     element: HTMLElement,
     value: string,

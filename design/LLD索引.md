@@ -73,3 +73,22 @@ S007使用PRD WP01—WP12与四份LLD验收编号建立实施任务；S008实现
 | OSS10解析 | DATA第3.1节原件位置及解析制品 | 加工Worker、CP01及隔离Profile | 原引用和证据采用 | 原件及引用接口 | FR15；DATA-07/08 |
 
 全部组件接入共同引用HLD-V13。具体包版本、镜像、模型权重、词典、许可及运行证据在对应工单固定，公共字段增量由C02维护既有Schema并验证实际使用方。后续实施计划、安全、测试、部署及操作文档由用户安排更新；本次交付提供完整组件责任和接收条件。
+
+## V1.2.0 治理升级增量设计与评审依据
+
+日期2026-12-03；PRD V1.8.0；HLD V1.2.0；四份LLD V1.2.0；TRB V1.2.0联合评审结论为 `CONDITIONALLY_APPROVED`（限定 `DESIGN_REVIEW` 范围，继承基线 `HLD.md` / `PRD.md` 不变）。
+
+| 增量文档与Schema | 维护范围与内容摘要 | SHA-256 |
+|---|---|---|
+| [PRD-V1.8.0-治理升级](PRD-V1.8.0-治理升级.md) | `FR40—FR42`、`CP24—CP26`、`WF21—WF23`、`BR31—BR42`、`E7—E12`、`NFR18—NFR21`、`AC11—AC13`、`V10` 及18条BDD | `661caf9f1c468cc859074a75fc1c06df1c62dec5cc57871ab3fce29616425152` |
+| [V1.8.0页面映射](prd-prototype-map-v1.8.0.csv) | `J09—J13`、`N17—N20`、`T15—T19` 共14个新增治理页面映射，与基础288页共同构成302页目录 | `6ab688759000fb00eda8ef67c2451e22bff9079340474abb22f0a54a2983e828` |
+| [HLD-V1.2.0-治理升级](HLD-V1.2.0-治理升级.md) | `ADR-011—ADR-013`、`T08—T11`、三域控制面增量架构、`HLD-U07—U09` 及 `HLD-V14—V17` | `63b36b82e02f40900bee3bd8e2472ae433da6ba77ccdbb6b06488e45f2236486` |
+| [LLD-DATA-V1.2.0-治理升级](LLD-DATA-V1.2.0-治理升级.md) | `DATA-09—DATA-12`，Alembic `0145—0147`、`v_legacy_0142_object_readonly` 兼容视图、RLS策略及38条SQL | `2f7fde168d68caba4fea789968351279c0a029e9cc1b49dd228857e5e73780fe` |
+| [LLD-BACK-V1.2.0-治理升级](LLD-BACK-V1.2.0-治理升级.md) | `BACK-10—BACK-13`，纯Python 3.12 FastAPI路由、`If-Match`引号ETag、`McpGateway`复用及OAuth OBO | `53ee9eb744f20fb3f91c916d3a3483aa5485425c003a0e248844a8c7f55dc303` |
+| [LLD-AGENT-V1.2.0-治理升级](LLD-AGENT-V1.2.0-治理升级.md) | `AGENT-09—AGENT-12`，11→14工具目录扩展、Plan零工具约束、6挂载点AST Hook及双闭环回流 | `2091da2f28a35b84ec29252c4764fa7007fdd083429afe6f5493dcb6e4eddadd` |
+| [LLD-FRONT-V1.2.0-治理升级](LLD-FRONT-V1.2.0-治理升级.md) | `FRONT-11—FRONT-14`，Senly v10 14页React 1:1还原、`action.updated`/`audit.updated`流对齐及N20异步约束 | `96600c06ac66da82c7cdbb3773e7509672ee763a91803eac7208864558d5b913` |
+| [治理升级增量Schema](lld/governance-upgrade-v1.8.0.schema.json) | 59个 `$defs`，跨文件引用 `shared.schema.json` 与 `core.schema.json` | `d35ea4238a73dcbc09948bc441c9e75ff140e2913397b7b3bc7a8eb85527e309` |
+| [V1.2.0联合TRB评审报告](TRB评审报告-V1.2.0-治理升级.md) | `TRB-U01—U06` 闭环修复、`TRB-U07` 交接S007及 `C08—C10` 准入条件 | 见评审报告原文 |
+
+1. 架构决策与闭环：`ADR-011`（`HarnessProfile` 与6挂载点无副作用声明式Hook）、`ADR-012`（强类型本体与`ActionProposal`暂存写回，保留`0142`只读视图兼容）、`ADR-013`（签名插件包与包裹`McpGateway`的防漂移/OAuth委托网关）已完成设计一致性对齐，`TRB-U01—TRB-U06` 已在对应LLD和增量Schema闭环修正。
+2. `S007` 承接与条件映射：`TRB-U07` 已由本索引登记及 `planning/validate_plan.py` 双基线校验合入承接；`C08`、`C09`、`C10` 准入条件分别映射至 [实施任务](../planning/implementation-tasks.md) 的 `S008-C09`、`S008-FR40`、`S008-FR41`、`S008-FR42`、`ENV07—ENV09` 与 `S009-V07`。

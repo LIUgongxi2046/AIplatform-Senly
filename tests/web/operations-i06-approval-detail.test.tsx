@@ -47,7 +47,7 @@ test("I06 读取原审批决定、参数与有效期并进入时效核查", asyn
   assert.ok(screen.getByText("AUTH-1107-0248"));
   assert.ok(screen.getByText("当前审批有效"));
   const verify = screen.getAllByRole("link", { name: "核验执行条件" })[0];
-  assert.match(verify?.getAttribute("href") ?? "", /#L11\?approval=/);
+  assert.match(verify?.getAttribute("href") ?? "", /^\/L11\?approval=/);
 });
 
 test("I06 待审批状态保留等待与核验入口", async () => {

@@ -1,6 +1,6 @@
 /*
  * 原型页面结构样式入口。
- * 顺序与 design/ui/new/Senly_AIplatform_v10/index.html 第 8—29 行的 <link rel="stylesheet"> 一致。
+ * 样式顺序与 Senly_AIplatform_v10/index.html 的样式表一致。
  * assets/vendor/editors.css 属于第三方编辑器资源，不在本目录维护，因此未导入。
  * scene-governance-v7.css 在原型目录中没有对应的样式文件，原型也未引用。
  */
@@ -25,5 +25,6 @@
 @import "./navigation-v7.css";
 @import "./workspace-shell-v9.css";
 @import "./layout-v9.css";
+@import "../../../../../design/ui/new/Senly_AIplatform_v10/governance-upgrade-v11.css";
 
 :root{--text:var(--ink);--text-secondary:var(--muted);--canvas:var(--surface);--border:var(--line)}

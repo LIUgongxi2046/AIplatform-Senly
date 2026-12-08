@@ -24,6 +24,6 @@ test("L01 员工登录提供企业账号入口与服务条款链接", async (t) 
   );
   assert.equal(
     screen.getByRole("link", { name: "服务条款与隐私说明" }).getAttribute("href"),
-    "#L05",
+    "/L05",
   );
 });

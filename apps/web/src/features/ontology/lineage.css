@@ -1,0 +1,21 @@
+.gov-lineage-viewport {
+  overflow-x: auto;
+  background: #f8faf9;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.gov-lineage-headers {
+  display: grid;
+  width: 950px;
+  grid-template-columns: repeat(5, 190px);
+}
+
+.gov-lineage-graph {
+  width: 950px;
+}
+
+@media (max-width: 760px) {
+  .gov-lineage-viewport { padding: 14px; }
+}

@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { RunView } from "@senly/contracts";
 import { ApiError, HttpResponseError } from "../lib/api";
 import { useSectionHref } from "../app/section-route";
+import { ScreenLink } from "./screen/ScreenLink";
 import type { ErrorEnvelope } from "@senly/contracts";
 
 const recoveryText: Record<ErrorEnvelope["recovery_action"], string> = {
@@ -77,7 +78,7 @@ export function ErrorPanel({ error, onRead, operation, title }: {
 }) {
   const destination = useContext(RecoveryDestination);
   const scopedHref = useSectionHref();
-  const returnLink = destination && <a className="text-button" href={scopedHref(`#/${destination.id}`)}>返回{destination.label}</a>;
+  const returnLink = destination && <ScreenLink className="text-button" href={scopedHref(`#/${destination.id}`)}>返回{destination.label}</ScreenLink>;
   if (error instanceof ApiError) {
     const canRead = error.method === "GET" && error.status !== 401 && error.status !== 403 &&
       (error.envelope.recovery_action === "READ_CURRENT" || error.status >= 500);

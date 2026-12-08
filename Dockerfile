@@ -14,6 +14,7 @@ COPY packages/contracts packages/contracts
 COPY apps/web apps/web
 COPY design/lld design/lld
 COPY design/prd-prototype-map.csv design/prd-prototype-map.csv
+COPY design/prd-prototype-map-v1.8.0.csv design/prd-prototype-map-v1.8.0.csv
 COPY design/ui/new/Senly_AIplatform_v10/tokens.json design/ui/new/Senly_AIplatform_v10/tokens.json
 COPY design/ui/new/Senly_AIplatform_v10/assets/vendor design/ui/new/Senly_AIplatform_v10/assets/vendor
 
