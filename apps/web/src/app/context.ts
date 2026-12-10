@@ -17,6 +17,7 @@ export interface ViewContext extends Partial<SessionScopeIdentity> {
   principal_id: string;
   environment_id: string;
   organization_id: string;
+  organization_names?: Readonly<Record<string, string>>;
   policy_version: string;
   screen_id: string;
   object_id: string | null;
@@ -31,6 +32,15 @@ export const queryClient = new QueryClient({
     mutations: { retry: false, networkMode: "always" },
   },
 });
+
+export function membershipName(session: SessionView | undefined, id: string) {
+  return session?.memberships.find(item => item.organization_id === id)?.organization_name
+    ?? "暂无组织名称";
+}
+
+export function organizationName(context: ViewContext, id = context.organization_id) {
+  return context.organization_names?.[id] ?? "暂无组织名称";
+}
 
 export function resourceKey(
   context: ViewContext,

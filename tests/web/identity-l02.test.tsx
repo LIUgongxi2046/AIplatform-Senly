@@ -15,6 +15,7 @@ const session = {
   memberships: [
     {
       organization_id: ids.organization,
+      organization_name: "大药业集团",
       membership_id: ids.membership,
       position_id: ids.position,
       role_ids: [],
@@ -41,5 +42,7 @@ test("L02 组织与岗位选择显示可信身份并要求明确选择", async (
   );
   assert.ok(screen.getByRole("form", { name: "组织与岗位选择" }));
   assert.equal(screen.getAllByDisplayValue("SIMULATED李晓晴").length, 1);
+  const organization = screen.getByRole("option", { name: "大药业集团" });
+  assert.equal(organization.getAttribute("value"), ids.organization);
   assert.ok(screen.getByRole("button", { name: "进入工作空间" }));
 });

@@ -3,7 +3,7 @@ import type { DependencyList } from "react";
 import type { RunView } from "@senly/contracts";
 import type { FieldEntry } from "../../components/screen";
 import { ActionLink, Pill } from "../../components/screen";
-import type { ViewContext } from "../../app/context";
+import { organizationName, type ViewContext } from "../../app/context";
 
 export type Loadable<T> =
   | { status: "loading" }
@@ -80,7 +80,7 @@ export function runFields(run: RunView): FieldEntry[] {
 export function contextFields(context: ViewContext): FieldEntry[] {
   return [
     { name: "当前员工", value: context.principal_id },
-    { name: "授权组织", value: context.organization_id },
+    { name: "授权组织", value: organizationName(context) },
     { name: "授权环境", value: context.environment_id },
   ];
 }

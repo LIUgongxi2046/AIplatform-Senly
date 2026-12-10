@@ -83,7 +83,17 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                     "now": now,
                 },
             )
-            sandbox_ids.append(spid)
+        sandbox_ids = list(
+            conn.execute(
+                text(
+                    "SELECT sandbox_profile_id FROM harness.sandbox_profile "
+                    "WHERE environment_id = :env"
+                ),
+                {"env": env},
+            )
+            .scalars()
+            .all()
+        )
 
         hook_ids = list(
             conn.execute(
@@ -265,7 +275,18 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                     "now": now,
                 },
             )
-            hook_ids.append(pid)
+        hook_rows = list(
+            conn.execute(
+                text(
+                    "SELECT code, policy_id, mount_point, decision "
+                    "FROM harness.hook_policy "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            ).all()
+        )
+        hook_ids = [row[1] for row in hook_rows]
+        hook_id_by_code = {row[0]: row[1] for row in hook_rows}
 
         profile_rows = list(
             conn.execute(
@@ -277,23 +298,164 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
             ).all()
         )
         profile_specs = [
-            ("pharma-qa-standard", "药事合规问答配置", "v1", "Active", "Passed", 100),
-            ("store-ops-patrol", "门店日常巡检配置", "v1", "Published", "Passed", 0),
-            ("gsp-supplier-review", "供应商GSP复核配置", "v1", "Active", "Passed", 100),
-            ("coldchain-alert-handler", "冷链告警处置配置", "v1", "Canary", "Passed", 20),
-            ("rx-safety-guard", "处方药安全核对配置", "v1", "ReviewPending", "Passed", 0),
-            ("support-fast-reply", "全渠道客服速查配置", "v1", "Active", "Passed", 100),
-            ("recall-batch-tracer", "质量召回追踪配置", "v1", "Published", "Passed", 0),
-            ("followup-voice-coach", "慢病随访指导配置", "v1", "Draft", "Pending", 0),
-            ("insurance-reconcile", "医保对账稽核配置", "v1", "Validating", "Pending", 0),
-            ("training-sim-coach", "门店新员工陪练配置", "v1", "Active", "Passed", 100),
-            ("promo-margin-check", "近效期促销核对配置", "v1", "Disabled", "Failed", 0),
+            (
+                "pharma-qa-standard",
+                "药事合规问答配置",
+                "v1",
+                "Active",
+                "Passed",
+                100,
+                (6, 8, 120, 2, 48000),
+                [
+                    "org-deny-unapproved-plugin",
+                    "org-ask-high-budget-call",
+                    "org-allow-read-inventory",
+                    "org-deny-missing-source",
+                ],
+            ),
+            (
+                "store-ops-patrol",
+                "门店日常巡检配置",
+                "v1",
+                "Published",
+                "Passed",
+                0,
+                (10, 18, 240, 3, 36000),
+                [
+                    "org-allow-read-inventory",
+                    "app-allow-local-capture",
+                    "org-allow-post-audit",
+                ],
+            ),
+            (
+                "gsp-supplier-review",
+                "供应商GSP复核配置",
+                "v1",
+                "Active",
+                "Passed",
+                100,
+                (8, 12, 180, 2, 64000),
+                [
+                    "org-deny-unapproved-plugin",
+                    "org-deny-expired-approval",
+                    "org-deny-missing-source",
+                ],
+            ),
+            (
+                "coldchain-alert-handler",
+                "冷链告警处置配置",
+                "v1",
+                "Canary",
+                "Passed",
+                20,
+                (12, 24, 300, 3, 64000),
+                [
+                    "org-ask-store-write",
+                    "app-ask-external-mcp",
+                    "org-allow-post-audit",
+                    "org-deny-missing-source",
+                ],
+            ),
+            (
+                "rx-safety-guard",
+                "处方药安全核对配置",
+                "v1",
+                "ReviewPending",
+                "Passed",
+                0,
+                (5, 6, 90, 1, 24000),
+                [
+                    "org-deny-unapproved-plugin",
+                    "org-ask-high-budget-call",
+                    "org-deny-missing-source",
+                ],
+            ),
+            (
+                "support-fast-reply",
+                "全渠道客服速查配置",
+                "v1",
+                "Active",
+                "Passed",
+                100,
+                (4, 6, 60, 2, 16000),
+                ["org-allow-read-inventory", "org-allow-post-audit"],
+            ),
+            (
+                "recall-batch-tracer",
+                "质量召回追踪配置",
+                "v1",
+                "Published",
+                "Passed",
+                0,
+                (14, 28, 360, 3, 96000),
+                [
+                    "org-ask-store-write",
+                    "org-deny-expired-approval",
+                    "org-allow-post-audit",
+                ],
+            ),
+            (
+                "followup-voice-coach",
+                "慢病随访指导配置",
+                "v1",
+                "Draft",
+                "Pending",
+                0,
+                (6, 10, 150, 2, 32000),
+                ["app-allow-local-capture", "org-deny-missing-source"],
+            ),
+            (
+                "insurance-reconcile",
+                "医保对账稽核配置",
+                "v1",
+                "Validating",
+                "Pending",
+                0,
+                (10, 20, 240, 2, 80000),
+                [
+                    "org-ask-high-budget-call",
+                    "org-deny-expired-approval",
+                    "org-allow-post-audit",
+                ],
+            ),
+            (
+                "training-sim-coach",
+                "门店新员工陪练配置",
+                "v1",
+                "Active",
+                "Passed",
+                100,
+                (8, 4, 180, 3, 24000),
+                ["org-allow-read-inventory"],
+            ),
+            (
+                "promo-margin-check",
+                "近效期促销核对配置",
+                "v1",
+                "Disabled",
+                "Failed",
+                0,
+                (6, 12, 120, 2, 32000),
+                ["org-ask-high-budget-call", "org-ask-store-write"],
+            ),
         ]
         off_eval = eval_ids[0] if eval_ids else None
-        for idx, (code, name, rev, status, gate, cpct) in enumerate(profile_specs):
+        for idx, (
+            code,
+            name,
+            rev,
+            status,
+            gate,
+            cpct,
+            (m_turns, m_tools, m_wall, m_noprog, tok_budget),
+            hook_codes,
+        ) in enumerate(profile_specs):
             if len(profile_rows) >= 12:
                 break
             prof_id = det_uuid(org, "demo-harness-prof", idx)
+            resolved_hooks = [str(hook_id_by_code[hc]) for hc in hook_codes if hc in hook_id_by_code]
+            if not resolved_hooks and hook_ids:
+                resolved_hooks = [str(hook_ids[idx % len(hook_ids)])]
             conn.execute(
                 text(
                     """
@@ -306,8 +468,8 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                         reviewed_by, fixed_hook_policies
                     ) VALUES (
                         :env, :org, :pid, :code, :name, :rev, 1, :status, :gate,
-                        :cpct, 8, 16, 300, 2, 32000, :spid, :hids, :actor, :now,
-                        :now, :oeval, :rby, '[]'::jsonb
+                        :cpct, :mturns, :mtools, :mwall, :mnoprog, :tbudget, :spid,
+                        :hids, :actor, :now, :now, :oeval, :rby, '[]'::jsonb
                     ) ON CONFLICT DO NOTHING
                     """
                 ),
@@ -321,15 +483,28 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                     "status": status,
                     "gate": gate,
                     "cpct": cpct,
+                    "mturns": m_turns,
+                    "mtools": m_tools,
+                    "mwall": m_wall,
+                    "mnoprog": m_noprog,
+                    "tbudget": tok_budget,
                     "spid": sandbox_ids[idx % len(sandbox_ids)],
-                    "hids": json.dumps([str(hook_ids[idx % len(hook_ids)])]),
+                    "hids": json.dumps(resolved_hooks),
                     "actor": actor,
                     "now": now,
                     "oeval": off_eval if gate == "Passed" else None,
                     "rby": reviewer if status in ("Active", "Published", "Canary") else None,
                 },
             )
-            profile_rows.append((prof_id, rev))
+        profile_rows = list(
+            conn.execute(
+                text(
+                    "SELECT profile_id, revision FROM harness.profile_revision "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            ).all()
+        )
 
         if count_rows(conn, "harness", "harness_profile_binding", env, org, uuid_cols=True) < 10:
             for idx in range(min(11, len(app_ids))):
@@ -349,16 +524,24 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                 )
 
         if count_rows(conn, "harness", "hook_decision_record", env, org, uuid_cols=True) < 12:
-            for idx in range(12):
+            audit_specs = [
+                ("InputAdmission", "org-deny-unapproved-plugin", "Deny", "UNAPPROVED_PLUGIN_BLOCKED"),
+                ("InputAdmission", "org-deny-unapproved-plugin", "Allow", "PLUGIN_SIGNATURE_VERIFIED"),
+                ("BeforeModelSend", "org-ask-high-budget-call", "Ask", "HIGH_BUDGET_CONFIRM_REQUIRED"),
+                ("BeforeModelSend", "org-ask-high-budget-call", "Allow", "BUDGET_WITHIN_QUOTA"),
+                ("PreToolUse", "mandatory-deny-raw-sql", "Deny", "RAW_SQL_WRITE_DENIED"),
+                ("PreToolUse", "org-ask-store-write", "Ask", "STORE_WRITE_APPROVAL_REQUIRED"),
+                ("PreToolUse", "org-allow-read-inventory", "Allow", "TOOL_READ_ALLOWED"),
+                ("BeforeLocalInput", "app-allow-local-capture", "Allow", "LOCAL_WINDOW_AUTHORIZED"),
+                ("BeforeLocalInput", "app-allow-local-capture", "Ask", "TARGET_WINDOW_CHANGED"),
+                ("PostToolUse", "org-allow-post-audit", "Allow", "TOOL_OUTPUT_AUDITED"),
+                ("BeforeAdoption", "org-deny-missing-source", "Deny", "MISSING_SOURCE_CITATION"),
+                ("BeforeAdoption", "org-deny-missing-source", "Allow", "CITATION_ACL_VERIFIED"),
+            ]
+            for idx, (mpt, hcode, dec, rcode) in enumerate(audit_specs):
                 rid, sid = run_steps[idx % len(run_steps)]
                 set_run_rls(conn, env, org, rid)
-                dec = ["Allow", "Ask", "Deny"][idx % 3]
-                mpt = ["PreToolUse", "BeforeModelSend", "PostToolUse"][idx % 3]
-                rcode = {
-                    "Allow": "TOOL_READ_ALLOWED",
-                    "Ask": "HUMAN_CONFIRM_REQUIRED",
-                    "Deny": "SHADOW_EXPORT_DENIED",
-                }[dec]
+                pid = hook_id_by_code.get(hcode, hook_ids[idx % len(hook_ids)])
                 conn.execute(
                     text(
                         """
@@ -379,7 +562,7 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                         "rid": rid,
                         "sid": sid,
                         "mpt": mpt,
-                        "pid": hook_ids[idx % len(hook_ids)],
+                        "pid": pid,
                         "dec": dec,
                         "rcode": rcode,
                         "lat": 4 + idx,
@@ -426,16 +609,56 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                 rid, sid = run_steps[idx]
                 snap_id = det_uuid(org, "demo-traj-snap", idx)
                 prof_id, prof_rev = profile_rows[idx % len(profile_rows)]
+                final_status = ["Succeeded", "Succeeded", "Failed", "Rejected"][idx % 4]
+                tool_decision = "Deny" if final_status == "Rejected" else ("Ask" if idx % 2 == 1 else "Allow")
+                adopt_decision = "Deny" if final_status in ("Failed", "Rejected") else "Allow"
                 steps_sum = [
                     {
                         "step_index": 1,
                         "step_id": str(sid),
-                        "node_name": "inventory-check",
-                        "mount_point": "PreToolUse",
+                        "node_name": "身份与插件准入核验",
+                        "mount_point": "InputAdmission",
                         "hook_decision": "Allow",
                         "observation_digest": _sha256_text(f"obs-{idx}-1"),
-                        "summary": f"轨迹节点 #{idx + 1:02d}：查询门店库存与批号状态并核对口径。",
-                    }
+                        "summary": f"批次 #{idx + 1:02d}：核验操作员组织范围与已上架插件签名，准许进入编排。",
+                    },
+                    {
+                        "step_index": 2,
+                        "step_id": str(det_uuid(org, f"demo-traj-step-{idx}", 2)),
+                        "node_name": "上下文与模型预算检查",
+                        "mount_point": "BeforeModelSend",
+                        "hook_decision": "Allow",
+                        "observation_digest": _sha256_text(f"obs-{idx}-2"),
+                        "summary": "校验提示词脱敏与 Token 预算配额，允许发送至 CP01 模型网关。",
+                    },
+                    {
+                        "step_index": 3,
+                        "step_id": str(det_uuid(org, f"demo-traj-step-{idx}", 3)),
+                        "node_name": "库存读写与业务动作门禁",
+                        "mount_point": "PreToolUse",
+                        "hook_decision": tool_decision,
+                        "observation_digest": _sha256_text(f"obs-{idx}-3"),
+                        "summary": (
+                            "触发高危写入拦截规则，阻止未经授权的直接写回。"
+                            if tool_decision == "Deny"
+                            else "触发门店写回人工复核策略，等待值班主管确认后执行。"
+                            if tool_decision == "Ask"
+                            else "命中只读库存查询放行规则，返回门店批次现存量。"
+                        ),
+                    },
+                    {
+                        "step_index": 4,
+                        "step_id": str(det_uuid(org, f"demo-traj-step-{idx}", 4)),
+                        "node_name": "引用溯源与结果采纳复核",
+                        "mount_point": "BeforeAdoption",
+                        "hook_decision": adopt_decision,
+                        "observation_digest": _sha256_text(f"obs-{idx}-4"),
+                        "summary": (
+                            "缺少有效业务原件引用或上游动作被阻断，拒绝采纳为正式成果。"
+                            if adopt_decision == "Deny"
+                            else "已完成来源引用与权限复核，结果正式归档并推送工作台。"
+                        ),
+                    },
                 ]
                 set_run_rls(conn, env, org, rid)
                 conn.execute(
@@ -458,7 +681,7 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                         "rid": rid,
                         "pid": prof_id,
                         "prev": prof_rev,
-                        "fstatus": ["Succeeded", "Succeeded", "Failed", "Rejected"][idx % 4],
+                        "fstatus": final_status,
                         "toks": 1200 + idx * 150,
                         "csum": _sha256_text(f"traj-snap-{idx}"),
                         "ssum": json.dumps(steps_sum, ensure_ascii=False),
@@ -537,6 +760,28 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                 )
 
         set_rls(conn, env, org)
+        snapshot_ids = list(
+            conn.execute(
+                text(
+                    "SELECT snapshot_id FROM harness.trajectory_snapshot "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            )
+            .scalars()
+            .all()
+        )
+        rule_ids = list(
+            conn.execute(
+                text(
+                    "SELECT rule_id FROM harness.online_eval_rule "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            )
+            .scalars()
+            .all()
+        )
         cand_ids = list(
             conn.execute(
                 text(
@@ -552,12 +797,16 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
     rt_engine = ctx.engines["runtime"]
     with rt_engine.begin() as conn:
         set_rls(conn, env, org)
+        eval_pairs = [
+            (s_id, rule_ids[(i + offset) % len(rule_ids)])
+            for offset in range(len(rule_ids))
+            for i, s_id in enumerate(snapshot_ids)
+        ][:12]
         if (
             count_rows(conn, "harness", "online_eval_task", env, org, uuid_cols=True) < 12
-            and snapshot_ids
-            and rule_ids
+            and eval_pairs
         ):
-            for idx in range(12):
+            for idx, (snap_id, rule_id) in enumerate(eval_pairs):
                 tid = det_uuid(org, "demo-online-eval-task", idx)
                 conn.execute(
                     text(
@@ -576,8 +825,8 @@ def _seed_harness(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                         "env": env,
                         "org": org,
                         "tid": tid,
-                        "snap_id": snapshot_ids[idx % len(snapshot_ids)],
-                        "rule_id": rule_ids[idx % len(rule_ids)],
+                        "snap_id": snap_id,
+                        "rule_id": rule_id,
                         "cand_id": cand_ids[idx % len(cand_ids)] if cand_ids else None,
                         "now": now,
                     },
@@ -881,7 +1130,15 @@ def _seed_ontology(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) ->
                     "now": now,
                 },
             )
-            strong_types.append((otid, ocode))
+        strong_types = list(
+            conn.execute(
+                text(
+                    "SELECT object_type_id, code FROM ontology.strong_object_type "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            ).all()
+        )
 
         # 强类型连接 ≥ 12
         link_type_ids = list(
@@ -922,7 +1179,17 @@ def _seed_ontology(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) ->
                     "tot": tgt_ot,
                 },
             )
-            link_type_ids.append(ltid)
+        link_type_ids = list(
+            conn.execute(
+                text(
+                    "SELECT link_type_id FROM ontology.strong_link_type "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            )
+            .scalars()
+            .all()
+        )
 
         # 动作类型 ≥ 10
         stock_batch_id = next(
@@ -1054,7 +1321,15 @@ def _seed_ontology(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) ->
                     "vfrom": now - timedelta(minutes=10),
                 },
             )
-            existing_objs.append((oid, 1))
+        existing_objs = list(
+            conn.execute(
+                text(
+                    "SELECT object_id, source_version FROM ontology.source_object "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            ).all()
+        )
 
         # 对象链接实例 ≥ 12
         if (
@@ -1352,9 +1627,17 @@ def _seed_plugins(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                     "now": now,
                 },
             )
-            all_plugin_ids.append(pkg_id)
-            if status == "Published":
-                published_plugin_ids.append(pkg_id)
+        existing_pkgs = list(
+            conn.execute(
+                text(
+                    "SELECT plugin_id, plugin_code, status FROM plugins.plugin_package "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            ).all()
+        )
+        published_plugin_ids = [row[0] for row in existing_pkgs if row[2] == "Published"]
+        all_plugin_ids = [row[0] for row in existing_pkgs]
 
         if count_rows(conn, "plugins", "plugin_scan_issue", env, org, uuid_cols=True) < 12:
             rule_codes = [
@@ -1453,12 +1736,19 @@ def _seed_plugins(ctx: DemoSeedContext, refs: dict[str, Any], now: datetime) -> 
                 ),
                 {"env": env, "org": org, "iid": iid, "pid": pid, "state": state, "now": now},
             )
-            existing_installs.append((iid, state))
-            if state == "DriftBlocked":
-                drift_install_ids.append(iid)
 
-        if not drift_install_ids:
-            drift_install_ids = [r[0] for r in existing_installs]
+        existing_installs = list(
+            conn.execute(
+                text(
+                    "SELECT installation_id, state FROM plugins.plugin_installation "
+                    "WHERE environment_id = :env AND organization_id = :org"
+                ),
+                {"env": env, "org": org},
+            ).all()
+        )
+        drift_install_ids = [r[0] for r in existing_installs if r[1] == "DriftBlocked"] or [
+            r[0] for r in existing_installs
+        ]
 
         existing_baselines = count_rows(
             conn, "plugins", "mcp_reviewed_baseline", env, org, uuid_cols=True

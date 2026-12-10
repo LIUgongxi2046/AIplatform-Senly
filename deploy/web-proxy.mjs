@@ -1,6 +1,7 @@
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile } from "node:fs/promises";
+import { rmSync } from "node:fs";
 import { preview } from "vite";
 
 function requireNonEmpty(value, label) {
@@ -54,11 +55,20 @@ const configurationSha256 = createHash("sha256")
   )
   .digest("hex");
 
+const snapshot = await mkdtemp(path.join(outputDir, "web-build-"));
+process.once("exit", () => rmSync(snapshot, { recursive: true, force: true }));
+const entry = await readFile(path.join(webBuildDir, "index.html"));
+await cp(webBuildDir, snapshot, { recursive: true, dereference: true });
+if (!entry.equals(await readFile(path.join(snapshot, "index.html"))) ||
+    !entry.equals(await readFile(path.join(webBuildDir, "index.html")))) {
+  throw new Error("前端构建文件在启动期间发生变化，请在构建完成后启动服务");
+}
+
 const server = await preview({
   configFile: false,
   root: path.resolve("apps/web"),
   logLevel: "error",
-  build: { outDir: webBuildDir },
+  build: { outDir: snapshot },
   preview: {
     host: bindHost,
     port,

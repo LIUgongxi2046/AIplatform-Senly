@@ -10,7 +10,7 @@ import { fullFormats } from "ajv-formats/dist/formats.js";
 import upgradeSchema from "../../../../../design/lld/governance-upgrade-v1.8.0.schema.json";
 import sharedSchema from "../../../../../design/lld/shared.schema.json";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { arrayValidator, checked, validator } from "../../lib/schema";
 import { icon } from "../../shell/ShellChrome";
@@ -435,27 +435,34 @@ export function InstallationsPage(props: ScreenProps) {
         onClick={() => open("GLOBAL")}>全域紧急停用</button></div>
     </div>
     {receipt && <p className="panel-pad gov-callout-warn">
-      {receipt.scope === "GLOBAL" ? "已全域停用" : "已停用当前组织"} · 范围：{receipt.scope} · {receipt.actor_id} ·
+      {receipt.scope === "GLOBAL" ? "已全域停用" : "已停用当前组织"} · 范围：{receipt.scope} · <span title={receipt.actor_id}>操作人 #{receipt.actor_id.slice(0, 8)}</span> ·
       <time dateTime={receipt.disabled_at}>{new Date(receipt.disabled_at).toLocaleString("zh-CN")}</time><br />
-      停用原因：{receipt.reason}<br />审计编号：{receipt.audit_event_id}
+      停用原因：{receipt.reason}<br />审计编号：<span title={receipt.audit_event_id}>AUD-{receipt.audit_event_id.slice(0, 8)}</span>
     </p>}
     <div className="table-wrap"><table><thead><tr>{["安装号", "插件包", "目标组织", "安装版本", "灰度比例",
       "回滚指针", "运行状态", "操作"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-      <tbody>{installed.map((item) => <tr key={item.installation_id}>
-        <td>{item.installation_id}</td><td>{item.plugin_id}</td><td>{item.organization_id}</td>
-        <td>{item.plugin_version} (rev {item.version})</td><td>{item.canary_pct}%</td>
-        <td>{item.rollback_version ?? "—"}</td><td><Pill status={item.state} /></td>
-        <td>{item.state === "DriftBlocked" ? <Link className="text-button"
-          to={`/T18?installation_id=${encodeURIComponent(item.installation_id)}`}>查看阻断</Link> :
-          item.state === "Active" && <div className="actions">
-            <button className="button" type="button" disabled={!writable} onClick={() => open(item)}>调整灰度</button>
-            {item.rollback_version && <button className="button" type="button" disabled={!writable || write.pending}
-              onClick={() => void write.run(signal => props.api.writeVersioned(
-                `${base}/installations/${item.installation_id}/rollback`,
-                {}, crypto.randomUUID(), item.version, installation, signal,
-              ))}>回滚至 {item.rollback_version}</button>}
-          </div>}</td>
-      </tr>)}</tbody></table></div>
+      <tbody>{installed.map((item) => {
+        const pluginName = market.data?.find((pkg) => pkg.plugin_id === item.plugin_id)?.name
+          ?? `插件 #${item.plugin_id.slice(0, 8)}`;
+        const orgLabel = organizationName(props.context, item.organization_id);
+        return <tr key={item.installation_id}>
+          <td title={item.installation_id}>INST-{item.installation_id.slice(0, 8)}</td>
+          <td title={item.plugin_id}>{pluginName}</td>
+          <td>{orgLabel}</td>
+          <td>{item.plugin_version} (rev {item.version})</td><td>{item.canary_pct}%</td>
+          <td>{item.rollback_version ?? "—"}</td><td><Pill status={item.state} /></td>
+          <td>{item.state === "DriftBlocked" ? <Link className="text-button"
+            to={`/T18?installation_id=${encodeURIComponent(item.installation_id)}`}>查看阻断</Link> :
+            item.state === "Active" && <div className="actions">
+              <button className="button" type="button" disabled={!writable} onClick={() => open(item)}>调整灰度</button>
+              {item.rollback_version && <button className="button" type="button" disabled={!writable || write.pending}
+                onClick={() => void write.run(signal => props.api.writeVersioned(
+                  `${base}/installations/${item.installation_id}/rollback`,
+                  {}, crypto.randomUUID(), item.version, installation, signal,
+                ))}>回滚至 {item.rollback_version}</button>}
+            </div>}</td>
+        </tr>;
+      })}</tbody></table></div>
     {installed.length === 0 && <p className="panel-pad muted">当前组织没有插件安装。</p>}
     {!action && write.feedback}
     {action && <Dialog title={dialogTitle}
@@ -464,7 +471,7 @@ export function InstallationsPage(props: ScreenProps) {
       }}>
         {action === "ORGANIZATION" ? <>
           <dl className="facts">
-            <div><dt>当前组织</dt><dd>{impact.data?.organization_name ?? props.context.organization_id}</dd></div>
+            <div><dt>当前组织</dt><dd>{impact.data?.organization_name ?? organizationName(props.context)}</dd></div>
             <div><dt>受影响启用安装数量</dt><dd>{impact.isPending
               ? "正在统计…"
               : impact.isError

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { organizationName } from "../../app/context";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import {
   ActionLink,
@@ -17,7 +18,7 @@ import {
 } from "../cases/api";
 import { statusGroup, statusText } from "../cases/shared";
 import { formatMoment, openScreen, statusClass, useLoad } from "./common";
-import { getSummary, listNotifications, listRuns } from "./api";
+import { getSummary, listNotifications } from "./api";
 import { useNotificationAction } from "./useNotificationAction";
 import { useNotificationRevision } from "../../app/useNotificationDelivery";
 
@@ -107,14 +108,13 @@ export default function WorkbenchPage({
   context,
   workbench,
 }: ScreenProps) {
-  const summary = useLoad((signal) => getSummary(api, signal), [api]);
+  const summary = useLoad((signal) => getSummary(api, signal), [api, context.request_epoch]);
   const [notificationAttempt, setNotificationAttempt] = useState(0);
   const notificationRevision = useNotificationRevision(context);
   const notifications = useLoad(
     (signal) => listNotifications(api, context, signal, { limit: 5 }),
     [api, context.request_epoch, notificationAttempt, notificationRevision],
   );
-  const runs = useLoad((signal) => listRuns(api, signal, { limit: 5 }), [api]);
   const businessTodos = useLoad(
     async (signal) => {
       try {
@@ -152,7 +152,7 @@ export default function WorkbenchPage({
         data-workspace-hero-v9={workbench}
       >
         <div className="hero-content">
-          <span className="date-label">当前范围 · {context.organization_id}</span>
+          <span className="date-label">当前范围 · {organizationName(context)}</span>
           <h1 id={`workspace-title-v9-${workbench}`} data-workspace-title-v9="">
             {heroTitle}
           </h1>
@@ -308,14 +308,14 @@ export default function WorkbenchPage({
           title="最近任务"
           action={<ActionLink href="#R01" label="查看全部任务" kind="text-button" />}
         >
-          {runs.status === "loading" && <StatusPanel state="loading" />}
-          {runs.status === "error" && <ErrorPanel error={runs.error} onRead={runs.reload} />}
-          {runs.status === "ready" &&
-            (runs.data.items.length === 0 ? (
+          {summary.status === "loading" && <StatusPanel state="loading" />}
+          {summary.status === "error" && <ErrorPanel error={summary.error} onRead={summary.reload} />}
+          {summary.status === "ready" &&
+            (summary.data.recent_runs.length === 0 ? (
               <p className="empty-copy">当前范围没有运行记录。</p>
             ) : (
               <ul className="insight-list">
-                {runs.data.items.map((run) => (
+                {summary.data.recent_runs.map((run) => (
                   <li key={run.run_id} className="insight-row">
                     <div className="insight-row-body">
                       <strong>{run.run_id}</strong>

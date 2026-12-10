@@ -307,10 +307,629 @@ dialog.gov-manifest-drawer {
   line-height: 1.7;
 }
 
+/* 治理可视化通用工具栏与图例 */
+.gov-viz-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.gov-viz-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.gov-viz-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gov-viz-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.gov-viz-dot.green { background: #08704f; }
+.gov-viz-dot.amber { background: #805500; }
+.gov-viz-dot.red { background: #b42318; }
+.gov-viz-dot.blue { background: #2456a6; }
+
+/* Ontology 对象关系图谱 */
+.gov-ontology-graph {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: #f8faf9;
+  background-image: radial-gradient(#dbe6df 1px, transparent 1px);
+  background-size: 16px 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gov-graph-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.gov-graph-card {
+  border: 1px solid #dce3de;
+  border-radius: 10px;
+  background: #fff;
+  padding: 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+}
+
+.gov-graph-card:hover {
+  border-color: var(--green);
+  background: #f9fcfa;
+}
+
+.gov-graph-card.selected {
+  border-color: var(--brand);
+  background: #eef6f1;
+}
+
+.gov-graph-card.related {
+  border-color: #2456a6;
+  background: #f5f8fd;
+}
+
+.gov-graph-card.dimmed {
+  opacity: 0.56;
+}
+
+.gov-graph-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.gov-graph-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gov-graph-edges {
+  border-top: 1px solid #e1e8e3;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gov-graph-edge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid #e4e9e6;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.gov-graph-edge-row.highlighted {
+  border-color: #08704f;
+  background: #f4faf7;
+}
+
+/* Ontology 权限矩阵 */
+.gov-matrix-table th,
+.gov-matrix-table td {
+  vertical-align: middle;
+}
+
+.gov-matrix-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.gov-matrix-badge.allow {
+  background: #ecfdf3;
+  color: #065e42;
+  border-color: #abefc6;
+  cursor: default;
+}
+
+.gov-matrix-badge.redact {
+  background: #fff7e5;
+  color: #805500;
+  border-color: #f4e9ce;
+}
+
+.gov-matrix-badge.deny {
+  background: #fef3f2;
+  color: #b42318;
+  border-color: #fecdca;
+}
+
+/* Ontology 血缘卡片拓扑联动 */
+.gov-lineage-node.is-related {
+  border-color: #08704f;
+  background: #f2f9f5;
+}
+
+.gov-lineage-node.is-dimmed {
+  opacity: 0.48;
+}
+
+/* Harness 6 阶段管道图与规则解读 */
+.gov-pipeline {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(150px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.gov-pipeline-step {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f8faf9;
+  padding: 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.gov-pipeline-step:hover {
+  border-color: var(--green);
+  background: #f4faf7;
+}
+
+.gov-pipeline-step.active {
+  border-color: var(--brand);
+  background: #dceee5;
+}
+
+.gov-pipeline-step.has-deny {
+  border-color: #fecdca;
+}
+
+.gov-pipeline-step.active.has-deny {
+  border-color: #b42318;
+  background: #fef3f2;
+}
+
+.gov-pipeline-index {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.gov-pipeline-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+
+.gov-rule-human {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f8faf9;
+  border: 1px solid #e4e9e6;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Harness 治理闭环与灰度条 */
+.gov-flow-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 16px;
+}
+
+.gov-flow-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gov-flow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gov-canary-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e4e9e6;
+  overflow: hidden;
+}
+
+.gov-canary-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #08704f;
+  transition: width 0.2s ease;
+}
+
+.gov-quota-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.gov-quota-item {
+  border: 1px solid #edf0ee;
+  border-radius: 8px;
+  background: #f8faf9;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+/* Harness 轨迹并排回放对比 */
+.gov-replay-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8faf9;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.gov-replay-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gov-replay-card.matched {
+  border-color: #d8e5de;
+}
+
+.gov-replay-card.changed {
+  border-color: #f4e9ce;
+  background: #fffcf4;
+}
+
+.gov-replay-card.blocked {
+  border-color: #fecdca;
+  background: #fef8f7;
+}
+
+.gov-replay-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gov-replay-col {
+  border: 1px solid #e4e9e6;
+  border-radius: 8px;
+  background: #f8faf9;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Ontology 真连线 ER 画布与设计解说 */
+.gov-er-interfaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gov-er-interface-node {
+  border: 1px dashed #2456a6;
+  border-radius: 8px;
+  background: #eff5fc;
+  color: #2456a6;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+
+.gov-er-stage {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid #dbe4de;
+  border-radius: 10px;
+  background: #fff;
+  padding: 18px;
+}
+
+.gov-er-canvas {
+  position: relative;
+  margin: 0 auto;
+}
+
+.gov-er-layer-title {
+  position: absolute;
+  top: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e4e9e6;
+}
+
+.gov-er-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.gov-er-entity-layer {
+  position: relative;
+  z-index: 1;
+}
+
+.gov-er-entity-layer .gov-graph-card {
+  position: absolute;
+  width: 244px;
+  box-sizing: border-box;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.gov-lineage-empty {
+  border: 1px dashed #d6dfd9;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  padding: 18px 10px;
+}
+
+.gov-er-props {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid #edf0ee;
+  border-bottom: 1px solid #edf0ee;
+  padding: 6px 0;
+  margin: 2px 0;
+}
+
+.gov-er-prop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.gov-er-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid #d9e5f5;
+  background: #eff5fc;
+  color: #2456a6;
+}
+
+.gov-er-badge.secret {
+  border-color: #fecdca;
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.gov-er-badge.temporal {
+  border-color: #f4e9ce;
+  background: #fff7e5;
+  color: #805500;
+}
+
+.gov-er-link-label {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #ccddd2;
+  background: #fff;
+  color: var(--ink);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gov-er-link-label:hover,
+.gov-er-link-label.active {
+  border-color: #08704f;
+  background: #dceee5;
+  color: #075d45;
+  font-weight: 600;
+}
+
+.gov-design-inspector {
+  border: 1px solid #ccddd2;
+  border-radius: 10px;
+  background: #fff;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Harness 执行蓝图与双配置对比 */
+.gov-blueprint-summary {
+  padding: 12px 14px;
+  border: 1px solid #ccddd2;
+  border-radius: 10px;
+  background: #f4faf7;
+  color: #075d45;
+  font-size: 13px;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.gov-blueprint-frame {
+  border: 1px dashed #8cb5a2;
+  border-radius: 12px;
+  background: #f8faf9;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gov-blueprint-guards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gov-blueprint-guard {
+  border: 1px solid #dce3de;
+  border-radius: 999px;
+  background: #fff;
+  padding: 5px 12px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gov-blueprint-stages-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.gov-blueprint-stages {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(168px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.gov-blueprint-stage {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gov-blueprint-stage.has-rules {
+  border-color: #8cb5a2;
+  background: #f9fcfa;
+}
+
+.gov-blueprint-stage.is-empty {
+  border-style: dashed;
+  border-color: #dce3de;
+  background: #fbfcfb;
+}
+
+.gov-blueprint-rule {
+  border: 1px solid #e4e9e6;
+  border-radius: 8px;
+  background: #fbfcfb;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.gov-blueprint-bottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gov-sandbox-box {
+  border: 1px solid #d9e5f5;
+  border-radius: 10px;
+  background: #f5f8fd;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gov-compare-table th,
+.gov-compare-table td {
+  vertical-align: middle;
+}
+
 @media (max-width: 960px) {
   .gov-split,
-  .gov-diff-grid {
+  .gov-diff-grid,
+  .gov-flow-strip,
+  .gov-quota-grid,
+  .gov-blueprint-bottom {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .gov-flow-arrow {
+    display: none;
   }
 }
 
@@ -322,8 +941,12 @@ dialog.gov-manifest-drawer {
   .gov-rule-row .actions {
     justify-content: flex-start;
   }
-  .gov-lineage-canvas {
+  .gov-lineage-canvas,
+  .gov-er-stage {
     padding: 14px;
+  }
+  .gov-replay-cols {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -37,8 +37,9 @@ export default function SandboxPage(props: ScreenProps) {
         <thead><tr><th>作业编号</th><th>Profile</th><th>关联 Run</th><th>启动时点</th><th>耗时</th><th>退出码</th><th>清理状态</th></tr></thead>
         <tbody>{jobs.data.length === 0 && <EmptyRow columns={7} />}
           {jobs.data.map(job => <tr key={job.job_id}>
-            <td>{job.job_id}</td><td>{profiles.data?.find(p => p.sandbox_profile_id === job.sandbox_profile_id)?.code ?? job.sandbox_profile_id}</td>
-            <td>{job.run_id}</td><td>{new Date(job.started_at).toLocaleString()}</td>
+            <td title={job.job_id}>作业 #{job.job_id.slice(0, 8)}</td>
+            <td>{profiles.data?.find(p => p.sandbox_profile_id === job.sandbox_profile_id)?.code ?? `沙箱 #${job.sandbox_profile_id.slice(0, 8)}`}</td>
+            <td title={job.run_id}>任务 #{job.run_id.slice(0, 8)}</td><td>{new Date(job.started_at).toLocaleString()}</td>
             <td>{job.finished_at === null ? "—" : `${Date.parse(job.finished_at) - Date.parse(job.started_at)} ms`}</td>
             <td>{job.exit_code ?? "—"}</td><td><Pill value={job.cleanup_status} /></td>
           </tr>)}</tbody>

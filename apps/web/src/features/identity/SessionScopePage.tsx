@@ -6,6 +6,7 @@ import type {
 } from "@senly/contracts/core";
 import { ApiClient, ApiError } from "../../lib/api";
 import { ErrorPanel } from "../../components/States";
+import { membershipName } from "../../app/context";
 
 export function SessionScopePage({
   api,
@@ -141,7 +142,7 @@ export function SessionScopePage({
                 <option value="">请选择组织</option>
                 {organizations.map((id) => (
                   <option key={id} value={id}>
-                    {id}
+                    {membershipName(session, id)}
                   </option>
                 ))}
               </select>

@@ -5,8 +5,10 @@ import type { ObjectTypeDefinition, SecurityMarkingRule,
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
+import { ApiError } from "../../lib/api";
 import { ontologyPath, ontologyValidator, readOntologyList } from "./governance-api";
 import { GovernanceDialog, GovernanceEmpty } from "./governance-shared";
+import { SecurityPermissionMatrix } from "./ontology-visuals";
 
 const validateType = ontologyValidator<ObjectTypeDefinition>("ObjectTypeDefinition");
 const validateMarking = ontologyValidator<SecurityMarkingRule>("SecurityMarkingRule");
@@ -88,7 +90,15 @@ export function SecurityMarkingsPage(props: ScreenProps) {
   if (error) return <ErrorPanel error={error} />;
   if (!rules.data || !objects.data) return <StatusPanel state="loading" />;
   return <>
-    <div className="gov-split">
+    {target && <SecurityPermissionMatrix
+      object={target}
+      rules={rules.data}
+      personas={personas}
+      selectedPersona={persona}
+      onSelectPersona={setPersona}
+      onSelectRule={(rule) => setEditing(rule)}
+    />}
+    <div className="gov-split section-space">
       <section className="panel">
         <div className="panel-head panel-pad" style={{ marginBottom: 0 }}>
           <h2>SecurityMarking 规则矩阵</h2>
@@ -98,7 +108,8 @@ export function SecurityMarkingsPage(props: ScreenProps) {
         <div className="table-wrap"><table>
           <thead><tr><th>标记</th><th>目标作用域</th><th>级别</th><th>授权条件</th><th>越权处理策略</th></tr></thead>
           <tbody>{rules.data.map((item) => <tr key={item.marking_id}>
-            <td><button type="button" className="table-record" onClick={() => setEditing(item)}>{item.marking_id}</button></td>
+            <td><button type="button" className="table-record" title={item.marking_id} onClick={() => setEditing(item)}>
+              标记 · {item.target_ref}</button></td>
             <td><code>{item.target_ref}</code></td><td>{item.target_scope}</td><td>{item.allowed_roles.join(", ")}</td>
             <td><span className={`pill ${item.deny_policy === "REDACT_FIELD" ? "amber" : "red"}`}>{item.deny_policy}</span></td>
           </tr>)}</tbody>
@@ -117,7 +128,10 @@ export function SecurityMarkingsPage(props: ScreenProps) {
             {personas.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
           </select></label>
           {simulation.isLoading && <StatusPanel state="loading" />}
-          {simulation.error && <ErrorPanel error={simulation.error} />}
+          {simulation.error instanceof ApiError && simulation.error.status === 403
+            && simulation.error.envelope.code === "ONTOLOGY_SCOPE_DENIED"
+            ? <p role="status" className="gov-callout-warn">试算结果：当前模拟岗位无权读取此对象或关系。</p>
+            : simulation.error && <ErrorPanel error={simulation.error} />}
           {simulation.data && <>
             <div className="section-space">
               <h3>可见字段（{simulation.data.visible_fields.length}/{target.properties.length}）</h3>

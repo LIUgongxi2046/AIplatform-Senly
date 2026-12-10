@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey } from "../../app/context";
 import {
   FormScreen,
   StatusPanel,
@@ -115,7 +115,7 @@ export function HrApplicationPage({ context, api }: ScreenProps) {
       ],
     },
     { name: "申请人", value: applicant },
-    { name: "组织", value: context.organization_id },
+    { name: "组织", value: organizationName(context) },
     { name: "申请用途", value: String(values["申请用途"] ?? "") },
     { name: "适用制度", value: String(values["适用制度"] ?? "") },
     {
@@ -213,7 +213,7 @@ export function HrApplicationPage({ context, api }: ScreenProps) {
         </p>
       )}
       <p className="caption">
-        当前组织 {context.organization_id}；申请提交后由原人事流程维护处理状态。
+        当前组织 {organizationName(context)}；申请提交后由原人事流程维护处理状态。
       </p>
     </>
   );

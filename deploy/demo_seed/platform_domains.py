@@ -5,13 +5,61 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import text
+from senly.assets.definitions import starter_files
+from senly.assets.records import AssetMetadata
+from senly.metering.models import HistoricalAttribution
+from sqlalchemy import Connection, text
 
 from .common import DemoSeedContext, count_rows, det_uuid, set_rls, set_run_rls
+
+DEMO_API_OPERATIONS = (
+    ("inventory/exceptions", "listInventoryExceptions", "库存异常"),
+    ("inventory/exceptions/summary", "summarizeInventoryExceptions", "库存异常概览"),
+    ("opportunities/scenes", "listScenes", "业务场景"),
+    ("training/courses", "listTrainingCourses", "培训课程"),
+    ("support/tickets", "listSupportTickets", "客服工单"),
+    ("pharmacy/tasks", "listPharmacyTasks", "药事任务"),
+    ("suppliers/profiles", "listSupplierProfiles", "供应商档案"),
+    ("suppliers/materials", "listSupplierMaterials", "供应商材料"),
+    ("membership/campaigns", "listMembershipCampaigns", "会员活动"),
+    ("recall/notices", "listRecallNotices", "召回通知"),
+    ("followup/tasks", "listFollowupTasks", "随访任务"),
+    ("replenishment/plans", "listReplenishmentPlans", "补货计划"),
+)
 
 
 def _sha256_text(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def register_demo_budget_adjustment(
+    conn: Connection, env: UUID, org: UUID, idx: int, reviewer: UUID,
+) -> None:
+    scope = det_uuid(org, "demo-budget-scope", idx)
+    adjustment = det_uuid(org, "demo-budget-adjustment", idx)
+    params = {
+        "env": env, "org": org, "scope": scope, "adjustment": adjustment, "reviewer": reviewer,
+    }
+    conn.execute(text("""
+        INSERT INTO metering.budget_adjustment (
+            environment_id,organization_id,adjustment_id,scope_id,expected_scope_version,
+            requested_limit_amount,currency,valid_from,valid_until,reason,evidence_refs,
+            state,created_by,created_at,updated_at,reviewed_by,reviewed_at,approval_ref,
+            review_reason,review_evidence_refs
+        ) SELECT environment_id,organization_id,:adjustment,scope_id,version,limit_amount,
+            currency,valid_from,valid_until,'SIMULATED 部门预算登记',
+            jsonb_build_array(approval_ref),
+            'Approved',created_by,created_at,updated_at,:reviewer,updated_at,approval_ref,
+            'SIMULATED 部门预算复核',jsonb_build_array(approval_ref)
+          FROM metering.budget_scope WHERE environment_id=:env AND organization_id=:org
+            AND scope_id=:scope AND latest_adjustment_ref IS NULL
+    """), params)
+    conn.execute(text("""
+        UPDATE metering.budget_scope SET latest_adjustment_ref=:adjustment,
+            approved_by=:reviewer, approved_at=updated_at, version=version+1
+        WHERE environment_id=:env AND organization_id=:org AND scope_id=:scope
+          AND latest_adjustment_ref IS NULL
+    """), params)
 
 
 def _seed_assets(ctx: DemoSeedContext, now: datetime) -> dict[str, list[UUID]]:
@@ -62,6 +110,13 @@ def _seed_assets(ctx: DemoSeedContext, now: datetime) -> dict[str, list[UUID]]:
             aid = det_uuid(org, "demo-asset-id", idx)
             rid = det_uuid(org, "demo-asset-rev", idx)
             if kind == "SKILL":
+                name = f"医药零售演示技能 #{idx + 1:02d}"
+                profile_id = conn.execute(text(
+                    "SELECT asset_id FROM assets.revision WHERE environment_id=:env "
+                    "AND organization_id=:org AND kind='CONTEXT_PROFILE' AND status='Published' "
+                    "ORDER BY created_at, asset_id LIMIT 1"
+                ), {"env": env, "org": org}).scalar_one()
+                files = starter_files(aid, name, ctx.purpose, "1")
                 content_obj: dict[str, Any] = {
                     "purpose": ctx.purpose,
                     "allowed_roles": [str(det_uuid(org, "SIMULATED-agent-skill-role"))],
@@ -75,25 +130,16 @@ def _seed_assets(ctx: DemoSeedContext, now: datetime) -> dict[str, list[UUID]]:
                     "completion_rule": str(det_uuid(org, "demo-skill-comp", idx)),
                     "exception_rule_ref": str(det_uuid(org, "demo-skill-exc", idx)),
                     "output_template_ref": str(det_uuid(org, "demo-skill-tpl", idx)),
-                    "context_profile_ref": str(det_uuid(org, "demo-skill-ctx", idx)),
+                    "context_profile_ref": str(profile_id),
                     "required_permissions": ["context_profile.read"],
                     "tool_versions": [],
                     "model_versions": [],
                     "knowledge_manifest": None,
-                    "supporting_files": [
-                        {
-                            "path": "SKILL.md",
-                            "media_type": "text/markdown",
-                            "content": (
-                                f"# 医药零售演示技能 #{idx + 1:02d}\n\n"
-                                "用于 SIMULATED 全域功能演示。"
-                            ),
-                        }
-                    ],
+                    "supporting_files": [str(file.resource_id) for file in files],
                     "business_evidence_refs": [],
                     "sample_refs": [],
                 }
-                schema_ref = "urn:senly:lld:capabilities:1.0.0#/$defs/SkillDefinition"
+                schema_ref = "urn:senly:lld:assets:1.0.0#/$defs/SkillDefinition"
             else:
                 content_obj = {
                     "kind": "SEPARATION_POLICY",
@@ -158,6 +204,20 @@ def _seed_assets(ctx: DemoSeedContext, now: datetime) -> dict[str, list[UUID]]:
                     "actor": actor,
                 },
             )
+            if kind == "SKILL":
+                metadata = AssetMetadata(name=name, owner_id=actor, import_ref=None,
+                                         files=files, template=None, result=None)
+                conn.execute(text("""
+                    INSERT INTO assets.decision (
+                        environment_id, organization_id, decision_id, asset_revision_id,
+                        operation, actor_id, expected_version, reason, evidence_refs,
+                        dependency_versions, details, created_at
+                    ) VALUES (:env, :org, :id, :rid, 'asset_revision.review', :actor, 1,
+                        '资产登记元数据', '[]', '[]', :details, :now) ON CONFLICT DO NOTHING
+                """), {
+                    "env": env, "org": org, "id": det_uuid(org, "demo-asset-metadata", idx),
+                    "rid": rid, "actor": actor, "details": metadata.model_dump_json(), "now": now,
+                })
             conn.execute(
                 text(
                     """
@@ -369,7 +429,11 @@ def _seed_model_gateway_and_metering(ctx: DemoSeedContext, now: datetime) -> lis
                 "input_limits_ref": str(det_uuid(org, "demo-model-ilim", idx)),
                 "usage_schema_ref": str(det_uuid(org, "demo-model-usg", idx)),
                 "output_limits_ref": str(det_uuid(org, "demo-model-olim", idx)),
+                "usage_mapping_ref": str(det_uuid(org, "demo-model-umap", idx)),
+                "retention_policy_id": str(ctx.retention_policy_id),
+                "service_objective_ref": str(det_uuid(org, "demo-model-slo", idx)),
             }
+            ver_ref = str(det_uuid(org, "demo-model-ver", idx))
             doc = {
                 "environment_id": str(env),
                 "organization_id": str(org),
@@ -382,6 +446,20 @@ def _seed_model_gateway_and_metering(ctx: DemoSeedContext, now: datetime) -> lis
                 "exit_plan": None,
                 "created_at": now.isoformat(),
                 "created_by": str(actor),
+                "updated_at": now.isoformat(),
+                "verification_ref": ver_ref,
+                "verification_state": "Passed",
+                "verification_revision": "1",
+                "impact_snapshot_ref": None,
+                "last_access_request_ref": None,
+                "active_configuration": {
+                    "revision": "1",
+                    "definition": defn,
+                    "activated_at": now.isoformat(),
+                    "activated_by": str(actor),
+                    "policy_version": "1",
+                    "verification_ref": ver_ref,
+                },
                 "definition": defn,
             }
             inserted = conn.execute(
@@ -500,6 +578,9 @@ def _seed_model_gateway_and_metering(ctx: DemoSeedContext, now: datetime) -> lis
                         "now": now,
                     },
                 )
+                register_demo_budget_adjustment(
+                    conn, env, org, idx, ctx.preview_principals["senly.super"]
+                )
                 pv = det_uuid(org, "demo-pricing", idx)
                 conn.execute(
                     text(
@@ -518,6 +599,9 @@ def _seed_model_gateway_and_metering(ctx: DemoSeedContext, now: datetime) -> lis
                             {
                                 "currency": "CNY",
                                 "rounding": "ROUND_HALF_EVEN",
+                                "pricing_version": str(pv),
+                                "source_version": "1",
+                                "usage_mapping_ref": str(det_uuid(org, "demo-pricing-map", idx)),
                                 "source_ref": str(det_uuid(org, "demo-pricing-src", idx)),
                                 "rates": [
                                     {
@@ -551,15 +635,15 @@ def _seed_catalog(
 
     catalog_specs = [
         ("门店日常巡检助手", "门店运营", "Workflow"),
-        ("处方药安全核对智能体", "药事合规", "Agent"),
+        ("处方药安全核对智能体", "药事合规", "CodeAgent"),
         ("近效期商品促销建议", "商品运营", "Workflow"),
         ("供应商GSP材料预审", "采购质量", "Workflow"),
-        ("慢病会员季度回访助手", "会员运营", "Agent"),
-        ("全渠道客服工单速查", "客户服务", "Agent"),
+        ("慢病会员季度回访助手", "会员运营", "Chatflow"),
+        ("全渠道客服工单速查", "客户服务", "Chatflow"),
         ("冷链超温应急处置流", "质量合规", "Workflow"),
         ("医保对账差异核查助手", "财务稽核", "Workflow"),
         ("质量召回批次追踪应用", "质量合规", "Workflow"),
-        ("门店新员工培训练习助手", "人才培训", "Agent"),
+        ("门店新员工培训练习助手", "人才培训", "Chatflow"),
         ("区域新品铺货成效看板", "经营分析", "Workflow"),
     ]
     model_ref = str(model_ids[0]) if model_ids else str(det_uuid(org, "demo-model", 0))
@@ -856,9 +940,12 @@ def _seed_runtime_and_quality(
                     "rid": rid,
                     "sid": sid,
                     "sstatus": "Succeeded" if status == "Succeeded" else "Ready",
-                    "rref": res_ref,
+                    "rref": res_ref if status == "Succeeded" else None,
                 },
             )
+            run_steps.append((rid, sid))
+            if status != "Succeeded":
+                continue
             conn.execute(
                 text(
                     """
@@ -866,7 +953,7 @@ def _seed_runtime_and_quality(
                         environment_id, organization_id, run_id, result_ref, resource_type,
                         object_id, version, schema_id, schema_version, content, created_at
                     ) VALUES (
-                        :env, :org, :rid, :rref, 'step', :sid, 1,
+                        :env, :org, :rid, :rref, 'step_output', :sid, 1,
                         'urn:senly:lld:runtime:1.0.0#/$defs/StepResult', '1.0.0', :content, :now
                     ) ON CONFLICT DO NOTHING
                     """
@@ -881,14 +968,14 @@ def _seed_runtime_and_quality(
                         {
                             "error": None,
                             "run_id": str(rid),
-                            "status": "Ready",
+                            "status": "Succeeded",
                             "step_id": str(sid),
                             "version": "1",
                             "blockers": [],
                             "node_key": "compute",
                             "result_ref": None,
                             "started_at": None,
-                            "finished_at": None,
+                            "finished_at": now.isoformat(),
                             "activation_no": 0,
                             "environment_id": str(env),
                             "schema_version": "1.0.0",
@@ -898,7 +985,6 @@ def _seed_runtime_and_quality(
                     "now": now,
                 },
             )
-            run_steps.append((rid, sid))
 
         set_rls(conn, env, org)
         if count_rows(conn, "runtime", "wait", env, org, uuid_cols=True) < 12:
@@ -1028,7 +1114,22 @@ def _seed_runtime_and_quality(
             or ctx.pricing_version
         )
         if count_rows(conn, "metering", "run_account", env, org, uuid_cols=True) < 12:
-            mid = model_ids[0] if model_ids else det_uuid(org, "demo-model", 0)
+            model = conn.execute(text("""
+                SELECT model_id, configuration_ref, definition FROM model_gateway.model_revision
+                WHERE environment_id=:env AND organization_id=:org AND revision=1
+                  AND lower(definition->>'provider') IN (
+                      'senly-simulated', 'simulated-model-directory'
+                  )
+                ORDER BY model_id LIMIT 1
+            """), {"env": env, "org": org}).mappings().one()
+            mid = model["model_id"]
+            definition = model["definition"]
+            configuration = {
+                "configuration_ref": str(model["configuration_ref"]),
+                "credential_version": str(det_uuid(org, "demo-credential-version", 0)),
+                **{key: definition[key]
+                   for key in ("provider", "endpoint_ref", "region", "credential_ref")},
+            }
             for idx, (rid, sid) in enumerate(run_steps[:12]):
                 set_run_rls(conn, env, org, rid)
                 conn.execute(
@@ -1047,7 +1148,14 @@ def _seed_runtime_and_quality(
                         "org": org,
                         "rid": rid,
                         "bsid": active_budget_scope,
-                        "attr": json.dumps({"source_ref": str(det_uuid(org, "attr", idx))}),
+                        "attr": HistoricalAttribution(
+                            organization_snapshot_ref=org, initiator_id=actor,
+                            principal_kind="EMPLOYEE",
+                            membership_id=None, position_id=None, department_id=None,
+                            responsible_employee_id=None, cost_center_id=None,
+                            source_ref=det_uuid(org, "attr", idx), source_version="1",
+                            captured_at=now,
+                        ).model_dump_json(),
                         "now": now,
                     },
                 )
@@ -1065,8 +1173,8 @@ def _seed_runtime_and_quality(
                             raw_usage_ref, usage_version, version, created_at, sending_at
                         ) VALUES (
                             :env, :org, :cid, :rid, :sid, :ikey, :rhash, NULL, :actor,
-                            :actor, :mid, 1, 'senly-simulated-v1', :pv, :tid, :spid,
-                            '{}'::jsonb, :prid, 'Sent', 'Reconciled', 420, 180, 'request',
+                            :actor, :mid, 1, :model_version, :pv, :tid, :spid,
+                            :configuration, :prid, 'Sent', 'Known', 420, 180, 'token',
                             0.01, 'CNY', :ruref, 1, 1, :now, :now
                         ) ON CONFLICT DO NOTHING
                         """
@@ -1082,6 +1190,8 @@ def _seed_runtime_and_quality(
                         "actor": actor,
                         "mid": mid,
                         "pv": active_pricing_version,
+                        "configuration": json.dumps(configuration),
+                        "model_version": definition["model_version"],
                         "tid": det_uuid(org, "demo-trace", idx),
                         "spid": det_uuid(org, "demo-span", idx),
                         "prid": f"SIM-REQ-{idx + 1:04d}",
@@ -1089,6 +1199,11 @@ def _seed_runtime_and_quality(
                         "now": now,
                     },
                 )
+                conn.execute(text("""
+                    INSERT INTO metering.reservation (environment_id, organization_id, call_id,
+                        scope_id, amount, status, version)
+                    VALUES (:env, :org, :call, :scope, 0.01, 'Settled', 1) ON CONFLICT DO NOTHING
+                """), {"env": env, "org": org, "call": call_id, "scope": active_budget_scope})
                 conn.execute(
                     text(
                         """
@@ -1111,7 +1226,16 @@ def _seed_runtime_and_quality(
                         "rhash": _sha256_text(f"usage-{idx}"),
                         "eref": det_uuid(org, "demo-usage-evi", idx),
                         "actor": actor,
-                        "doc": json.dumps({"input_units": 420, "output_units": 180}),
+                        "doc": json.dumps({"evidence": {"native_usage": [
+                            {"category": category, "source_field": field, "quantity": quantity,
+                             "native_unit": "token", "state": "Known", "included_in": [],
+                             "reason": None, "accounting_role": "INDEPENDENT",
+                             "evidence_ref": str(det_uuid(org, "demo-usage-evi", idx))}
+                            for category, field, quantity in (
+                                ("INPUT", "prompt_tokens", "420"),
+                                ("OUTPUT", "completion_tokens", "180"),
+                            )
+                        ]}}),
                         "now": now,
                     },
                 )
@@ -1131,6 +1255,10 @@ def _seed_runtime_and_quality(
         )
     for subj in ("senly.governance", "senly.super", "senly.developer", "senly.employee"):
         ctx.grant_resources(subj, run_perms)
+    generated_runs = {det_uuid(org, "demo-runtime-run", idx) for idx in range(14)}
+    ctx.grant_resources(
+        "senly.developer", [(sid, "result.read") for rid, sid in run_steps if rid in generated_runs]
+    )
 
     return run_steps, eval_ids
 
@@ -1688,7 +1816,7 @@ def _seed_tooling_and_integration(
             count_rows(conn, "tooling", "api_registry", ctx.environment_id, ctx.organization_id)
             < 12
         ):
-            for idx in range(12):
+            for idx, (path, operation_id, label) in enumerate(DEMO_API_OPERATIONS):
                 aid = f"API-DEMO-{idx + 1:04d}"
                 conn.execute(
                     text(
@@ -1701,9 +1829,9 @@ def _seed_tooling_and_integration(
                             description, api_environment
                         ) VALUES (
                             :env, :org, :aid, 1, :now, :actor, :now, :name, '业务集成',
-                            'Outbound', '门店运营项目', 'ERP', 'GET', :path, :op_id,
-                            'v1', '已发布', :oname, '当前组织', 'SIMULATED 演示接口登记',
-                            'SIMULATED'
+                            'Platform', '门店运营项目', 'Senly', 'GET', :path, :op_id,
+                            'v1', 'Published', :oname, '当前组织', 'SIMULATED 演示接口登记',
+                            '测试环境'
                         ) ON CONFLICT DO NOTHING
                         """
                     ),
@@ -1713,9 +1841,9 @@ def _seed_tooling_and_integration(
                         "aid": aid,
                         "now": now,
                         "actor": actor,
-                        "name": f"门店运营演示接口 #{idx + 1:02d}",
-                        "path": f"/api/v1/demo-source/items/{idx + 1:02d}",
-                        "op_id": f"demoSourceOp{idx + 1:02d}",
+                        "name": label,
+                        "path": f"/api/v1/{path}",
+                        "op_id": operation_id,
                         "oname": ctx.primary_actor_name,
                     },
                 )
@@ -1743,17 +1871,16 @@ def _seed_tooling_and_integration(
             tids = (
                 conn.execute(
                     text(
-                        "SELECT tool_id FROM tooling.tool "
+                        "SELECT tool_id, protocol FROM tooling.tool "
                         "WHERE environment_id = :env AND organization_id = :org LIMIT 14"
                     ),
                     {"env": env, "org": org},
                 )
-                .scalars()
                 .all()
             )
             if tids:
                 for idx in range(12):
-                    tid = tids[idx % len(tids)]
+                    tid, protocol = tids[idx % len(tids)]
                     conn.execute(
                         text(
                             """
@@ -1765,7 +1892,7 @@ def _seed_tooling_and_integration(
                                 confirmation_ref, verification_case, actor_id, actor_name,
                                 created_at, executed_at, duration_ms
                             ) VALUES (
-                                :env, :org, :cid, :tid, 'Execute', 'Allow',
+                                :env, :org, :cid, :tid, :protocol, 'Allow',
                                 '符合只读工具准入策略', 'Succeeded', 200, :fp, 'v1', 1,
                                 :ikey, '{"sample": true}'::jsonb, '{"ok": true}'::jsonb,
                                 false, false, NULL, NULL, :actor, :oname, :now, :now, 42
@@ -1775,7 +1902,8 @@ def _seed_tooling_and_integration(
                         {
                             "env": env,
                             "org": org,
-                            "cid": f"CALL-DEMO-{idx + 1:04d}",
+                            "cid": str(det_uuid(ctx.organization_id, "demo-tool-call", idx)),
+                            "protocol": protocol,
                             "tid": tid,
                             "fp": _sha256_text(f"call-{idx}"),
                             "ikey": f"demo-call-ikey-{idx}",
@@ -1900,7 +2028,7 @@ def _seed_tooling_and_integration(
                             credential_ref, reason, history, created_at, updated_at
                         ) VALUES (
                             :env, :org, :gid, :aid, '门店运营项目', '智能体平台',
-                            'SIMULATED', '只读查询', 120, 500.00, :exp, 'Approved',
+                            '测试环境', '只读查询', 120, 500.00, :exp, 'Granted',
                             :actor, :actor, :cred, '演示数据访问授权', '[]'::jsonb, :now, :now
                         ) ON CONFLICT DO NOTHING
                         """
@@ -1908,7 +2036,7 @@ def _seed_tooling_and_integration(
                     {
                         "env": env,
                         "org": org,
-                        "gid": f"GRANT-DEMO-{idx + 1:04d}",
+                        "gid": str(det_uuid(ctx.organization_id, "demo-api-grant", idx)),
                         "aid": aid,
                         "exp": date(2027, 12, 31),
                         "actor": ctx.primary_actor_name,
@@ -2180,8 +2308,10 @@ def _seed_semantics_data_cases_identity_desktop_context_personal(
                         "sid": sid,
                         "fdefs": json.dumps(
                             [
-                                {"name": "record_id", "type": "string", "nullable": False},
-                                {"name": "store_id", "type": "string", "nullable": False},
+                                {"name": "record_id", "type": "string", "required": True,
+                                 "description": "记录编号"},
+                                {"name": "store_id", "type": "string", "required": True,
+                                 "description": "门店编号"},
                             ]
                         ),
                         "now": now,
@@ -2410,7 +2540,11 @@ def _seed_semantics_data_cases_identity_desktop_context_personal(
                             else None
                         ),
                         "deadline": now + timedelta(days=7),
-                        "rcpt_ref": f"RCPT-CASE-{idx + 1:04d}" if status == "Completed" else None,
+                        "rcpt_ref": (
+                            det_uuid(org, "demo-case-work-rcpt", idx)
+                            if status == "Completed"
+                            else None
+                        ),
                     },
                 )
                 conn.execute(
@@ -2491,7 +2625,7 @@ def _seed_semantics_data_cases_identity_desktop_context_personal(
                         ) VALUES (
                             :env, :org, :dsid, 1, :now, :pid, :now, :dev_id, :pid,
                             :ossid, :pid, :org, :state, :now, :ended_at, '[]'::jsonb,
-                            NULL, :ret_id, 'ERP 门店工作台', NULL, NULL, NULL,
+                            NULL, :ret_id, :application, NULL, NULL, NULL,
                             NULL, NULL, NULL, NULL
                         ) ON CONFLICT DO NOTHING
                         """
@@ -2500,6 +2634,7 @@ def _seed_semantics_data_cases_identity_desktop_context_personal(
                         "env": str(env),
                         "org": str(org),
                         "dsid": str(det_uuid(org, "demo-desk-sess", idx)),
+                        "application": str(det_uuid(org, "demo-desk-erp-application")),
                         "now": now,
                         "pid": str(pid),
                         "dev_id": str(det_uuid(org, "demo-desk-dev", idx)),
@@ -2589,7 +2724,7 @@ def _seed_semantics_data_cases_identity_desktop_context_personal(
                         ) VALUES (
                             :env, :org, :cgid, 1, :now, :pid, :now, :dsid, :pid,
                             '["screen_capture", "voice_transcript"]'::jsonb,
-                            '["ERP 门店补货"]'::jsonb, :purpose, :exp, :org,
+                            :targets, :purpose, :exp, :org,
                             'SIMULATED-local', :ret_id, :state, NULL, NULL, NULL
                         ) ON CONFLICT DO NOTHING
                         """
@@ -2598,6 +2733,7 @@ def _seed_semantics_data_cases_identity_desktop_context_personal(
                         "env": str(env),
                         "org": str(org),
                         "cgid": str(det_uuid(org, "demo-ctx-grant", idx)),
+                        "targets": json.dumps([str(det_uuid(org, "demo-ctx-target", idx % 10))]),
                         "now": now,
                         "pid": str(pid),
                         "dsid": str(det_uuid(org, "demo-desk-sess", idx % 10)),

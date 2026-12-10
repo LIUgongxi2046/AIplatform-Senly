@@ -129,7 +129,9 @@ class PostgresIdentityStore:
         for membership in record.memberships:
             connection.execute(
                 insert(self.membership).values(
-                    **membership.model_dump(exclude_unset=True, exclude_none=True),
+                    **membership.model_dump(
+                        exclude={"organization_name"}, exclude_unset=True, exclude_none=True,
+                    ),
                     principal_id=principal_id,
                 )
             )

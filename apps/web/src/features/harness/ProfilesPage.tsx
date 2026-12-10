@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type {
-  HarnessProfilePatchInput, HarnessProfileRevision, SandboxProfileDefinition,
+  HarnessProfilePatchInput, HarnessProfileRevision, HookPolicyDefinition, SandboxProfileDefinition,
 } from "@senly/contracts/governance-upgrade-v1.8.0";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { fullFormats } from "ajv-formats/dist/formats.js";
@@ -9,8 +9,15 @@ import type { ScreenProps } from "../../app/SenlyApplication";
 import { resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { ApiError } from "../../lib/api";
+import { arrayValidator } from "../../lib/schema";
 import { base, useHarnessList, useHarnessPatch, useHarnessWrite } from "./data";
 import { Metric, Pill } from "./elements";
+import { MOUNT_POINT_ORDER, ProfileGovernanceFlow } from "./harness-visuals";
+
+const validateHooks = arrayValidator<HookPolicyDefinition>(
+  "urn:senly:lld:governance-upgrade:1.8.0",
+  ["HookPolicyDefinition"],
+);
 
 interface OfflineEvaluationOption {
   evaluation_id: string;
@@ -118,6 +125,18 @@ type Edit = Partial<Record<Editable, string>>;
 export default function ProfilesPage(props: ScreenProps) {
   const profiles = useHarnessList<HarnessProfileRevision>(props, "profiles", "HarnessProfileRevision");
   const sandboxes = useHarnessList<SandboxProfileDefinition>(props, "sandboxes", "SandboxProfileDefinition");
+  const allHooks = useQuery({
+    enabled: props.workbench !== "employee" && Boolean(profiles.data),
+    queryKey: resourceKey(props.context, "harness-all-hooks"),
+    queryFn: async ({ signal }) => {
+      const lists = await Promise.all(
+        MOUNT_POINT_ORDER.map((point) =>
+          props.api.read(`${base}/hooks?mount_point=${point}`, validateHooks, signal),
+        ),
+      );
+      return lists.flat();
+    },
+  });
   const [selected, setSelected] = useState(props.params.get("record"));
   const items = profiles.data ?? [];
   const profile = items.find(item => item.profile_id === selected) ?? items[0];
@@ -127,6 +146,7 @@ export default function ProfilesPage(props: ScreenProps) {
   if (profiles.isPending || sandboxes.isPending) return <StatusPanel state="loading" />;
   if (!profile) return <StatusPanel state="empty" title="当前组织没有 Harness Profile" />;
   const passed = items.filter(item => item.offline_gate_status === "Passed").length;
+  const activeSandbox = sandboxes.data?.find(item => item.sandbox_profile_id === profile.sandbox_profile_id);
 
   return <>
     <div className="metric-grid">
@@ -138,6 +158,14 @@ export default function ProfilesPage(props: ScreenProps) {
         detail={`无进展 ${profile.no_progress_limit} 次停止`} />
       <Metric symbol="layers" label="上下文预算上限" value={profile.context_token_budget.toLocaleString()} detail="Token" />
     </div>
+    <ProfileGovernanceFlow
+      profile={profile}
+      sandbox={activeSandbox}
+      hooks={allHooks.data}
+      hooksError={allHooks.error}
+      allProfiles={items}
+      allSandboxes={sandboxes.data}
+    />
     <div className="gov-split section-space">
       <section className="panel">
         <div className="panel-head panel-pad">

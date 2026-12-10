@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import {
   Facts,
@@ -150,7 +150,7 @@ export default function ReferencePage({ api, context, params }: ScreenProps) {
                 },
                 {
                   name: "生效范围",
-                  value: `${document.organization_id} · ${document.category}`,
+                  value: `${organizationName(context, document.organization_id)} · ${document.category}`,
                 },
                 {
                   name: "生效日期",

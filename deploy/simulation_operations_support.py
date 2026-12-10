@@ -18,6 +18,10 @@ from senly.operations.models import (
     MetricStoreRow,
 )
 from senly.operations.service import OperationsFailure
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
+
+from deploy.demo_seed.common import det_uuid, set_rls
 
 EMPLOYEE = UUID("11111111-1111-4111-8111-111111111111")
 MANAGER = UUID("22222222-2222-4222-8222-222222222222")
@@ -289,6 +293,22 @@ class SimulatedInventorySource:
     def list(self, context: TrustedExecutionContext) -> list[InventoryFact]:
         del context
         return list(self.facts.values())
+
+    def load_demo_inventory(self, engine: Engine, environment: UUID, organization: UUID) -> None:
+        with engine.begin() as connection:
+            set_rls(connection, environment, organization)
+            rows = connection.execute(text("""
+                SELECT * FROM operations.inventory_exception
+                WHERE environment_id=:env AND organization_id=:org AND source='ERP-WMS'
+            """), {"env": str(environment), "org": str(organization)}).mappings()
+            for row in rows:
+                number = row["case_number"].removeprefix("INV-")
+                if not number.isdecimal():
+                    continue
+                if UUID(row["case_id"]) == det_uuid(organization, "demo-ops-case", int(number)):
+                    fields = {key: row[key] for key in InventoryFact.model_fields}
+                    fact = InventoryFact.model_validate(fields)
+                    self.facts[fact.case_id] = fact
 
     def read(self, context: TrustedExecutionContext, case_id: UUID) -> InventoryFact:
         del context

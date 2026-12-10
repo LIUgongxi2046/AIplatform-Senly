@@ -144,6 +144,7 @@ class PrincipalView(BaseModel):
 class MembershipView(BaseModel):
     model_config = ConfigDict(extra="forbid")
     organization_id: UUID
+    organization_name: str | None = None
     valid_from: AwareDatetime
     valid_until: AwareDatetime | None
     membership_id: UUID | None = None

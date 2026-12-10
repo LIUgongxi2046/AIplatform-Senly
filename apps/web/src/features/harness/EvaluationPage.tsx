@@ -99,7 +99,9 @@ export default function EvaluationPage(props: ScreenProps) {
         <thead><tr><th>规则编号</th><th>应用</th><th>抽样率</th><th>每日 Token 上限</th><th>今日已用</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>{rules.data.length === 0 && <EmptyRow columns={7} />}
           {rules.data.map(rule => <tr key={rule.rule_id}>
-            <td>{rule.rule_id}</td><td>{rule.application_id}</td><td>{rule.sample_rate_pct}%</td>
+            <td title={rule.rule_id}>规则 #{rule.rule_id.slice(0, 8)}</td>
+            <td title={rule.application_id}>应用 #{rule.application_id.slice(0, 8)}</td>
+            <td>{rule.sample_rate_pct}%</td>
             <td>{rule.daily_token_budget.toLocaleString()}</td><td>{rule.used_tokens_today.toLocaleString()}</td>
             <td><Pill value={rule.enabled ? "Running" : "Paused"} /></td>
             <td><button className="button" type="button" disabled={saving || props.workbench !== "governance"}
@@ -114,10 +116,10 @@ export default function EvaluationPage(props: ScreenProps) {
       {candidates.error && <ErrorPanel error={candidates.error} onRead={candidates.refetch} />}
       {candidateItems?.length === 0 && <StatusPanel state="empty" />}
       {candidateItems?.map(item => <div className="gov-item-card" key={item.candidate_id}>
-        <div className="gov-item-head"><strong>来源 {item.source_run_id}（评分 {item.score}）</strong>
+        <div className="gov-item-head"><strong title={item.source_run_id}>来源任务 #{item.source_run_id.slice(0, 8)}（评分 {item.score}）</strong>
           <Pill value={item.status} /></div>
         {item.sanitized_confirmed && <p className="muted">脱敏已确认</p>}
-        <div className="gov-code-pre">{item.sanitized_input_preview}{"\n"}目标数据集 {item.target_dataset_id}</div>
+        <div className="gov-code-pre">{item.sanitized_input_preview}{"\n"}目标评估集 #{item.target_dataset_id.slice(0, 8)}</div>
         <label className="field"><span>期望标准行为</span><textarea rows={2} readOnly value={item.expected_behavior} /></label>
         {item.status === "SanitizedCandidate" && item.sanitized_confirmed && <button type="button"
           className="button" onClick={() => { setError(null); setSelected(item); }}>审核脱敏样本</button>}

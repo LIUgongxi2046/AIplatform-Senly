@@ -6,6 +6,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from typing import cast
+from uuid import UUID
 
 import httpx2 as httpx
 from fastapi import Request
@@ -47,6 +48,7 @@ class IdentityService:
         self.settings = settings
         self.store = store
         self.http_client = http_client
+        self.organization_names: Callable[[set[UUID]], dict[UUID, str]] | None = None
 
     def authenticate(
         self, request: Request, credentials: HTTPAuthorizationCredentials | None
@@ -336,6 +338,9 @@ class IdentityService:
             and (membership.valid_until is None or now < membership.valid_until)
         ]
         organizations = {membership.organization_id for membership in memberships}
+        names = {}
+        if organizations and self.organization_names is not None:
+            names = self.organization_names(organizations)
         grants = [
             grant
             for grant in record.grants
@@ -350,6 +355,8 @@ class IdentityService:
                 MembershipView.model_validate(
                     {
                         "organization_id": membership.organization_id,
+                        **({"organization_name": names[membership.organization_id]}
+                           if membership.organization_id in names else {}),
                         "valid_from": membership.valid_from,
                         "valid_until": membership.valid_until,
                         **membership.model_dump(

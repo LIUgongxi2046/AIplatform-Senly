@@ -22,7 +22,7 @@ import native from "../../../../design/lld/native.schema.json";
 import modelExport from "../../../../design/lld/model-export.schema.json";
 import type { ValidateFunction } from "ajv";
 
-const ajv = new Ajv2020({ strict: false, allErrors: true });
+const ajv = new Ajv2020({ strict: false, allErrors: true, inlineRefs: false });
 const validators = new Map<string, ValidateFunction>();
 for (const [name, format] of Object.entries(fullFormats))
   ajv.addFormat(name, format);

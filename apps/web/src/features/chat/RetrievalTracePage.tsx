@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey, type ViewContext } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { Facts, Panel, Pill } from "../../components/screen";
 import { getRetrieval, listRetrievals, type Retrieval } from "./api";
@@ -16,7 +16,7 @@ const statusText: Record<string, string> = {
   Failed: "检索失败",
 };
 
-function traceDetail(retrieval: Retrieval) {
+function traceDetail(retrieval: Retrieval, context: ViewContext) {
   return (
     <>
       <Facts
@@ -27,7 +27,7 @@ function traceDetail(retrieval: Retrieval) {
             value: retrieval.requested_version ?? "当前发布版本",
           },
           { name: "岗位", value: retrieval.principal_id },
-          { name: "组织范围", value: retrieval.organization_id },
+          { name: "组织范围", value: organizationName(context, retrieval.organization_id) },
           {
             name: "时间",
             value: new Date(retrieval.created_at).toLocaleString("zh-CN"),
@@ -159,7 +159,7 @@ export default function RetrievalTracePage({
                   {item.retrieval_id} · {item.question} ·{" "}
                   {statusText[item.status] ?? item.status}
                 </summary>
-                {traceDetail(item)}
+                {traceDetail(item, context)}
               </details>
             ))}
           </Panel>
@@ -169,7 +169,7 @@ export default function RetrievalTracePage({
                 title="选中检索的片段与依据"
                 action={<Pill value={statusText[selected.status] ?? selected.status} />}
               >
-                {traceDetail(selected)}
+                {traceDetail(selected, context)}
               </Panel>
             </div>
           )}

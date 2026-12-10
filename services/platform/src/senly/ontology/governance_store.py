@@ -43,7 +43,11 @@ def release_blocked(connection: Connection, context: TrustedExecutionContext,
 
 
 def table(connection: Connection, name: str) -> Table:
-    return Table(name, MetaData(), schema="ontology", autoload_with=connection, resolve_fks=False)
+    metadata = connection.info.get("senly_ontology_metadata")
+    if metadata is None:
+        metadata = MetaData(schema="ontology")
+        connection.info["senly_ontology_metadata"] = metadata
+    return Table(name, metadata, autoload_with=connection, resolve_fks=False)
 
 
 def scoped(relation: Table, context: TrustedExecutionContext):

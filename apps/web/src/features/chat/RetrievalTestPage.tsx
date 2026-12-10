@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { Facts, Panel, Pill } from "../../components/screen";
 import {
@@ -22,7 +22,7 @@ const statusText: Record<RetrievalStatus, string> = {
   Failed: "检索失败",
 };
 
-function ResultBody({ retrieval }: { retrieval: Retrieval }) {
+function ResultBody({ retrieval, organization }: { retrieval: Retrieval; organization: string }) {
   return (
     <div className="section-space">
       <div className="k7-result-head">
@@ -36,7 +36,7 @@ function ResultBody({ retrieval }: { retrieval: Retrieval }) {
           { name: "知识版本", value: retrieval.requested_version ?? "当前发布" },
           {
             name: "查询范围",
-            value: `${retrieval.environment_id} · ${retrieval.organization_id}`,
+            value: `${retrieval.environment_id} · ${organization}`,
           },
           { name: "检索Profile", value: retrieval.profile_version },
           { name: "返回片段", value: retrieval.results.length },
@@ -230,7 +230,7 @@ export default function RetrievalTestPage({ api, context, params }: ScreenProps)
             <h2>本次结果</h2>
             {retrieval.isPending && <StatusPanel state="waiting" />}
             {retrieval.data ? (
-              <ResultBody retrieval={retrieval.data} />
+              <ResultBody retrieval={retrieval.data} organization={organizationName(context, retrieval.data.organization_id)} />
             ) : (
               <div className="k7-empty">
                 输入问题后运行检索，结果将保留来源版本、片段位置与本次查询范围。
@@ -271,7 +271,7 @@ export default function RetrievalTestPage({ api, context, params }: ScreenProps)
                   },
                   {
                     name: "组织范围",
-                    value: context.organization_id,
+                    value: organizationName(context),
                   },
                   {
                     name: "用途",

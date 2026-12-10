@@ -410,6 +410,11 @@ from starlette.types import Lifespan
 from uvicorn.protocols.http.h11_impl import H11Protocol, RequestResponseCycle
 
 from deploy.demo_seed import DemoSeedContext, seed_rich_demo_data
+from deploy.demo_seed.read_upgrade import (
+    legacy_skill_profiles,
+    owned_desktop_sessions,
+    upgrade_records,
+)
 from deploy.preview_login import (
     ACCOUNTS,
     ADMIN,
@@ -1822,12 +1827,12 @@ def run(settings: SimulationSettings) -> None:
                 raise IdentityFailure(
                     403, "SESSION_SCOPE_REQUIRED", "管理入口需要当前服务端会话范围"
                 )
-            session = identity.session_view(identity.authenticate(request, None))
-            if session.current_scope is None:
+            scope = current_session_scope(identity.authenticate(request, None))
+            if scope is None:
                 raise IdentityFailure(
                     403, "SESSION_SCOPE_REQUIRED", "管理入口需要当前组织与岗位选择"
                 )
-            return session.current_scope
+            return scope
 
         def preview_governance_authorize(
             request: Request,
@@ -2579,7 +2584,34 @@ def run(settings: SimulationSettings) -> None:
                     if refreshed is not None:
                         environment.identity = refreshed
 
-        real_model_settings = None if settings.demo_data else RealModelSettings.from_env()
+        enable_real_models = os.environ.get("SENLY_DEMO_ENABLE_REAL_MODELS") == "1"
+        real_model_settings = (
+            RealModelSettings.from_env()
+            if (not settings.demo_data or enable_real_models)
+            else None
+        )
+        if real_model_settings is None and enable_real_models:
+            fallback_configs = load_default_test_model_configs(
+                Path(__file__).resolve().parents[1],
+                local_provider_url=f"http://127.0.0.1:{settings.port}/__simulation/provider/",
+                simulation_models_only=False,
+            )
+            chosen_cfg = next(
+                (
+                    cfg
+                    for cfg in fallback_configs
+                    if cfg.protocol == "openai_chat" and cfg.capability == "LLM"
+                ),
+                None,
+            )
+            if chosen_cfg is not None:
+                real_model_settings = RealModelSettings(
+                    provider=chosen_cfg.provider,
+                    base_url=HttpUrl(chosen_cfg.base_url),
+                    model_name=chosen_cfg.model_name,
+                    region=chosen_cfg.region,
+                    api_key=chosen_cfg.api_key,
+                )
         real_conversation_adapter: RealModelConversationAdapter | None = None
         if real_model_settings is not None:
             real_conversation_adapter = RealModelConversationAdapter(
@@ -4971,13 +5003,14 @@ def run(settings: SimulationSettings) -> None:
                 ),
             )
 
+        simulated_inventory = SimulatedInventorySource()
         operations_service = install_operations(
             app,
             engine=operations_engine,
             audit=AuditStore(identity_schemas),
             policies=policies,
             metric_source=SimulatedMetricSource(),
-            inventory_source=SimulatedInventorySource(),
+            inventory_source=simulated_inventory,
             approval_authority=SimulationApprovalAuthority(
                 environment.identity.principal.principal_id,
                 environment.identity.principal.display_name,
@@ -6184,7 +6217,7 @@ def run(settings: SimulationSettings) -> None:
                 load_default_test_model_configs(
                     Path(__file__).resolve().parents[1],
                     local_provider_url=f"http://127.0.0.1:{settings.port}/__simulation/provider/",
-                    simulation_models_only=settings.demo_data,
+                    simulation_models_only=settings.demo_data and not enable_real_models,
                 ),
                 environment_id=environment_id,
                 organization_id=organization_id,
@@ -10194,6 +10227,57 @@ def run(settings: SimulationSettings) -> None:
                     checkpoint.cursor_keys.keys() != cursor_keys.keys()
                 ):
                     save_checkpoint()
+            if settings.demo_data:
+                if settings.resume:
+                    reviewer = identity_store.read_identity(
+                        environment.identity.issuer, preview_subjects[SUPER]
+                    )
+                    if reviewer is None:
+                        raise ValueError("缺少演示预算复核身份")
+                    steps = upgrade_records(
+                        {
+                            "desktop": desktop_engine, "adoption": adoption_engine,
+                            "training": training_engine, "support": support_engine,
+                            "membership": membership_engine, "data": data_engine,
+                            "context": context_engine, "model_gateway": model_engine,
+                            "runtime": service.engine, "tooling": tooling_engine,
+                        },
+                        environment_id, organization_id, reviewer.principal.principal_id,
+                    )
+                    grant_subject_resources(DEVELOPMENT, [(step, "result.read") for step in steps],
+                                            preserve_revocation=True)
+                    def grant_profile_revision(revision_id: UUID, action: str) -> None:
+                        grant_for_subject(
+                            ADMIN, revision_id, (action,), preserve_revocation=True
+                        )
+
+                    for profile, revision in legacy_skill_profiles(
+                        assets_engine, environment_id, organization_id
+                    ):
+                        publish_simulated_revision(
+                            revision, f"demo-context-{profile}", [],
+                            grant_fn=grant_profile_revision,
+                        )
+                        grant_for_subject(
+                            DEVELOPMENT, profile, ("context_profile.read",),
+                            preserve_revocation=True,
+                        )
+                simulated_inventory.load_demo_inventory(
+                    operations_engine, environment_id, organization_id
+                )
+                for account in (BUSINESS, ADMIN, SUPER):
+                    subject = preview_subjects[account]
+                    owner = identity_store.read_identity(environment.identity.issuer, subject)
+                    if owner is None:
+                        raise ValueError("缺少演示终端会话所属账号")
+                    session_ids = owned_desktop_sessions(
+                        desktop_engine, environment_id, organization_id, subject,
+                        owner.principal.principal_id,
+                    )
+                    grant_subject_resources(
+                        account, [(session, "desktop_session.read") for session in session_ids],
+                        preserve_revocation=True,
+                    )
             if verification_runtime is not None:
                 register_model_verification_canceller()
             for tooling_action in (
@@ -10857,6 +10941,8 @@ def run(settings: SimulationSettings) -> None:
                     run_service_worker, settings.ontology_dispatch_worker_subject,
                     dispatch_ontology,
                 ))
+            if settings.demo_data:
+                app.openapi()
             server.run()
         finally:
             cleanup()

@@ -18,6 +18,7 @@
       "required": ["organization_id", "valid_from", "valid_until"],
       "properties": {
         "organization_id": { "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" },
+        "organization_name": { "type": ["string", "null"] },
         "valid_from": { "type": "string", "format": "date-time" },
         "valid_until": { "type": ["string", "null"], "format": "date-time" },
         "membership_id": { "oneOf": [{ "$ref": "urn:senly:lld:shared:1.0.0#/$defs/UUID" }, { "type": "null" }] },

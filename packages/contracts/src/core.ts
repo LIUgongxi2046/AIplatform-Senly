@@ -50,6 +50,7 @@ export interface PrincipalView {
 }
 export interface MembershipView {
   organization_id: string;
+  organization_name?: string | null;
   valid_from: string;
   valid_until: string | null;
   membership_id?: string | null;

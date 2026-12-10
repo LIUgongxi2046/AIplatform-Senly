@@ -8,9 +8,12 @@ import { ErrorPanel, StatusPanel } from "../../components/States";
 import { checked } from "../../lib/schema";
 import { downloadPack, ontologyArrayValidator, ontologyPath, ontologyValidator, readOntologyList } from "./governance-api";
 import { GovernanceDialog, GovernanceEmpty } from "./governance-shared";
+import { OntologyGraphView } from "./ontology-visuals";
 
 const validateType = ontologyValidator<ObjectTypeDefinition>("ObjectTypeDefinition");
+const validateLink = ontologyValidator<LinkTypeDefinition>("LinkTypeDefinition");
 const validateInterface = ontologyValidator<InterfaceDefinition>("InterfaceDefinition");
+const validateAction = ontologyValidator<ActionTypeDefinition>("ActionTypeDefinition");
 const validatePack = ontologyValidator<OntologyPack>("OntologyPack");
 const validateImport = ontologyArrayValidator<ObjectTypeDefinition | InterfaceDefinition | LinkTypeDefinition | ActionTypeDefinition>(
   "ObjectTypeDefinition", "InterfaceDefinition", "LinkTypeDefinition", "ActionTypeDefinition",
@@ -143,6 +146,7 @@ function TypeEditor({ current, api, context, interfaces, onClose, onSaved }: Pic
 export function StrongTypesPage(props: ScreenProps) {
   const { api, context, params } = props;
   const [selectedId, setSelectedId] = useState<string | null>(params.get("record"));
+  const [showGraph, setShowGraph] = useState(true);
   const [dialog, setDialog] = useState<"import" | "edit" | "create" | null>(null);
   const client = useQueryClient();
   const key = resourceKey(context, "ontology-types");
@@ -152,6 +156,12 @@ export function StrongTypesPage(props: ScreenProps) {
   });
   const interfaces = useQuery({ queryKey: resourceKey(context, "ontology-interfaces"), queryFn: ({ signal }) =>
     readOntologyList(api, "interfaces", validateInterface, signal),
+  });
+  const links = useQuery({ queryKey: resourceKey(context, "ontology-links"), queryFn: ({ signal }) =>
+    readOntologyList(api, "links", validateLink, signal),
+  });
+  const actions = useQuery({ queryKey: resourceKey(context, "ontology-actions"), queryFn: ({ signal }) =>
+    readOntologyList(api, "action-types", validateAction, signal),
   });
   const exportPack = useMutation({ mutationFn: () => api.write(`${ontologyPath}/packs/export`, {}, crypto.randomUUID(),
     validatePack, new AbortController().signal), onSuccess: (pack) => downloadPack(pack, pack.pack_id), });
@@ -165,11 +175,30 @@ export function StrongTypesPage(props: ScreenProps) {
     setDialog(null);
     void client.invalidateQueries({ queryKey: key });
     void client.invalidateQueries({ queryKey: resourceKey(context, "ontology-interfaces") });
+    void client.invalidateQueries({ queryKey: resourceKey(context, "ontology-links") });
+    void client.invalidateQueries({ queryKey: resourceKey(context, "ontology-actions") });
   };
   const error = types.error ?? legacy.error ?? interfaces.error;
   if (error) return <ErrorPanel error={error} />;
   if (!types.data || !legacy.data || !interfaces.data) return <StatusPanel state="loading" />;
   return <>
+    {types.data.length > 0 && <section className="panel panel-pad" style={{ marginBottom: 16 }}>
+      <div className="panel-head">
+        <h2>本体对象与关系图谱</h2>
+        <button type="button" className="button" onClick={() => setShowGraph((value) => !value)}>
+          {showGraph ? "收起图谱" : "展开图谱"}
+        </button>
+      </div>
+      {showGraph && <OntologyGraphView
+        types={types.data}
+        links={links.data ?? []}
+        interfaces={interfaces.data}
+        actions={actions.data ?? []}
+        selectedId={current?.object_type_id ?? null}
+        onSelect={(id) => setSelectedId(id)}
+        linkError={links.error ?? actions.error}
+      />}
+    </section>}
     <div className="gov-split">
       <section className="panel">
         <div className="panel-head panel-pad" style={{ marginBottom: 0 }}>

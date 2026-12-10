@@ -1,6 +1,7 @@
 import type { ModelCallView } from "@senly/contracts/metering";
 import type { StepEvidenceView } from "@senly/contracts/runtime";
 import { parseRoute, routeHref } from "../../app/routes";
+import { organizationName } from "../../app/context";
 import type { ScreenProps } from "../../app/SenlyApplication";
 import { ErrorPanel } from "../../components/States";
 import { StepOutputContent } from "./ArtifactPreview";
@@ -233,6 +234,7 @@ function StepEvidenceSelection({
       {data.status === "error" && <ErrorPanel error={data.error} onRead={data.reload} />}
       {evidence && (
         <EvidencePanels
+          organization={organizationName(context)}
           api={api}
           evidence={evidence}
           back={back}
@@ -244,12 +246,14 @@ function StepEvidenceSelection({
 }
 
 function EvidencePanels({
+  organization,
   api,
   evidence,
   back,
   source,
 }: {
   api: ScreenProps["api"];
+  organization: string;
   evidence: StepEvidenceView;
   back: string;
   source: URLSearchParams;
@@ -281,7 +285,7 @@ function EvidencePanels({
           <span className="caption">{run.manifest_id}</span>
           <h2>{step.node_key}</h2>
           <p>
-            {run.run_id} · {run.organization_id}
+            {run.run_id} · {organization}
           </p>
         </div>
         <div>

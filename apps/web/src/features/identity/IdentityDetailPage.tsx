@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import type { IdentityMappingView } from "@senly/contracts/identity";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { validator } from "../../lib/schema";
 import { AdminUsersPanel } from "./AdminRbacPanels";
@@ -88,7 +88,7 @@ export function IdentityDetailPage({ context, api, params }: ScreenProps) {
                 <tbody>
                   {query.data.definition.memberships.map((item) => (
                     <tr key={item.membership_id}>
-                      <td>{item.organization_id}</td>
+                      <td>{organizationName(context, item.organization_id)}</td>
                       <td>{item.position_id}</td>
                       <td>{item.valid_from}</td>
                       <td>{item.valid_until ?? "未提供结束时间"}</td>

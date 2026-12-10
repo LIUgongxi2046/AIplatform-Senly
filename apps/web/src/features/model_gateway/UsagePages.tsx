@@ -8,7 +8,7 @@ import type {
   ModelCallView,
 } from "@senly/contracts/metering";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey } from "../../app/context";
 import { ErrorPanel } from "../../components/States";
 import {
   Facts,
@@ -254,13 +254,13 @@ export function UsageDetailPage({ api, context, params }: Props) {
       {call.isFetching && <StatusPanel state="loading" />}
       {call.isError && <ErrorPanel error={call.error} />}
       {!call.isFetching && !call.isError && call.data && (
-        <CallDetail call={call.data} />
+        <CallDetail call={call.data} organization={organizationName(context)} />
       )}
     </section>
   );
 }
 
-function CallDetail({ call }: { call: ModelCallView }) {
+function CallDetail({ call, organization }: { call: ModelCallView; organization: string }) {
   const usageState = call.usage_state;
   return (
     <>
@@ -282,7 +282,7 @@ function CallDetail({ call }: { call: ModelCallView }) {
               "固定 manifest": call.execution_manifest_id,
               发起主体: call.attribution.initiator_id,
               执行主体: call.attribution.executor_id,
-              发生时组织: call.organization_id,
+              发生时组织: organization,
               成本中心: call.attribution.cost_center_id ?? "未登记",
               模型版本: call.configuration.model_version,
               配置版本: call.configuration.model_revision,

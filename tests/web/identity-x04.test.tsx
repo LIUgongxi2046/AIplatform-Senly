@@ -14,6 +14,7 @@ const session = {
   memberships: [
     {
       organization_id: ids.organization,
+      organization_name: "大药业集团",
       membership_id: ids.membership,
       position_id: ids.position,
       role_ids: [],
@@ -45,6 +46,7 @@ test("X04 账户与会话读取当前身份并显示有效任职与退出入口"
   );
   await waitFor(() => assert.ok(screen.getByDisplayValue("SIMULATED李晓晴")));
   assert.equal(requests[0]?.path, "/api/v1/session");
-  assert.ok(screen.getAllByText(ids.organization).length > 0);
+  assert.ok(screen.getAllByText("大药业集团").length > 0);
+  assert.equal(screen.queryByText(ids.organization), null);
   assert.ok(screen.getByRole("button", { name: "退出当前会话" }));
 });

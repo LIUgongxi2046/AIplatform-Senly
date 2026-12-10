@@ -52,6 +52,7 @@ simulation_env=(
   "SENLY_C05_SIMULATION_OUTPUT=$runtime_dir" "SENLY_C05_WEB_BUILD=$web_build"
   "SENLY_C05_BACKEND_ORIGIN=$backend_origin"
   "SENLY_DEMO_BIND_HOST=$bind_host"
+  "SENLY_DEMO_ENABLE_REAL_MODELS=${SENLY_DEMO_ENABLE_REAL_MODELS:-0}"
 )
 external_pid=
 platform_pid=

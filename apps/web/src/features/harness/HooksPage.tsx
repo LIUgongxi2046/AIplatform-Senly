@@ -11,10 +11,13 @@ import { RunStream } from "../../lib/run-stream";
 import { icon } from "../../shell/ShellChrome";
 import { useHarnessList, useHarnessPatch } from "./data";
 import { EmptyRow, Pill } from "./elements";
+import {
+  formatHookAst,
+  formatReasonCode,
+  HookPipelineView,
+  MOUNT_POINT_META,
+} from "./harness-visuals";
 
-const mountPoints: HookMountPoint[] = [
-  "InputAdmission", "BeforeModelSend", "PreToolUse", "BeforeLocalInput", "PostToolUse", "BeforeAdoption",
-];
 const decisions = ["ALL", "Deny", "Ask", "Allow"] as const;
 
 export default function HooksPage(props: ScreenProps) {
@@ -76,10 +79,12 @@ export default function HooksPage(props: ScreenProps) {
     <div className="panel">
       <div className="panel-head panel-pad"><h2>6 挂载点声明式 Hook 策略</h2></div>
       <div className="panel-pad">
-        <div className="filter-tabs" role="tablist" aria-label="Hook 挂载点">
-          {mountPoints.map(item => <button key={item} className={`tab ${point === item ? "active" : ""}`}
-            type="button" role="tab" aria-selected={point === item} onClick={() => setPoint(item)}>{item}</button>)}
-        </div>
+        <HookPipelineView
+          activePoint={point}
+          onSelectPoint={setPoint}
+          auditRecords={audit.data ?? []}
+          activePolicyCount={policies.data?.length ?? 0}
+        />
         <div className="gov-inline-list section-space">
           {policies.error && <ErrorPanel error={policies.error} onRead={policies.refetch} />}
           {policies.isPending && <StatusPanel state="loading" />}
@@ -87,7 +92,9 @@ export default function HooksPage(props: ScreenProps) {
           {policies.data?.map(rule => <div className="gov-rule-row" key={rule.policy_id}>
             <div>
               <strong>{rule.code} · {rule.name}</strong>
-              <div className="caption">优先级 {rule.priority} · 作用域 {rule.scope} · <code>{JSON.stringify(rule.ast)}</code></div>
+              <div className="caption">优先级 {rule.priority} · 作用域 {rule.scope}</div>
+              <div className="gov-rule-human">触发条件：{formatHookAst(rule.ast)}</div>
+              <details><summary>技术条件（AST）</summary><code>{JSON.stringify(rule.ast)}</code></details>
             </div>
             <div className="actions">
               {rule.mandatory ? <span className="gov-lock-badge">{icon("lock-keyhole")}企业强制底线</span>
@@ -116,11 +123,20 @@ export default function HooksPage(props: ScreenProps) {
         <tbody>
           {audit.data.length === 0 && <EmptyRow columns={7} />}
           {audit.data.map(entry => <tr key={entry.record_id}>
-            <td>{entry.audit_event_id}</td><td>{new Date(entry.recorded_at).toLocaleString()}</td>
-            <td><a className="text-button" href={href(`#/J12?${new URLSearchParams({ run: entry.run_id })}`)}>
-              {entry.run_id} / {entry.step_id}</a></td>
-            <td>{entry.mount_point}</td><td>{entry.policy_id}</td>
-            <td><Pill value={entry.decision} /></td><td>{entry.reason_code}</td>
+            <td title={entry.audit_event_id ?? entry.record_id}>
+              {entry.audit_event_id ? `AUD-${entry.audit_event_id.slice(0, 8)}` : `REC-${entry.record_id.slice(0, 8)}`}
+            </td>
+            <td>{new Date(entry.recorded_at).toLocaleString()}</td>
+            <td title={`${entry.run_id} / ${entry.step_id}`}>
+              <a className="text-button" href={href(`#/J12?${new URLSearchParams({ run: entry.run_id })}`)}>
+                任务 #{entry.run_id.slice(0, 8)} / 步骤 #{entry.step_id.slice(0, 8)}</a>
+            </td>
+            <td>{MOUNT_POINT_META[entry.mount_point].title} ({entry.mount_point})</td>
+            <td title={entry.policy_id ?? ""}>
+              {policies.data?.find(rule => rule.policy_id === entry.policy_id)?.name
+                ?? (entry.policy_id ? `策略 #${entry.policy_id.slice(0, 8)}` : "—")}
+            </td>
+            <td><Pill value={entry.decision} /></td><td>{formatReasonCode(entry.reason_code)}</td>
           </tr>)}
         </tbody>
       </table></div>}

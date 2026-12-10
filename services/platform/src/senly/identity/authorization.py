@@ -35,13 +35,14 @@ def require_current_authorization(
     *,
     restricted_locks: bool = False,
     authenticated_identity: AuthenticatedIdentity | None = None,
+    read_all_grants: bool = True,
 ) -> IdentityRecord:
     if context.resource_id != resource_id or context.action != action:
         raise IdentityFailure(403, "IDENTITY_DIRECTORY_SCOPE_DENIED", "身份目录请求超出当前授权")
     current, record = authorize_transaction_resource(
         connection, store, authority, context, resource_id, action,
         restricted_locks=restricted_locks, authenticated_identity=authenticated_identity,
-        read_all_grants=True,
+        read_all_grants=read_all_grants,
     )
     if current.model_copy(update={"checked_at": context.checked_at}) != context:
         raise IdentityFailure(

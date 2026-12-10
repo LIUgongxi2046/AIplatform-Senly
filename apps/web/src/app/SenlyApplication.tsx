@@ -17,6 +17,7 @@ import {
   contextStore,
   queryClient,
   scopeIdentity,
+  membershipName,
   sameSessionScope,
 } from "./context";
 import type { ViewContext } from "./context";
@@ -729,6 +730,11 @@ function Workspace({
     [api, location.key, principalId, route.screen_id, scopeId],
   );
   const storedContext = useStore(contextStore.store, (state) => state.context);
+  const memberships = session.data?.memberships;
+  const organizationNames = useMemo(() => Object.fromEntries(
+    (memberships ?? []).flatMap(item => item.organization_name
+      ? [[item.organization_id, item.organization_name] as const] : []),
+  ), [memberships]);
   const run_id =
     session.data?.current_scope !== undefined &&
     (/^R0[2-9]$/.test(route.screen_id) ||
@@ -843,6 +849,7 @@ function Workspace({
       policy_version: session.data.policy_version,
       environment_id,
       organization_id,
+      organization_names: organizationNames,
       screen_id: screen.screen_id,
       route_search: queryScope,
       object_id: objectIdentity(screen.screen_id, route.params),
@@ -854,6 +861,7 @@ function Workspace({
   }, [
     session.data,
     screen,
+    organizationNames,
     organization_id,
     environment_id,
     location.search,
@@ -928,9 +936,7 @@ function Workspace({
           }}
           authenticated={signedIn}
           displayName={signedIn ? session.data.principal.display_name : ""}
-          organizationLabel={
-            session.data?.current_scope?.organization_id ?? organization_id
-          }
+          organizationLabel={signedIn ? membershipName(session.data, session.data.current_scope?.organization_id ?? organization_id) : ""}
           onSearch={() => setSearchOpen(true)}
           onLogin={() => navigate("/L01")}
           onLogout={handleLogout}

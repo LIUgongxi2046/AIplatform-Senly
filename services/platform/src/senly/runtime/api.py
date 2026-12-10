@@ -893,6 +893,7 @@ def build_router(
                         context.action,
                         restricted_locks=True,
                         authenticated_identity=authenticated,
+                        read_all_grants=False,
                     )
             else:
                 for context in contexts:

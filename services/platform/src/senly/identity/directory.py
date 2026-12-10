@@ -69,6 +69,19 @@ class IdentityDirectory:
         metadata = MetaData(schema="identity")
         self.resource = Table("managed_resource", metadata, autoload_with=store.engine)
         self.revision = Table("managed_revision", metadata, autoload_with=store.engine)
+        authority.organization_names = self.membership_names
+
+    def membership_names(self, organizations: set[UUID]) -> dict[UUID, str]:
+        resource = self.resource.c
+        with self.store.transaction() as connection:
+            rows = connection.execute(
+                select(resource.resource_id, resource.payload["definition"]["name"].astext)
+                .where(resource.environment_id == self.store.environment_id,
+                       resource.organization_id == resource.resource_id,
+                       resource.resource_kind == "organizations",
+                       resource.resource_id.in_(organizations))
+            )
+            return {org_id: name for org_id, name in rows if name}
 
     def require_current(
         self,

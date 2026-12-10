@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ApiClient } from "../../lib/api";
-import { contextStore, queryClient } from "../../app/context";
+import { contextStore, membershipName, queryClient } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { PageBreadcrumb } from "../../components/PageBreadcrumb";
 import { Icon } from "../../components/screen/Icon";
@@ -220,7 +220,7 @@ export function AccountPage({ api }: { api: ApiClient }) {
               <caption>当前有效任职</caption>
               <thead>
                 <tr>
-                  <th scope="col">组织编号</th>
+                  <th scope="col">组织名称</th>
                   <th scope="col">任职编号</th>
                   <th scope="col">岗位编号</th>
                   <th scope="col">生效时间</th>
@@ -232,7 +232,7 @@ export function AccountPage({ api }: { api: ApiClient }) {
                   <tr
                     key={`${membership.organization_id}:${membership.membership_id ?? index}`}
                   >
-                    <td>{membership.organization_id}</td>
+                    <td>{membershipName(session, membership.organization_id)}</td>
                     <td>{membership.membership_id ?? "尚未提供"}</td>
                     <td>{membership.position_id ?? "尚未提供"}</td>
                     <td>{membership.valid_from}</td>
@@ -252,7 +252,7 @@ export function AccountPage({ api }: { api: ApiClient }) {
           <dl className="facts">
             <div>
               <dt>当前组织</dt>
-              <dd>{session.current_scope?.organization_id ?? "尚未选择"}</dd>
+              <dd>{session.current_scope ? membershipName(session, session.current_scope.organization_id) : "尚未选择"}</dd>
             </div>
             <div>
               <dt>当前岗位</dt>

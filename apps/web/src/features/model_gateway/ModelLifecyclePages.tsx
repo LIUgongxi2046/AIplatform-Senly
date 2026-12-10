@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ModelDisableInput } from "@senly/contracts/capabilities";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey } from "../../app/context";
 import { ErrorPanel } from "../../components/States";
 import { Facts, Panel, Pill, StatusPanel } from "../../components/screen";
 import { ConfirmationDialog } from "../../components/screen/ConfirmationDialog";
@@ -254,7 +254,7 @@ function ExitForm({
             action={mode === "NORMAL_EXIT" ? "模型退出" : "紧急停用"}
             title={model.data?.name ?? "当前模型"}
             operator={context.principal_id}
-            scope={context.organization_id}
+            scope={organizationName(context)}
             danger
             fields={{
               影响范围: model.data?.impact_snapshot_ref ?? "未登记",

@@ -7,7 +7,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ScreenProps } from "../../app/SenlyApplication";
-import { resourceKey } from "../../app/context";
+import { organizationName, resourceKey } from "../../app/context";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { Icon, Pill } from "../../components/screen";
 import { MarkdownView } from "../../components/MarkdownView";
@@ -491,7 +491,7 @@ function ConversationWorkspace({
           <div className="conversation-context">
             <span>
               <Icon name="lock-keyhole" alt="" />
-              {context.organization_id}
+              {organizationName(context)}
             </span>
             <Pill value={readOnly ? "只读会话" : "岗位能力已启用"} />
           </div>

@@ -1132,7 +1132,11 @@ def _seed_training(ctx: DemoSeedContext, now: datetime) -> None:
                     },
                 )
                 att_id = str(det_uuid(ctx.organization_id, "demo-attempt", eid))
-                score = 90 if idx % 3 != 2 else 50
+                bank = conn.execute(text(
+                    "SELECT question_bank FROM training.course WHERE environment_id=:env "
+                    "AND organization_id=:org AND course_id=:cid"
+                ), {"env": env, "org": org, "cid": cid}).scalar_one()
+                answers, basis, score = demo_exam_result(bank, idx % 3 != 2)
                 conn.execute(
                     text(
                         """
@@ -1159,20 +1163,30 @@ def _seed_training(ctx: DemoSeedContext, now: datetime) -> None:
                         "eid": eid,
                         "cid": cid,
                         "pid": pid,
-                        "ans": json.dumps(
-                            {"0": "立即隔离并上报质量负责人", "1": "批次号、数量与复核人"},
-                            ensure_ascii=False,
-                        ),
+                        "ans": json.dumps(answers, ensure_ascii=False),
                         "score": score,
                         "astate": "Scored" if score >= 60 else "Retraining",
-                        "basis": json.dumps(
-                            [{"index": 0, "correct": score >= 60}], ensure_ascii=False
-                        ),
+                        "basis": json.dumps(basis, ensure_ascii=False),
                         "retrain": None if score >= 60 else "需要重新学习并补考",
                         "passed": "true" if score >= 60 else "false",
                         "ikey": f"demo-attempt-ikey-{idx}",
                     },
                 )
+
+
+def demo_exam_result(bank, pass_exam):
+    answers = []
+    basis = []
+    for index, question in enumerate(bank):
+        correct = pass_exam or index != 0
+        answer = question["answer"] if correct else next(
+            option for option in question["options"] if option != question["answer"]
+        )
+        answers.append({"question_index": question["index"], "answer": answer})
+        basis.append({"question_index": question["index"], "question": question["question"],
+                      "your_answer": answer, "correct_answer": question["answer"],
+                      "basis": question["basis"], "correct": correct})
+    return answers, basis, round(100 * sum(item["correct"] for item in basis) / len(bank))
 
 
 def _seed_support(ctx: DemoSeedContext, now: datetime) -> None:
@@ -1299,7 +1313,7 @@ def _seed_support(ctx: DemoSeedContext, now: datetime) -> None:
                         "actor": actor,
                         "rnum": f"REP-2612-{idx + 1:04d}",
                         "tid": tid,
-                        "facts": json.dumps(facts, ensure_ascii=False),
+                        "facts": json.dumps(facts["items"], ensure_ascii=False),
                         "state": "Sent" if sent else "Draft",
                         "dec": "approved" if sent else None,
                         "rreason": "事实核对准确" if sent else None,
@@ -1453,7 +1467,8 @@ def _seed_membership(ctx: DemoSeedContext, now: datetime) -> None:
                         "capp": f"CRM-APP-{idx + 1:04d}",
                         "state": ["Completed", "Submitted", "Completed"][idx % 3],
                         "rrcpt": json.dumps(
-                            [{"member_id": f"MEM-{idx + 1:03d}", "status": "delivered"}]
+                            [{"member_id": f"MEM-{idx + 1:03d}",
+                              "member_name": f"模拟会员{idx + 1:02d}", "status": "delivered"}]
                         ),
                         "srcpt": json.dumps({"batch": f"OUT-{idx + 1:04d}", "ok": True}),
                         "now": now,
@@ -1816,7 +1831,8 @@ def _seed_opportunities(ctx: DemoSeedContext, now: datetime) -> None:
             for idx, (title, domain, sys_name) in enumerate(scenes):
                 sc_id = str(det_uuid(ctx.organization_id, "demo-opp-scene", idx))
                 score = Decimal(72 + (idx % 20))
-                crit = [{"label": "数据源与审批链路明确", "checked": True}]
+                crit = [{"condition": "数据来源与审批流程明确", "registered": sys_name,
+                         "pending": "核查业务审批记录"}]
                 conn.execute(
                     text(
                         """
@@ -1845,7 +1861,7 @@ def _seed_opportunities(ctx: DemoSeedContext, now: datetime) -> None:
                         "oname": ctx.primary_actor_name,
                         "sys": sys_name,
                         "obj": f"面向{domain}场景建设标准智能辅助能力。",
-                        "status": ["Evaluating", "Developing", "Operating"][idx % 3],
+                        "status": ["Reviewing", "Verifying", "Operating"][idx % 3],
                         "score": score,
                         "crit": json.dumps(crit, ensure_ascii=False),
                         "budget": Decimal("50000.00"),
@@ -1891,7 +1907,7 @@ def _seed_opportunities(ctx: DemoSeedContext, now: datetime) -> None:
                             reason, reviewer_id
                         ) VALUES (
                             :env, :org, :score_id, 1, :now, :actor, :now, :sc_id, 1,
-                            24, 22, 16, 15, :score, 'Verified', NULL, NULL,
+                            24, 22, 16, 15, :score, 'Known', NULL, NULL,
                             :erefs, '综合业务价值与数据准备度评分达标', :actor
                         ) ON CONFLICT DO NOTHING
                         """
@@ -2014,7 +2030,8 @@ def _seed_readiness(ctx: DemoSeedContext, now: datetime) -> None:
                     "title": f"医药零售业务场景用例 #{idx + 10:02d}",
                     "status": uc_status,
                     "defn": json.dumps(
-                        {"trigger": "业务事件触发", "notes": "SIMULATED用例"}, ensure_ascii=False
+                        {"five_elements": {}, "trigger": "业务事件触发", "notes": "SIMULATED用例"},
+                        ensure_ascii=False,
                     ),
                     "rd_id": rd_id,
                     "dec_ref": str(det_uuid(ctx.organization_id, "demo-rd-dec", idx)),
@@ -2366,7 +2383,7 @@ def _seed_adoption(ctx: DemoSeedContext, now: datetime) -> None:
                             notification_ref, verification_ref, confirmation_ref, confirmed_by
                         ) VALUES (
                             :env, :org, :sid, 1, :now, :actor, :now, :cat, :desc, :org,
-                            NULL, NULL, :cid, NULL, 'ops-support@senly.local', :actor,
+                            NULL, NULL, :cid, NULL, :actor, :actor,
                             :actor, :state, NULL, NULL, NULL, NULL, NULL, NULL, NULL
                         ) ON CONFLICT DO NOTHING
                         """
@@ -2377,10 +2394,10 @@ def _seed_adoption(ctx: DemoSeedContext, now: datetime) -> None:
                         "sid": str(det_uuid(ctx.organization_id, "demo-sup-item", idx)),
                         "now": now,
                         "actor": actor,
-                        "cat": ["口述规则澄清", "源接口延迟核对", "权限配置协助"][idx % 3],
+                        "cat": ["RULE", "INTERFACE", "PERMISSION"][idx % 3],
                         "desc": f"门店试点期支持事项 #{idx + 1:02d}：跟踪字段口径核对结果。",
                         "cid": cid,
-                        "state": ["Open", "InProgress", "Resolved"][idx % 3],
+                        "state": ["Open", "Assigned", "Resolved"][idx % 3],
                     },
                 )
 
@@ -2413,7 +2430,7 @@ def _seed_adoption(ctx: DemoSeedContext, now: datetime) -> None:
                         "erid": str(det_uuid(ctx.organization_id, "demo-exp-rev", idx)),
                         "now": now,
                         "actor": actor,
-                        "scode": f"SCENE-DEMO-{idx + 10:02d}",
+                        "scode": str(det_uuid(ctx.organization_id, "demo-opp-scene", idx)),
                         "nscope": f"扩展门店分组 #{idx + 1:02d}",
                         "erefs": json.dumps([f"EVI-EXP-{idx + 1:04d}"]),
                         "dec": ["APPROVE_AFTER_VERIFICATION", "NEED_EVIDENCE"][idx % 2],

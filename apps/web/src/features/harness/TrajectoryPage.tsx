@@ -7,6 +7,7 @@ import type { ScreenProps } from "../../app/SenlyApplication";
 import { ErrorPanel, StatusPanel } from "../../components/States";
 import { useHarnessList, useHarnessWrite } from "./data";
 import { Pill } from "./elements";
+import { MOUNT_POINT_META, ReplayDiffComparison } from "./harness-visuals";
 
 export default function TrajectoryPage(props: ScreenProps) {
   const snapshots = useHarnessList<TrajectorySnapshot>(props, "trajectories", "TrajectorySnapshot");
@@ -39,15 +40,25 @@ export default function TrajectoryPage(props: ScreenProps) {
             replay.reset();
           }}>
           {items.map(item => <option key={item.snapshot_id} value={item.snapshot_id}>
-            {item.snapshot_id} · {item.run_id} ({item.final_status})
+            轨迹 #{item.snapshot_id.slice(0, 8)} · {item.steps[0]?.node_name ?? "执行记录"} ({item.final_status} · {item.steps.length} 步)
           </option>)}
         </select>
+      </div>
+      <div className="gov-replay-summary">
+        <Pill value={current.final_status} />
+        <span>步骤 {current.steps.length}</span>
+        <span>总 Token {current.total_tokens.toLocaleString()}</span>
+        <span>Profile 修订 {current.profile_revision}</span>
       </div>
       <ol className="timeline">
         {current.steps.map(step => <li key={step.step_index}>
           <span className="timeline-dot">{step.step_index}</span>
           <div>
-            <div className="timeline-title"><strong>{step.node_name}</strong><Pill value={step.hook_decision} /></div>
+            <div className="timeline-title">
+              <strong>{step.node_name}</strong>
+              {step.mount_point && <span className="pill blue">{MOUNT_POINT_META[step.mount_point].title}</span>}
+              <Pill value={step.hook_decision} />
+            </div>
             <p>{step.summary}</p>
             <details><summary>观察摘要</summary><code>{step.observation_digest}</code></details>
           </div>
@@ -80,14 +91,7 @@ export default function TrajectoryPage(props: ScreenProps) {
       </div>
       </form>
       {replay.error && <ErrorPanel error={replay.error} operation="write" />}
-      {replay.data && <section className="section-space">
-        <h3>固定 Hook 观察对比</h3>
-        <p>外部写入次数 {replay.data.external_write_count}</p>
-        {replay.data.step_diffs.map(step => <div className="gov-rule-row" key={step.step_index}>
-          <div><strong>步骤 {step.step_index}</strong><p>{step.base_summary}</p><p>{step.replay_summary}</p></div>
-          <Pill value={step.diff_kind} />
-        </div>)}
-      </section>}
+      {replay.data && <ReplayDiffComparison diff={replay.data} steps={current.steps} />}
     </aside>
   </div>;
 }
